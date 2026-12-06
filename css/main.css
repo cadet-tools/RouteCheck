@@ -419,3 +419,5 @@ table.editor td.rowtools button{min-height:36px;width:36px;padding:0}
 /* Distance pārnesas jaunā rindā — S…F vienmēr redzami */
 .course{flex-wrap:wrap;row-gap:12px;overflow:visible;padding:6px 2px 4px}
 .standalone #layout{background:none}
+/* Telefons: mazāki KP apļi, lai distance ietilptu 1–2 rindās */
+@media(max-width:520px){.course{row-gap:8px}.course .kp{width:30px;height:30px;font-size:12px;border-width:2px}.course .kp+.kp{margin-left:9px}.course .kp+.kp::before{width:10px;height:2px}.course .kp.start{width:30px}.course .kp.start span{font-size:10px;margin-top:7px}.course .kp.finish{box-shadow:0 0 0 2px var(--surface),0 0 0 4px currentColor}.course .kp.miss::after{width:13px;height:13px;line-height:13px;font-size:9px;top:-5px;right:-5px}}
