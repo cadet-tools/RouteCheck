@@ -31,6 +31,7 @@ function renderWatermark() {
 }
 function render() {
     stopScan();
+    if (page !== 'student') autoGraded();
     const isStudent = page === 'student';
     document.body.classList.toggle('student-protected', isStudent && task().strict);
     document.body.classList.toggle('standalone', standalone);

@@ -1,5 +1,12 @@
 # Izmaiņu vēsture
 
+## 5.3 — koordinātu spēle, vienkāršāka vērtēšana
+- Koordinātu atkārtojums pārveidots par interaktīvu spēli: skolēns pieskaras kvadrātam ar objektu un ieraksta 4 ciparus, tad tuvinātā kvadrātā velk sarkano un zilo līniju līdz iedaļām (6 cipari), tad koordināšu noteicējā (8 cipari), un beigās pieskaras pareizajam apzīmējuma noteikšanas punktam. Darbojas ar pirkstu, peli un tastatūras bultiņām; karte gaišā un tumšā režīmā.
+- Vērtē tikai ievadīto: lauks tiek vērtēts, ja instruktors tajā ievadījis pareizo atbildi; tukša šūna netiek vērtēta un nedod punktus. Kolonnas galvenē redzams „vērtē” / „nevērtē”. Atzīmju rūtiņas noņemtas.
+- Redaktorā zaļa „+” un sarkana „×” poga katrā rindā, apakšā „Dzēst visu” ar apstiprinājumu.
+- Versija 5.3, lai telefoni ielādētu jaunos failus.
+- 59 automatizēti testi.
+
 ## 5.2.1
 - Publicēta uzdevuma iestatījumus (godīga izpilde, skaņas signāls, koordinātu atkārtojums, iziešanas, laiks) var mainīt, kamēr nav sākts laiks un nav saņemts neviens darbs; QR atjaunojas automātiski. Pēc tam — paskaidrojums un „Izveidot kopiju”.
 - Skaņas signāls vairs netiek pieminēts skolēna noteikumos.

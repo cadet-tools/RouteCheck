@@ -355,7 +355,7 @@ input[aria-invalid=true]{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad-
 html,body{overscroll-behavior:none}
 html{touch-action:manipulation}
 .course{overscroll-behavior-x:contain;touch-action:pan-x}
-table.editor{table-layout:fixed;min-width:1040px}
+table.editor{table-layout:fixed;min-width:980px;width:100%}
 table.editor td.rowtools{white-space:nowrap;text-align:right}
 table.editor td.rowtools button{min-height:36px;width:36px;padding:0}
 @media(max-width:900px){table.editor{min-width:0;table-layout:auto}table.editor colgroup{display:none}table.editor td.rowtools{display:flex;justify-content:flex-end;gap:6px}table.editor td.rowtools::before{content:none}table.editor td.rowtools button{width:auto;padding:0 12px}}
@@ -433,3 +433,53 @@ table.editor td.rowtools button{min-height:36px;width:36px;padding:0}
 .course-arrow.left{left:-4px}.course-arrow.right{right:-4px}
 .course-wrap.can-left .course-arrow.left,.course-wrap.can-right .course-arrow.right{display:inline-flex}
 @media(max-width:520px){.course{row-gap:0}.course .kp{width:34px;height:34px;font-size:13px;border-width:2.5px}.course .kp+.kp{margin-left:12px}.course .kp+.kp::before{width:14px;height:2.5px}.course .kp.start{width:34px}.course .kp.start span{font-size:11px;margin-top:8px}.course .kp.finish{box-shadow:0 0 0 3px var(--surface),0 0 0 5.5px currentColor}}
+/* Koordinātu spēle */
+:root,[data-theme=light]{--map-forest:#CFE5B9;--map-water:#6FA9D8;--map-contour:#B9814F;--map-road:#3A3A3A}
+[data-theme=dark]{--map-forest:#BFD8A6;--map-water:#5E98C9;--map-contour:#A9703F;--map-road:#2D2D2D}
+.cg-head{display:flex;align-items:center;gap:12px;margin:10px 0 6px}
+.cg-head h2{margin:0}
+.cg-stage{display:inline-grid;place-items:center;min-width:44px;height:30px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px;padding:0 10px}
+.cg-stage.ok{background:var(--ok-soft);color:var(--ok)}
+.cg-box{max-width:420px;border-radius:12px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden;touch-action:none}
+.cg-box .coordmap{border-radius:0}
+.cg-sq{cursor:pointer;transition:fill .15s}
+.cg-sq:hover{fill:rgba(46,107,69,.10)}
+.cg-line{cursor:grab;outline:none}
+.cg-line:focus-visible circle{stroke:var(--focus);stroke-width:3}
+[data-scale]{cursor:pointer}
+.cg-slots{display:flex;justify-content:center;gap:clamp(3px,1.2vw,6px);margin:14px 0 4px;flex-wrap:nowrap}
+.cg-slot{display:inline-grid;place-items:center;min-width:clamp(30px,9vw,44px);height:clamp(42px,12vw,52px);padding:0 clamp(4px,2vw,10px);border-radius:10px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:clamp(19px,6.4vw,26px);font-weight:500;background:var(--surface-2);border:1px solid var(--line)}
+.cg-slot.fixed{color:var(--muted)}
+.cg-slot.live.x,.cg-slot.x{border-color:var(--map-obj);color:var(--map-obj);background:var(--bad-soft)}
+.cg-slot.live.y,.cg-slot.y{border-color:var(--map-grid);color:var(--map-grid);background:color-mix(in srgb,var(--map-grid) 12%,var(--surface))}
+.cg-sep{width:clamp(4px,2.5vw,10px);flex:none}
+.cg-slot.pop{animation:cgpop .25s ease}
+@keyframes cgpop{50%{transform:scale(1.18)}}
+.cg-answer{display:flex;gap:10px}.cg-answer input{flex:1}
+.cg-actions{display:flex;justify-content:center;margin-top:8px}
+.cg-in{font-size:24px!important;letter-spacing:3px;text-align:center}
+.cg-ok{color:var(--ok);background:var(--ok-soft);border-radius:10px;padding:10px 12px;margin:12px 0;font-weight:600}
+[data-theme=dark] .cg-slot.live.y,[data-theme=dark] .cg-slot.y{color:#9cc4ec;border-color:#6d9bc8}
+/* Redaktors: virsraksti divās rindās, krāsainas rindas pogas */
+table.editor th{white-space:normal;vertical-align:bottom;line-height:1.2}
+table.editor th small{display:block;font-size:11px;font-weight:500;opacity:.8}
+table.editor td.rowtools{display:table-cell}
+table.editor td.rowtools .rt{width:36px;height:36px;min-height:0;padding:0;border-radius:9px;margin-left:6px;vertical-align:middle}
+.rt svg{width:18px;height:18px}
+.rt.add{color:var(--ok);background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.rt.add:hover{background:color-mix(in srgb,var(--ok) 22%,var(--surface))}
+.rt.del{color:var(--bad);background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.rt.del:hover{background:color-mix(in srgb,var(--bad) 22%,var(--surface))}
+.rt:disabled{opacity:.3}
+button.add-btn{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:var(--ok-soft)}
+button.del-btn.ghost{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:var(--bad-soft)}
+@media(max-width:900px){table.editor td.rowtools{display:flex;justify-content:flex-end;gap:8px}table.editor td.rowtools .rt{width:44px;height:40px;margin:0}}
+.gtag{display:block;width:max-content;margin:6px 0 0;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap;color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+.gtag::after{content:'nevērtē'}
+.gtag.on{color:var(--ok);background:var(--ok-soft);border-color:transparent}
+.gtag.on::after{content:'vērtē'}
+.gtag.given::after{content:''}
+@media(max-width:900px){table.editor thead{display:table-header-group}table.editor thead tr{display:flex;flex-wrap:wrap;gap:6px 14px;border:none;padding:0 0 8px;margin:0;background:none}table.editor thead th{border:none;padding:0;background:none}table.editor thead th:first-child,table.editor thead th:last-child{display:none}table.editor thead th small{display:none}}
+
+table.editor td.rowtools{white-space:nowrap}
+@media(max-width:900px){table.editor .gtag{display:inline-block;margin:0 0 0 4px}}

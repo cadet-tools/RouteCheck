@@ -1,12 +1,14 @@
 function isNum(v, max = Infinity) { v = String(v ?? '').trim(); if (!/^\d+(?:[.,]\d+)?$/.test(v)) return false; const n = Number(v.replace(',', '.')); return Number.isFinite(n) && n >= 0 && n <= max; }
 // Pārbauda instruktora pareizās atbildes pirms publicēšanas.
 function validateRefs() {
+    autoGraded();
+    if (!fields.some(([k]) => graded[k])) throw Error('Ievadi vismaz vienu pareizo atbildi — vērtē tikai tos laukus, kas aizpildīti.');
+    const has = v => String(v ?? '').trim() !== '';
     refs.forEach((r, i) => {
         const row = `${i + 1}. posms (${seg(i)}): `;
-        for (const k of ['from', 'to']) if ((graded[k] || given[k]) && !/^\d{8}$/.test(r[k])) throw Error(row + 'koordinātēm jābūt tieši 8 cipariem.');
-        if ((graded.angle || given.angle) && !isNum(r.angle, 360)) throw Error(row + 'direkcijas leņķim jābūt skaitlim 0–360.');
-        if ((graded.distance || given.distance) && !isNum(r.distance)) throw Error(row + 'attālumam jābūt skaitlim metros.');
-        for (const k of ['legend', 'notes', 'mark']) if (graded[k] && !String(r[k] || '').trim()) throw Error(row + `lauks "${fields.find(f => f[0] === k)[1]}" ir vērtējams, bet pareizā atbilde nav ievadīta.`);
+        for (const k of ['from', 'to']) if (has(r[k]) && !/^\d{8}$/.test(r[k])) throw Error(row + 'koordinātēm jābūt tieši 8 cipariem.');
+        if (has(r.angle) && !isNum(r.angle, 360)) throw Error(row + 'direkcijas leņķim jābūt skaitlim 0–360.');
+        if (has(r.distance) && !isNum(r.distance)) throw Error(row + 'attālumam jābūt skaitlim metros.');
     });
 }
 // Publicē aktīvo uzdevumu. Atkārtoti izsaucot, izmanto to pašu uzdevuma ID un atslēgas (jau izdalītie QR paliek derīgi).
@@ -14,7 +16,7 @@ function validateRefs() {
 const settingsLocked = () => !!publicTask && (subs.length > 0 || !!publicTask.start);
 function syncPublic() {
     if (!publicTask || settingsLocked()) return;
-    const d = draftTask(); Object.assign(publicTask, { strict: d.strict, rev: d.rev, alarm: d.alarm, leaves: d.leaves, limit: d.limit, title: d.title, group: d.group });
+    const d = draftTask(); Object.assign(publicTask, { graded: d.graded, strict: d.strict, rev: d.rev, alarm: d.alarm, leaves: d.leaves, limit: d.limit, title: d.title, group: d.group });
     assignmentLink = '';
 }
 async function publish(silent = false) {

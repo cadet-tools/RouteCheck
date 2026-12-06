@@ -1,6 +1,7 @@
 document.addEventListener('input', e => {
     let t = e.target, d = t.dataset;
     if (t.id === 'tCoord') { t.value = t.value.replace(/\D/g, '').slice(0, 8); tutorialCoord = t.value; }
+    if (t.id === 'tFour') { t.value = t.value.replace(/\D/g, '').slice(0, 4); game.four = t.value; }
     if (t.id === 'tAngle') tutorialAngle = t.value;
     if (t.id === 'tDistance') tutorialDistance = t.value;
     if (t.id === 'tAgree') tutorialAgree = t.checked;
@@ -13,6 +14,7 @@ document.addEventListener('input', e => {
     if (d.ref !== undefined) {
         if (['from', 'to'].includes(d.k)) t.value = t.value.replace(/\D/g, '').slice(0, 8);
         refs[+d.ref][d.k] = t.value;
+        if (autoGraded()) { syncPublic(); const mp = $('maxPts'); if (mp) mp.textContent = maxPoints(); document.querySelectorAll('[data-gcol]').forEach(el => el.classList.toggle('on', !!graded[el.dataset.gcol])); }
         // Nākamā posma sākums = šī posma beigas (ja nākamais vēl nav aizpildīts vai sakrita ar iepriekšējo vērtību).
         if (d.k === 'to' && refs[+d.ref + 1]) { const nx = refs[+d.ref + 1]; if (!nx.from || nx.from === nx._autoFrom) { nx.from = t.value; nx._autoFrom = t.value; const el = document.querySelector(`[data-ref="${+d.ref + 1}"][data-k="from"]`); if (el) el.value = t.value; } }
     }
@@ -46,8 +48,7 @@ document.addEventListener('change', async (e) => {
     else if (t.id === 'active') active = +t.value;
     else if (d.cfg && t.type === 'checkbox') { if (['strict', 'coordReview', 'alarm'].includes(d.cfg) && settingsLocked()) return; cfg[d.cfg] = t.checked; syncPublic(); }
     else if (d.cfg && t.tagName === 'SELECT') cfg[d.cfg] = t.value;
-    else if (d.graded) graded[d.graded] = t.checked;
-    else if (d.given) { if (publicTask) return; given[d.given] = t.checked; if (t.checked) graded[d.given] = false; }
+    else if (d.given) { if (publicTask) return; given[d.given] = t.checked; autoGraded(); }
     else if (t.id === 'qrImage') {
         try { const v = await decodeImageFile(t.files[0]); await importSubmission(v); return; }
         catch (err) { notice = err.message; }
@@ -63,13 +64,14 @@ document.addEventListener('click', async (e) => {
     let el = e.target.closest('[data-a]'); if (!el) return;
     let a = el.dataset.a, v = el.dataset.v; notice = ''; noticeTone = '';
     if (page === 'student' && lockedUntil > Date.now() && !['page', 'scanUnlock', 'demoUnlock', 'receiveIncident', 'testUnlock', 'retryIncident', 'theme'].includes(a)) return;
-    if (!['ask', 'delTask', 'delSub', 'wipe', 'newAttempt', 'clearCard', 'sample'].includes(a)) confirmAction = '';
+    if (!['ask', 'delTask', 'delSub', 'wipe', 'newAttempt', 'clearCard', 'sample', 'wipeCard'].includes(a)) confirmAction = '';
     try {
         switch (a) {
             case 'tutorialNext': tutorialNext(); break;
             case 'tutorialPrev': tutorialStep = Math.max(0, tutorialStep - 1); tutorialError = ''; break;
             case 'tutorialChoice': tutorialChoice = v; tutorialError = ''; break;
             case 'coordShow': coordShow = !coordShow; break;
+            case 'cgCheck': gameCheck(+v); break;
             case 'courseScroll': { const c = document.querySelector('.course'); if (c) c.scrollBy({ left: +v * c.clientWidth * 0.7, behavior: 'smooth' }); return; }
             case 'tutorialHelp': if (tutorialDone) startTutorial(true); break;
             case 'tutorialClose': if (tutorialHelp) { subview = tutorialReturn; tutorialHelp = false; tutorialError = ''; } break;
@@ -100,6 +102,9 @@ document.addEventListener('click', async (e) => {
                 if (publicTask) throw Error('Publicētam uzdevumam posmu skaitu mainīt nevar. Izveido kopiju.');
                 if (refs.length > 1) { refs.pop(); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); }
                 break;
+            case 'wipeCard':
+                if (publicTask) break;
+                refs = [blankLeg()]; rowIndex = 0; answers = empty(); confirmAction = ''; notice = 'Kartīte notīrīta: visi posmi un atbildes dzēsti.'; break;
             case 'clearCard':
                 if (publicTask) break;
                 refs = refs.map(() => blankLeg()); answers = empty(); confirmAction = ''; notice = 'Atbildes notīrītas.'; break;
@@ -191,6 +196,7 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && ['pick', 'pickGo'].includes(e.target.dataset?.a)) e.target.click();
     if (e.key === 'Escape' && presentMode) { presentMode = false; render(); }
+    if (e.key === 'Enter' && e.target.id === 'tFour') { e.preventDefault(); gameCheck(4); render(); }
     // Telefona tastatūras „Tālāk” pārvieto uz nākamo lauku.
     if (e.key === 'Enter' && e.target.matches?.('.student input')) { e.preventDefault(); const all = [...document.querySelectorAll('.student input:not([readonly])')], i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus(); else e.target.blur(); }
 });
