@@ -1,10 +1,18 @@
-<!doctype html><html lang="lv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ROUTECHECK • CADET TOOLS</title><meta name="description" content="Digitāla maršruta kartīšu aizpildīšana un automātiska vērtēšana ar QR kodiem."><meta name="theme-color" content="#0b1016"><link rel="stylesheet" href="css/main.css">
+<!doctype html><html lang="lv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>RouteCheck — maršruta kartītes</title><meta name="description" content="Digitāla maršruta kartīšu aizpildīšana un automātiska vērtēšana ar QR kodiem."><meta name="theme-color" content="#F5F7F3"><meta name="color-scheme" content="light dark">
+<script>try{var p=localStorage.getItem('routecheck:theme')||'auto';document.documentElement.dataset.theme=(p==='dark'||(p==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="preload" href="assets/fonts/barlow-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/main.css">
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg"></head><body>
-<header><div class="logo">⌖</div><div><div class="brand">ROUTE<b>CHECK</b></div><div class="eyebrow">CADET TOOLS / 4.0</div></div><div class="spacer"></div><span class="tag" id="status">ROUTECHECK</span></header>
-<div id="layout"><nav id="nav"></nav><main id="main"></main></div><div class="foot no-print">CADET TOOLS • ROUTECHECK 4.0 • Dati glabājas tikai lietotāja ierīcē; serverī nekas netiek sūtīts.</div><div class="blackout" id="blackout" hidden>Saturs paslēpts</div>
+<header class="top" id="top"></header>
+<div id="layout"><nav id="nav" aria-label="Instruktora izvēlne"></nav><main id="main"></main></div>
+<footer class="foot" id="foot"></footer>
+<nav class="tabbar" id="tabbar" aria-label="Galvenā izvēlne"></nav>
+<div class="wm" id="wm" hidden></div>
+<div class="blackout" id="blackout" hidden>Saturs paslēpts. Atgriezies darbā.</div>
 
 <script src="js/vendor/qrcode.js"></script>
 <script src="js/core/state.js"></script>
+<script src="js/core/clock.js"></script>
 <script src="js/core/store.js"></script>
 <script src="js/core/grading.js"></script>
 <script src="js/core/tasks.js"></script>

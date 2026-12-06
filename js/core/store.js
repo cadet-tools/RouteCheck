@@ -48,9 +48,9 @@ async function loadWorkspace() {
     await activate(id0);
 }
 async function createTask(sample = false) { const r = newRecord(sample); workspace.tasks[r.id] = r; await activate(r.id); }
-async function duplicateTask(taskId) {
+async function duplicateTask(taskId, opts = {}) {
     captureActive(); const s = workspace.tasks[taskId], r = newRecord();
-    Object.assign(r, { title: s.title + ' (kopija)', group: s.group, refs: cp(s.refs), cfg: cp(s.cfg), given: cp(s.given), graded: cp(s.graded) });
+    Object.assign(r, { title: opts.title ?? s.title + ' (kopija)', group: opts.group ?? s.group, refs: cp(s.refs), cfg: cp(s.cfg), given: cp(s.given), graded: cp(s.graded) });
     workspace.tasks[r.id] = r; await activate(r.id);
 }
 async function deleteTask(taskId) {

@@ -1,28 +1,47 @@
+const isInfo = e => /^Pamācība|Darbs atvērts no jauna|informatīvi|Laiks beidzās|Darbs sākts|Instruktors atbloķēja/.test(e.type);
+const flagged = s => (s.events || []).filter(e => !isInfo(e));
+const durText = s => s.dur == null ? '–' : fmtTime(s.dur);
+const pts = n => String(n).replace('.', ',');
 function review() {
-    if (!subs.length) return header('Rezultāti', E(title)) + `<div class="card center"><h2>Vēl nav saņemtu darbu</h2><p class="muted mt">Kad skolēni iesniedz darbu, noskenē viņu QR sadaļā „Saņemt darbus”.</p><div class="row mt" style="justify-content:center">${btn('Saņemt darbus', 'page', 'transfer', 'primary')}</div></div>`;
+    if (!subs.length) return header('Rezultāti', E(title)) + `<section class="card center"><h2>Vēl nav saņemtu darbu</h2><p class="muted mt-s">Kad skolēni pabeidz, noskenē viņu iesnieguma QR.</p><div class="row mt" style="justify-content:center">${btn(icon('scan') + 'Saņemt darbus', 'page', 'transfer', 'primary lg')}</div></section>`;
     active = Math.min(active, subs.length - 1);
     const s = subs[active], r = assess(s), all = subs.map(assess);
-    const summary = `<div class="card"><div class="row between"><h2>Kopsavilkums · ${subs.length} darbi</h2><div class="row no-print">${btn('⤓ CSV (kopsavilkums)', 'csv', 'summary', 'primary')}${btn('⤓ CSV (detalizēts)', 'csv', 'detail')}${btn('⎙ Drukāt', 'print')}</div></div><div class="scroll mt"><table class="results"><thead><tr><th>Nr.</th><th>Vārds, uzvārds</th><th>Grupa</th><th>Punkti</th><th>%</th><th>Precīzi</th><th>Pielaidē</th><th>Kļūdas</th><th>Notikumi</th><th>Saņemts</th></tr></thead><tbody>${subs.map((x, i) => { const a = all[i], ev = (x.events || []).filter(e => !/^Pamācība|Darbs atvērts no jauna/.test(e.type)).length; return `<tr class="${i === active ? 'sel' : ''}" data-a="pick" data-v="${i}" role="button" tabindex="0"><td>${i + 1}</td><td>${E(x.name)}</td><td>${E(x.group)}</td><td>${a.points}/${a.total}</td><td><b>${a.pct}%</b></td><td>${a.ok}</td><td>${a.near}</td><td>${a.bad}</td><td>${ev ? '⚑ ' + ev : '—'}</td><td class="muted">${E(x.received || '')}</td></tr>`; }).join('')}</tbody></table></div><p class="muted mt no-print">Nospied uz rindas, lai atvērtu darbu. CSV fails atveras Excel/LibreOffice (atdalītājs „;”).</p></div>`;
-    return header('Rezultāti', E(title) + (group ? ' · ' + E(group) : '')) + summary +
-        `<div class="card"><div class="row between"><div><h2>${E(s.name)}</h2><p class="muted">${E(s.group)} · ${r.points}/${r.total} punkti${s.sent ? ' · iesniegts ' + E(s.sent) : ''}</p></div><h1 style="color:var(--accent)">${r.pct}%</h1></div><div class="grid3 mt"><div class="cell ok">${r.ok} precīzi</div><div class="cell near">${r.near} pielaidē</div><div class="cell bad">${r.bad} kļūdas</div></div><div class="row mt no-print">${btn('← Iepriekšējais', 'pick', Math.max(0, active - 1))}${btn('Nākamais →', 'pick', Math.min(subs.length - 1, active + 1))}${confirmBtn('Dzēst šo darbu', 'delSub', s.id, 'Dzēst neatgriezeniski')}</div></div>` +
-        `<div class="card"><h2>Pārbaudītā kartīte</h2><p class="muted">Nospied uz šūnas, lai salīdzinātu atbildes.</p><div class="scroll mt"><table style="min-width:930px"><thead><tr><th>Posms</th>${fields.map(([k, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${r.rows.map((row, i) => `<tr><td>${seg(i)}</td>${fields.map(([k]) => { let c = row[k]; return `<td><div class="cell ${c.s} mono" role="button" tabindex="0" data-a="detail" data-v="${i}:${k}">${E(c.v || '—')}<small>${E(c.why)}</small></div></td>`; }).join('')}</tr>`).join('')}</tbody></table></div><div class="note mt" id="detail">Izvēlies šūnu detalizētai pārbaudei.</div></div>` +
-        `<div class="card"><h2>Konstatētās kļūdas</h2>${r.rows.flatMap((row, i) => fields.filter(([k]) => row[k].s === 'bad').map(([k, l]) => `<div class="cell bad mt"><strong>${seg(i)} · ${l}</strong><small>Ievadīts: ${E(row[k].v || '—')} | Pareizi: ${E(row[k].p || '—')}</small><small>${E(row[k].why)}</small></div>`)).join('') || '<p class="muted mt">Nav kļūdu.</p>'}</div>` +
-        `<div class="card"><h2>Godīgas izpildes žurnāls</h2>${(s.events || []).map(e => `<p class="muted mt">${E(e.time)} · ${E(e.type)}</p>`).join('') || '<p class="muted mt">Nav reģistrētu notikumu.</p>'}<p class="muted mt">Notikumus reģistrē skolēna pārlūks; tie nav pierādījums krāpšanai un nav aizsargāti pret manipulācijām.</p></div>`;
+    const avg = Math.round(all.reduce((n, x) => n + x.pct, 0) / all.length), showMark = cfg.gradeMode !== 'procenti', hasTime = subs.some(x => x.dur != null);
+    const levelSum = ['apguve', 'abi'].includes(cfg.gradeMode) ? ['AP', 'DA', 'NA'].map(l => `<span class="lvl lvl-${l}">${l} ${all.filter(x => levelOf(x.pct) === l).length}</span>`).join(' ') : '';
+    const summary = `<section class="card"><div class="section-title"><div><h2>Kopsavilkums</h2><p class="muted">${subs.length} darbi, vidēji ${avg}%</p></div><div class="row no-print">${levelSum ? `<div class="mark">${levelSum}</div>` : ''}${btn('Lejupielādēt CSV', 'csv', 'summary', 'primary sm')}${btn('CSV pa laukiem', 'csv', 'detail', 'sm')}${btn('Drukāt', 'print', '', 'sm')}</div></div>` +
+        `<div class="scroll"><table class="results"><thead><tr><th>Nr.</th><th>Vārds, uzvārds</th><th>Grupa</th><th>Punkti</th><th>%</th>${showMark ? '<th>Vērtējums</th>' : ''}<th>Kļūdas</th>${hasTime ? '<th>Laiks</th>' : ''}<th>Notikumi</th></tr></thead><tbody>${subs.map((x, i) => { const a = all[i], ev = flagged(x).length; return `<tr class="${i === active ? 'sel' : ''}" data-a="pick" data-v="${i}" tabindex="0"><td>${i + 1}</td><td><b>${E(x.name)}</b></td><td>${E(x.group)}</td><td>${pts(a.points)} / ${pts(a.total)}</td><td class="pct">${a.pct}%</td>${showMark ? `<td><div class="mark">${markHtml(a.pct)}</div></td>` : ''}<td>${a.bad}</td>${hasTime ? `<td>${durText(x)}${x.over > 60 ? ' <span class="chip warn">+' + fmtTime(x.over) + '</span>' : ''}</td>` : ''}<td>${ev ? `<span class="chip bad">${ev}</span>` : '<span class="muted">–</span>'}</td></tr>`; }).join('')}</tbody></table></div><p class="hint no-print">Izvēlies rindu, lai atvērtu darbu. CSV atveras Excel vai LibreOffice.</p></section>`;
+    return header('Rezultāti', E(title) + (group ? ', ' + E(group) : '')) + summary +
+        `<section class="card"><div class="section-title"><div><h2>${E(s.name)}</h2><p class="muted">${E(s.group)}, ${pts(r.points)} no ${pts(r.total)} punktiem${s.sent ? ', iesniegts ' + E(s.sent) : ''}${s.dur != null ? ', darba laiks ' + durText(s) : ''}</p></div><div class="mark"><span class="stat" style="border:none;padding:0 8px"><span class="v">${r.pct}%</span></span>${showMark ? markHtml(r.pct) : ''}</div></div>` +
+        `<div class="tally"><span class="chip ok">${r.ok} precīzi</span><span class="chip warn">${r.near} pielaidē</span><span class="chip bad">${r.bad} kļūdas</span></div>` +
+        `<div class="scroll mt"><table style="min-width:930px"><thead><tr><th>Posms</th>${fields.map(([k, l]) => `<th>${l.replace(' (8 cipari)', '')}</th>`).join('')}</tr></thead><tbody>${r.rows.map((row, i) => `<tr><td><b>${seg(i)}</b></td>${fields.map(([k]) => { let c = row[k]; return `<td><div class="cell ${c.s} ${k === 'from' || k === 'to' ? 'mono' : ''}" role="button" tabindex="0" data-a="detail" data-v="${i}:${k}">${E(c.v || '–')}<small>${E(c.why)}${c.pts != null && c.max !== 1 ? ', ' + pts(c.pts) + '/' + pts(c.max) + ' p.' : ''}</small></div></td>`; }).join('')}</tr>`).join('')}</tbody></table></div><div class="notice mt" id="detail" style="background:var(--surface-2);border-color:var(--line-strong)">Izvēlies šūnu, lai salīdzinātu ievadīto ar pareizo atbildi.</div>` +
+        `<div class="row mt no-print">${btn('Iepriekšējais darbs', 'pick', Math.max(0, active - 1), 'sm')}${btn('Nākamais darbs', 'pick', Math.min(subs.length - 1, active + 1), 'sm')}<span class="spacer"></span>${confirmBtn('Dzēst šo darbu', 'delSub', s.id, 'Dzēst neatgriezeniski')}</div></section>` +
+        `<section class="card"><h2>Godīgas izpildes žurnāls</h2>${(s.events || []).map(e => `<p class="mt-s ${isInfo(e) ? 'muted' : ''}">${isInfo(e) ? '' : '<span class="chip bad">pārkāpums</span> '}${E(e.time)}: ${E(e.type)}</p>`).join('') || '<p class="muted mt-s">Nav reģistrētu notikumu.</p>'}<p class="hint">Notikumus reģistrē skolēna pārlūks; tie nav pierādījums krāpšanai. Informatīvie notikumi (lapa paslēpta, fokuss) nav pārkāpumi.</p></section>`;
 }
-// CSV Excel latviešu lokālei: UTF-8 ar BOM, atdalītājs ";".
-function csvCell(v) { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[;"\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+// CSV Excel latviešu lokālei: UTF-8 ar BOM, atdalītājs ";", decimālais komats.
+function csvCell(v) { v = typeof v === 'number' ? String(v).replace('.', ',') : String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[;"\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function toCSV(rows) { return '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n'); }
 function resultsCSV(kind) {
     if (kind === 'detail') {
-        const rows = [['Vārds, uzvārds', 'Grupa', 'Posms', 'Lauks', 'Ievadīts', 'Pareizi', 'Statuss', 'Punkti', 'Paskaidrojums']];
+        const rows = [['Vārds, uzvārds', 'Grupa', 'Posms', 'Lauks', 'Ievadīts', 'Pareizi', 'Statuss', 'Punkti', 'Maks. punkti', 'Paskaidrojums']];
         const st = { ok: 'precīzi', near: 'pielaidē', bad: 'kļūda', off: 'nevērtē' };
-        subs.forEach(s => assess(s).rows.forEach((row, i) => fields.forEach(([k, l]) => { const c = row[k]; rows.push([s.name, s.group, seg(i), l, c.v, c.p, st[c.s], c.score ?? '', c.why]); })));
+        subs.forEach(s => assess(s).rows.forEach((row, i) => fields.forEach(([k, l]) => { const c = row[k]; rows.push([s.name, s.group, seg(i), l, c.v, c.p, st[c.s], c.pts ?? '', c.score === null ? '' : c.max, c.why]); })));
         return toCSV(rows);
     }
-    const rows = [['Nr.', 'Vārds, uzvārds', 'Grupa', 'Punkti', 'Maks. punkti', 'Procenti', 'Precīzi', 'Pielaidē', 'Kļūdas', 'Notikumi', 'Iesniegts', 'Saņemts']];
-    subs.forEach((s, i) => { const a = assess(s); rows.push([i + 1, s.name, s.group, a.points, a.total, a.pct, a.ok, a.near, a.bad, (s.events || []).filter(e => !/^Pamācība|Darbs atvērts no jauna/.test(e.type)).map(e => e.type).join(' | '), s.sent || '', s.received || '']); });
+    const m = cfg.gradeMode || 'apguve';
+    const head = ['Nr.', 'Vārds, uzvārds', 'Grupa', 'Punkti', 'Maks. punkti', 'Procenti'];
+    if (m === 'apguve' || m === 'abi') head.push('Apguves līmenis');
+    if (m === 'balles' || m === 'abi') head.push('Balles');
+    head.push('Precīzi', 'Pielaidē', 'Kļūdas', 'Darba laiks', 'Pārkāpumi', 'Iesniegts', 'Saņemts');
+    const rows = [head];
+    subs.forEach((s, i) => {
+        const a = assess(s), r = [i + 1, s.name, s.group, a.points, a.total, a.pct];
+        if (m === 'apguve' || m === 'abi') r.push(levelOf(a.pct));
+        if (m === 'balles' || m === 'abi') r.push(gradeOf(a.pct));
+        r.push(a.ok, a.near, a.bad, s.dur == null ? '' : fmtTime(s.dur), flagged(s).map(e => e.type).join(' | '), s.sent || '', s.received || '');
+        rows.push(r);
+    });
     return toCSV(rows);
 }
 // Faila nosaukums bez garumzīmēm: daļa pārlūku citādi aizstāj nosaukumu ar "download".
-function fileSafe(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'routecheck'; }
-function downloadCSV(kind) { downloadFile(fileSafe(title) + (kind === 'detail' ? ' detalizeti ' : ' rezultati ') + today() + '.csv', resultsCSV(kind), 'text/csv;charset=utf-8'); }
+function fileSafe(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'routecheck'; }
+function downloadCSV(kind) { downloadFile(fileSafe(title) + (kind === 'detail' ? ' pa laukiem ' : ' rezultati ') + today() + '.csv', resultsCSV(kind), 'text/csv;charset=utf-8'); }

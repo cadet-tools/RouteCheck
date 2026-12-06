@@ -1,6 +1,6 @@
 # ROUTECHECK — izstrādes noteikumi
 
-- Lietotāja saskarne latviešu valodā, tumšs grafīta dizains ar zaļiem akcentiem. Saglabāt mobilās ierīces lietojamību.
+- Lietotāja saskarne latviešu valodā. Dizains: gaišā (kartes papīrs) un tumšā (grafīts ar zaļiem akcentiem) tēma, krāsas tikai caur CSS mainīgajiem `css/main.css` sākumā. Ievades laukiem vismaz 16 px fonts (citādi iPhone palielina lapu), pogām vismaz 44 px augstums. Saglabāt mobilās ierīces lietojamību.
 - Koordinātes ir viena astoņciparu virkne, nulles sākumā saglabā. Pielaide katrai četrciparu daļai atsevišķi; neizmantot Eiklīda attālumu metros. Noklusējums X/Y ±2, leņķis ±2°, attālums ±1 mm kartē, mērogs konfigurējams.
 - Saglabāt papīra kartītes kolonnu secību, pamācību, pārskatu, iesniegumu un atbloķēšanu ar QR. Skolēnam neizpaust tehniskās incidentu noteikšanas detaļas; noteikumos norādīt patstāvīgu darbu un reģistrēšanu/bloķēšanu. Pirmais konstatētais pārkāpums uzreiz aptur darbu. Lapas paslēpšana nav automātisks pārkāpums.
 - Neapgalvot, ka parasta tīmekļa lapa spēj garantēti noteikt/bloķēt ekrānuzņēmumus. Lokālais bloķējums un žurnāls ir apejami. Instruktoram jāizvērtē reģistrētie notikumi.

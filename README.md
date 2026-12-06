@@ -1,4 +1,4 @@
-# ROUTECHECK 4.0 · CADET TOOLS
+# RouteCheck 5.0 · CADET.LV
 
 Digitāla topogrāfijas maršruta kartīšu aizpildīšana un automātiska vērtēšana. Strādā pārlūkā bez servera, konta un instalācijas. Instruktors un skolēni sazinās tikai ar QR kodiem.
 
@@ -15,6 +15,11 @@ Digitāla topogrāfijas maršruta kartīšu aizpildīšana un automātiska vērt
 5. **Godīgas izpildes režīms:** kopēšana, ielīmēšana vai drukāšana aptur skolēna darbu. Atbloķēt to var tikai ar instruktora parakstītu QR kodu.
 
 ## Funkcijas
+
+- **Jauns dizains:** gaišā un tumšā tēma, ērts telefonā un uz projektora (QR pilnekrāns ar lielu laika atskaiti).
+- **Kopīgs grupas laiks** pēc pasaules (servera) pulksteņa: sagatavošanās laiks, sākums apaļā minūtē, kopīgas beigas. Nākamajai grupai jauns kods ar vienu klikšķi.
+- **Vērtēšana pēc instruktora izvēles:** apguves līmenis AP / DA / NA ar paša noteiktām procentu robežām, 10 ballu skala, abi vai procenti. Punkti katram laukam, daļēji punkti atbildei pielaidē.
+- **Godīga izpilde:** ūdenszīme ar skolēna vārdu un darba kodu, satura paslēpšana, kopēšanas, ielīmēšanas, drukāšanas un datora ekrānuzņēmuma taustiņu bloķēšana un reģistrēšana. Telefona ekrānuzņēmumu tīmekļa lapa bloķēt nevar (sk. SECURITY.md).
 
 - Vairāki uzdevumi vienā ierīcē. Katram uzdevumam ir savas atbildes, atslēgas, rezultāti un incidenti. Viss saglabājas pārlūkā un pārdzīvo lapas pārlādi.
 - Ievadot iesniegumu, rīks pats atrod, kuram uzdevumam tas pieder.
@@ -40,6 +45,7 @@ Kameras piekļuvei un šifrēšanai vajag HTTPS vai `localhost`. Ja `index.html`
 index.html             Lapas karkass un skriptu secība
 css/main.css           Dizains, responsivitāte, druka
 js/core/state.js       Kopīgais stāvoklis un noklusējumi
+js/core/clock.js       Pasaules pulkstenis, grupas laika logs
 js/core/store.js       Instruktora darba vide (localStorage), rezerves kopija
 js/core/grading.js     Vērtēšana
 js/core/tasks.js       Aktīvais uzdevums
@@ -49,6 +55,7 @@ js/core/submissions.js Publicēšana, iesniegšana, imports
 js/core/security.js    Incidenti, bloķējums, skolēna melnraksts
 js/ui/*.js             Skati
 js/vendor/             qrcode.js (MIT), jsQR.js (Apache-2.0)
+assets/fonts/          Barlow, IBM Plex Mono (OFL)
 tests/run.cjs          Automatizētie testi
 docs/                  Instrukcija, arhitektūra, drošība, testēšana
 ```

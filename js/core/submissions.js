@@ -22,10 +22,35 @@ async function publish(silent = false) {
     saveWorkspace();
     if (!silent) { page = 'qr'; render(); }
 }
+// Darba laiks sekundēs (bez bloķējuma laika) un nokavējums pēc limita.
+function timing(t) {
+    if (!startedAt) return {};
+    const w = windowOf(t), from = w ? Math.max(startedAt, w.start) : startedAt, dur = Math.round((now() - from - timeExtra) / 1000);
+    return { dur, limit: t.limit || 0, over: w ? Math.max(0, Math.round((now() - w.end - timeExtra) / 1000)) : t.limit ? Math.max(0, dur - t.limit * 60) : 0 };
+}
+// Sāk kopīgo laiku grupai: sākums — apaļā minūtē pēc sagatavošanās laika, beigas — pēc darba laika (pasaules pulkstenis).
+async function startSession() {
+    if (!publicTask) await publish(true);
+    const lim = Math.max(0, Math.min(600, Math.round(+cfg.limit || 0)));
+    if (!lim) throw Error('Vispirms iestati darba laiku (minūtes).');
+    if (subs.length) throw Error('Šim uzdevumam jau ir saņemti darbi. Izmanto „Nākamā grupa”.');
+    await syncClock();
+    const prep = Math.max(0, Math.min(60, +cfg.prep || 0)) * 60000, start = Math.ceil((now() + prep) / 60000) * 60000;
+    Object.assign(publicTask, { limit: lim, start, end: start + lim * 60000 });
+    assignmentLink = link('task', await packObj(publicTask)); saveWorkspace();
+}
+// Nākamā grupa: tas pats uzdevums ar jaunu kodu, jaunu laiku un atsevišķiem rezultātiem.
+async function nextGroup(groupName) {
+    const cur = workspace.activeId, gname = String(groupName || '').trim().slice(0, 60);
+    await duplicateTask(cur, { title: title, group: gname });
+    await publish(true);
+    if (+cfg.limit > 0) await startSession();
+    page = 'qr'; notice = 'Jauns kods' + (gname ? ' grupai ' + gname : '') + (publicTask.start ? '. Darbs sāksies ' + clockTime(publicTask.start) + '.' : '.');
+}
 async function submit() {
     if (!name.trim() || !studentGroup.trim()) throw Error('Norādi vārdu, uzvārdu un grupu.');
     if (!task().ek) { if (standalone) throw Error('Uzdevumam nav publiskās atslēgas.'); await publish(true); }
-    let t = task(), data = { id: attempt, task: t.id, name: name.trim().slice(0, 120), group: studentGroup.trim().slice(0, 60), sent: dt(), a: answers.map(a => fields.map(([k]) => String(a[k] || '').slice(0, 200))), events };
+    let t = task(), data = { id: attempt, task: t.id, name: name.trim().slice(0, 120), group: studentGroup.trim().slice(0, 60), sent: dt(), ...timing(t), a: answers.map(a => fields.map(([k]) => String(a[k] || '').slice(0, 200))), events };
     const packet = await encryptPacket(data);
     if (lockedUntil > Date.now()) return;
     packetLink = packet; qrText = packetLink; qrRender = true; subview = 'sent'; page = 'student';
@@ -50,7 +75,7 @@ async function importSubmission(value, { quiet = false } = {}) {
     }
     if (!Array.isArray(o.a) || o.a.length !== refs.length || !o.a.every(a => Array.isArray(a) && a.length === fields.length && a.every(v => typeof v === 'string'))) throw Error('Nederīga iesnieguma struktūra.');
     if (subs.some(s => s.id === o.id)) { if (quiet) return { kind: 'dup', name: String(o.name) }; throw Error('Šis iesniegums jau ir saņemts.'); }
-    subs.push({ id: String(o.id), name: String(o.name).slice(0, 120), group: String(o.group).slice(0, 60), sent: String(o.sent || ''), received: dt(), answers: o.a.map(a => Object.fromEntries(fields.map(([k], i) => [k, a[i]]))), events: cleanEvents(o.events) });
+    subs.push({ id: String(o.id), name: String(o.name).slice(0, 120), group: String(o.group).slice(0, 60), sent: String(o.sent || ''), received: dt(), dur: Number.isFinite(o.dur) ? o.dur : null, over: Number.isFinite(o.over) ? o.over : 0, answers: o.a.map(a => Object.fromEntries(fields.map(([k], i) => [k, a[i]]))), events: cleanEvents(o.events) });
     active = subs.length - 1; saveWorkspace();
     if (quiet) return { kind: 'submission', name: subs.at(-1).name, pct: assess(subs.at(-1)).pct };
     notice = 'Iesniegums atšifrēts, saņemts un pārbaudīts.'; page = 'review'; render();

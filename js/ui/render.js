@@ -1,18 +1,49 @@
-const navItems = () => [['home', '◫  Pārskats'], ['tasks', '☰  Uzdevumi (' + Object.keys(workspace.tasks).length + ')'], ['editor', '⌖  Maršruta kartīte'], ['settings', '☷  Pielaides'], ['transfer', '▧  Saņemt darbus'], ['review', '✓  Rezultāti (' + subs.length + ')'], ['incidents', '⚑  Pārkāpumi (' + incidents.length + ')'], ['student', '▯  Skolēna skats (tests)'], ['data', '⛁  Dati un kopija']];
-function renderNav() { $('nav').innerHTML = standalone ? '' : '<div class="eyebrow" style="padding:8px 10px">Darba vide</div>' + navItems().map(([p, l]) => btn(l, 'page', p, page === p ? 'active' : '')).join('') + `<div class="note mt">Aktīvais uzdevums:<br><strong>${E(title)}</strong>${publicTask ? '<br><span class="muted">Publicēts</span>' : '<br><span class="muted">Melnraksts</span>'}</div>`; }
+// Apvalks: augšējā josla, sānu izvēlne (dators), apakšējā josla (telefons), kājene, ūdenszīme.
+const NAV = () => [
+    ['Nodarbība', [['home', 'home', 'Pārskats'], ['qr', 'qr', 'Uzdevuma QR'], ['transfer', 'scan', 'Saņemt darbus'], ['review', 'results', 'Rezultāti', subs.length], ['incidents', 'flag', 'Pārkāpumi', incidents.length, incidents.length > 0]]],
+    ['Uzdevums', [['editor', 'route', 'Maršruta kartīte'], ['settings', 'sliders', 'Vērtēšana un laiks'], ['student', 'phone', 'Skolēna skats']]],
+    ['Vispārīgi', [['tasks', 'list', 'Visi uzdevumi', Object.keys(workspace.tasks).length], ['data', 'data', 'Dati un kopija'], ['about', 'info', 'Par rīku']]],
+];
+const TABS = [['home', 'home', 'Pārskats'], ['editor', 'route', 'Kartīte'], ['transfer', 'scan', 'Saņemt'], ['review', 'results', 'Rezultāti'], ['menu', 'menu', 'Vairāk']];
+function navButton([p, ic, l, count, alert]) { return `<button class="nav-item ${page === p ? 'active' : ''}" data-a="page" data-v="${p}" ${page === p ? 'aria-current="page"' : ''}>${icon(ic)}<span>${l}</span>${count !== undefined ? `<span class="count ${alert ? 'alert' : ''}">${count}</span>` : ''}</button>`; }
+function renderNav() {
+    $('nav').innerHTML = standalone ? '' : NAV().map(([g, items]) => `<div class="nav-title">${g}</div>` + items.map(navButton).join('')).join('');
+    const tb = $('tabbar'); if (tb) tb.innerHTML = standalone ? '' : TABS.map(([p, ic, l]) => `<button class="${page === p || (p === 'menu' && !TABS.some(t => t[0] === page)) ? 'active' : ''}" data-a="page" data-v="${p}">${icon(ic)}<span>${l}</span></button>`).join('');
+}
+function renderTop() {
+    const tp = themePref();
+    const themeBtn = `<button class="iconbtn ghost" data-a="theme" title="Tēma: ${{ auto: 'pēc ierīces', light: 'gaiša', dark: 'tumša' }[tp]}" aria-label="Mainīt tēmu">${icon(tp === 'auto' ? 'auto' : tp === 'light' ? 'sun' : 'moon')}</button>`;
+    let mid = '';
+    if (!standalone) mid = `<select class="taskswitch" id="taskSwitch" aria-label="Aktīvais uzdevums">${sortedTasks().map(r => `<option value="${E(r.id)}" ${r.id === workspace.activeId ? 'selected' : ''}>${E(r.title)}${r.group ? ' (' + E(r.group) + ')' : ''}</option>`).join('')}</select>`;
+    $('top').innerHTML = `<div class="brand">${LOGO}<b>Route<span>Check</span><small>${standalone ? 'maršruta kartīte' : 'instruktora darba vide'}</small></b></div><div class="spacer"></div>${mid}${themeBtn}`;
+}
+function renderFoot() { $('foot').innerHTML = `<span>RouteCheck ${VERSION}</span><span>Izstrādāja <a href="${APP.url}" target="_blank" rel="noopener">${APP.developer}</a></span><span>Dati paliek tavā ierīcē</span>`; }
+// Ūdenszīme: skolēna vārds, darba kods un laiks pāri visam darbam — ekrānuzņēmumu var izsekot līdz konkrētam darbam.
+function renderWatermark() {
+    const el = $('wm'); if (!el) return;
+    const on = page === 'student' && task().strict && tutorialDone && subview !== 'tutorial' && lockedUntil <= Date.now();
+    el.hidden = !on; if (!on || !el.style) return;
+    const t = new Date(), stamp = t.toLocaleDateString('lv-LV') + ' ' + t.toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' });
+    const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+    const l1 = esc((name.trim() || 'Vārds nav ievadīts') + (studentGroup.trim() ? ' · ' + studentGroup.trim() : '')), l2 = esc('Darbs ' + attempt.slice(0, 6) + ' · ' + stamp);
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='340' height='200'><g transform='rotate(-24 170 100)' fill='rgba(128,128,128,0.17)' font-family='Barlow,system-ui,sans-serif' font-weight='700' text-anchor='middle'><text x='170' y='96' font-size='18'>${l1}</text><text x='170' y='120' font-size='14'>${l2}</text></g></svg>`;
+    el.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
 function render() {
     stopScan();
     const isStudent = page === 'student';
     document.body.classList.toggle('student-protected', isStudent && task().strict);
     document.body.classList.toggle('standalone', standalone);
-    $('main').classList.toggle('protected', isStudent);
-    renderNav();
-    $('status').textContent = standalone ? (page === 'student' ? 'IZGLĪTOJAMAIS' : 'ROUTECHECK') : 'INSTRUKTORS';
-    const warn = !standalone && storageError ? `<div class="notice bad-notice">${E(storageError)}</div>` : '';
-    $('main').innerHTML = warn + (notice ? `<div class="notice">${E(notice)}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, transfer: transferPage, incidents: incidentsPage, student, qr: qrPage, data: dataPage, unlockError: unlockErrorPage }[page] || home)();
+    document.body.classList.toggle('instructor', !standalone);
+    document.body.classList.toggle('present', presentMode && page === 'qr');
+    $('main').classList.toggle('protected', isStudent && task().strict);
+    renderTop(); renderNav(); renderFoot();
+    const warn = !standalone && storageError ? `<div class="notice bad">${E(storageError)}</div>` : '';
+    $('main').innerHTML = warn + (notice ? `<div class="notice" role="status">${E(notice)}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, transfer: transferPage, incidents: incidentsPage, student, qr: qrPage, data: dataPage, about: aboutPage, menu: menuPage, unlockError: unlockErrorPage }[page] || home)();
     if ($('qrcanvas')) {
         let data = page === 'incidents' ? link('unlock', unlockToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : packetLink) : assignmentLink;
         if (data) { try { drawQR(data, $('qrcanvas')); } catch (err) { $('qrcanvas').replaceWith(document.createTextNode('QR kodu neizdevās izveidot. Izmanto saites kopēšanu.')); } }
     }
+    renderWatermark(); tickTimer();
     saveWorkspace(); saveDraft();
 }
