@@ -19,6 +19,7 @@
 - Labots darbs pēc iesniegšanas aizstāj iepriekšējo versiju (agrāk tika klusi atmests kā dublikāts); rezultātos atzīme „labots”.
 - Instrukcija pašā rīkā (sadaļa „Instrukcija”); no „Par rīku” noņemts autors un GitHub saites.
 - AGENTS.md pārrakstīts atbilstoši produktam.
+- Telefona dizains: pārskata pogas blakus, AP/DA/NA josla pilnā platumā, rezultātu tabula telefonā rāda tikai svarīgāko, īsāki lauku nosaukumi redaktorā.
 - 50 automatizēti testi.
 
 ## 4.0 — lietošanai gatavs rīks

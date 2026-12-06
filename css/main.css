@@ -364,3 +364,22 @@ table.editor td.rowtools button{min-height:36px;width:36px;padding:0}
 .coord-parts b{font-size:24px;color:var(--ink)}
 .guide{padding-left:22px;max-width:80ch}.guide li{margin:10px 0;line-height:1.5}.guide li button{margin-left:4px;vertical-align:baseline;min-height:30px;padding:2px 10px}
 .about .lead{margin-bottom:6px}
+/* Telefona pielāgojumi */
+.lvl{white-space:nowrap}
+.show-s{display:none}
+.stat .mark{flex-wrap:wrap}
+@media(max-width:900px){
+ .hero .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .hero .actions button{width:100%;min-height:52px;padding:10px 12px;font-size:16px;border-radius:12px}
+ .hero h1{font-size:24px}
+ .page-head{align-items:flex-start}
+}
+@media(max-width:600px){
+ .hide-s{display:none}
+ .show-s{display:block;margin-top:2px}
+ table.results td,table.results th{padding:8px 6px}
+ table.results td{white-space:normal}
+ .section-title .row{width:100%}
+}
+@media(max-width:360px){.hero .actions{grid-template-columns:1fr}}
+@media(max-width:900px){.hero .actions button svg{display:none}.stat.stat-wide{flex-basis:100%}}
