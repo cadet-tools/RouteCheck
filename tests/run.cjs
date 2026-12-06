@@ -159,13 +159,12 @@ async function student(taskLink, storage) {
   R("coordEx={sx:47,sy:37,cx:4,cy:5,fx:2,fy:7,q:2,seed:5}"); assert.equal(R("coordAnswer('c4')"), '4737'); assert.equal(R("coordAnswer('c8')"), '47423757');
   assert.match(R("coordFeedback('c4','3747')"), /Secība/); assert.match(R("coordFeedback('c8','4742')"), /8 ciparus/);
   pass('coordinate answers follow "mājā iekšā, pa trepēm augšā"; feedback names the wrong part');
-  R("tutorialStep=3;resetGame();tutorialNext()"); assert.equal(R('tutorialKey()'), 'game'); assert.match(R('tutorialError'), /trīs posmus/);
-  R("game.four='3747'"); assert.equal(R('gameCheck(4)'), false); assert.match(R('game.msg'), /Secība/); R("game.four='4737'"); assert.equal(R('gameCheck(4)'), true); assert.equal(R('game.stage'), 2);
-  R('game.xv=5;game.yv=5'); assert.equal(R('gameCheck(6)'), false); assert.match(R('game.msg'), /Sarkanā līnija ir pa labi/); R('game.xv=4;game.yv=5'); assert.equal(R('gameCheck(6)'), true);
-  R('game.xv=2;game.yv=8'); assert.equal(R('gameCheck(8)'), false); assert.match(R('game.msg'), /Zilā līnija ir virs/); R('game.yv=7'); assert.equal(R('gameCheck(8)'), true); assert.equal(R('game.stage'), 4);
-  R("tutorialCoord='47423757';tutorialNext()"); assert.equal(R('tutorialKey()'), 'point'); pass('game: find square, drag lines in tenths and fine divisions, then type 8 digits');
+  R("coordEx.kx=1;coordEx.ky=2;tutorialStep=3;resetGame();tutorialNext()"); assert.equal(R('tutorialKey()'), 'game'); assert.match(R('tutorialError'), /trīs tuvinājumos/);
+  assert.equal(R('gameTap(2,2)'), false); assert.match(R('game.msg'), /pa kreisi/); assert.equal(R('gameTap(1,1)'), false); assert.match(R('game.msg'), /augstāk.*iezīmēta/);
+  assert.equal(R('gameTap(1,2)'), true); R('game.stage=2'); assert.equal(R('gameTap(5,5)'), false); assert.equal(R('gameTap(4,5)'), true); R('game.stage=3'); assert.equal(R('gameTap(2,7)'), true); R('game.stage=4');
+  R("tutorialCoord='47423757';tutorialNext()"); assert.equal(R('tutorialKey()'), 'point'); pass('game: tap the right cell at km, 100 m and 10 m zoom, then type 8 digits');
   R('game.pt=[20,20];tutorialNext()'); assert.equal(R('tutorialKey()'), 'point'); R('game.pt=SYMBOLS.tree.p.slice();tutorialNext()'); assert.equal(R('tutorialKey()'), 'rules'); pass('symbol point must be tapped at the right place');
-  assert.ok(R("stage1Svg().includes('data-sq') && zoomSvg(2).includes('data-drag') && zoomSvg(3).includes('data-scale') && pointStep().includes('svg')")); pass('game drawings render');
+  assert.ok(R("[1,2,3].every(n=>(game.stage=n, gameStep().includes('data-cell'))) && czSvg(2).includes('czMap') && pointStep().includes('svg')")); pass('game drawings render at every zoom level');
   run('cfg.coordReview=false'); assert.equal(run('draftTask().rev'), 0); run('cfg.coordReview=true'); pass('instructor can hide the coordinate review');
 
   // Skaņas signāls apturētam darbam.

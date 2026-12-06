@@ -1,7 +1,6 @@
 document.addEventListener('input', e => {
     let t = e.target, d = t.dataset;
     if (t.id === 'tCoord') { t.value = t.value.replace(/\D/g, '').slice(0, 8); tutorialCoord = t.value; }
-    if (t.id === 'tFour') { t.value = t.value.replace(/\D/g, '').slice(0, 4); game.four = t.value; }
     if (t.id === 'tAngle') tutorialAngle = t.value;
     if (t.id === 'tDistance') tutorialDistance = t.value;
     if (t.id === 'tAgree') tutorialAgree = t.checked;
@@ -71,7 +70,6 @@ document.addEventListener('click', async (e) => {
             case 'tutorialPrev': tutorialStep = Math.max(0, tutorialStep - 1); tutorialError = ''; break;
             case 'tutorialChoice': tutorialChoice = v; tutorialError = ''; break;
             case 'coordShow': coordShow = !coordShow; break;
-            case 'cgCheck': gameCheck(+v); break;
             case 'courseScroll': { const c = document.querySelector('.course'); if (c) c.scrollBy({ left: +v * c.clientWidth * 0.7, behavior: 'smooth' }); return; }
             case 'tutorialHelp': if (tutorialDone) startTutorial(true); break;
             case 'tutorialClose': if (tutorialHelp) { subview = tutorialReturn; tutorialHelp = false; tutorialError = ''; } break;
@@ -196,7 +194,6 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && ['pick', 'pickGo'].includes(e.target.dataset?.a)) e.target.click();
     if (e.key === 'Escape' && presentMode) { presentMode = false; render(); }
-    if (e.key === 'Enter' && e.target.id === 'tFour') { e.preventDefault(); gameCheck(4); render(); }
     // Telefona tastatūras „Tālāk” pārvieto uz nākamo lauku.
     if (e.key === 'Enter' && e.target.matches?.('.student input')) { e.preventDefault(); const all = [...document.querySelectorAll('.student input:not([readonly])')], i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus(); else e.target.blur(); }
 });
