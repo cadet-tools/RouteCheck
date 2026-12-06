@@ -42,7 +42,7 @@ window.addEventListener('storage', async (e) => { if (standalone && page === 'st
 } });
 function lockKey() { return 'rc32-lock-' + task().id; }
 function persistLock() { try {
-    localStorage.setItem(lockKey(), JSON.stringify({ lockedUntil, incident, incidentLink, name, studentGroup, attempt, answers, step, events, tutorialDone, subview, publicTask: task().key ? task() : null }));
+    localStorage.setItem(lockKey(), JSON.stringify({ lockedUntil, incident, incidentLink, name, studentGroup, attempt, answers, step, events, tutorialDone, subview, publicTask: task().ek ? task() : null }));
 }
 catch { } }
 function persistResume(token) { try {
@@ -51,7 +51,19 @@ function persistResume(token) { try {
 }
 catch { } }
 function refreshResume() { if (standalone && resumedAttempt === attempt && attempt && lockedUntil === 0 && subview !== 'sent')
-    persistResume(); }
+    persistResume(); saveDraft(); }
+// Skolēna melnraksts: atbildes pārdzīvo lapas pārlādi vai nejaušu aizvēršanu.
+const draftKey = () => 'routecheck:draft:' + task().id;
+function saveDraft() { if (!standalone || page !== 'student' || !attempt || !task().ek) return; try {
+    localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, answers, step, events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, saved: Date.now() }));
+} catch { } }
+function loadDraft() { if (!standalone) return; try {
+    const x = JSON.parse(localStorage.getItem(draftKey()) || 'null');
+    if (!x || !Array.isArray(x.answers) || x.answers.length !== task().n || typeof x.attempt !== 'string') return;
+    ({ attempt, name, studentGroup, answers, step } = x); events = Array.isArray(x.events) ? x.events : []; packetLink = x.packetLink || '';
+    if (x.tutorialDone) { tutorialDone = true; tutorialHelp = false; subview = x.subview === 'sent' && packetLink ? 'sent' : x.subview === 'preview' ? 'preview' : 'form'; if (subview !== 'sent') events.push({ time: dt(), type: 'Darbs atvērts no jauna; atbildes atjaunotas no ierīces' }); }
+} catch { } }
+function clearDraft() { try { localStorage.removeItem(draftKey()); } catch { } }
 function restoreLock() { try {
     const raw = localStorage.getItem(lockKey());
     if (!raw)
@@ -68,15 +80,15 @@ function restoreLock() { try {
         return;
     }
     violationCount = 1;
-    if (!incidentLink && incident && task().key)
+    if (!incidentLink && incident && task().ek)
         encryptPacket(incident).then(l => { incidentLink = l; persistLock(); render(); }).catch(() => { });
 }
 catch { } }
 function resetStudent() { if (lockedUntil > Date.now())
-    return; resumedAttempt = ''; name = ''; studentGroup = ''; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; startTutorial(); restoreLock(); }
+    return; resumedAttempt = ''; name = ''; studentGroup = ''; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startTutorial(); loadDraft(); restoreLock(); }
 async function violation(kind) { if (page !== 'student' || !task().strict || subview === 'sent' || !tutorialDone || lockedUntil > Date.now())
     return; events.push({ time: dt(), type: kind }); violationCount = 1; lockedUntil = Date.now() + 86400000; unlockCode = ''; incidentLink = ''; incident = { kind: 'incident', incidentId: id(), id: attempt, task: task().id, name: name.trim(), group: studentGroup.trim(), type: kind, time: dt(), until: lockedUntil, pos: seg(step, task().n), view: subview }; notice = ''; persistLock(); render(); try {
-    if (!task().key) {
+    if (!task().ek) {
         if (standalone)
             throw Error('Nav uzdevuma atslēgas.');
         const oldKey = lockKey();
@@ -89,6 +101,7 @@ async function violation(kind) { if (page !== 'student' || !task().strict || sub
     }
     incidentLink = await encryptPacket(incident);
     persistLock();
+    saveDraft();
     render();
 }
 catch (err) {

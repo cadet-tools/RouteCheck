@@ -4,13 +4,14 @@
 
 | Fails | Atbildība |
 |---|---|
-| `js/core/state.js` | Kopīgs sesijas stāvoklis, sintētiskie dati, noklusējumi |
+| `js/core/state.js` | Kopīgs stāvoklis, noklusējumi, parauga maršruts |
+| `js/core/store.js` | Instruktora darba vide localStorage (`routecheck:v4:workspace`), uzdevumu bibliotēka, rezerves kopija |
 | `js/core/grading.js` | Koordinātu, leņķu, attālumu un teksta vērtēšana |
 | `js/core/tasks.js` | Uzdevuma modelis, tukšas kartītes, testa atbildes |
-| `js/core/crypto.js` | RSA-OAEP, AES-GCM, ECDSA un kodējums |
-| `js/core/qr.js` | QR zīmēšana un kameru skenēšana |
+| `js/core/crypto.js` | ECDH P-256 + HKDF + AES-GCM, ECDSA, deflate-raw saspiešana, kodējums |
+| `js/core/qr.js` | QR zīmēšana, skeneris (BarcodeDetector/jsQR), sērijveida skenēšana |
 | `js/core/submissions.js` | Uzdevuma publicēšana, iesniegšana un imports |
-| `js/core/security.js` | Incidenti, lokālais bloķējums un atjaunošana |
+| `js/core/security.js` | Incidenti, bloķējums, skolēna melnraksts (`routecheck:draft:<id>`) |
 | `js/ui/common.js` | UI palīgfunkcijas |
 | `js/ui/render.js` | Skatu izvēle, navigācija un QR renderēšana |
 | `js/ui/instructor.js` | Pārskats, kartīte, iestatījumi |
@@ -22,17 +23,15 @@
 
 ## Datu plūsma
 
-1. Instruktors izveido uzdevumu un sesijas atslēgas.
-2. `#task=` satur publisko uzdevuma konfigurāciju un publiskās atslēgas; neietver slepenās atbildes. Izglītojamais atver atsevišķo skatu.
-3. `#submit=` satur ar AES-GCM šifrētu JSON un ar instruktora RSA-OAEP atslēgu šifrētu AES atslēgu. Tas var būt darbs vai incidents.
-4. Instruktors importē un atšifrē ar savu sesijas privāto atslēgu.
-5. Incidenta gadījumā instruktors ģenerē `#unlock=` atļauju, kas parakstīta ar ECDSA P-256 un satur uzdevuma, mēģinājuma un incidenta identifikatorus un termiņu.
-6. Skolēns pārbauda parakstu ar uzdevuma publisko pārbaudes atslēgu; atsāk konkrēto darbu.
+1. Instruktors publicē uzdevumu: rīks ģenerē ECDH un ECDSA atslēgu pārus, kas tiek saglabāti uzdevuma ierakstā.
+2. `#task=` = `z` + base64url(deflate-raw(JSON)): `{v,id,title,group,n,values,graded,given,strict,ek,vk}`. `ek`/`vk` ir 65 baitu publiskās atslēgas. Slepenās atbildes tajā netiek ievietotas.
+3. `#submit=` = base64url(`[2][flags][skolēna vienreizējā ECDH atslēga 65 B][iv 12 B][AES-GCM šifrteksts]`). Atslēga = HKDF-SHA-256(ECDH, salt=vienreizējā atslēga, info=`routecheck-v4-submit`). `flags&1` = saspiests saturs. Saturs ir darbs vai incidents.
+4. Importējot rīks mēģina atšifrēt ar katra šīs ierīces uzdevuma atslēgu (vispirms ar aktīvā uzdevuma) un pārslēdzas uz uzdevumu, kuram kods pieder.
+5. `#unlock=` = base64url(JSON) + `.` + ECDSA P-256 paraksts. Saturs: uzdevums, mēģinājums, incidents, derīguma termiņš (15 min).
 
-## Nākamais arhitektūras posms
+## Iespējamie nākamie soļi
 
-- Ieviest izolētu, šifrētu instruktora profilu un drošu atslēgu rezerves kopēšanu/pārnesi uz instruktora telefonu.
-- Saglabāt versijotu nemainīgu uzdevuma atbilžu un pielaižu momentuzņēmumu; pašreiz viena aktīva uzdevuma stāvoklis tiek pārrakstīts, mainot iestatījumus.
-- Pastāvīga skolēna melnraksta glabāšana un kontrolēta izdzēšana. Pašlaik lokāli saglabā bloķēta/atjaunota mēģinājuma stāvokli, ne visus parastos melnrakstus.
-- QR skenera alternatīva pārlūkiem bez BarcodeDetector; lielu iesniegumu sadalīšana vairākos QR vai droša faila alternatīva.
-- Modulāra ES moduļu arhitektūra ar skaidrām atkarībām; testa infrastruktūra jau sagatavota.
+- Darba vides šifrēšana ar instruktora paroli.
+- Rezultātu atzīme 10 ballu skalā pēc konfigurējamas tabulas.
+- PWA/offline kešošana.
+- ES moduļu arhitektūra.

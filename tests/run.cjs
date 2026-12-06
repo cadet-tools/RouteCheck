@@ -1,4 +1,4 @@
-// No external dependencies. Runs actual project JS in isolated browser-like contexts.
+// Bez ārējām atkarībām. Darbina īsto projekta JS izolētos, pārlūkam līdzīgos kontekstos (imitēts DOM un localStorage).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -10,43 +10,90 @@ const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
 const url = 'https://example.test/RouteCheck/';
 let count = 0;
 function pass(name) { console.log('PASS ' + name); count++; }
-function makeContext(href = url, storage = new Map()) {
+async function makeContext(href = url, storage = new Map()) {
   const nodes = new Map();
-  const fake = () => ({ classList: { toggle() {} }, hidden: false, textContent: '', innerHTML: '', replaceChildren() {}, getContext: () => ({fillRect(){}}), replaceWith(){} });
+  const fake = () => ({ classList: { toggle() {} }, hidden: false, textContent: '', innerHTML: '', replaceChildren() {}, getContext: () => ({ fillRect() {} }), replaceWith() {} });
   const loc = new URL(href);
-  const sandbox = { console, crypto: webcrypto, TextEncoder, TextDecoder, Uint8Array, btoa, atob, URL,
-    location: loc, navigator: {}, history: {replaceState() {}},
-    localStorage: {getItem: k=>storage.get(k)??null, setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},
-    document: {body:fake(), getElementById(id) { if(id==='qrcanvas')return null; if(!nodes.has(id))nodes.set(id,fake());return nodes.get(id);},addEventListener(){},createTextNode: x=>x},
-    window:{addEventListener(){}}, requestAnimationFrame(){}, setTimeout, clearTimeout };
-  const ctx=vm.createContext(sandbox);
-  for(const f of scripts) vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx,{filename:f});
-  return {run: s=>vm.runInContext(s,ctx), ctx, storage};
+  const sandbox = { console, crypto: webcrypto, TextEncoder, TextDecoder, Uint8Array, btoa, atob, URL, Blob, Response, CompressionStream, DecompressionStream,
+    location: loc, navigator: {}, history: { replaceState() {} },
+    localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) },
+    document: { body: fake(), getElementById(id) { if (id === 'qrcanvas') return null; if (!nodes.has(id)) nodes.set(id, fake()); return nodes.get(id); }, addEventListener() {}, createTextNode: x => x, querySelector: () => null },
+    window: { addEventListener() {} }, requestAnimationFrame() {}, setTimeout, clearTimeout };
+  const ctx = vm.createContext(sandbox);
+  for (const f of scripts) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+  await vm.runInContext('appReady', ctx);
+  return { run: s => vm.runInContext(s, ctx), ctx, storage };
 }
-(async()=>{
-  const t = makeContext(); const run=t.run;
-  assert.equal(run('page'),'home');pass('all scripts load in index order');
-  const grade=(p,v,k='from')=>run(`evaluate({${k}:${JSON.stringify(p)},over:{}},{${k}:${JSON.stringify(v)}},'${k}').score`);
-  for(const v of ['02168933','02178934','02148931','02138930','02158932'])assert.equal(grade('02158932',v),1);
+const qrVersion = (run, data) => { const n = run(`(()=>{let q=new QRlib.QRCode(-1,QRlib.L);q.addData(${JSON.stringify(data)});q.make();return q.getModuleCount()})()`); return (n - 17) / 4; };
+async function student(taskLink, storage) {
+  const c = await makeContext(taskLink, storage), s = c.run;
+  s('tutorialNext();tutorialCoord="00426198";tutorialNext();tutorialAngle="126";tutorialDistance="350";tutorialNext();tutorialChoice="qr";tutorialNext();tutorialAgree=true;tutorialNext()');
+  return c;
+}
+(async () => {
+  const instrStore = new Map();
+  const t = await makeContext(url, instrStore); const run = t.run;
+  assert.equal(run('page'), 'home'); assert.equal(run('Object.keys(workspace.tasks).length'), 1); assert.equal(run('subs.length'), 0); pass('instructor workspace starts with one empty task, no demo results');
+  await assert.rejects(run('publish(true)'), /8 cipariem/); pass('publishing an empty card is rejected with a clear message');
+  run('refs=sampleRefs()');
+  const grade = (p, v, k = 'from') => run(`evaluate({${k}:${JSON.stringify(p)},over:{}},{${k}:${JSON.stringify(v)}},'${k}').score`);
+  for (const v of ['02168933', '02178934', '02148931', '02138930', '02158932']) assert.equal(grade('02158932', v), 1);
   pass('coordinate ±2 independently in both axes');
-  for(const v of ['02298900','02298899'])assert.equal(grade('02318901',v),1);pass('coordinate boundary and leading zeros');
-  for(const v of ['02188932','02158935','0215 8932','2158932'])assert.equal(grade('02158932',v),0);pass('coordinate out of tolerance and invalid format');
-  for(const v of ['339','340','341','342','343'])assert.equal(grade('341',v,'angle'),1);assert.equal(grade('341','344','angle'),0);pass('angle ±2°');
-  assert.equal(grade('359','1','angle'),1);assert.equal(grade('1','359','angle'),1);assert.equal(grade('359','2','angle'),0);pass('angle wraps around 360°');
-  assert.equal(run('distTol(cfg)'),25); assert.equal(run('distTol({...cfg,scale:50000})'),50);assert.equal(run('distTol({...cfg,dmode:"meters",meters:7})'),7);pass('map scale and direct distance tolerance');
-  assert.equal(grade('100','125','distance'),1);assert.equal(grade('100','126','distance'),0);assert.equal(grade('100','0x64','distance'),0);pass('distance tolerance and numeric format');
-  assert.equal(run("evaluate({from:'02158932',over:{x:1}},{from:'02178932'},'from').score"),0);pass('per-leg override');
-  run('given.from=true'); assert.equal(grade('02158932','02158932'),null);run('given.from=false');pass('given fields excluded from scoring');
-  await run('publish(true)');const taskLink=run('assignmentLink');const task=JSON.parse(run('JSON.stringify(publicTask)'));assert.ok(task.values.every(v=>Object.keys(v).length===0));assert.ok(!taskLink.includes('02158932'));pass('public QR payload has no hidden reference answers');
-  const student=makeContext(taskLink);const s=student.run;assert.equal(s('standalone'),true);assert.equal(s('subview'),'tutorial');pass('standalone opens tutorial');
-  s('tutorialNext(); tutorialCoord="12345678"; tutorialNext()');assert.equal(s('tutorialStep'),1);s('tutorialCoord="00426198";tutorialNext();tutorialAngle="126";tutorialDistance="350";tutorialNext();tutorialChoice="qr";tutorialNext();tutorialNext()');assert.equal(s('tutorialDone'),false);s('tutorialAgree=true;tutorialNext()');assert.equal(s('tutorialDone'),true);pass('tutorial rejects invalid answers and requires confirmation');
-  s('name="Testa skolēns";studentGroup="TEST";answers[0].from="02178934";step=1');await s('violation("Testa ielīmēšanas mēģinājums")');assert.ok(s('lockedUntil>Date.now()'));assert.equal(s('violationCount'),1);const incidentLink=s('incidentLink');assert.ok(incidentLink.includes('#submit='));pass('first incident immediately locks and encrypts report');
-  const reopened=makeContext(taskLink,student.storage);const r=reopened.run;assert.ok(r('lockedUntil>Date.now()'));assert.equal(r('answers[0].from'),'02178934');pass('lock and answers restored after reload');
-  t.ctx.packet=incidentLink; await run('importSubmission(packet)');assert.equal(run('incidents.length'),1);assert.equal(run('selectedIncident.type'),'Testa ielīmēšanas mēģinājums');await run('makeUnlock()');const token=run('unlockToken');pass('instructor decrypts incident and signs QR permission');
-  reopened.ctx.token=token;await assert.rejects(r("verifyUnlock(token.slice(0,-5)+'XXXXX')"));assert.ok(r('lockedUntil>Date.now()'));pass('tampered permission rejected');
-  await r('verifyUnlock(token)');assert.equal(r('lockedUntil'),0);assert.equal(r('answers[0].from'),'02178934');await assert.rejects(r('verifyUnlock(token)'));pass('correct permission resumes answers; replay rejected');
-  r("answers=empty();for (let a of answers) Object.assign(a,{from:'02158932',to:'02318901',angle:'341',distance:'100',mark:'RC1'});subview='preview'"); await r('submit()');t.ctx.packet=r('packetLink'); await run('importSubmission(packet)');assert.equal(run('subs.at(-1).name'),'Testa skolēns');await assert.rejects(run('importSubmission(packet)'));pass('encrypted submission imports and duplicate is rejected');
-  for(const data of [taskLink,incidentLink,run("link('unlock',unlockToken)"),r('packetLink')]){t.ctx.qrData=data;assert.ok(run('(()=>{let q=new QRlib.QRCode(-1,QRlib.L);q.addData(qrData);q.make();return q.getModuleCount()})()')>0)}pass('actual QR matrix generation for all four packet types');
-  const invalid=makeContext(url+'#task=invalid');assert.equal(invalid.run('standalone'),true);assert.equal(invalid.run('page'),'unlockError');pass('malformed public link fails closed');
-  console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested.`);
-})().catch(e=>{console.error(e);process.exitCode=1;});
+  for (const v of ['02298900', '02298899']) assert.equal(grade('02318901', v), 1); pass('coordinate boundary and leading zeros');
+  for (const v of ['02188932', '02158935', '0215 8932', '2158932']) assert.equal(grade('02158932', v), 0); pass('coordinate out of tolerance and invalid format');
+  for (const v of ['339', '340', '341', '342', '343']) assert.equal(grade('341', v, 'angle'), 1); assert.equal(grade('341', '344', 'angle'), 0); pass('angle ±2°');
+  assert.equal(grade('359', '1', 'angle'), 1); assert.equal(grade('1', '359', 'angle'), 1); assert.equal(grade('359', '2', 'angle'), 0); pass('angle wraps around 360°');
+  assert.equal(run('distTol(cfg)'), 25); assert.equal(run('distTol({...cfg,scale:50000})'), 50); assert.equal(run('distTol({...cfg,dmode:"meters",meters:7})'), 7); pass('map scale and direct distance tolerance');
+  assert.equal(grade('100', '125', 'distance'), 1); assert.equal(grade('100', '126', 'distance'), 0); assert.equal(grade('100', '0x64', 'distance'), 0); pass('distance tolerance and numeric format');
+  assert.equal(run("evaluate({from:'02158932',over:{x:1}},{from:'02178932'},'from').score"), 0); pass('per-leg override');
+  run('given.from=true'); assert.equal(grade('02158932', '02158932'), null); run('given.from=false'); pass('given fields excluded from scoring');
+
+  await run('publish(true)'); const taskLink = run('assignmentLink'); const taskId = run('publicTask.id');
+  const pt = JSON.parse(run('JSON.stringify(publicTask)')); assert.ok(pt.values.every(v => Object.keys(v).length === 0)); assert.ok(!JSON.stringify(pt).includes('02158932'));
+  pass('public QR payload has no hidden reference answers');
+  await run('publish(true)'); assert.equal(run('publicTask.id'), taskId); pass('re-showing the task QR keeps the same task id and keys');
+  assert.ok(taskLink.length < 700, 'task link ' + taskLink.length); assert.ok(qrVersion(run, taskLink) <= 16); pass(`task QR is compact (${taskLink.length} chars, QR v${qrVersion(run, taskLink)})`);
+
+  const st = await student(taskLink); const s = st.run;
+  assert.equal(s('standalone'), true); assert.equal(s('tutorialDone'), true); pass('standalone link opens tutorial and completes it');
+  const bad = await makeContext(taskLink); bad.run('tutorialNext(); tutorialCoord="12345678"; tutorialNext()'); assert.equal(bad.run('tutorialStep'), 1); bad.run('tutorialCoord="00426198";tutorialNext();tutorialAngle="126";tutorialDistance="350";tutorialNext();tutorialChoice="qr";tutorialNext();tutorialNext()'); assert.equal(bad.run('tutorialDone'), false); pass('tutorial rejects invalid answers and requires confirmation');
+
+  s('name="Testa skolēns";studentGroup="TEST";answers[0].from="02178934";step=1;saveDraft()');
+  const again = await makeContext(taskLink, st.storage); assert.equal(again.run('answers[0].from'), '02178934'); assert.equal(again.run('name'), 'Testa skolēns'); assert.equal(again.run('tutorialDone'), true); assert.equal(again.run('attempt'), s('attempt')); pass('student draft survives reload');
+
+  await s('violation("Testa ielīmēšanas mēģinājums")'); assert.ok(s('lockedUntil>Date.now()')); const incidentLink = s('incidentLink'); assert.ok(incidentLink.includes('#submit=')); pass('first incident immediately locks and encrypts report');
+  const reopened = await makeContext(taskLink, st.storage); const r = reopened.run; assert.ok(r('lockedUntil>Date.now()')); assert.equal(r('answers[0].from'), '02178934'); pass('lock and answers restored after reload');
+  t.ctx.packet = incidentLink; await run('importSubmission(packet)'); assert.equal(run('incidents.length'), 1); await run('makeUnlock()'); const token = run('unlockToken'); pass('instructor decrypts incident and signs QR permission');
+  reopened.ctx.token = token; await assert.rejects(r("verifyUnlock(token.slice(0,-5)+'XXXXX')")); assert.ok(r('lockedUntil>Date.now()')); pass('tampered permission rejected');
+  await r('verifyUnlock(token)'); assert.equal(r('lockedUntil'), 0); assert.equal(r('answers[0].from'), '02178934'); await assert.rejects(r('verifyUnlock(token)')); pass('correct permission resumes answers; replay rejected');
+
+  r("for (const [i,a] of answers.entries()) Object.assign(a,{from:refsCopy[i][0],to:refsCopy[i][1],angle:refsCopy[i][2],distance:refsCopy[i][3],mark:refsCopy[i][4]})".replace(/refsCopy/g, JSON.stringify(JSON.parse(run('JSON.stringify(refs.map(x=>[x.from,x.to,x.angle,x.distance,x.mark]))')))) + ";subview='preview'");
+  await r('submit()'); const packet = r('packetLink');
+  assert.ok(packet.length < 900, 'submission ' + packet.length); pass(`submission QR is compact (${packet.length} chars, QR v${qrVersion(run, packet)})`);
+  const sent = await makeContext(taskLink, st.storage); assert.equal(sent.run('subview'), 'sent'); assert.equal(sent.run('packetLink'), packet); pass('submitted QR is still shown after reload');
+
+  // Instruktora "pārlāde": jauns konteksts ar to pašu localStorage.
+  const t2 = await makeContext(url, instrStore); assert.equal(t2.run('publicTask.id'), taskId); assert.equal(t2.run('incidents.length'), 1);
+  t2.ctx.packet = packet; await t2.run('importSubmission(packet)'); assert.equal(t2.run('subs.at(-1).name'), 'Testa skolēns'); assert.equal(t2.run('assess(subs.at(-1)).pct'), 100); await assert.rejects(t2.run('importSubmission(packet)'), /jau ir saņemts/);
+  pass('instructor keys and task survive reload; submission imports, grades 100%, duplicate rejected');
+  assert.equal((await t2.run('importSubmission(packet,{quiet:true})')).kind, 'dup'); pass('batch scan treats repeated QR as duplicate, not error');
+
+  await t2.run('createTask()'); const other = t2.run('workspace.activeId'); assert.notEqual(t2.run('publicTask'), taskId);
+  t2.ctx.packet2 = (await (async () => { const st2 = await student(taskLink); st2.run("name='Otrs';studentGroup='T';answers=answers.map(()=>Object.fromEntries(fields.map(([k])=>[k,''])));answers[0].from='02158932';subview='preview'"); await st2.run('submit()'); return st2.run('packetLink'); })());
+  const res = await t2.run('importSubmission(packet2,{quiet:true})'); assert.equal(res.kind, 'submission'); assert.notEqual(t2.run('workspace.activeId'), other); assert.equal(t2.run('publicTask.id'), taskId);
+  pass('submission for another task is routed to the right task automatically');
+
+  const csv = t2.run("resultsCSV('summary')"); assert.ok(csv.startsWith('﻿')); assert.ok(csv.includes('Testa skolēns;TEST;')); assert.ok(t2.run("resultsCSV('detail')").split('\r\n').length > 70);
+  assert.equal(t2.run("csvCell('=1+1')"), "'=1+1"); pass('CSV export (Excel LV, formula injection guarded)');
+
+  const backup = t2.run('backupJSON()'); const fresh = await makeContext(url, new Map()); fresh.ctx.b = backup; await fresh.run('importBackup(b)');
+  await fresh.run(`activate(${JSON.stringify(t2.run('workspace.activeId'))})`); fresh.ctx.packet = packet; assert.equal(fresh.run('subs.length'), 2);
+  fresh.run('subs=[]'); await fresh.run('importSubmission(packet)'); assert.equal(fresh.run('subs.length'), 1); pass('backup file restores tasks, keys and results on another device');
+
+  await t2.run(`deleteTask(${JSON.stringify(other)})`); assert.equal(t2.run('Object.keys(workspace.tasks).length'), 1); pass('task can be deleted');
+
+  for (const data of [taskLink, incidentLink, run("link('unlock',unlockToken)"), packet]) assert.ok(qrVersion(run, data) > 0); pass('QR matrix generation for all four packet types');
+  const invalid = await makeContext(url + '#task=invalid'); assert.equal(invalid.run('standalone'), true); assert.equal(invalid.run('page'), 'unlockError'); pass('malformed public link fails closed');
+  const old = await makeContext(url + '#task=' + Buffer.from(JSON.stringify({ id: 'x', n: 3, key: { kty: 'RSA' } })).toString('base64url')); assert.match(old.run('notice'), /3\.4/); pass('old 3.4 task link gives a clear message');
+  console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
+})().catch(e => { console.error(e); process.exitCode = 1; });

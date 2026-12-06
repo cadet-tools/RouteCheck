@@ -1,62 +1,58 @@
-# ROUTECHECK 3.4 · CADET TOOLS
+# ROUTECHECK 4.0 · CADET TOOLS
 
-Digitāla maršruta kartīšu aizpildīšanas un vērtēšanas sistēma. Projekta sākotnējā versija GitHub izstrādei, kas pārstrukturēta no ROUTECHECK 3.3 vienfaila prototipa.
+Digitāla topogrāfijas maršruta kartīšu aizpildīšana un automātiska vērtēšana. Strādā pārlūkā bez servera, konta un instalācijas. Instruktors un skolēni sazinās tikai ar QR kodiem.
 
-> **Statuss: demonstrācijas prototips.** Izmanto tikai izdomātus testa datus. Nav pastāvīgas instruktora autentifikācijas, drošas glabātuves vai servera puses kontroles. Fiziskie QR testi Android/iOS vēl jāveic.
+**Atvērt:** https://cadet-tools.github.io/RouteCheck/
 
-## Palaišana
+**Instrukcija instruktoram:** [docs/INSTRUKCIJA.md](docs/INSTRUKCIJA.md)
 
-Izpako visu projekta mapi, saglabājot tās struktūru. Vienkāršai lokālai demonstrācijai atver `index.html`. Pilnvērtīgāka lokālā testēšana (Python 3):
+## Kā tas darbojas
 
-```sh
-python -m http.server 8000
-```
-
-Atver `http://localhost:8000/`. Starpierīču QR testiem izmanto kopīgu HTTPS adresi; `localhost` citā ierīcē norāda uz pašu ierīci. Internets programmas koda ielādei pēc izvietošanas nepieciešams; PWA/offline kešošana nav ieviesta.
+1. **Instruktors** atver rīku un ievada maršruta pareizās atbildes un pielaides. Tad viņš publicē uzdevumu, un rīks izveido uzdevuma QR.
+2. **Skolēns** noskenē QR ar telefonu. Viņš iziet obligāto pamācību un aizpilda kartīti pa posmiem. Beigās skolēns pārskata papīra kartītes priekšskatījumu un iesniedz darbu.
+3. Skolēna telefons parāda **šifrētu iesnieguma QR**. To var atšifrēt tikai tā instruktora ierīce, kurā uzdevums izveidots.
+4. **Instruktors** ieslēdz kameru un skenē iesniegumus pēc kārtas. Katrs darbs uzreiz tiek novērtēts un saglabāts. Rezultātus var lejupielādēt CSV failā (Excel) vai izdrukāt.
+5. **Godīgas izpildes režīms:** kopēšana, ielīmēšana vai drukāšana aptur skolēna darbu. Atbloķēt to var tikai ar instruktora parakstītu QR kodu.
 
 ## Funkcijas
 
-- Instruktora kartīte: līdz 30 posmiem, pareizās atbildes, kopējās/individuālās pielaides un dotie/vērtējamie lauki.
-- Koordinātes: tieši 8 cipari vienā laukā, X un Y neatkarīgi, noklusējums ±2 katrā asī. Piemērs `02318901` / `02298899` ir pieņemams.
-- Direkcijas leņķis: ±2°, cikliska 360° robeža. Attālums: ±1 mm uz kartes; noklusējums 1:25 000 (±25 m) vai manuāla pielaide metros.
-- Obligāta interaktīva pamācība un noteikumu apstiprināšana; aizpildītās papīra kartītes priekšskatījums.
-- Šifrēti iesniegumi un incidenti, QR ģenerēšana; RSA-OAEP/AES-GCM, ECDSA atbloķēšanas atļaujas.
-- Pirmais konstatētais neatļautais kopēšanas, izgriešanas, ielīmēšanas vai drukāšanas mēģinājums pēc pamācības aptur darbu uz 24 h. Instruktora parakstīts atbloķēšanas QR derīgs 15 minūtes. Pārslēgta lietotne ir informatīvs notikums, nevis pierādījums pārkāpumam.
-- QR saites pārsūtīšanas skats instruktoram. Instruktoram nav jāsazinās privāti ar izglītojamo.
+- Vairāki uzdevumi vienā ierīcē. Katram uzdevumam ir savas atbildes, atslēgas, rezultāti un incidenti. Viss saglabājas pārlūkā un pārdzīvo lapas pārlādi.
+- Ievadot iesniegumu, rīks pats atrod, kuram uzdevumam tas pieder.
+- Rezerves kopija (JSON fails): datu atjaunošanai un pārnešanai uz citu datoru vai telefonu.
+- Rezultāti: kopsavilkuma tabula, katra darba pārbaude pa šūnām, CSV eksports (kopsavilkums un detalizēts), druka, darba dzēšana.
+- Skolēna atbildes saglabājas telefonā. Ja lapa nejauši aizveras, darbu var turpināt. Iesnieguma QR paliek redzams arī pēc pārlādes.
+- Koordinātes: tieši 8 cipari vienā laukā, X un Y pielaide atsevišķi (noklusējums ±2). Direkcijas leņķis ±2° ar 0°/360° robežu. Attālums ±1 mm kartē (1:25 000 → ±25 m) vai pielaide metros. Katram posmam var iestatīt individuālu pielaidi.
+- QR lasīšana visos pārlūkos: BarcodeDetector, ja pārlūks to atbalsta, citādi jsQR (ielādējas tikai tad, kad vajag).
+- Kompakti QR kodi: ECDH P-256 + AES-GCM un saspiešana. 11 posmu darba iesniegums ir aptuveni QR versija 19.
+
+## Lokāla palaišana un testi
+
+```sh
+python3 -m http.server 8000     # atver http://localhost:8000/
+node tests/run.cjs              # Node.js 22, bez npm atkarībām
+```
+
+Kameras piekļuvei un šifrēšanai vajag HTTPS vai `localhost`. Ja `index.html` atver kā failu, kamera nedarbojas.
 
 ## Mapju struktūra
 
 ```text
-index.html           Lapas karkass un skriptu ielādes secība
-css/main.css         Tumšais dizains, responsivitāte, drukas režīms
-assets/logo.svg      Vietnes ikona
-js/core/             Stāvoklis, vērtēšana, uzdevumi, QR, šifrēšana,
-                     iesniegumi, drošība
-js/ui/               Instruktora/skolēna skati, pamācība, pārbaude,
-                     pārsūtīšana, kopīgie UI elementi un renderēšana
-js/vendor/qrcode.js  Esošā QR ģenerēšanas bibliotēka
-js/app.js          Notikumu apstrāde, starta URL maršrutēšana
-tests/run.cjs       Automatizēti loģikas un integrācijas testi
-docs/               Arhitektūra, drošības robežas, manuālo testu plāns
-.github/workflows/  Automātiskās pārbaudes GitHub
+index.html             Lapas karkass un skriptu secība
+css/main.css           Dizains, responsivitāte, druka
+js/core/state.js       Kopīgais stāvoklis un noklusējumi
+js/core/store.js       Instruktora darba vide (localStorage), rezerves kopija
+js/core/grading.js     Vērtēšana
+js/core/tasks.js       Aktīvais uzdevums
+js/core/crypto.js      ECDH/HKDF/AES-GCM, ECDSA, saspiešana
+js/core/qr.js          QR zīmēšana, kameras skeneris, sērijveida skenēšana
+js/core/submissions.js Publicēšana, iesniegšana, imports
+js/core/security.js    Incidenti, bloķējums, skolēna melnraksts
+js/ui/*.js             Skati
+js/vendor/             qrcode.js (MIT), jsQR.js (Apache-2.0)
+tests/run.cjs          Automatizētie testi
+docs/                  Instrukcija, arhitektūra, drošība, testēšana
 ```
 
-Skripti pagaidām ir parastie JavaScript skripti ar kopīgu stāvokli, lai saglabātu 3.3 lokālās palaišanas iespēju. Nav nepieciešams bundler vai npm instalēšana. Nākamajā izstrādes posmā pāreja uz izolētiem ES moduļiem ir atsevišķs uzdevums.
+## Ierobežojumi
 
-## Testi
-
-Ar Node.js 22:
-
-```sh
-node tests/run.cjs
-```
-
-Testi izmanto īsto projekta kodu un Node Web Crypto, bet imitētu DOM un localStorage. Tie nepārbauda īstas kameras vai fizisku ekrānuzņēmumu aizsardzību.
-
-## GitHub Pages
-
-Kad projekts gatavs izvietošanai, izveido `cadet-tools/RouteCheck`, augšupielādē visu mapes saturu (nevis tikai `index.html`), `Settings → Pages → Deploy from a branch → main → / (root)`. Plānotā adrese: `https://cadet-tools.github.io/RouteCheck/`. GitHub Actions veiks automātiskos testus.
-
-## Tālākie darbi
-
-Skatīt [drošības piezīmes](docs/SECURITY.md), [arhitektūru](docs/ARCHITECTURE.md) un [manuālo testu plānu](docs/TESTING.md). Izstrādes noteikumi AI un cilvēkiem atrodas `AGENTS.md`.
+Skatīt [docs/SECURITY.md](docs/SECURITY.md). Galvenais: dati glabājas tikai instruktora pārlūkā, tāpēc regulāri jālejupielādē rezerves kopija. Godīgas izpildes režīms ir atturēšanas līdzeklis, nevis neapejama kontrole.

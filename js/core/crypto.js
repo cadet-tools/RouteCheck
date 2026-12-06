@@ -1,24 +1,93 @@
-function b64(bytes) { let s = ''; for (const b of new Uint8Array(bytes))
-    s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
-function unb64(s) { let b = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+// ROUTECHECK 4 kodējums un šifrēšana.
+// Iesniegums: ECDH P-256 (vienreizēja skolēna atslēga) + HKDF-SHA-256 + AES-GCM-256, saturs saspiests ar deflate-raw.
+// Atbloķēšana: ECDSA P-256 paraksts. Publiskās atslēgas QR kodā glabā kā 65 baitu "raw" formātu.
+function b64(bytes) { let s = ''; for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function unb64(s) { let b = atob(String(s).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
 const enc = new TextEncoder(), dec = new TextDecoder();
-const encodeObj = o => b64(enc.encode(JSON.stringify(o))), decodeObj = s => JSON.parse(dec.decode(unb64(s)));
-async function keys() { if (privateKey)
-    return; let p = await crypto.subtle.generateKey({ name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['encrypt', 'decrypt']); privateKey = p.privateKey; publicKey = p.publicKey; const sig = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']); signPrivate = sig.privateKey; signPublic = sig.publicKey; }
+const PACKET_VERSION = 2, HKDF_INFO = enc.encode('routecheck-v4-submit');
+
+async function streamBytes(bytes, stream) { const s = new Blob([bytes]).stream().pipeThrough(stream); return new Uint8Array(await new Response(s).arrayBuffer()); }
+const canZip = () => typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
+async function zip(bytes) { return canZip() ? streamBytes(bytes, new CompressionStream('deflate-raw')) : null; }
+async function unzip(bytes) { if (typeof DecompressionStream !== 'function') throw Error('Pārlūks neatbalsta saspiestu datu atvēršanu. Atjaunini pārlūku.'); return streamBytes(bytes, new DecompressionStream('deflate-raw')); }
+
+// Objekts → URL drošs teksts. "z" prefikss = saspiests JSON; bez prefiksa = vecais nesaspiestais JSON (3.4 saderība).
+const encodeObj = o => b64(enc.encode(JSON.stringify(o)));
+function decodeObj(s) { return JSON.parse(dec.decode(unb64(s))); }
+async function packObj(o) { const raw = enc.encode(JSON.stringify(o)), z = await zip(raw); return z && z.length < raw.length ? 'z' + b64(z) : b64(raw); }
+async function unpackObj(s) { s = String(s); return s[0] === 'z' ? JSON.parse(dec.decode(await unzip(unb64(s.slice(1))))) : decodeObj(s); }
+
+const EC = { name: 'ECDH', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', namedCurve: 'P-256' };
+// Ģenerē jaunas uzdevuma atslēgas un saglabā tās JWK formātā darba vides ierakstam.
+async function newTaskKeys() {
+    const e = await crypto.subtle.generateKey(EC, true, ['deriveBits']);
+    const s = await crypto.subtle.generateKey(SIG, true, ['sign', 'verify']);
+    return {
+        encPriv: await crypto.subtle.exportKey('jwk', e.privateKey), encPub: b64(await crypto.subtle.exportKey('raw', e.publicKey)),
+        signPriv: await crypto.subtle.exportKey('jwk', s.privateKey), signPub: b64(await crypto.subtle.exportKey('raw', s.publicKey))
+    };
+}
+async function importTaskKeys(k) {
+    return {
+        enc: await crypto.subtle.importKey('jwk', k.encPriv, EC, false, ['deriveBits']),
+        sign: await crypto.subtle.importKey('jwk', k.signPriv, SIG, false, ['sign'])
+    };
+}
+// salt = skolēna vienreizējā publiskā atslēga (abās pusēs vienāda).
+async function aesFromShared(priv, pubRaw, salt) {
+    const pub = await crypto.subtle.importKey('raw', pubRaw, EC, false, []);
+    const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: pub }, priv, 256);
+    const hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt, info: HKDF_INFO }, hk, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+// Šifrē datus konkrētā uzdevuma instruktoram. Rezultāts: saite vai "submit=…" kods.
+async function encryptPacket(data) {
+    const t = task();
+    if (!t.ek) throw Error('Uzdevumam nav instruktora publiskās atslēgas.');
+    const eph = await crypto.subtle.generateKey(EC, true, ['deriveBits']);
+    const ephRaw = new Uint8Array(await crypto.subtle.exportKey('raw', eph.publicKey));
+    const key = await aesFromShared(eph.privateKey, unb64(t.ek), ephRaw);
+    const raw = enc.encode(JSON.stringify(data)), z = await zip(raw), useZip = !!z && z.length < raw.length;
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, useZip ? z : raw));
+    const out = new Uint8Array(2 + ephRaw.length + iv.length + cipher.length);
+    out.set([PACKET_VERSION, useZip ? 1 : 0]); out.set(ephRaw, 2); out.set(iv, 2 + ephRaw.length); out.set(cipher, 2 + ephRaw.length + iv.length);
+    return link('submit', b64(out));
+}
+// Mēģina atšifrēt ar konkrētu uzdevuma privāto atslēgu. Nepareiza atslēga → izņēmums.
+async function decryptPacket(token, encPrivKey) {
+    if (token.includes('.')) throw Error('Šis kods ir no ROUTECHECK 3.4. Lūdz skolēnu atvērt jauno uzdevuma QR.');
+    const b = unb64(token);
+    if (b[0] !== PACKET_VERSION || b.length < 2 + 65 + 12 + 16) throw Error('Nederīgs vai bojāts iesnieguma kods.');
+    const ephRaw = b.slice(2, 67), iv = b.slice(67, 79), cipher = b.slice(79);
+    const key = await aesFromShared(encPrivKey, ephRaw, ephRaw);
+    let plain = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher));
+    if (b[1] & 1) plain = await unzip(plain);
+    return JSON.parse(dec.decode(plain));
+}
 function link(kind, token) { return base ? base + '#' + kind + '=' + token : kind + '=' + token; }
-function extract(value, kind) { let s = value.trim(), p = s.indexOf(kind + '='); if (p < 0)
-    throw Error('Nepareizs ' + kind + ' kods.'); return s.slice(p + kind.length + 1).split(/[&\s]/)[0]; }
-async function encryptPacket(data) { const t = task(), pk = await crypto.subtle.importKey('jwk', t.key, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']); const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']), iv = crypto.getRandomValues(new Uint8Array(12)); const wrapped = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, pk, await crypto.subtle.exportKey('raw', key)); const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(data))); return link('submit', b64(wrapped) + '.' + b64(iv) + '.' + b64(cipher)); }
-async function makeUnlock() { if (!selectedIncident || !signPrivate)
-    throw Error('Vispirms importē incidentu uzdevuma sākotnējā instruktora sesijā.'); const o = selectedIncident; const payload = encodeObj({ task: o.task, id: o.id, incidentId: o.incidentId, expires: Date.now() + 15 * 60000 }); const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, signPrivate, enc.encode(payload)); unlockToken = payload + '.' + b64(sig); unlockCode = unlockToken; }
-async function verifyUnlock(code, { persist = true } = {}) { if (!incident || lockedUntil <= Date.now() || !task().verifyKey)
-    throw Error('Nav aktīva incidenta.'); const raw = String(code).includes('unlock=') ? extract(code, 'unlock') : String(code).trim(); const [p, sig] = raw.split('.'); if (!p || !sig)
-    throw Error('Nederīgs kods.'); const o = decodeObj(p); const key = await crypto.subtle.importKey('jwk', task().verifyKey, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']); if (!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, unb64(sig), enc.encode(p)) || o.task !== task().id || o.id !== attempt || o.incidentId !== incident.incidentId || o.expires < Date.now())
-    throw Error('Nederīgs vai beidzies atbloķēšanas kods.'); lockedUntil = 0; violationCount = 0; events.push({ time: dt(), type: 'Instruktors atbloķēja darbu' }); incident = null; incidentLink = ''; unlockCode = ''; resumedAttempt = attempt; stopUnlockCamera(); if (persist && standalone)
-    persistResume(raw);
-else if (persist) {
-    try {
-        localStorage.removeItem(lockKey());
-    }
-    catch { }
-} notice = 'Darbs atbloķēts. Atbildes saglabātas.'; }
+function extract(value, kind) { let s = String(value).trim(), p = s.indexOf(kind + '='); if (p < 0) throw Error('Nepareizs ' + kind + ' kods.'); return s.slice(p + kind.length + 1).split(/[&\s]/)[0]; }
+
+async function makeUnlock() {
+    if (!selectedIncident || !signPrivate) throw Error('Šim incidentam nav atbilstošā uzdevuma atslēgu. Atver uzdevumu, kurā tas saņemts.');
+    const o = selectedIncident;
+    const payload = encodeObj({ task: o.task, id: o.id, incidentId: o.incidentId, expires: Date.now() + 15 * 60000 });
+    const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, signPrivate, enc.encode(payload));
+    unlockToken = payload + '.' + b64(sig); unlockCode = unlockToken;
+}
+async function verifyUnlock(code, { persist = true } = {}) {
+    if (!incident || lockedUntil <= Date.now() || !task().vk) throw Error('Nav aktīva incidenta.');
+    const raw = String(code).includes('unlock=') ? extract(code, 'unlock') : String(code).trim();
+    const [p, sig] = raw.split('.');
+    if (!p || !sig) throw Error('Nederīgs kods.');
+    const o = decodeObj(p);
+    const key = await crypto.subtle.importKey('raw', unb64(task().vk), SIG, false, ['verify']);
+    if (!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, unb64(sig), enc.encode(p)) || o.task !== task().id || o.id !== attempt || o.incidentId !== incident.incidentId || o.expires < Date.now())
+        throw Error('Nederīgs vai beidzies atbloķēšanas kods.');
+    lockedUntil = 0; violationCount = 0; events.push({ time: dt(), type: 'Instruktors atbloķēja darbu' });
+    incident = null; incidentLink = ''; unlockCode = ''; resumedAttempt = attempt; stopUnlockCamera();
+    if (persist && standalone) persistResume(raw);
+    else if (persist) { try { localStorage.removeItem(lockKey()); } catch { } }
+    saveDraft();
+    notice = 'Darbs atbloķēts. Atbildes saglabātas.';
+}

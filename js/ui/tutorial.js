@@ -39,4 +39,4 @@ function tutorialNext() { tutorialError = ''; if (!tutorialHelp) {
     subview = tutorialReturn;
     tutorialHelp = false;
     return;
-} tutorialDone = true; subview = 'form'; events.push({ time: dt(), type: 'Pamācība v3.2 izpildīta; noteikumi apstiprināti' }); }
+} tutorialDone = true; subview = 'form'; events.push({ time: dt(), type: 'Pamācība izpildīta; noteikumi apstiprināti' }); }

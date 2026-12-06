@@ -1,13 +1,26 @@
-# Drošības robežas un neatrisinātie jautājumi
+# Drošība un ierobežojumi (4.0)
 
-Šī versija ir prototips, nevis ražošanas sistēma. Izmanto tikai testa datus.
+## Kas ir aizsargāts
 
-- Instruktora autentifikācija nav ieviesta. Publiskais GitHub Pages kods nav piekļuves kontrole. Instruktora paneli var atvērt no pamata adreses; katram ir sava īslaicīgā sesija.
-- Privātās atslēgas un instruktora dati ir sesijas atmiņā. Lapas aizvēršana/pārlādēšana var zaudēt atšifrēšanas un atbloķēšanas iespējas. Droša šifrēta glabātuve, kontu nodalīšana un atslēgu pārnese starp ierīcēm jāievieš pirms lietošanas.
-- Šifrēšana aizsargā QR saturu pret lasīšanu bez privātās atslēgas, bet publiskā šifrēšanas atslēga pati par sevi neautentificē iesniedzēju. Nav drošas skolēna identitātes, mēģinājuma/žurnāla integritātes vai neapejamas atkārtotas iesniegšanas kontroles.
-- localStorage saglabātā skolēna informācija nav šifrēta; dzēšot vai mainot glabātuvi, var apiet bloķēšanu. GitHub Pages projekti vienā origin var koplietot glabātuves piekļuvi. Pirms reālas izmantošanas jāizvērtē atsevišķs origin, datu minimizācija un glabāšanas termiņi.
-- Pārlūks nevar uzticami konstatēt vai aizliegt OS ekrānuzņēmumus. Kopēšanas, ielīmēšanas un drukāšanas notikumu bloķēšana ir tikai UI līmenī. Pārslēgšanās uz citu lietotni nav pati par sevi pārkāpums.
-- Atbloķēšanas QR pārbauda parakstu, konkrētā incidenta identifikatoru un derīgumu. Lokāla atkārtotas izmantošanas noraidīšana nav servera līmeņa garantija. Pulksteņa/localStorage manipulācijas var ietekmēt termiņus.
-- Satura aizsardzība, uzdevumu versēšana, ievades limiti, neuzticamu QR datu shēmas validācija, liela QR datu ietilpība un kameras atbalsts prasa papildu testus.
-- Pasniedzējs izvērtē notikumu pirms disciplināra lēmuma; automātisks notikums nav pierādījums par apzinātu krāpšanos.
-- Pirms izmantošanas ar izglītojamajiem nepieciešama organizācijas atļauja un datu aizsardzības izvērtējums. GitHub nedrīkst augšupielādēt reālus iesniegumus, atslēgas vai personu datus.
+- **Uzdevuma QR** nesatur pareizās atbildes, izņemot laukus, ko instruktors atzīmējis kā „dots skolēnam”.
+- **Iesniegumi un incidenti** ir šifrēti ar ECDH P-256 (vienreizēja skolēna atslēga) + HKDF-SHA-256 + AES-GCM-256. Atšifrēt tos var tikai ar uzdevuma privāto atslēgu, kas glabājas instruktora pārlūkā vai rezerves kopijā. Telefons, kas pārsūta saiti, saturu nolasīt nevar.
+- **Atbloķēšanas QR** ir parakstīts ar ECDSA P-256. Tas ir piesaistīts konkrētam uzdevumam, mēģinājumam un incidentam un ir derīgs 15 minūtes.
+- Rīks ir statiska lapa. Dati netiek sūtīti nevienam serverim; GitHub Pages piegādā tikai programmas kodu.
+
+## Zināmie ierobežojumi
+
+- **Glabāšana:** instruktora dati (arī privātās atslēgas) glabājas pārlūka localStorage nešifrēti. Ikviens, kam ir piekļuve šim pārlūka profilam, var tos redzēt. Tāpēc ieteicams lietot personīgu ierīci vai pēc darba notīrīt datus.
+- **Datu zudums:** ja pārlūka dati tiek izdzēsti, darba vide pazūd. Vienīgā rezerve ir lejupielādētais kopijas fails. Rīks atgādina par rezerves kopiju, ja tā nav veikta vai ir vecāka par 7 dienām.
+- **Kopīgs origin:** visi `cadet-tools.github.io` projekti dala vienu origin. Atslēgas ir nodalītas ar prefiksu `routecheck:`, bet cits šī origin projekts tehniski varētu tās nolasīt. Pilnīgai izolācijai rīku var izvietot atsevišķā domēnā.
+- **Iesniedzēja identitāte netiek pārbaudīta.** Vārdu ievada skolēns pats; publiskā atslēga neautentificē iesniedzēju.
+- **Godīgas izpildes režīms** ir atturēšanas līdzeklis. Pārlūks nevar uzticami konstatēt ekrānuzņēmumus vai otru ierīci. Bloķējumu var apiet, notīrot pārlūka datus vai atverot uzdevumu citā pārlūkā. Instruktors izvērtē notikumus, un automātisks notikums nav pierādījums.
+- **Laiki** (iesniegts, notikumi) nāk no skolēna ierīces pulksteņa.
+- **Rezerves kopijas fails** satur privātās atslēgas un personas datus (vārdus, rezultātus). Glabā to drošā vietā un nepublicē GitHub.
+
+## Datu formātu migrācija 3.4 → 4.0
+
+3.4 versijā atslēgas pastāvēja tikai atvērtās lapas atmiņā, tāpēc saglabātu 3.4 datu nav. 4.0 izmanto jaunu kodu formātu (ECDH, saspiešana). Vecie 3.4 uzdevuma un iesnieguma QR tiek atpazīti, un rīks parāda paziņojumu, ka vajag jaunu QR. Skolēna bloķējuma ieraksta atslēga `rc32-lock-<uzdevums>` ir saglabāta nemainīta.
+
+## Pirms lietošanas iestādē
+
+Rīks apstrādā izglītojamo vārdus un rezultātus. Iestādei jāizvērtē, vai tas atbilst tās datu aizsardzības prasībām (mērķis, glabāšanas termiņš, kur glabājas rezerves kopijas).

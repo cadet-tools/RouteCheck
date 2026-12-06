@@ -2,9 +2,13 @@
 
 ## Automatizēti testi
 
-`node tests/run.cjs` — 21 scenārijs, izmanto projekta skriptu ielādes secību, Node Web Crypto un imitētu DOM. Testē koordinātu robežas, leņķu ciklu, mērogu, individuālo pielaidi, pamācības validāciju, publisko uzdevumu, incidenta un iesnieguma šifrēšanu, bloķējuma atjaunošanu, paraksta pārbaudi, atkārtota iesnieguma noraidīšanu, QR matricu ģenerēšanu un nederīgas saites apstrādi.
+`node tests/run.cjs` izpilda 33 scenārijus ar imitētu DOM, Node Web Crypto un CompressionStream. Pārbauda vērtēšanu, publicēšanas validāciju, QR izmēru, darba vides saglabāšanu pēc pārlādes, skolēna melnrakstu, incidentu, bloķēšanu un atbloķēšanu, importu, dublikātus, iesnieguma piesaisti pareizajam uzdevumam, CSV, rezerves kopiju, uzdevuma dzēšanu un 3.4 saišu apstrādi.
 
-Pārlūka Chromium tests šajā vidē nevarēja atvērt lokālo HTTP adresi (`ERR_BLOCKED_BY_ADMINISTRATOR`). Tādēļ nav apstiprināta faktiskā renderēšana un kameru darbība.
+## Pārlūka pārbaude (4.0)
+
+Chrome (headless) ar viltotu kameru (`--use-file-for-fake-video-capture`): instruktors publicē uzdevumu un pārlādē lapu; skolēns (Pixel 7 izmērs) iziet pamācību, pārlādē lapu darba vidū un iesniedz darbu; otrs skolēns (iPhone 13 izmērs) izraisa incidentu. Instruktors ar kameru noskenē abus QR (jsQR ceļš, jo Linux Chrome nav BarcodeDetector), lejupielādē CSV, izsniedz atbloķēšanas QR, un skolēns turpina darbu. Konsolē kļūdu nebija.
+
+Fiziski telefoni (Android/iPhone) un īstas kameras ar šo versiju vēl nav pārbaudītas.
 
 ## Manuālie pieņemšanas testi (tikai sintētiski dati)
 
@@ -21,4 +25,4 @@ Pārlūka Chromium tests šajā vidē nevarēja atvērt lokālo HTTP adresi (`ER
 - [ ] Pārbaudīt lielu iesniegumu QR skenējamību; vienā QR ietilpība ir ierobežota.
 - [ ] Pārbaudīt, ka atslēgu zuduma gadījumā tiek parādīta saprotama kļūda.
 
-**Ražošanas lietošana nav atļauta tikai uz šo testu pamata.** Vispirms jāatrisina SECURITY.md jautājumi.
+Pirms lietošanas iestādē izlasi SECURITY.md un veic manuālos testus ar fiziskām ierīcēm.

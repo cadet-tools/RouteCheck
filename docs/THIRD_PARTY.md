@@ -1,3 +1,4 @@
-# Third-party code
+# Trešo pušu kods
 
-`js/vendor/qrcode.js` retains the QR generator code included in ROUTECHECK 3.3. The embedded source identifies Kazuhiko Arase (2009), MIT license, and the original QRCode for JavaScript project. Preserve the existing notices. Before public distribution, verify the exact upstream package and its full license/attribution. No new external runtime dependencies were added in this refactor.
+- `js/vendor/qrcode.js` — QR ģenerators (Kazuhiko Arase, MIT licence), saglabāts no ROUTECHECK 3.3. Pirms plašākas izplatīšanas ieteicams pārbaudīt precīzo augšupējo versiju un pilno licences tekstu.
+- `js/vendor/jsQR.js` — jsQR 1.4.0 (npm `jsqr`, `dist/jsQR.js`, nemainīts), Apache License 2.0. Licence: `js/vendor/jsQR.LICENSE`. Ielādējas tikai tad, ja pārlūkam nav BarcodeDetector.

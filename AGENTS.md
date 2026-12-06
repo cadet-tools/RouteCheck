@@ -8,5 +8,5 @@
 - Nepublicēt reālu skolēnu informāciju, privātās atslēgas, darba rezultātus vai akreditācijas datus GitHub. Testiem izmantot tikai sintētiskus datus.
 - Pirms katra commit izpildīt `node tests/run.cjs`, pārbaudīt mainīto JavaScript sintaksi un aktualizēt CHANGELOG. Ja nav iespējams testēt pārlūkā, norādīt to.
 - Veikt nelielas mērķētas izmaiņas attiecīgajā failā; neapvienot projektu atkal vienā HTML. Vendor failu nemainīt bez nepieciešamības un licences pārbaudes.
-- Ja mainās URL vai datu formāti, pārbaudīt atpakaļsaderību, skaidri dokumentēt migrāciju.
+- Ja mainās URL vai datu formāti, pārbaudīt atpakaļsaderību, skaidri dokumentēt migrāciju. Pašreizējie formāti un localStorage atslēgas (`routecheck:v4:workspace`, `routecheck:draft:<id>`, `rc32-lock-<id>`) aprakstīti docs/ARCHITECTURE.md; instruktora darba vides formāta maiņai vajag migrāciju, jo tajā glabājas atslēgas un rezultāti.
 - Izmaiņas, kas skar skolēnu datu glabāšanu, autentifikāciju, bloķēšanu vai šifrēšanu, vispirms projektēt un pārbaudīt atsevišķā zarā. Nepublicēt nepārbaudītu versiju kā gatavu eksāmenu sistēmu.

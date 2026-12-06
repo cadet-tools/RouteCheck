@@ -22,7 +22,7 @@ header .logo{width:43px;height:43px;border:1px solid #427e69;background:#1a3b30;
 nav{background:#101820;border-right:1px solid var(--border);padding:22px 12px;display:flex;flex-direction:column;gap:6px}
 nav button{background:transparent;text-align:left;color:#a1b0bf;border-color:transparent;font-size:13px}
 nav button.active{background:#1b342e;border-color:#305747;color:#81e7bc}
-main{padding:27px;min-width:0;max-width:1550px;width:100%;margin:auto;align-self:start}
+main{padding:27px;min-width:0;max-width:1550px;width:100%;margin:0 auto;align-self:start}
 h1,h2,h3,p{margin:0}
 h1{font-size:30px;letter-spacing:-1px;margin:5px 0}
 h2{font-size:17px}
@@ -156,3 +156,26 @@ body.student-protected:after{content:'Drukāšana nav atļauta';color:#000}
 .unlock-card{padding:14px}
 }
 
+
+/* 4.0 — instruktora darba vide, rezultāti, skenēšana, druka */
+.notice.bad-notice{border-color:#7a3940;background:#3a1a1f;color:#ffc4c8}
+.notice.warn-notice{border-color:#7a6232;background:#33290f;color:#ffe2a8;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.active-card{border-color:var(--accent)}
+.steps-list{padding-left:20px;line-height:1.5}.steps-list li{margin:8px 0}.steps-list button{margin-left:6px;padding:4px 10px;font-size:13px}
+.scan-view video{width:100%;max-height:60vh;border-radius:10px;background:#000;object-fit:cover}
+.scanrow{padding:8px 10px;border-radius:8px;margin-top:6px;border:1px solid var(--border);font-size:14px}
+.scanrow.ok{border-color:#32624e;background:#17382b}.scanrow.bad{border-color:#7a3940;background:#3a1a1f}
+table.results tbody tr{cursor:pointer}table.results tbody tr:hover td{background:#1a2632}table.results tr.sel td{background:#17382b}
+.qr canvas{max-width:100%;height:auto;image-rendering:pixelated}
+@media print{
+ body:not(.student-protected){background:#fff!important;color:#000!important}
+ body:not(.student-protected) header,body:not(.student-protected) #nav,body:not(.student-protected) .no-print,body:not(.student-protected) .notice,body:not(.student-protected) .note{display:none!important}
+ body:not(.student-protected) #layout{display:block}
+ body:not(.student-protected) .card,body:not(.student-protected) .stat{background:#fff!important;color:#000!important;border-color:#999!important;break-inside:avoid}
+ body:not(.student-protected) .muted,body:not(.student-protected) h1,body:not(.student-protected) h2{color:#000!important}
+ body:not(.student-protected) table th,body:not(.student-protected) table td{color:#000!important;background:#fff!important;border-color:#999!important}
+ body:not(.student-protected) .cell{background:#fff!important;color:#000!important;border:1px solid #999!important}
+ body:not(.student-protected) .scroll{overflow:visible!important}
+}
+#videoBox.scan-view{max-width:640px}
+@media(max-width:800px){#nav .note{display:none}#nav button{white-space:nowrap}}
