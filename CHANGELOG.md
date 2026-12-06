@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 5.3.2
+- Koordinātu atkārtojums pārtaisīts par modernu tuvināšanas spēli: skolēns pieskaras šūnai ar objektu kilometra kvadrātā, tad 100 m daļā, tad 10 m daļā; pēc katra pareiza pieskāriena izceļas līnijas (X sarkana, Y zila), cipari aizpildās un karte plūstoši tuvinās. Mūsdienīga vektorkartes izskata karte (mežs, ezers, upe, ceļš, augstumlīknes) gaišā un tumšā krāsā; kļūdas gadījumā norāde, kurā virzienā meklēt, pēc 2 kļūdām iezīmē pareizo šūnu; vibrācija telefonā.
+- Objekta noteikšanas punkts: 9 apzīmējumi pārzīmēti pēc nodarbības slaidiem (ģeodēziskais punkts, bāka, bedre, dūmenis, vējdzirnavas, atsevišķs koks, vēja dzinējs, tornis, transformators).
+- Skaņas signāls apturētam darbam: trauksme tagad sākas, kad skolēns atgriežas lapā (paslēptā lapā pārlūks skaņu neatskaņo), un rezerves skaņa caur <audio> elementu, ja iPhone apturējis WebAudio.
+
 ## 5.3 — koordinātu spēle, vienkāršāka vērtēšana
 - Koordinātu spēles karte pārzīmēta kā topogrāfiskās kartes lapa: gaiša papīra mala ar skaitļiem (salasāma arī tumšajā režīmā), dubults rāmis, mežs, upe, augstumlīknes un ceļš neaizsedz objektu. Atrastajam kvadrātam izceļ līniju pa kreisi (sarkana) un zem (zila) un to numurus malā.
 - Tuvinājumā lineāli kā koordināšu noteicējam: iedaļas cipars stāv uz līnijas; sarkano marķieri velk pa apakšējo lineālu, zilo pa kreiso. Kvadrāta līniju numuri stūros.

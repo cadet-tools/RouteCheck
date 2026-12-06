@@ -13,7 +13,7 @@ PASS per-leg override
 PASS given fields excluded from scoring
 PASS public QR payload has no hidden reference answers
 PASS re-showing the task QR keeps the same task id and keys
-PASS task QR is compact (571 chars, QR v16)
+PASS task QR is compact (573 chars, QR v16)
 PASS standalone link opens tutorial and completes it
 PASS tutorial rejects invalid answers and requires confirmation
 PASS student draft survives reload
@@ -22,7 +22,7 @@ PASS lock and answers restored after reload
 PASS instructor decrypts incident and signs QR permission
 PASS tampered permission rejected
 PASS correct permission resumes answers; replay rejected
-PASS submission QR is compact (888 chars, QR v21)
+PASS submission QR is compact (884 chars, QR v21)
 PASS submitted QR is still shown after reload
 PASS instructor keys and task survive reload; submission imports, grades 100%, duplicate rejected
 PASS batch scan treats repeated QR as duplicate, not error
@@ -48,9 +48,9 @@ PASS instructor can switch leave counting off
 PASS corrected resubmission replaces the old version; identical one is a duplicate
 PASS instructor preview shows a test result without publishing
 PASS coordinate answers follow "mājā iekšā, pa trepēm augšā"; feedback names the wrong part
-PASS game: find square, drag lines in tenths and fine divisions, then type 8 digits
+PASS game: tap the right cell at km, 100 m and 10 m zoom, then type 8 digits
 PASS symbol point must be tapped at the right place
-PASS game drawings render
+PASS game drawings render at every zoom level
 PASS instructor can hide the coordinate review
 PASS alarm setting is part of the task; locking does not fail without audio
 PASS published task settings can change until the time starts or the first work arrives
