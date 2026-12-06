@@ -80,7 +80,7 @@ function restoreLock() { try {
         violationCount = 0;
         return;
     }
-    violationCount = 1;
+    violationCount = 1; setTimeout(startAlarm, 0);
     if (!incidentLink && incident && task().ek)
         encryptPacket(incident).then(l => { incidentLink = l; persistLock(); render(); }).catch(() => { });
 }
@@ -88,7 +88,7 @@ catch { } }
 function resetStudent() { if (lockedUntil > Date.now())
     return; resumedAttempt = ''; name = ''; studentGroup = ''; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startedAt = 0; timeExtra = 0; lockStart = 0; timeUpLogged = false; leaveCount = 0; hiddenAt = 0; touched = new Set(); visited = new Set(); startTutorial(); loadDraft(); restoreLock(); }
 async function violation(kind) { if (page !== 'student' || !task().strict || subview === 'sent' || !tutorialDone || lockedUntil > Date.now())
-    return; events.push({ time: dt(), type: kind }); violationCount = 1; lockedUntil = Date.now() + 86400000; lockStart = Date.now(); unlockCode = ''; incidentLink = ''; incident = { kind: 'incident', incidentId: id(), id: attempt, task: task().id, name: name.trim(), group: studentGroup.trim(), type: kind, time: dt(), until: lockedUntil, pos: seg(step, task().n), view: subview }; notice = ''; persistLock(); render(); try {
+    return; events.push({ time: dt(), type: kind }); violationCount = 1; lockedUntil = Date.now() + 86400000; lockStart = Date.now(); startAlarm(); unlockCode = ''; incidentLink = ''; incident = { kind: 'incident', incidentId: id(), id: attempt, task: task().id, name: name.trim(), group: studentGroup.trim(), type: kind, time: dt(), until: lockedUntil, pos: seg(step, task().n), view: subview }; notice = ''; persistLock(); render(); try {
     // Instruktora testa skats nepublicētam uzdevumam: bloķējums bez QR (atbloķē ar pogu „Atbloķēt testu”).
     if (!task().ek) { if (standalone) throw Error('Nav uzdevuma atslēgas.'); return; }
     incidentLink = await encryptPacket(incident);

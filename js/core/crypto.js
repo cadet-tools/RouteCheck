@@ -84,7 +84,7 @@ async function verifyUnlock(code, { persist = true } = {}) {
     const key = await crypto.subtle.importKey('raw', unb64(task().vk), SIG, false, ['verify']);
     if (!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, unb64(sig), enc.encode(p)) || o.task !== task().id || o.id !== attempt || o.incidentId !== incident.incidentId || o.expires < Date.now())
         throw Error('Nederīgs vai beidzies atbloķēšanas kods.');
-    lockedUntil = 0; violationCount = 0; if (lockStart) { timeExtra += Date.now() - lockStart; lockStart = 0; } events.push({ time: dt(), type: 'Instruktors atbloķēja darbu' });
+    lockedUntil = 0; violationCount = 0; stopAlarm(); if (lockStart) { timeExtra += Date.now() - lockStart; lockStart = 0; } events.push({ time: dt(), type: 'Instruktors atbloķēja darbu' });
     incident = null; incidentLink = ''; unlockCode = ''; resumedAttempt = attempt; stopUnlockCamera();
     if (persist && standalone) persistResume(raw);
     else if (persist) { try { localStorage.removeItem(lockKey()); } catch { } }

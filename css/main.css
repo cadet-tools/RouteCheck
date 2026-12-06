@@ -383,3 +383,53 @@ table.editor td.rowtools button{min-height:36px;width:36px;padding:0}
 }
 @media(max-width:360px){.hero .actions{grid-template-columns:1fr}}
 @media(max-width:900px){.hero .actions button svg{display:none}.stat.stat-wide{flex-basis:100%}}
+/* Koordinātu atkārtojums: kartes krāsas */
+:root,[data-theme=light]{--map-paper:#F4F7EF;--map-grid:#2D5F8B;--map-fine:#A9C0D2;--map-ink:#1B2420;--map-obj:#B8322A;--map-hi:rgba(46,107,69,.18)}
+[data-theme=dark]{--map-paper:#DCE3D5;--map-grid:#24527A;--map-fine:#8FA9BD;--map-ink:#14201A;--map-obj:#A8281F;--map-hi:rgba(46,107,69,.22)}
+.coordbox{margin:12px auto 0;max-width:340px}
+.coordbox.wide{max-width:560px}
+@media(max-width:640px){.coordbox.wide{max-width:340px}}
+.coordmap{width:100%;height:auto;display:block;border-radius:10px}
+/* Vērtēšanas bloki: vienāda struktūra — galva, etiķete, lauks, diapazons */
+.scale .band{display:grid;grid-template-rows:auto auto auto auto;align-content:start;gap:0;padding:12px 14px}
+.scale .band .band-head{display:flex;align-items:center;gap:8px;min-height:32px;margin-bottom:8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scale .band .band-head b{font-size:15px;white-space:normal;line-height:1.2}
+.scale .band label{margin:0 0 4px;font-size:13px}
+.scale .band input{margin:0}
+.scale .band .range{margin-top:6px;min-height:20px}
+.scale .band.off{opacity:.6}
+.scale{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+/* Skolēna skats: viss kartītēs, augšējā josla kā noapaļota josla */
+.stu-top{margin:0 0 12px;padding:10px 14px 6px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface) 94%,transparent);top:72px;box-shadow:var(--shadow)}
+.student .card{margin-bottom:12px}
+.leg-card .leg-head{margin-top:0;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.actionbar{margin-top:8px}
+@media(max-width:900px){.stu-top{top:64px;margin:0 -4px 10px}}
+/* Dators: sānjoslas līnija visā augstumā */
+#nav{border-right:none}
+#layout{background-image:linear-gradient(var(--line),var(--line));background-size:1px 100%;background-position:240px 0;background-repeat:no-repeat}
+@media(max-width:900px){#layout{background:none}}
+/* Vērtēšanas bloku galva: viena augstuma, teksts var lauzties */
+.scale .band .band-head{white-space:normal;min-height:40px;line-height:1.2}
+.scale{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+/* Apguves līmeņi statistikā vienā rindā */
+.stat .mark{flex-wrap:nowrap;gap:6px}.stat .lvl{min-width:0;padding:0 7px}
+/* Piezīmes bez īsas līnijas */
+.note{border-top:none;padding:6px 2px;margin-top:4px}
+/* Distance pārnesas jaunā rindā — S…F vienmēr redzami */
+.course{flex-wrap:wrap;row-gap:12px;overflow:visible;padding:6px 2px 4px}
+.standalone #layout{background:none}
+/* Telefons: mazāki KP apļi, lai distance ietilptu 1–2 rindās */
+@media(max-width:520px){.course{row-gap:8px}.course .kp{width:30px;height:30px;font-size:12px;border-width:2px}.course .kp+.kp{margin-left:9px}.course .kp+.kp::before{width:10px;height:2px}.course .kp.start{width:30px}.course .kp.start span{font-size:10px;margin-top:7px}.course .kp.finish{box-shadow:0 0 0 2px var(--surface),0 0 0 4px currentColor}.course .kp.miss::after{width:13px;height:13px;line-height:13px;font-size:9px;top:-5px;right:-5px}}
+/* Distance vienā rindā ar ritināšanu: izbalēšana malās un bultiņas rāda, ka ir vēl punkti */
+.course-wrap{position:relative}
+.course{flex-wrap:nowrap;overflow-x:auto;overflow-y:visible;scrollbar-width:none;padding:8px 6px 8px}
+.course::-webkit-scrollbar{display:none}
+.course-wrap::before,.course-wrap::after{content:'';position:absolute;top:0;bottom:0;width:44px;pointer-events:none;opacity:0;transition:opacity .15s;z-index:1}
+.course-wrap::before{left:0;background:linear-gradient(90deg,var(--surface) 30%,transparent)}
+.course-wrap::after{right:0;background:linear-gradient(270deg,var(--surface) 30%,transparent)}
+.course-wrap.can-left::before,.course-wrap.can-right::after{opacity:1}
+.course-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;font-size:20px;line-height:1;display:none;background:var(--surface-2);border:1px solid var(--line-strong);color:var(--ink);box-shadow:var(--shadow)}
+.course-arrow.left{left:-4px}.course-arrow.right{right:-4px}
+.course-wrap.can-left .course-arrow.left,.course-wrap.can-right .course-arrow.right{display:inline-flex}
+@media(max-width:520px){.course{row-gap:0}.course .kp{width:34px;height:34px;font-size:13px;border-width:2.5px}.course .kp+.kp{margin-left:12px}.course .kp+.kp::before{width:14px;height:2.5px}.course .kp.start{width:34px}.course .kp.start span{font-size:11px;margin-top:8px}.course .kp.finish{box-shadow:0 0 0 3px var(--surface),0 0 0 5.5px currentColor}}
