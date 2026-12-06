@@ -26,7 +26,7 @@ function renderWatermark() {
     const t = new Date(), stamp = t.toLocaleDateString('lv-LV') + ' ' + t.toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' });
     const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
     const l1 = esc((name.trim() || 'Vārds nav ievadīts') + (studentGroup.trim() ? ' · ' + studentGroup.trim() : '')), l2 = esc('Darbs ' + attempt.slice(0, 6) + ' · ' + stamp);
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='340' height='200'><g transform='rotate(-24 170 100)' fill='rgba(128,128,128,0.17)' font-family='Barlow,system-ui,sans-serif' font-weight='700' text-anchor='middle'><text x='170' y='96' font-size='18'>${l1}</text><text x='170' y='120' font-size='14'>${l2}</text></g></svg>`;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='420' height='260'><g transform='rotate(-24 210 130)' fill='rgba(128,128,128,0.15)' font-family='Barlow,system-ui,sans-serif' font-weight='700' text-anchor='middle'><text x='210' y='126' font-size='18'>${l1}</text><text x='210' y='150' font-size='14'>${l2}</text></g></svg>`;
     el.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 function render() {

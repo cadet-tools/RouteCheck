@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const { webcrypto } = require('node:crypto');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
+const scripts = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
 const url = 'https://example.test/RouteCheck/';
 let count = 0;
 function pass(name) { console.log('PASS ' + name); count++; }
@@ -27,7 +27,7 @@ async function makeContext(href = url, storage = new Map()) {
 const qrVersion = (run, data) => { const n = run(`(()=>{let q=new QRlib.QRCode(-1,QRlib.L);q.addData(${JSON.stringify(data)});q.make();return q.getModuleCount()})()`); return (n - 17) / 4; };
 async function student(taskLink, storage) {
   const c = await makeContext(taskLink, storage), s = c.run;
-  s('tutorialNext();tutorialCoord=tutorialEx.x+tutorialEx.y;tutorialNext();tutorialAngle="126";tutorialDistance="350";tutorialNext();tutorialChoice="qr";tutorialNext();tutorialAgree=true;tutorialNext()');
+  s('for (let i = 0; i < 20 && !tutorialDone; i++) { tutorialSolve(); tutorialNext(); }');
   return c;
 }
 (async () => {
@@ -56,7 +56,9 @@ async function student(taskLink, storage) {
 
   const st = await student(taskLink); const s = st.run;
   assert.equal(s('standalone'), true); assert.equal(s('tutorialDone'), true); pass('standalone link opens tutorial and completes it');
-  const bad = await makeContext(taskLink); bad.run('tutorialNext(); tutorialCoord="12345678"; tutorialNext()'); assert.equal(bad.run('tutorialStep'), 1); bad.run('tutorialCoord=tutorialEx.x+tutorialEx.y;tutorialNext();tutorialAngle="126";tutorialDistance="350";tutorialNext();tutorialChoice="qr";tutorialNext();tutorialNext()'); assert.equal(bad.run('tutorialDone'), false); pass('tutorial rejects invalid answers and requires confirmation');
+  const bad = await makeContext(taskLink); const B = bad.run;
+  B('tutorialNext()'); assert.equal(B('tutorialKey()'), 'angle'); B('tutorialNext()'); assert.equal(B('tutorialKey()'), 'angle'); assert.ok(B('tutorialError'));
+  B("for (let i = 0; i < 20 && tutorialKey() !== 'rules'; i++) { tutorialSolve(); tutorialNext(); }"); B('tutorialNext()'); assert.equal(B('tutorialDone'), false); B('tutorialAgree=true;tutorialNext()'); assert.equal(B('tutorialDone'), true); pass('tutorial rejects invalid answers and requires confirmation');
 
   s('name="Testa skolēns";studentGroup="TEST";answers[0].from="02178934";step=1;saveDraft()');
   const again = await makeContext(taskLink, st.storage); assert.equal(again.run('answers[0].from'), '02178934'); assert.equal(again.run('name'), 'Testa skolēns'); assert.equal(again.run('tutorialDone'), true); assert.equal(again.run('attempt'), s('attempt')); pass('student draft survives reload');
@@ -147,6 +149,17 @@ async function student(taskLink, storage) {
   // Testa skats nepublicētam uzdevumam: uzreiz rezultāts, uzdevums netiek publicēts.
   const pv = await makeContext(url, new Map()); pv.run("refs=sampleRefs();page='student';resetStudent();tutorialDone=true;subview='preview';name='Tests Testiņš';studentGroup='T';answers=demo()"); await pv.run('submit()');
   assert.equal(pv.run('subview'), 'testResult'); assert.equal(pv.run('publicTask'), null); pass('instructor preview shows a test result without publishing');
+
+  // Koordinātu atkārtojums pamācībā.
+  const cr = await makeContext(taskLink); const R = cr.run;
+  assert.deepEqual(JSON.parse(R('JSON.stringify(tutorialSteps())')), ['start', 'angle', 'submit', 'c4', 'c6', 'c8', 'point', 'rules']);
+  R("coordEx={sx:47,sy:37,cx:4,cy:5,fx:2,fy:7,q:2}"); assert.equal(R("coordAnswer('c4')"), '4737'); assert.equal(R("coordAnswer('c6')"), '474375'); assert.equal(R("coordAnswer('c8')"), '47423757');
+  assert.match(R("coordFeedback('c4','3747')"), /Secība/); assert.match(R("coordFeedback('c6','474376')"), /Pirmā daļa/); assert.match(R("coordFeedback('c8','4742')"), /8 ciparus/);
+  pass('coordinate review: 4/6/8-digit answers follow "mājā iekšā, pa trepēm augšā" and feedback names the wrong part');
+  R("tutorialStep=3;tutorialCoord='1111';tutorialNext();tutorialCoord='1111';tutorialNext()"); assert.equal(R('tutorialKey()'), 'c4'); assert.match(R('tutorial()'), /Rādīt risinājumu/); R("tutorialCoord=coordAnswer('c4');tutorialNext()"); assert.equal(R('tutorialKey()'), 'c6');
+  pass('review must be solved to continue; solution can be opened after two wrong tries');
+  assert.ok(R("svgC4().includes('<svg') && svgC6().includes('<svg') && svgC8().includes('<svg')")); pass('review drawings render');
+  run('cfg.coordReview=false'); assert.equal(run('draftTask().rev'), 0); run('cfg.coordReview=true'); pass('instructor can hide the coordinate review');
   for (const data of [taskLink, incidentLink, run("link('unlock',unlockToken)"), packet]) assert.ok(qrVersion(run, data) > 0); pass('QR matrix generation for all four packet types');
   const invalid = await makeContext(url + '#task=invalid'); assert.equal(invalid.run('standalone'), true); assert.equal(invalid.run('page'), 'unlockError'); pass('malformed public link fails closed');
   const old = await makeContext(url + '#task=' + Buffer.from(JSON.stringify({ id: 'x', n: 3, key: { kty: 'RSA' } })).toString('base64url')); assert.match(old.run('notice'), /3\.4/); pass('old 3.4 task link gives a clear message');

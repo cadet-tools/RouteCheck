@@ -1,5 +1,13 @@
 # Izmaiņu vēsture
 
+## 5.2 — koordinātu atkārtojums, dizaina labojumi
+- Pamācības beigās interaktīvs koordinātu atkārtojums pēc nodarbības „Topogrāfija: koordinātes”: 4 ciparu (kvadrāts), 6 ciparu (10 daļas), 8 ciparu (palielinājums ar 10 iedaļām) koordinātes un objekta noteikšanas punkts. Katram skolēnam savi nejauši vingrinājumi, kļūdas paziņojums nosauc nepareizo daļu, pēc 2 kļūdām var atvērt risinājumu ar zīmējumu. Instruktors to var izslēgt.
+- Pamācības soļu secība: sākums, leņķis un attālums, iesniegšana, atkārtojums, noteikumi.
+- Skolēna skatā lauki kartītēs, distance pārnesas jaunā rindā (F vienmēr redzams).
+- Datora nobīdes: sānjoslas līnija visā augstumā, vienāda vērtēšanas bloku struktūra, apguves līmeņi vienā rindā, piezīmes bez īsas līnijas.
+- Versijas zīme failu adresēs (`?v=5.2`), lai pārlūks pēc atjauninājuma ielādē jauno kodu.
+- 54 automatizēti testi.
+
 ## 5.0 — jauns dizains, kopīgs laiks, vērtēšana
 - Pilnīgi jauns dizains: gaišā un tumšā tēma (automātiski pēc ierīces vai pārslēdzama), Barlow un IBM Plex Mono fonti (lokāli), lieli skārienlauki, sānu izvēlne datorā un apakšējā josla telefonā, uzdevumu pārslēgšana augšējā joslā.
 - Skolēna skats telefonam: viens posms ekrānā, distances josla (S trīsstūris, KP apļi, F dubultais aplis), fiksētas pogas apakšā, „Tālāk” tastatūrā pārvieto uz nākamo lauku.
