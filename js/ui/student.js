@@ -1,7 +1,7 @@
 // Skolēna skats. Telefonam: viens posms ekrānā, distances josla augšā, pogas apakšā.
 const legDone = (a, t = task()) => fields.filter(([k]) => t.graded[k] && !t.given[k]).every(([k]) => String(a?.[k] ?? '').trim());
 function course(n) {
-    return `<div class="course" role="list" aria-label="Maršruta posmi"><button class="kp start ${step === 0 ? 'active' : ''}" data-a="step" data-v="0" aria-label="Starts"><span>S</span></button>${answers.map((a, i) => { const last = i === n - 1; const miss = i !== step && visited.has(i) && legErrors(a, task()).length; return `<button class="kp ${last ? 'finish' : ''} ${i === step ? 'active' : miss ? 'miss' : legDone(a) ? 'done' : ''}" data-a="step" data-v="${i}" aria-label="${E(seg(i, n))}${legDone(a) ? ', aizpildīts' : ''}">${last ? 'F' : i + 1}</button>`; }).join('')}</div>`;
+    return `<div class="course-wrap"><button class="course-arrow left" data-a="courseScroll" data-v="-1" aria-label="Ritināt pa kreisi" tabindex="-1">‹</button><div class="course" role="list" aria-label="Maršruta posmi"><button class="kp start ${step === 0 ? 'active' : ''}" data-a="step" data-v="0" aria-label="Starts"><span>S</span></button>${answers.map((a, i) => { const last = i === n - 1; const miss = i !== step && visited.has(i) && legErrors(a, task()).length; return `<button class="kp ${last ? 'finish' : ''} ${i === step ? 'active' : miss ? 'miss' : legDone(a) ? 'done' : ''}" data-a="step" data-v="${i}" aria-label="${E(seg(i, n))}${legDone(a) ? ', aizpildīts' : ''}">${last ? 'F' : i + 1}</button>`; }).join('')}</div><button class="course-arrow right" data-a="courseScroll" data-v="1" aria-label="Ritināt pa labi" tabindex="-1">›</button></div>`;
 }
 // Atlikušais laiks: kopīgais grupas beigu laiks (pasaules pulkstenis) vai, ja tāda nav, personīgais limits. Bloķējuma laiks tiek pieskaitīts.
 function timeLeft() {
@@ -65,3 +65,18 @@ function student() {
         `<div class="stu-foot">${step < n - 1 ? btn('Pārskatīt visu kartīti', 'preview', '', 'ghost') : ''}${btn('Pamācība', 'tutorialHelp', '', 'ghost')}</div>` +
         (!standalone ? `<section class="card quiet mt-l"><h3>Instruktora testa rīki</h3><p class="muted small">Skolēni šo daļu neredz.</p><div class="row mt-s">${btn('Aizpildīt testa atbildes', 'demo', '', 'sm')}${btn('Simulēt pārkāpumu', 'testViolation', '', 'sm danger')}${btn('Sākt no jauna', 'reset', '', 'sm ghost')}</div></section>` : '') + `</div>`;
 }
+
+// Distances josla: aktīvo posmu ritina redzamajā daļā; malu izbalēšana un bultiņas rāda, ka var ritināt.
+function courseEdges() {
+    const c = document.querySelector?.('.course'), w = c?.parentElement; if (!c || !w?.classList) return;
+    w.classList.toggle('can-left', c.scrollLeft > 4);
+    w.classList.toggle('can-right', c.scrollLeft + c.clientWidth < c.scrollWidth - 4);
+}
+function fitCourse() {
+    const c = document.querySelector?.('.course'); if (!c) return;
+    const a = c.querySelector('.kp.active'), r = c.getBoundingClientRect(), ar = a?.getBoundingClientRect();
+    if (ar) c.scrollTo({ left: Math.max(0, c.scrollLeft + ar.left - r.left - r.width / 2 + ar.width / 2), behavior: 'instant' });
+    courseEdges(); setTimeout(courseEdges, 60);
+}
+document.addEventListener('scroll', e => { if (e.target?.classList?.contains('course')) courseEdges(); }, true);
+window.addEventListener('resize', () => courseEdges());

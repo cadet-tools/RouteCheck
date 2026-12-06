@@ -44,7 +44,7 @@ function render() {
         let data = page === 'incidents' ? link('unlock', unlockToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : packetLink) : assignmentLink;
         if (data) { try { drawQR(data, $('qrcanvas')); } catch (err) { $('qrcanvas').replaceWith(document.createTextNode('QR kodu neizdevās izveidot. Izmanto saites kopēšanu.')); } }
     }
-    renderWatermark(); tickTimer();
+    renderWatermark(); tickTimer(); fitCourse();
     if (isStudent) { keepAwake(); armBackGuard(); }
     saveWorkspace(); saveDraft();
 }

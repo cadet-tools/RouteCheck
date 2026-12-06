@@ -70,6 +70,7 @@ document.addEventListener('click', async (e) => {
             case 'tutorialPrev': tutorialStep = Math.max(0, tutorialStep - 1); tutorialError = ''; break;
             case 'tutorialChoice': tutorialChoice = v; tutorialError = ''; break;
             case 'coordShow': coordShow = !coordShow; break;
+            case 'courseScroll': { const c = document.querySelector('.course'); if (c) c.scrollBy({ left: +v * c.clientWidth * 0.7, behavior: 'smooth' }); return; }
             case 'tutorialHelp': if (tutorialDone) startTutorial(true); break;
             case 'tutorialClose': if (tutorialHelp) { subview = tutorialReturn; tutorialHelp = false; tutorialError = ''; } break;
             case 'noop': return;

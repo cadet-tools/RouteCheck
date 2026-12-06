@@ -421,3 +421,15 @@ table.editor td.rowtools button{min-height:36px;width:36px;padding:0}
 .standalone #layout{background:none}
 /* Telefons: mazāki KP apļi, lai distance ietilptu 1–2 rindās */
 @media(max-width:520px){.course{row-gap:8px}.course .kp{width:30px;height:30px;font-size:12px;border-width:2px}.course .kp+.kp{margin-left:9px}.course .kp+.kp::before{width:10px;height:2px}.course .kp.start{width:30px}.course .kp.start span{font-size:10px;margin-top:7px}.course .kp.finish{box-shadow:0 0 0 2px var(--surface),0 0 0 4px currentColor}.course .kp.miss::after{width:13px;height:13px;line-height:13px;font-size:9px;top:-5px;right:-5px}}
+/* Distance vienā rindā ar ritināšanu: izbalēšana malās un bultiņas rāda, ka ir vēl punkti */
+.course-wrap{position:relative}
+.course{flex-wrap:nowrap;overflow-x:auto;overflow-y:visible;scrollbar-width:none;padding:8px 6px 8px}
+.course::-webkit-scrollbar{display:none}
+.course-wrap::before,.course-wrap::after{content:'';position:absolute;top:0;bottom:0;width:44px;pointer-events:none;opacity:0;transition:opacity .15s;z-index:1}
+.course-wrap::before{left:0;background:linear-gradient(90deg,var(--surface) 30%,transparent)}
+.course-wrap::after{right:0;background:linear-gradient(270deg,var(--surface) 30%,transparent)}
+.course-wrap.can-left::before,.course-wrap.can-right::after{opacity:1}
+.course-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;font-size:20px;line-height:1;display:none;background:var(--surface-2);border:1px solid var(--line-strong);color:var(--ink);box-shadow:var(--shadow)}
+.course-arrow.left{left:-4px}.course-arrow.right{right:-4px}
+.course-wrap.can-left .course-arrow.left,.course-wrap.can-right .course-arrow.right{display:inline-flex}
+@media(max-width:520px){.course{row-gap:0}.course .kp{width:34px;height:34px;font-size:13px;border-width:2.5px}.course .kp+.kp{margin-left:12px}.course .kp+.kp::before{width:14px;height:2.5px}.course .kp.start{width:34px}.course .kp.start span{font-size:11px;margin-top:8px}.course .kp.finish{box-shadow:0 0 0 3px var(--surface),0 0 0 5.5px currentColor}}
