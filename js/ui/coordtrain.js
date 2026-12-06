@@ -5,7 +5,7 @@
 
 // ---------- Uzdevuma dati ----------
 // kx, ky — objekta kvadrāta vieta 5×5 km kartē; sx, sy — šī kvadrāta līniju numuri; cx/cy — 100 m; fx/fy — 10 m.
-function newCoordEx() { const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1)); return { sx: r(12, 86), sy: r(12, 86), kx: r(1, 3), ky: r(1, 3), cx: r(1, 8), cy: r(1, 8), fx: r(1, 8), fy: r(1, 8), q: r(0, 3), seed: r(1, 9999) }; }
+function newCoordEx() { const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1)); return { sx: r(12, 86), sy: r(12, 86), kx: r(1, 3), ky: r(1, 3), cx: r(1, 8), cy: r(1, 8), fx: r(1, 8), fy: r(1, 8), q: r(0, 8), seed: r(1, 9999) }; }
 let coordEx = newCoordEx(), coordTries = 0, coordShow = false;
 let game = { stage: 1, miss: 0, wrong: null, msg: '', pt: null, ptTries: 0, busy: false };
 function resetGame() { game = { stage: 1, miss: 0, wrong: null, msg: '', pt: null, ptTries: 0, busy: false }; }
@@ -162,15 +162,26 @@ function czAdvance() {
 }
 
 // ---------- Objekta noteikšanas punkts ----------
+// Apzīmējumi un to noteikšanas punkti (pēc nodarbības slaidiem).
+const RULE_C = 'figūras ģeometriskajā centrā', RULE_B = 'apzīmējuma pamatnes vidū', RULE_A = 'taisnā leņķa virsotnē pie pamatnes', RULE_L = 'apakšējās figūras ģeometriskajā centrā';
 const POINT_Q = [
-    ['ģeodēziskajam punktam', 'figūras ģeometriskajā centrā', 'geo'], ['dūmenim', 'apzīmējuma pamatnes vidū', 'chim'], ['atsevišķam kokam', 'taisnā leņķa virsotnē pie pamatnes', 'tree'], ['tornim', 'apakšējās figūras ģeometriskajā centrā', 'tower'],
+    ['ģeodēziskajam punktam', RULE_C, 'geo'], ['bākai', RULE_C, 'baka'], ['bedrei', RULE_C, 'bedre'],
+    ['dūmenim', RULE_B, 'chim'], ['vējdzirnavām', RULE_B, 'mill'],
+    ['atsevišķam kokam', RULE_A, 'tree'], ['vēja dzinējam', RULE_A, 'turbine'],
+    ['tornim', RULE_L, 'tower'], ['transformatoram', RULE_L, 'trafo'],
 ];
 // Simboli 200×200 laukā; „p” — pareizais punkts.
+const SK = 'fill="none" stroke="currentColor" stroke-linejoin="round"';
 const SYMBOLS = {
-    geo: { p: [100, 118], d: '<path d="M100 52 158 150H42Z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><circle cx="100" cy="118" r="4" fill="currentColor"/>' },
-    chim: { p: [100, 166], d: '<path d="M88 166V60h24v106" fill="none" stroke="currentColor" stroke-width="6"/><path d="M60 166h80" stroke="currentColor" stroke-width="6"/><path d="M112 60q20-18 6-34q-10-12 8-22" fill="none" stroke="currentColor" stroke-width="4"/>' },
-    tree: { p: [100, 166], d: '<path d="M100 166V48" stroke="currentColor" stroke-width="6"/><path d="M100 166h40" stroke="currentColor" stroke-width="6"/><path d="M76 78 100 54l24 24M70 106l30-30 30 30M64 134l36-36 36 36" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' },
-    tower: { p: [100, 150], d: '<circle cx="100" cy="150" r="18" fill="none" stroke="currentColor" stroke-width="6"/><path d="M100 132V44M76 60h48M84 44l16-14 16 14" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>' },
+    geo: { p: [100, 117], d: `<path d="M100 50 160 152H40Z" ${SK} stroke-width="9"/><circle cx="100" cy="117" r="6" fill="currentColor"/>` },
+    baka: { p: [100, 108], d: `<path d="M100 54l13 38h40l-32 24 12 38-33-23-33 23 12-38-32-24h40z" ${SK} stroke-width="8"/>` },
+    bedre: { p: [100, 104], d: `<g class="cz-red"><circle cx="100" cy="104" r="30" ${SK} stroke-width="9"/>${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, c = Math.cos(a), s = Math.sin(a); return `<path d="M${(100 + c * 38).toFixed(1)} ${(104 + s * 38).toFixed(1)}L${(100 + c * 56).toFixed(1)} ${(104 + s * 56).toFixed(1)}" stroke="currentColor" stroke-width="7"/>`; }).join('')}</g>` },
+    chim: { p: [100, 166], d: '<path d="M90 48h20v104H90z" fill="currentColor"/><path d="M48 150h104v16H48z" fill="currentColor"/>' },
+    mill: { p: [100, 166], d: `<path d="M84 166 95 96h10l11 70Z" ${SK} stroke-width="7"/><path d="M68 46l64 54M132 46l-64 54" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M100 40v30" stroke="currentColor" stroke-width="7"/><path d="M80 166h40" stroke="currentColor" stroke-width="7"/>` },
+    tree: { p: [100, 166], d: '<path d="M100 166V44" stroke="currentColor" stroke-width="8"/><path d="M96 166h46" stroke="currentColor" stroke-width="8"/><path d="M78 66l22-16 22 16M78 88l22-16 22 16M78 110l22-16 22 16" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter"/>' },
+    turbine: { p: [100, 166], d: '<path d="M100 166V72" stroke="currentColor" stroke-width="10"/><path d="M95 166h47" stroke="currentColor" stroke-width="10"/><path d="M70 44l60 50M130 44l-60 50" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>' },
+    tower: { p: [100, 150], d: `<circle cx="100" cy="150" r="19" ${SK} stroke-width="8"/><path d="M100 36 86 132h28Z" ${SK} stroke-width="7"/>` },
+    trafo: { p: [100, 148], d: '<circle cx="100" cy="148" r="24" fill="currentColor"/><path d="M100 124V100h14V82h-8V66" fill="none" stroke="currentColor" stroke-width="7"/>' },
 };
 const pointOk = () => { const S = SYMBOLS[POINT_Q[coordEx.q][2]]; return !!game.pt && Math.hypot(game.pt[0] - S.p[0], game.pt[1] - S.p[1]) <= 22; };
 function pointStep() {

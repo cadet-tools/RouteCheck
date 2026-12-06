@@ -556,3 +556,4 @@ table.editor td.rowtools{white-space:nowrap}
 @keyframes czblink{50%{opacity:.35}}
 @keyframes czshake{25%{transform:translateX(-1%)}75%{transform:translateX(1%)}}
 @media(prefers-reduced-motion:reduce){.cz *{animation:none!important}.cz-found.anim .cz-lx,.cz-found.anim .cz-ly{stroke-dashoffset:0}.cz-found.anim .cz-badge,.cz-found.anim .cz-okcell{opacity:1}}
+.cz-symbol .cz-red{color:var(--cz-x)}

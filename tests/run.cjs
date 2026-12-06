@@ -156,7 +156,7 @@ async function student(taskLink, storage) {
   // Koordinātu atkārtojums pamācībā (spēle).
   const cr = await makeContext(taskLink); const R = cr.run;
   assert.deepEqual(JSON.parse(R('JSON.stringify(tutorialSteps())')), ['start', 'angle', 'submit', 'game', 'point', 'rules']);
-  R("coordEx={sx:47,sy:37,cx:4,cy:5,fx:2,fy:7,q:2,seed:5}"); assert.equal(R("coordAnswer('c4')"), '4737'); assert.equal(R("coordAnswer('c8')"), '47423757');
+  R("coordEx={sx:47,sy:37,cx:4,cy:5,fx:2,fy:7,q:5,seed:5}"); assert.equal(R("coordAnswer('c4')"), '4737'); assert.equal(R("coordAnswer('c8')"), '47423757');
   assert.match(R("coordFeedback('c4','3747')"), /Secība/); assert.match(R("coordFeedback('c8','4742')"), /8 ciparus/);
   pass('coordinate answers follow "mājā iekšā, pa trepēm augšā"; feedback names the wrong part');
   R("coordEx.kx=1;coordEx.ky=2;tutorialStep=3;resetGame();tutorialNext()"); assert.equal(R('tutorialKey()'), 'game'); assert.match(R('tutorialError'), /trīs tuvinājumos/);
