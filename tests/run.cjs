@@ -17,8 +17,8 @@ async function makeContext(href = url, storage = new Map()) {
   const sandbox = { console, crypto: webcrypto, TextEncoder, TextDecoder, Uint8Array, btoa, atob, URL, Blob, Response, CompressionStream, DecompressionStream,
     location: loc, navigator: {}, history: { replaceState() {} },
     localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) },
-    document: { body: fake(), getElementById(id) { if (id === 'qrcanvas') return null; if (!nodes.has(id)) nodes.set(id, fake()); return nodes.get(id); }, addEventListener() {}, createTextNode: x => x, querySelector: () => null },
-    window: { addEventListener() {} }, requestAnimationFrame() {}, setTimeout, clearTimeout };
+    document: { body: fake(), getElementById(id) { if (id === 'qrcanvas') return null; if (!nodes.has(id)) nodes.set(id, fake()); return nodes.get(id); }, addEventListener() {}, createTextNode: x => x, querySelector: () => null, querySelectorAll: () => [], documentElement: { dataset: {} } },
+    window: { addEventListener() {} }, requestAnimationFrame() {}, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {} };
   const ctx = vm.createContext(sandbox);
   for (const f of scripts) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   await vm.runInContext('appReady', ctx);
@@ -92,6 +92,31 @@ async function student(taskLink, storage) {
 
   await t2.run(`deleteTask(${JSON.stringify(other)})`); assert.equal(t2.run('Object.keys(workspace.tasks).length'), 1); pass('task can be deleted');
 
+
+  // Vērtējums: apguves līmenis, balles, punkti.
+  assert.equal(run('levelOf(80)'), 'AP'); assert.equal(run('levelOf(79)'), 'DA'); assert.equal(run('levelOf(50)'), 'DA'); assert.equal(run('levelOf(49)'), 'NA');
+  run('cfg.levels={ap:90,da:60}'); assert.equal(run('levelOf(85)'), 'DA'); run('cfg.levels={ap:80,da:50}');
+  assert.equal(run('gradeOf(100)'), 10); assert.equal(run('gradeOf(95)'), 10); assert.equal(run('gradeOf(94)'), 9); assert.equal(run('gradeOf(33)'), 4); assert.equal(run('gradeOf(0)'), 1);
+  pass('AP/DA/NA levels and 10-point grades follow instructor thresholds');
+  t2.run("cfg.points={...defaultPoints(),from:2,to:2}"); const pa = JSON.parse(t2.run('JSON.stringify((({points,total,pct})=>({points,total,pct}))(assess(subs[0])))'));
+  assert.equal(pa.total, 11 * 7); assert.equal(pa.points, 77); assert.equal(pa.pct, 100);
+  t2.run("cfg.nearCredit=50"); t2.ctx.sub = { answers: JSON.parse(t2.run('JSON.stringify(refs.map(r=>({from:r.from.slice(0,7)+String((+r.from[7]+1)%10),to:r.to,angle:r.angle,distance:r.distance,mark:r.mark})))')) };
+  const half = t2.run('assess(sub)'); assert.ok(half.points < half.total && half.near > 0); t2.run('cfg.nearCredit=100;cfg.points=defaultPoints()');
+  pass('points per field and partial credit for answers within tolerance');
+  const csv2 = t2.run("cfg.gradeMode='abi';resultsCSV('summary')"); assert.ok(csv2.split('\r\n')[0].includes('Apguves līmenis;Balles')); pass('CSV includes chosen grading');
+
+  // Kopīgais laiks grupai (pasaules pulkstenis).
+  const tc = await makeContext(url, new Map()); tc.run('refs=sampleRefs();cfg.limit=20;cfg.prep=3');
+  await tc.run('startSession()'); const w = JSON.parse(tc.run('JSON.stringify(windowOf(publicTask))'));
+  assert.equal(w.start % 60000, 0); assert.ok(w.start - Date.now() >= 180000 && w.start - Date.now() <= 240000); assert.equal(w.end - w.start, 20 * 60000);
+  pass('session starts on a whole minute after preparation time and lasts the set minutes');
+  const early = await student(tc.run('assignmentLink')); assert.equal(early.run('phaseOf(task())'), 'before'); assert.match(early.run('student()'), /waitClock/); pass('student waits for the common start after the tutorial');
+  tc.run('publicTask.start=Date.now()-60000;publicTask.end=Date.now()+60000'); await tc.run('publish(true)');
+  const run2 = await student(tc.run('assignmentLink')); assert.equal(run2.run('phaseOf(task())'), 'running'); assert.ok(run2.run('timeLeft()') <= 60000); assert.doesNotMatch(run2.run('student()'), /waitClock/); pass('late scanner gets only the remaining common time');
+  tc.run('publicTask.start=Date.now()-120000;publicTask.end=Date.now()-1000'); await tc.run('publish(true)');
+  const late = await makeContext(tc.run('assignmentLink')); assert.match(late.run('student()'), /Darba laiks ir beidzies/); pass('code cannot be started after the time window');
+  await tc.run("nextGroup('9.c')"); assert.equal(tc.run('group'), '9.c'); assert.equal(tc.run('Object.keys(workspace.tasks).length'), 2); assert.ok(tc.run('publicTask.start > Date.now()')); assert.equal(tc.run('subs.length'), 0);
+  pass('next group gets a new code, new time and separate results in one click');
   for (const data of [taskLink, incidentLink, run("link('unlock',unlockToken)"), packet]) assert.ok(qrVersion(run, data) > 0); pass('QR matrix generation for all four packet types');
   const invalid = await makeContext(url + '#task=invalid'); assert.equal(invalid.run('standalone'), true); assert.equal(invalid.run('page'), 'unlockError'); pass('malformed public link fails closed');
   const old = await makeContext(url + '#task=' + Buffer.from(JSON.stringify({ id: 'x', n: 3, key: { kty: 'RSA' } })).toString('base64url')); assert.match(old.run('notice'), /3\.4/); pass('old 3.4 task link gives a clear message');

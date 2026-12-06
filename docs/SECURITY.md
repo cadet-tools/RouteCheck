@@ -1,4 +1,4 @@
-# Drošība un ierobežojumi (4.0)
+# Drošība un ierobežojumi (5.0)
 
 ## Kas ir aizsargāts
 
@@ -13,8 +13,9 @@
 - **Datu zudums:** ja pārlūka dati tiek izdzēsti, darba vide pazūd. Vienīgā rezerve ir lejupielādētais kopijas fails. Rīks atgādina par rezerves kopiju, ja tā nav veikta vai ir vecāka par 7 dienām.
 - **Kopīgs origin:** visi `cadet-tools.github.io` projekti dala vienu origin. Atslēgas ir nodalītas ar prefiksu `routecheck:`, bet cits šī origin projekts tehniski varētu tās nolasīt. Pilnīgai izolācijai rīku var izvietot atsevišķā domēnā.
 - **Iesniedzēja identitāte netiek pārbaudīta.** Vārdu ievada skolēns pats; publiskā atslēga neautentificē iesniedzēju.
+- **Ekrānuzņēmumi.** Parasta tīmekļa lapa (arī šī) nevar bloķēt telefona ekrānuzņēmumu, ekrāna ierakstu vai fotografēšanu ar otru ierīci — to var tikai vietējā lietotne (Android FLAG_SECURE), un iPhone to neļauj pat lietotnēm. Rīks dara to, kas tīmeklī iespējams: ūdenszīme ar skolēna vārdu, grupu, darba kodu un laiku pāri visam darbam (noplūdušu attēlu var izsekot), satura paslēpšana, kad lapa nav aktīva, teksta atlases un ilgās piespiešanas izvēlnes atslēgšana, datora ekrānuzņēmuma taustiņu reģistrēšana (darbojas tikai tad, ja pārlūks taustiņu saņem; macOS un Windows to bieži pārtver), pilnekrāns Android/datorā.
 - **Godīgas izpildes režīms** ir atturēšanas līdzeklis. Pārlūks nevar uzticami konstatēt ekrānuzņēmumus vai otru ierīci. Bloķējumu var apiet, notīrot pārlūka datus vai atverot uzdevumu citā pārlūkā. Instruktors izvērtē notikumus, un automātisks notikums nav pierādījums.
-- **Laiki** (iesniegts, notikumi) nāk no skolēna ierīces pulksteņa.
+- **Laiks.** Grupas sākums un beigas tiek rēķināti pēc servera pulksteņa (HTTP Date galvene), tāpēc nepareizs telefona pulkstenis tos neietekmē. Ja servera laiku nolasīt neizdodas (bez interneta), izmanto ierīces pulksteni. Notikumu laika zīmogi žurnālā nāk no skolēna ierīces. Tehniski prasmīgs skolēns var mainīt lapas kodu savā pārlūkā un apiet laika ierobežojumu; iesniegumā redzams darba laiks un nokavējums.
 - **Rezerves kopijas fails** satur privātās atslēgas un personas datus (vārdus, rezultātus). Glabā to drošā vietā un nepublicē GitHub.
 
 ## Datu formātu migrācija 3.4 → 4.0

@@ -26,4 +26,27 @@ else {
     exact = ok = v.trim().toLocaleLowerCase('lv') === p.trim().toLocaleLowerCase('lv');
     why = ok ? 'Sakrīt' : 'Atšķirīgs teksts';
 } return { s: exact ? 'ok' : ok ? 'near' : 'bad', p, v, why: exact ? 'Precīzi' : why, score: ok ? 1 : 0 }; }
-function assess(s) { const rows = refs.map((r, i) => Object.fromEntries(fields.map(([k]) => [k, evaluate(r, s.answers[i] || {}, k)]))), a = rows.flatMap(Object.values).filter(c => c.score !== null), points = a.reduce((n, c) => n + c.score, 0); return { rows, points, total: a.length, pct: a.length ? Math.round(points / a.length * 100) : 0, ok: a.filter(c => c.s === 'ok').length, near: a.filter(c => c.s === 'near').length, bad: a.filter(c => c.s === 'bad').length }; }
+// Punkti: katram laukam instruktora noteikts punktu skaits; atbilde pielaidē saņem nearCredit % no punktiem.
+const defaultPoints = () => Object.fromEntries(fields.map(([k]) => [k, 1]));
+const round2 = n => Math.round(n * 100) / 100;
+function weigh(c, k) { const w = Math.max(0, +((cfg.points || defaultPoints())[k] ?? 1) || 0), credit = Math.max(0, Math.min(100, +(cfg.nearCredit ?? 100))) / 100; c.max = w; c.pts = c.score === null ? null : c.s === 'ok' ? w : c.s === 'near' ? round2(w * credit) : 0; return c; }
+function assess(s) {
+    const rows = refs.map((r, i) => Object.fromEntries(fields.map(([k]) => [k, weigh(evaluate(r, s.answers[i] || {}, k), k)])));
+    const a = rows.flatMap(Object.values).filter(c => c.score !== null), points = round2(a.reduce((n, c) => n + c.pts, 0)), total = round2(a.reduce((n, c) => n + c.max, 0));
+    return { rows, points, total, pct: total ? Math.round(points / total * 100) : 0, ok: a.filter(c => c.s === 'ok').length, near: a.filter(c => c.s === 'near').length, bad: a.filter(c => c.s === 'bad').length };
+}
+
+// Vērtējums. Instruktors izvēlas veidu: apguves līmenis (AP/DA/NA), 10 ballu skala, abi vai tikai procenti.
+const GRADE_MODES = [['apguve', 'Apguves līmenis (AP / DA / NA)'], ['balles', '10 ballu skala'], ['abi', 'Apguves līmenis un balles'], ['procenti', 'Tikai procenti']];
+const LEVELS = { AP: 'apgūts', DA: 'daļēji apgūts', NA: 'neapgūts' };
+function gradeOf(pct, g = cfg.grades || defaultGrades()) { let r = 1; for (let i = 0; i < 10; i++) if (pct >= +g[i]) r = i + 1; return r; }
+function levelOf(pct, l = cfg.levels || { ap: 80, da: 50 }) { return pct >= +l.ap ? 'AP' : pct >= +l.da ? 'DA' : 'NA'; }
+// Vērtējuma teksts tabulām un CSV atbilstoši instruktora izvēlei.
+function markOf(pct) {
+    const m = cfg.gradeMode || 'apguve';
+    return { level: m === 'apguve' || m === 'abi' ? levelOf(pct) : '', grade: m === 'balles' || m === 'abi' ? gradeOf(pct) : '' };
+}
+function markHtml(pct) {
+    const { level, grade } = markOf(pct);
+    return [level ? `<span class="lvl lvl-${level}" title="${LEVELS[level]}">${level}</span>` : '', grade !== '' ? `<span class="grade ${grade >= 8 ? 'hi' : grade <= 3 ? 'lo' : ''}">${grade}</span>` : ''].join(' ');
+}

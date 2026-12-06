@@ -1,5 +1,17 @@
 # Izmaiņu vēsture
 
+## 5.0 — jauns dizains, kopīgs laiks, vērtēšana
+- Pilnīgi jauns dizains: gaišā un tumšā tēma (automātiski pēc ierīces vai pārslēdzama), Barlow un IBM Plex Mono fonti (lokāli), lieli skārienlauki, sānu izvēlne datorā un apakšējā josla telefonā, uzdevumu pārslēgšana augšējā joslā.
+- Skolēna skats telefonam: viens posms ekrānā, distances josla (S trīsstūris, KP apļi, F dubultais aplis), fiksētas pogas apakšā, „Tālāk” tastatūrā pārvieto uz nākamo lauku.
+- iPhone vairs nepalielina lapu, ieejot ievades laukos (visi lauki ≥16 px).
+- Kopīgs grupas laiks pēc pasaules pulksteņa (servera Date galvene): sagatavošanās laiks, sākums apaļā minūtē, kopīgas beigas; gaidīšanas ekrāns; pēc beigām kodu nevar sākt. „Nākamā grupa” — jauns kods un laiks ar vienu klikšķi.
+- Vērtēšana: apguves līmenis AP/DA/NA ar instruktora procentu robežām, 10 ballu skala ar maināmiem sliekšņiem, abi vai tikai procenti. Punkti katram laukam un daļēji punkti atbildei pielaidē.
+- Rezultātos un CSV: punkti, procenti, vērtējums, darba laiks, nokavējums, pārkāpumi.
+- Godīga izpilde: ūdenszīme ar skolēna vārdu, darba kodu un laiku; satura paslēpšana, kad lapa nav aktīva; ekrānuzņēmuma taustiņu (PrintScreen, Win/Cmd+Shift+S/3/4/5) reģistrēšana datorā; pilnekrāns Android/datorā; informatīvie notikumi atdalīti no pārkāpumiem.
+- QR pilnekrāna režīms projektoram ar lielu laika atskaiti.
+- Sadaļa „Par rīku” un izstrādātāja informācija (CADET.LV).
+- 41 automatizēts tests.
+
 ## 4.0 — lietošanai gatavs rīks
 - Instruktora darba vide saglabājas pārlūkā: vairāki uzdevumi, katram savas atslēgas, atbildes, pielaides, rezultāti un incidenti. Lapas pārlāde neko nezaudē.
 - Rezerves kopijas fails (eksports/imports), datu pārnešana uz citu ierīci, visu datu dzēšana.

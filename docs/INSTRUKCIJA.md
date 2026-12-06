@@ -1,52 +1,54 @@
-# ROUTECHECK — instrukcija instruktoram
+# RouteCheck — instrukcija instruktoram
 
 Adrese: **https://cadet-tools.github.io/RouteCheck/**
 
 Konts vai instalācija nav vajadzīga. Visi tavi dati glabājas tikai tajā pārlūkā un ierīcē, kurā strādā.
 
-## Pirms nodarbības (10 min)
+## Pirms nodarbības
 
-1. Atver adresi datorā vai planšetē, kurā ir kamera. Ieteicams Chrome vai Edge.
-2. **Uzdevumi → + Jauns uzdevums.** Ievadi nosaukumu un grupu.
-3. **Maršruta kartīte:** ar „+ Posms” un „− Posms” iestati posmu skaitu un ievadi pareizās atbildes.
-   - Koordinātes ievadi kā 8 ciparus vienā laukā, piemēram, `02318901`. Nākamā posma „no” aizpildās automātiski.
-   - Leņķi ievadi grādos, attālumu metros, bez mērvienībām.
-4. **Pielaides:** pārbaudi koordinātu pielaidi, leņķi un kartes mērogu. Šeit vari arī norādīt, kurus laukus vērtēt un kurus dot skolēnam jau aizpildītus.
-5. **Publicēt un izveidot QR.** Ja kādā laukā ir kļūda, rīks norādīs posmu.
-6. Pirmo reizi lieto **Skolēna skats (tests)**: aizpildi testa darbu un pārbaudi, kā viss izskatās.
+1. Atver adresi datorā, kuram ir kamera (ieteicams Chrome vai Edge). Strādāt var arī telefonā vai planšetē.
+2. **Visi uzdevumi → Jauns uzdevums.** Ievadi nosaukumu un grupu.
+3. **Maršruta kartīte:** pievieno posmus un ievadi pareizās atbildes.
+   - Koordinātes raksti kā 8 ciparus vienā laukā, piemēram, `02318901`. Nākamā posma sākums aizpildās automātiski.
+   - Leņķi raksti grādos, attālumu metros, bez mērvienībām.
+4. **Vērtēšana un laiks:**
+   - **Laiks:** darba laiks minūtēs (0 — bez ierobežojuma) un sagatavošanās laiks (noklusējums 3 min).
+   - **Vērtējums:** apguves līmenis **AP / DA / NA**, **10 ballu skala**, abi vai tikai procenti. Pats ieraksti, no cik procentiem sākas katrs līmenis vai balle.
+   - **Punkti:** cik punktu dod katrs lauks, piemēram, koordinātes 2, leņķis 1. Vari arī norādīt, cik procentu punktu dabū atbilde pielaidē (100 % — kā pareiza, 50 % — puse).
+   - **Pielaides:** koordinātes ±2, leņķis ±2°, attālums ±1 mm kartē. Vajadzības gadījumā katram posmam var iestatīt atsevišķu pielaidi.
+5. **Publicē uzdevumu.** Rīks pārbauda, vai pareizās atbildes ir aizpildītas.
+6. Pirmo reizi izmēģini **Skolēna skats**.
 
-> Pēc publicēšanas pareizās atbildes un pielaides vēl var labot, un rezultāti pārrēķināsies. Posmu skaitu, dotos laukus un godīgas izpildes režīmu mainīt vairs nevar: tādā gadījumā izmanto „Kopēt kā jaunu”.
+Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un rezultāti pārrēķināsies. Posmu skaitu un dotos laukus mainīt vairs nevar; tam izmanto **Kopēt**.
 
-## Nodarbības laikā
+## Nodarbībā
 
-1. Parādi **uzdevuma QR** uz ekrāna vai projektora vai izdrukā to. Saiti var arī nokopēt un nosūtīt.
-2. Skolēni noskenē QR ar telefona kameru, iziet pamācību un aizpilda kartīti.
-   - Ja skolēna telefons izlādējas vai lapa aizveras, lai skolēns atver to pašu QR vēlreiz tajā pašā telefonā. Atbildes būs saglabātas.
-3. Beigās skolēns parāda **iesnieguma QR**.
-4. Atver **Saņemt darbus → Ieslēgt kameru.** Skolēni pēc kārtas pietuvina telefonu kamerai. Katrs saņemtais darbs parādās sarakstā ar rezultātu, un atskan signāls.
-   - Ja nolasīšana neizdodas, lai skolēns palielina ekrāna spilgtumu un tur telefonu 20–30 cm no kameras.
-   - Ja tev nav kameras, skolēns var nospiest „Kopēt šifrētu iesnieguma kodu” un nosūtīt to tev. Tu to ielīmē laukā „Ielīmēt saiti vai kodu”.
+1. Atver **Uzdevuma QR**. Ja uzdevumam ir darba laiks, nospied **Sākt laiku un rādīt QR**.
+   - Darbs visiem sāksies apaļā minūtē pēc sagatavošanās laika, piemēram, 10:15:00, un beigsies vienlaikus, piemēram, 10:40:00.
+   - Laiks tiek ņemts no servera pulksteņa, nevis no telefoniem.
+2. **Rādīt pilnā ekrānā:** uz projektora redzams QR un liela laika atskaite.
+3. Skolēni noskenē QR, iziet pamācību, ieraksta vārdu un gaida. Sākuma brīdī visiem vienlaikus atveras kartīte.
+   - Kas noskenē vēlāk, tam paliek mazāk laika. Pēc beigām ar šo kodu darbu sākt vairs nevar.
+   - Kad laiks beidzas, atbildes vairs nevar mainīt, un skolēns iesniedz darbu.
+4. Skolēns parāda **iesnieguma QR**. **Saņemt darbus → Ieslēgt kameru**, un skolēni pēc kārtas pietuvina telefonus. Katrs darbs uzreiz parādās sarakstā ar rezultātu.
+5. **Nākamā grupa:** Uzdevuma QR lapā ieraksti grupas nosaukumu un nospied **Izveidot kodu nākamajai grupai**. Tiek izveidots jauns kods ar jaunu laiku, un rezultāti katrai grupai glabājas atsevišķi. Grupu pārslēdz augšējā joslā.
 
-## Ja darbs tiek bloķēts
+## Godīga izpilde
 
-Ja skolēns mēģina kopēt, ielīmēt vai drukāt, viņa darbs tiek apturēts, un telefonā parādās incidenta QR.
-
-1. Noskenē incidenta QR tāpat kā iesniegumu (**Saņemt darbus**).
-2. **Pārkāpumi →** izvēlies incidentu un izvērtē situāciju.
-3. Ja ļauj turpināt, nospied **Izsniegt atbloķēšanas QR** un parādi to skolēnam. Skolēns to noskenē, un darbs turpinās ar visām atbildēm. Atļauja ir derīga 15 minūtes.
-
-Notikums nav pierādījums krāpšanai. Lēmumu pieņem instruktors.
+- Skolēna ekrānā pāri visam darbam ir **ūdenszīme** ar viņa vārdu, grupu, darba kodu un laiku. Ja kāds nofotografē vai nosūta ekrānuzņēmumu, var noskaidrot, kura darbs tas ir.
+- Kad skolēns pārslēdzas uz citu lietotni vai paziņojumu paneli, saturs tiek paslēpts. Tas tiek pierakstīts informatīvi un nav pārkāpums.
+- Kopēšana, ielīmēšana, drukāšana vai ekrānuzņēmuma taustiņš datorā **aptur darbu**. Noskenē incidenta QR, izvērtē situāciju un, ja vajag, nospied **Atļaut turpināt**. Skolēns noskenē tavu QR, un viņa atbildes ir saglabātas. Bloķējuma laiks viņam tiek pieskaitīts.
+- Telefona ekrānuzņēmumu neviena tīmekļa lapa nobloķēt nevar. Ūdenszīme to padara izsekojamu.
 
 ## Pēc nodarbības
 
-- **Rezultāti:** kopsavilkuma tabula un katra darba detalizēta pārbaude.
-- **CSV (kopsavilkums)** atveras Excel: vārds, grupa, punkti, procenti, kļūdas un notikumi. **CSV (detalizēts)** satur katru lauku. Ir arī poga **Drukāt**.
-- **Dati un kopija → Lejupielādēt rezerves kopiju.** Dari to pēc katras nodarbības.
+- **Rezultāti:** tabulā ir punkti, procenti, vērtējums (AP/DA/NA vai balles), darba laiks un pārkāpumi. Nospiežot uz rindas, redzama katra lauka pārbaude.
+- **Lejupielādēt CSV** atveras Excel. **CSV pa laukiem** satur katru atbildi. Ir arī poga **Drukāt**.
+- **Dati un kopija → Lejupielādēt kopiju** dari pēc katras nodarbības.
 
-## Svarīgi par datiem
+## Dati
 
-- Dati ir **tikai šajā pārlūkā**. Ja izdzēsīsi pārlūka datus, lietosi privāto režīmu vai citu datoru, datu tur nebūs.
-- **Rezerves kopijas** fails satur atslēgas, ar kurām var atšifrēt skolēnu darbus, un skolēnu rezultātus. Glabā to drošā vietā un nepublicē.
-- Ja datus vajag pārnest uz citu ierīci, lejupielādē rezerves kopiju un citā ierīcē izvēlies **Ielādēt rezerves kopiju**.
-- Ja strādā kopīgā datorā, beigās izvēlies **Dati un kopija → Dzēst visus datus**.
-- Pirms lietošanas ar skolēniem pārliecinies, ka tas atbilst tavas iestādes datu aizsardzības prasībām. Rīks apstrādā skolēnu vārdus un rezultātus.
+- Dati ir tikai šajā pārlūkā. Ja izdzēsīsi pārlūka datus vai izmantosi citu datoru, tos neredzēsi. Pārnešanai lieto rezerves kopiju.
+- Rezerves kopijas fails satur atslēgas un skolēnu rezultātus. Glabā to drošā vietā.
+- Kopīgā datorā beigās izvēlies **Dati un kopija → Dzēst visus datus**.
+- Tēmu (gaiša, tumša vai pēc ierīces) maina poga augšējā labajā stūrī.
