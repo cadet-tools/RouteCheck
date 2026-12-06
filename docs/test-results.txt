@@ -11,7 +11,7 @@ PASS per-leg override
 PASS given fields excluded from scoring
 PASS public QR payload has no hidden reference answers
 PASS re-showing the task QR keeps the same task id and keys
-PASS task QR is compact (541 chars, QR v16)
+PASS task QR is compact (550 chars, QR v16)
 PASS standalone link opens tutorial and completes it
 PASS tutorial rejects invalid answers and requires confirmation
 PASS student draft survives reload
@@ -20,7 +20,7 @@ PASS lock and answers restored after reload
 PASS instructor decrypts incident and signs QR permission
 PASS tampered permission rejected
 PASS correct permission resumes answers; replay rejected
-PASS submission QR is compact (755 chars, QR v19)
+PASS submission QR is compact (764 chars, QR v19)
 PASS submitted QR is still shown after reload
 PASS instructor keys and task survive reload; submission imports, grades 100%, duplicate rejected
 PASS batch scan treats repeated QR as duplicate, not error
@@ -36,8 +36,17 @@ PASS student waits for the common start after the tutorial
 PASS late scanner gets only the remaining common time
 PASS code cannot be started after the time window
 PASS next group gets a new code, new time and separate results in one click
+PASS input keeps only allowed characters and length
+PASS field errors say exactly what is wrong; optional fields may stay empty
+PASS whole card is checked before review and points to the first error
+PASS leave shorter than 1 s is not counted
+PASS third leave stops the work; earlier leaves warn the student
+PASS closing or reloading the page during work counts as a leave
+PASS instructor can switch leave counting off
+PASS corrected resubmission replaces the old version; identical one is a duplicate
+PASS instructor preview shows a test result without publishing
 PASS QR matrix generation for all four packet types
 PASS malformed public link fails closed
 PASS old 3.4 task link gives a clear message
 
-41 checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.
+50 checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.

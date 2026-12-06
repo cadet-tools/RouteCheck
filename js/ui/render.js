@@ -2,7 +2,7 @@
 const NAV = () => [
     ['Nodarbība', [['home', 'home', 'Pārskats'], ['qr', 'qr', 'Uzdevuma QR'], ['transfer', 'scan', 'Saņemt darbus'], ['review', 'results', 'Rezultāti', subs.length], ['incidents', 'flag', 'Pārkāpumi', incidents.length, incidents.length > 0]]],
     ['Uzdevums', [['editor', 'route', 'Maršruta kartīte'], ['settings', 'sliders', 'Vērtēšana un laiks'], ['student', 'phone', 'Skolēna skats']]],
-    ['Vispārīgi', [['tasks', 'list', 'Visi uzdevumi', Object.keys(workspace.tasks).length], ['data', 'data', 'Dati un kopija'], ['about', 'info', 'Par rīku']]],
+    ['Vispārīgi', [['tasks', 'list', 'Visi uzdevumi', Object.keys(workspace.tasks).length], ['data', 'data', 'Dati un kopija'], ['help', 'book', 'Instrukcija'], ['about', 'info', 'Par rīku']]],
 ];
 const TABS = [['home', 'home', 'Pārskats'], ['editor', 'route', 'Kartīte'], ['transfer', 'scan', 'Saņemt'], ['review', 'results', 'Rezultāti'], ['menu', 'menu', 'Vairāk']];
 function navButton([p, ic, l, count, alert]) { return `<button class="nav-item ${page === p ? 'active' : ''}" data-a="page" data-v="${p}" ${page === p ? 'aria-current="page"' : ''}>${icon(ic)}<span>${l}</span>${count !== undefined ? `<span class="count ${alert ? 'alert' : ''}">${count}</span>` : ''}</button>`; }
@@ -21,7 +21,7 @@ function renderFoot() { $('foot').innerHTML = `<span>RouteCheck ${VERSION}</span
 // Ūdenszīme: skolēna vārds, darba kods un laiks pāri visam darbam — ekrānuzņēmumu var izsekot līdz konkrētam darbam.
 function renderWatermark() {
     const el = $('wm'); if (!el) return;
-    const on = page === 'student' && task().strict && tutorialDone && subview !== 'tutorial' && lockedUntil <= Date.now();
+    const on = page === 'student' && task().strict && tutorialDone && !['tutorial', 'testResult', 'sent'].includes(subview) && lockedUntil <= Date.now();
     el.hidden = !on; if (!on || !el.style) return;
     const t = new Date(), stamp = t.toLocaleDateString('lv-LV') + ' ' + t.toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' });
     const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
@@ -39,11 +39,12 @@ function render() {
     $('main').classList.toggle('protected', isStudent && task().strict);
     renderTop(); renderNav(); renderFoot();
     const warn = !standalone && storageError ? `<div class="notice bad">${E(storageError)}</div>` : '';
-    $('main').innerHTML = warn + (notice ? `<div class="notice" role="status">${E(notice)}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, transfer: transferPage, incidents: incidentsPage, student, qr: qrPage, data: dataPage, about: aboutPage, menu: menuPage, unlockError: unlockErrorPage }[page] || home)();
+    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(notice)}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, transfer: transferPage, incidents: incidentsPage, student, qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, menu: menuPage, unlockError: unlockErrorPage }[page] || home)();
     if ($('qrcanvas')) {
         let data = page === 'incidents' ? link('unlock', unlockToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : packetLink) : assignmentLink;
         if (data) { try { drawQR(data, $('qrcanvas')); } catch (err) { $('qrcanvas').replaceWith(document.createTextNode('QR kodu neizdevās izveidot. Izmanto saites kopēšanu.')); } }
     }
     renderWatermark(); tickTimer();
+    if (isStudent) { keepAwake(); armBackGuard(); }
     saveWorkspace(); saveDraft();
 }

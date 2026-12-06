@@ -27,7 +27,7 @@ async function makeContext(href = url, storage = new Map()) {
 const qrVersion = (run, data) => { const n = run(`(()=>{let q=new QRlib.QRCode(-1,QRlib.L);q.addData(${JSON.stringify(data)});q.make();return q.getModuleCount()})()`); return (n - 17) / 4; };
 async function student(taskLink, storage) {
   const c = await makeContext(taskLink, storage), s = c.run;
-  s('tutorialNext();tutorialCoord="00426198";tutorialNext();tutorialAngle="126";tutorialDistance="350";tutorialNext();tutorialChoice="qr";tutorialNext();tutorialAgree=true;tutorialNext()');
+  s('tutorialNext();tutorialCoord=tutorialEx.x+tutorialEx.y;tutorialNext();tutorialAngle="126";tutorialDistance="350";tutorialNext();tutorialChoice="qr";tutorialNext();tutorialAgree=true;tutorialNext()');
   return c;
 }
 (async () => {
@@ -56,7 +56,7 @@ async function student(taskLink, storage) {
 
   const st = await student(taskLink); const s = st.run;
   assert.equal(s('standalone'), true); assert.equal(s('tutorialDone'), true); pass('standalone link opens tutorial and completes it');
-  const bad = await makeContext(taskLink); bad.run('tutorialNext(); tutorialCoord="12345678"; tutorialNext()'); assert.equal(bad.run('tutorialStep'), 1); bad.run('tutorialCoord="00426198";tutorialNext();tutorialAngle="126";tutorialDistance="350";tutorialNext();tutorialChoice="qr";tutorialNext();tutorialNext()'); assert.equal(bad.run('tutorialDone'), false); pass('tutorial rejects invalid answers and requires confirmation');
+  const bad = await makeContext(taskLink); bad.run('tutorialNext(); tutorialCoord="12345678"; tutorialNext()'); assert.equal(bad.run('tutorialStep'), 1); bad.run('tutorialCoord=tutorialEx.x+tutorialEx.y;tutorialNext();tutorialAngle="126";tutorialDistance="350";tutorialNext();tutorialChoice="qr";tutorialNext();tutorialNext()'); assert.equal(bad.run('tutorialDone'), false); pass('tutorial rejects invalid answers and requires confirmation');
 
   s('name="Testa skolēns";studentGroup="TEST";answers[0].from="02178934";step=1;saveDraft()');
   const again = await makeContext(taskLink, st.storage); assert.equal(again.run('answers[0].from'), '02178934'); assert.equal(again.run('name'), 'Testa skolēns'); assert.equal(again.run('tutorialDone'), true); assert.equal(again.run('attempt'), s('attempt')); pass('student draft survives reload');
@@ -117,6 +117,36 @@ async function student(taskLink, storage) {
   const late = await makeContext(tc.run('assignmentLink')); assert.match(late.run('student()'), /Darba laiks ir beidzies/); pass('code cannot be started after the time window');
   await tc.run("nextGroup('9.c')"); assert.equal(tc.run('group'), '9.c'); assert.equal(tc.run('Object.keys(workspace.tasks).length'), 2); assert.ok(tc.run('publicTask.start > Date.now()')); assert.equal(tc.run('subs.length'), 0);
   pass('next group gets a new code, new time and separate results in one click');
+
+  // Skolēna ievades validācija.
+  const sv = (await student(taskLink)).run;
+  assert.equal(sv("sanitizeField('from','02a31-8901x9')"), '02318901'); assert.equal(sv("sanitizeField('angle','12,5,3°')"), '12,53'); assert.equal(sv("sanitizeField('distance','350 m')"), '350'); assert.equal(sv("sanitizeField('mark','x'.repeat(50)).length"), 20);
+  pass('input keeps only allowed characters and length');
+  assert.equal(sv("fieldError('from','0231890')"), 'Vajag tieši 8 ciparus (tagad 7)'); assert.equal(sv("fieldError('from','')"), 'Aizpildi šo lauku'); assert.equal(sv("fieldError('angle','361')"), 'Ievadi grādus no 0 līdz 360, bez °');
+  assert.equal(sv("fieldError('distance','0')"), 'Ievadi metrus (skaitlis lielāks par 0), bez m'); assert.equal(sv("fieldError('legend','')"), ''); assert.equal(sv("fieldError('angle','126,5')"), '');
+  pass('field errors say exactly what is wrong; optional fields may stay empty');
+  sv("name='A';studentGroup=''"); assert.ok(sv('nameError()')); assert.ok(sv('groupError()')); sv("name='Anna Bērziņa';studentGroup='9.b'"); assert.equal(sv('nameError()+groupError()'), '');
+  assert.equal(sv('cardErrors().length'), 11 * 5); sv("answers.forEach((a,i)=>Object.assign(a,{from:'02158932',to:'02318901',angle:'341',distance:'100',mark:'RC'}));answers[3].to='123'"); assert.equal(sv('cardErrors().length'), 1); assert.equal(sv('cardErrors()[0][0]'), 3);
+  pass('whole card is checked before review and points to the first error');
+
+  // Iziešana no darba lapas.
+  const lv = await student(taskLink); const L = lv.run; L("name='Anna Bērziņa';studentGroup='9.b'");
+  assert.equal(L('task().leaves'), 3); L('countLeave(500)'); assert.equal(L('leaveCount'), 0); pass('leave shorter than 1 s is not counted');
+  L('countLeave(4000)'); L('countLeave(4000)'); assert.equal(L('leaveCount'), 2); assert.ok(L('lockedUntil<=Date.now()')); assert.match(L('notice'), /2\. reize no 3/);
+  L('countLeave(4000)'); assert.ok(L('lockedUntil>Date.now()')); assert.match(L('incident.type'), /3 reizes/); pass('third leave stops the work; earlier leaves warn the student');
+  const lv2 = await student(taskLink); lv2.run("name='Anna Bērziņa';hiddenAt=Date.now()-5000;saveDraft()");
+  const lv3 = await makeContext(taskLink, lv2.storage); await new Promise(r => setTimeout(r, 10)); assert.equal(lv3.run('leaveCount'), 1); pass('closing or reloading the page during work counts as a leave');
+  run('cfg.leaveLimit=0'); assert.equal(run('draftTask().leaves'), 0); run('cfg.leaveLimit=3'); pass('instructor can switch leave counting off');
+
+  // Labots darbs pēc iesniegšanas aizstāj veco versiju.
+  const ed = await student(taskLink); ed.run("name='Ilze Liepa';studentGroup='9.b';answers.forEach(a=>Object.assign(a,{from:'02158932',to:'02318901',angle:'341',distance:'100',mark:'RC'}));subview='preview'"); await ed.run('submit()'); t2.ctx.p1 = ed.run('packetLink');
+  const before = t2.run('subs.length'); await t2.run('importSubmission(p1,{quiet:true})');
+  ed.run("answers[0].angle='342';subview='preview'"); await ed.run('submit()'); t2.ctx.p2 = ed.run('packetLink');
+  assert.equal((await t2.run('importSubmission(p2,{quiet:true})')).kind, 'update'); assert.equal(t2.run('subs.length'), before + 1); assert.equal(t2.run("subs.find(s=>s.name==='Ilze Liepa').answers[0].angle"), '342');
+  assert.equal((await t2.run('importSubmission(p2,{quiet:true})')).kind, 'dup'); pass('corrected resubmission replaces the old version; identical one is a duplicate');
+  // Testa skats nepublicētam uzdevumam: uzreiz rezultāts, uzdevums netiek publicēts.
+  const pv = await makeContext(url, new Map()); pv.run("refs=sampleRefs();page='student';resetStudent();tutorialDone=true;subview='preview';name='Tests Testiņš';studentGroup='T';answers=demo()"); await pv.run('submit()');
+  assert.equal(pv.run('subview'), 'testResult'); assert.equal(pv.run('publicTask'), null); pass('instructor preview shows a test result without publishing');
   for (const data of [taskLink, incidentLink, run("link('unlock',unlockToken)"), packet]) assert.ok(qrVersion(run, data) > 0); pass('QR matrix generation for all four packet types');
   const invalid = await makeContext(url + '#task=invalid'); assert.equal(invalid.run('standalone'), true); assert.equal(invalid.run('page'), 'unlockError'); pass('malformed public link fails closed');
   const old = await makeContext(url + '#task=' + Buffer.from(JSON.stringify({ id: 'x', n: 3, key: { kty: 'RSA' } })).toString('base64url')); assert.match(old.run('notice'), /3\.4/); pass('old 3.4 task link gives a clear message');

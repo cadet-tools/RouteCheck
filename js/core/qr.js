@@ -115,6 +115,7 @@ async function startBatchScan() {
             const r = await importSubmission(value, { quiet: true });
             if (r.kind === 'dup') { logScan(`${r.name}: jau saņemts`, true); return; }
             beep(true);
+            if (r.kind === 'update') { logScan(`↻ ${r.name}: labots darbs, ${r.pct}% (jaunākā versija)`, true); return; }
             logScan(r.kind === 'incident' ? `⚑ Incidents: ${r.name} — atver sadaļu "Pārkāpumi"` : `✓ ${r.name}: ${r.pct}% · ${title}`, r.kind !== 'incident');
             const c = $('subCount'); if (c) c.textContent = subs.length; renderNav();
         } catch (e) { beep(false); logScan(e.message, false); }

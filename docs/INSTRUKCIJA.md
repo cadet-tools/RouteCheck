@@ -27,7 +27,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
    - Darbs visiem sāksies apaļā minūtē pēc sagatavošanās laika, piemēram, 10:15:00, un beigsies vienlaikus, piemēram, 10:40:00.
    - Laiks tiek ņemts no servera pulksteņa, nevis no telefoniem.
 2. **Rādīt pilnā ekrānā:** uz projektora redzams QR un liela laika atskaite.
-3. Skolēni noskenē QR, iziet pamācību, ieraksta vārdu un gaida. Sākuma brīdī visiem vienlaikus atveras kartīte.
+3. Skolēni noskenē QR, iziet pamācību, ieraksta vārdu un gaida. Ievades lauki pieņem tikai pareizu formātu, un pie kļūdas parādās skaidrs teksts, piemēram, "Vajag tieši 8 ciparus (tagad 7)". Sākuma brīdī visiem vienlaikus atveras kartīte.
    - Kas noskenē vēlāk, tam paliek mazāk laika. Pēc beigām ar šo kodu darbu sākt vairs nevar.
    - Kad laiks beidzas, atbildes vairs nevar mainīt, un skolēns iesniedz darbu.
 4. Skolēns parāda **iesnieguma QR**. **Saņemt darbus → Ieslēgt kameru**, un skolēni pēc kārtas pietuvina telefonus. Katrs darbs uzreiz parādās sarakstā ar rezultātu.
@@ -36,7 +36,9 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 ## Godīga izpilde
 
 - Skolēna ekrānā pāri visam darbam ir **ūdenszīme** ar viņa vārdu, grupu, darba kodu un laiku. Ja kāds nofotografē vai nosūta ekrānuzņēmumu, var noskaidrot, kura darbs tas ir.
-- Kad skolēns pārslēdzas uz citu lietotni vai paziņojumu paneli, saturs tiek paslēpts. Tas tiek pierakstīts informatīvi un nav pārkāpums.
+- Kad skolēns pārslēdzas uz citu lietotni vai paziņojumu paneli, saturs tiek paslēpts.
+- **Iziešana no darba lapas** (cita lietotne, cilne, sākuma ekrāns, lapas aizvēršana) tiek skaitīta. Atļauto skaitu nosaki sadaļā *Vērtēšana un laiks → Godīga izpilde* (noklusējums 3, ar 0 to izslēdz). Pēc katras reizes skolēns redz brīdinājumu, un pēc pēdējās darbs tiek apturēts. Iziešana īsāka par 1 sekundi netiek skaitīta, un ekrāns darba laikā neizslēdzas. Ienākošs zvans arī skaitās kā iziešana; tad vienkārši atļauj turpināt.
+- "Atpakaļ" žests darba laikā neizved no lapas.
 - Kopēšana, ielīmēšana, drukāšana vai ekrānuzņēmuma taustiņš datorā **aptur darbu**. Noskenē incidenta QR, izvērtē situāciju un, ja vajag, nospied **Atļaut turpināt**. Skolēns noskenē tavu QR, un viņa atbildes ir saglabātas. Bloķējuma laiks viņam tiek pieskaitīts.
 - Telefona ekrānuzņēmumu neviena tīmekļa lapa nobloķēt nevar. Ūdenszīme to padara izsekojamu.
 

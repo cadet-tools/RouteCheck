@@ -48,9 +48,10 @@ async function nextGroup(groupName) {
     page = 'qr'; notice = 'Jauns kods' + (gname ? ' grupai ' + gname : '') + (publicTask.start ? '. Darbs sāksies ' + clockTime(publicTask.start) + '.' : '.');
 }
 async function submit() {
-    if (!name.trim() || !studentGroup.trim()) throw Error('Norādi vārdu, uzvārdu un grupu.');
-    if (!task().ek) { if (standalone) throw Error('Uzdevumam nav publiskās atslēgas.'); await publish(true); }
-    let t = task(), data = { id: attempt, task: t.id, name: name.trim().slice(0, 120), group: studentGroup.trim().slice(0, 60), sent: dt(), ...timing(t), a: answers.map(a => fields.map(([k]) => String(a[k] || '').slice(0, 200))), events };
+    if (nameError() || groupError()) throw Error(nameError() || groupError());
+    // Instruktora testa skats nepublicētam uzdevumam: uzreiz parāda testa rezultātu, uzdevumu nepublicē.
+    if (!task().ek) { if (standalone) throw Error('Uzdevumam nav publiskās atslēgas.'); subview = 'testResult'; render(); return; }
+    let t = task(), data = { id: attempt, task: t.id, name: name.trim().slice(0, 120), group: studentGroup.trim().slice(0, 60), sent: dt(), ...timing(t), leaves: leaveCount, a: answers.map(a => fields.map(([k]) => String(a[k] || '').slice(0, 200))), events };
     const packet = await encryptPacket(data);
     if (lockedUntil > Date.now()) return;
     packetLink = packet; qrText = packetLink; qrRender = true; subview = 'sent'; page = 'student';
@@ -74,8 +75,16 @@ async function importSubmission(value, { quiet = false } = {}) {
         notice = 'Incidenta ziņojums saņemts.'; page = 'incidents'; render(); return;
     }
     if (!Array.isArray(o.a) || o.a.length !== refs.length || !o.a.every(a => Array.isArray(a) && a.length === fields.length && a.every(v => typeof v === 'string'))) throw Error('Nederīga iesnieguma struktūra.');
-    if (subs.some(s => s.id === o.id)) { if (quiet) return { kind: 'dup', name: String(o.name) }; throw Error('Šis iesniegums jau ir saņemts.'); }
-    subs.push({ id: String(o.id), name: String(o.name).slice(0, 120), group: String(o.group).slice(0, 60), sent: String(o.sent || ''), received: dt(), dur: Number.isFinite(o.dur) ? o.dur : null, over: Number.isFinite(o.over) ? o.over : 0, answers: o.a.map(a => Object.fromEntries(fields.map(([k], i) => [k, a[i]]))), events: cleanEvents(o.events) });
+    const fresh = { id: String(o.id), name: String(o.name).slice(0, 120), group: String(o.group).slice(0, 60), sent: String(o.sent || ''), received: dt(), dur: Number.isFinite(o.dur) ? o.dur : null, leaves: Number.isFinite(o.leaves) ? o.leaves : 0, over: Number.isFinite(o.over) ? o.over : 0, answers: o.a.map(a => Object.fromEntries(fields.map(([k], i) => [k, a[i]]))), events: cleanEvents(o.events) };
+    const old = subs.findIndex(s => s.id === o.id);
+    if (old >= 0) {
+        // Tas pats skolēna darbs vēlreiz: ja atbildes nav mainījušās — dublikāts; ja mainījušās — jaunākā versija aizstāj veco.
+        if (JSON.stringify(subs[old].answers) === JSON.stringify(fresh.answers)) { if (quiet) return { kind: 'dup', name: fresh.name }; throw Error('Šis iesniegums jau ir saņemts.'); }
+        subs[old] = { ...fresh, updated: (subs[old].updated || 0) + 1 }; active = old; saveWorkspace();
+        if (quiet) return { kind: 'update', name: fresh.name, pct: assess(subs[old]).pct };
+        notice = 'Skolēns iesniedza labotu darbu — saglabāta jaunākā versija.'; page = 'review'; render(); return;
+    }
+    subs.push(fresh);
     active = subs.length - 1; saveWorkspace();
     if (quiet) return { kind: 'submission', name: subs.at(-1).name, pct: assess(subs.at(-1)).pct };
     notice = 'Iesniegums atšifrēts, saņemts un pārbaudīts.'; page = 'review'; render();
