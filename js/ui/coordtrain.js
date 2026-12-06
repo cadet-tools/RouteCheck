@@ -18,55 +18,66 @@ function coordFeedback(k, v) {
     if (!xOk && yOk) return 'Otrā daļa (uz augšu) ir pareiza. Pārbaudi pirmo daļu — pa labi.';
     return 'Nav pareizi. Sāc ar kvadrātu: līnija pa kreisi no objekta un līnija zem objekta.';
 }
-// Kartes krāsas nāk no CSS mainīgajiem (--map-*), lai tēmas tās var mainīt.
+// Kartes krāsas nāk no CSS mainīgajiem (--map-*). Karte vienmēr ir „papīra” lapa ar malām — arī tumšajā režīmā, lai skaitļi būtu salasāmi.
 function mapPalette() {
-    try { const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue('--map-' + n).trim(); const p = { paper: g('paper'), grid: g('grid'), fine: g('fine'), ink: g('ink'), obj: g('obj'), hi: g('hi'), forest: g('forest'), water: g('water'), contour: g('contour'), road: g('road') }; if (p.paper) return p; } catch { }
-    return { paper: 'white', grid: 'navy', fine: 'silver', ink: 'black', obj: 'red', hi: 'rgba(0,128,0,.15)', forest: 'lightgreen', water: 'lightblue', contour: 'peru', road: 'black' };
+    try { const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue('--map-' + n).trim(); const p = { paper: g('paper'), sheet: g('sheet'), grid: g('grid'), fine: g('fine'), ink: g('ink'), obj: g('obj'), y: g('y'), hi: g('hi'), forest: g('forest'), water: g('water'), contour: g('contour'), road: g('road') }; if (p.paper) return { ...p, sheet: p.sheet || p.paper, y: p.y || p.grid }; } catch { }
+    return { paper: '#F6F4EC', sheet: '#FFFFFF', grid: '#1F4E79', fine: '#A9BCCB', ink: '#1B2420', obj: '#C0392B', y: '#1F5FA8', hi: 'rgba(192,57,43,.12)', forest: '#D3E8BD', water: '#5B9BD5', contour: '#B7804F', road: '#2B2B2B' };
 }
 // Objekta patiesā vieta kvadrātā (0..1): smalkās iedaļas vidus — viennozīmīgi nolasāms visos tuvinājumos.
 const objPos = (e = coordEx) => ({ x: (e.cx + (e.fx + 0.5) / 10) / 10, y: (e.cy + (e.fy + 0.5) / 10) / 10 });
-function objMark(x, y, M, big = false) { const s = big ? 1.5 : 1; return `<g aria-label="objekts" pointer-events="none"><path d="M${x} ${y - 10 * s}l${9 * s} ${14 * s}h${-18 * s}z" fill="none" stroke="${M.obj}" stroke-width="${2.4 * s}" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="${2.6 * s}" fill="${M.obj}"/></g>`; }
-// Deterministisks „reljefs” no sēklas: mežs, upe, augstumlīknes, ceļš.
-function terrain(x0, y0, w, h, M, seed) {
-    let s = seed; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-    const pt = (fx, fy) => `${(x0 + w * fx).toFixed(1)} ${(y0 + h * fy).toFixed(1)}`;
-    let out = `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="${M.paper}" pointer-events="none"/><g pointer-events="none">`;
-    for (let i = 0; i < 3; i++) { const cx = rnd(), cy = rnd(), r = 0.12 + rnd() * 0.12; out += `<path d="M${pt(cx - r, cy)}Q${pt(cx - r, cy - r * 1.3)} ${pt(cx, cy - r)}T${pt(cx + r, cy)}Q${pt(cx + r * 1.1, cy + r)} ${pt(cx, cy + r)}T${pt(cx - r, cy)}Z" fill="${M.forest}"/>`; }
-    out += `<path d="M${pt(rnd() * 0.2, 0)}C${pt(0.3, 0.3 + rnd() * 0.2)} ${pt(0.5, 0.5)} ${pt(0.6 + rnd() * 0.2, 1)}" fill="none" stroke="${M.water}" stroke-width="4" stroke-linecap="round"/>`;
-    for (let k = 0; k < 4; k++) { const c = 0.62 + k * 0.07; out += `<path d="M${pt(c, 0)}C${pt(c + 0.15, 0.25)} ${pt(c - 0.1, 0.55)} ${pt(c + 0.08, 1)}" fill="none" stroke="${M.contour}" stroke-width="1"/>`; }
-    out += `<path d="M${pt(0, 0.82 - rnd() * 0.1)}L${pt(0.45, 0.7)}L${pt(1, 0.78 + rnd() * 0.1)}" fill="none" stroke="${M.road}" stroke-width="3"/></g>`;
-    return out;
+// Objekts — ģeodēziskā punkta apzīmējums (trīsstūris ar punktu centrā); koordinātes nosaka punktā.
+function objMark(x, y, M, k = 1) { return `<g pointer-events="none"><path d="M${x} ${y - 9 * k}l${8.5 * k} ${13.5 * k}h${-17 * k}z" fill="${M.paper}" fill-opacity=".85" stroke="${M.obj}" stroke-width="${2.2 * k}" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="${2.4 * k}" fill="${M.obj}"/></g>`; }
+// Kartes saturs (mežs, upe, augstumlīknes, ceļš), kas neaizsedz objekta kvadrātu (2. kolonna, 2. rinda no apakšas).
+function terrain1(L, T, W, H, M, seed) {
+    let s = seed; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280, P = (fx, fy) => `${(L + W * fx).toFixed(1)} ${(T + H * fy).toFixed(1)}`;
+    const blob = (cx, cy, rx, ry) => `<path d="M${P(cx - rx, cy)}C${P(cx - rx, cy - ry)} ${P(cx - rx * .2, cy - ry * 1.1)} ${P(cx + rx * .3, cy - ry)}S${P(cx + rx * 1.1, cy - ry * .2)} ${P(cx + rx, cy + ry * .2)}S${P(cx + rx * .1, cy + ry * 1.1)} ${P(cx - rx * .4, cy + ry)}S${P(cx - rx * 1.05, cy + ry * .4)} ${P(cx - rx, cy)}Z" fill="${M.forest}" stroke="#8DB36A" stroke-width=".8"/>`;
+    let o = `<g pointer-events="none">` + blob(0.83, 0.2 + r() * 0.06, 0.15, 0.17) + blob(0.1, 0.16, 0.09, 0.12) + blob(0.36 + r() * 0.08, 0.88, 0.12, 0.09);
+    for (let k = 0; k < 4; k++) { const c = 0.56 + k * 0.045; o += `<path d="M${P(c, 1)}C${P(c + 0.06, 0.75)} ${P(c - 0.04, 0.5)} ${P(c + 0.02 + k * 0.02, 0.36)}S${P(c + 0.1, 0.1)} ${P(c + 0.08, 0)}" fill="none" stroke="${M.contour}" stroke-width="${k === 2 ? 1.4 : .8}"/>`; }
+    o += `<path d="M${P(0.97, 0)}C${P(0.9, 0.3)} ${P(1.02, 0.55)} ${P(0.9, 1)}" fill="none" stroke="${M.water}" stroke-width="3.4" stroke-linecap="round"/>`;
+    o += `<path d="M${P(0, 0.74)}C${P(0.2, 0.7)} ${P(0.35, 0.76)} ${P(0.5, 0.73)}S${P(0.8, 0.66)} ${P(1, 0.7)}" fill="none" stroke="${M.road}" stroke-width="2.6"/><path d="M${P(0, 0.74)}C${P(0.2, 0.7)} ${P(0.35, 0.76)} ${P(0.5, 0.73)}S${P(0.8, 0.66)} ${P(1, 0.7)}" fill="none" stroke="#F2C14E" stroke-width="1"/>`;
+    return o + '</g>';
 }
 const svgOpen = (w, h, label, extra = '') => `<svg class="coordmap" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}" font-family="Barlow,system-ui,sans-serif" ${extra}>`;
+// Kartes lapa: balta mala ar skaitļiem, iekšā karte ar dubultu rāmi kā topogrāfiskajā kartē.
+const mapSheet = (w, h, L, T, W, H, M) => `<rect width="${w}" height="${h}" fill="${M.sheet}"/><rect x="${L}" y="${T}" width="${W}" height="${H}" fill="${M.paper}"/>`;
+const frame = (L, T, W, H, M) => `<rect x="${L - 3}" y="${T - 3}" width="${W + 6}" height="${H + 6}" fill="none" stroke="${M.ink}" stroke-width="1" pointer-events="none"/><rect x="${L}" y="${T}" width="${W}" height="${H}" fill="none" stroke="${M.ink}" stroke-width="1.6" pointer-events="none"/>`;
+const pill = (x, y, t, fill, size = 16) => { const w = String(t).length * size * 0.62 + 12; return `<rect x="${x - w / 2}" y="${y - size * 0.78}" width="${w}" height="${size * 1.12}" rx="${size * 0.5}" fill="${fill}"/><text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="700" fill="#fff">${t}</text>`; };
 
 // 1. posms: kartes fragments 4×3 kvadrāti; jāpieskaras kvadrātam ar objektu (tas vienmēr ir 2. kolonnā, 2. rindā no apakšas).
 function stage1Svg(e = coordEx, M = mapPalette()) {
-    const L = 44, T = 12, W = 300, H = 240, cw = W / 4, ch = H / 3, B = T + H, o = objPos(e);
-    let s = svgOpen(360, 290, 'Kartes fragments ar koordinātu tīklu', 'data-cg="map1"') + terrain(L, T, W, H, M, e.seed);
+    const L = 46, T = 14, cw = 74, W = cw * 4, H = cw * 3, B = T + H, o = objPos(e), found = game.sq && game.sq[0] === 1 && game.sq[1] === 1;
+    let s = svgOpen(L + W + 16, B + 36, 'Kartes fragments ar koordinātu tīklu', 'data-cg="map1"') + mapSheet(L + W + 16, B + 36, L, T, W, H, M) + terrain1(L, T, W, H, M, e.seed);
     for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) {
-        const picked = game.sq && game.sq[0] === c && game.sq[1] === r, ok = picked && c === 1 && r === 1;
-        s += `<rect data-sq="${c},${r}" x="${L + c * cw}" y="${B - (r + 1) * ch}" width="${cw}" height="${ch}" fill="${ok ? M.hi : picked ? 'rgba(184,50,42,.16)' : 'rgba(0,0,0,0)'}" stroke="${ok ? M.obj : 'none'}" stroke-width="2.5" class="cg-sq"/>`;
+        const picked = game.sq && game.sq[0] === c && game.sq[1] === r, ok = picked && found;
+        s += `<rect data-sq="${c},${r}" x="${L + c * cw}" y="${B - (r + 1) * cw}" width="${cw}" height="${cw}" fill="${ok ? 'rgba(255,255,255,.35)' : picked ? M.hi : 'rgba(0,0,0,0)'}" class="cg-sq"/>`;
     }
-    for (let i = 0; i <= 4; i++) s += `<line x1="${L + i * cw}" y1="${T}" x2="${L + i * cw}" y2="${B}" stroke="${M.grid}" stroke-width="1.4" pointer-events="none"/><text x="${L + i * cw}" y="${B + 22}" text-anchor="middle" font-size="16" font-weight="700" fill="${M.ink}" pointer-events="none">${e.sx - 1 + i}</text>`;
-    for (let j = 0; j <= 3; j++) s += `<line x1="${L}" y1="${B - j * ch}" x2="${L + W}" y2="${B - j * ch}" stroke="${M.grid}" stroke-width="1.4" pointer-events="none"/><text x="${L - 10}" y="${B - j * ch + 5}" text-anchor="end" font-size="16" font-weight="700" fill="${M.ink}" pointer-events="none">${e.sy - 1 + j}</text>`;
-    if (game.sq && game.sq[0] === 1 && game.sq[1] === 1) s += `<g pointer-events="none"><path d="M${L} ${B - ch}H${L + cw}" stroke="${M.obj}" stroke-width="3"/><circle cx="${L + cw}" cy="${B - ch}" r="6" fill="${M.obj}"/><text x="${L + cw / 2}" y="${B - ch - 7}" text-anchor="middle" font-size="12" font-weight="700" fill="${M.obj}">1. pa labi</text><text x="${L + cw + 8}" y="${B - ch + 16}" font-size="12" font-weight="700" fill="${M.obj}">2. uz augšu</text></g>`;
-    return s + objMark(L + cw * (1 + o.x), B - ch * (1 + o.y), M) + '</svg>';
+    for (let i = 1; i < 4; i++) s += `<line x1="${L + i * cw}" y1="${T}" x2="${L + i * cw}" y2="${B}" stroke="${M.grid}" stroke-width="1.2" pointer-events="none"/>`;
+    for (let j = 1; j < 3; j++) s += `<line x1="${L}" y1="${B - j * cw}" x2="${L + W}" y2="${B - j * cw}" stroke="${M.grid}" stroke-width="1.2" pointer-events="none"/>`;
+    s += frame(L, T, W, H, M);
+    if (found) s += `<g pointer-events="none"><rect x="${L + cw}" y="${B - 2 * cw}" width="${cw}" height="${cw}" fill="none" stroke="${M.ink}" stroke-width="2.4" stroke-dasharray="6 4"/><line x1="${L + cw}" y1="${T}" x2="${L + cw}" y2="${B + 4}" stroke="${M.obj}" stroke-width="3"/><line x1="${L - 4}" y1="${B - cw}" x2="${L + W}" y2="${B - cw}" stroke="${M.y}" stroke-width="3"/></g>`;
+    for (let i = 0; i <= 4; i++) { const v = e.sx - 1 + i, x = L + i * cw; s += found && i === 1 ? pill(x, B + 25, v, M.obj) : `<text x="${x}" y="${B + 25}" text-anchor="middle" font-size="16" font-weight="700" fill="${M.ink}" pointer-events="none">${v}</text>`; }
+    for (let j = 0; j <= 3; j++) { const v = e.sy - 1 + j, y = B - j * cw + 6; s += found && j === 1 ? pill(L - 22, y, v, M.y) : `<text x="${L - 9}" y="${y}" text-anchor="end" font-size="16" font-weight="700" fill="${M.ink}" pointer-events="none">${v}</text>`; }
+    return s + objMark(L + cw * (1 + o.x), B - cw * (1 + o.y), M) + '</svg>';
 }
-// 2. un 3. posms: kvadrāts (vai tā daļa) ar 10 iedaļām, skalām kā koordināšu noteicējam un divām velkamām līnijām.
+// 2. un 3. posms: tuvināts kvadrāts ar lineālu (koordināšu noteicēju) apakšā un kreisajā malā.
+// Skolēns velk sarkano marķieri pa apakšējo lineālu un zilo pa kreiso; cipars ir tā iedaļa, uz kuras stāv līnija.
 function zoomSvg(stage, e = coordEx, M = mapPalette()) {
-    const L = 58, B = 286, S = 250, T = B - S, o = objPos(e), fine = stage === 3;
+    const L = 64, T = 18, S = 260, B = T + S, fine = stage === 3, o = objPos(e), w = L + S + 46, h = B + 92;
     const objX = fine ? L + S * (e.fx + 0.5) / 10 : L + S * o.x, objY = fine ? B - S * (e.fy + 0.5) / 10 : B - S * o.y;
-    let s = svgOpen(340, 350, fine ? 'Koordināšu noteicējs: kvadrāta daļa ar smalkām iedaļām' : 'Kvadrāts, sadalīts 10 daļās', `data-cg="zoom" data-l="${L}" data-b="${B}" data-s="${S}"`);
-    s += fine ? `<rect x="${L}" y="${T}" width="${S}" height="${S}" fill="${M.paper}"/>` : terrain(L, T, S, S, M, e.seed + 7);
-    for (let i = 1; i < 10; i++) { const p = S * i / 10; s += `<line x1="${L + p}" y1="${T}" x2="${L + p}" y2="${B}" stroke="${M.fine}" stroke-width="1" pointer-events="none"/><line x1="${L}" y1="${B - p}" x2="${L + S}" y2="${B - p}" stroke="${M.fine}" stroke-width="1" pointer-events="none"/>`; }
-    s += `<rect x="${L}" y="${T}" width="${S}" height="${S}" fill="none" stroke="${fine ? M.obj : M.grid}" stroke-width="2.6" pointer-events="none"/>`;
-    s += `<rect x="${L}" y="${B + 4}" width="${S}" height="22" rx="3" fill="${M.ink}" opacity=".9" data-scale="x"/><rect x="${L - 26}" y="${T}" width="22" height="${S}" rx="3" fill="${M.ink}" opacity=".9" data-scale="y"/>`;
-    for (let i = 0; i <= 10; i++) { const p = S * i / 10; s += `<g pointer-events="none"><line x1="${L + p}" y1="${B + 4}" x2="${L + p}" y2="${B + 10}" stroke="#fff" stroke-width="1.2"/><line x1="${L - 4}" y1="${B - p}" x2="${L - 10}" y2="${B - p}" stroke="#fff" stroke-width="1.2"/>${i < 10 ? `<text x="${L + p + S / 20}" y="${B + 21}" text-anchor="middle" font-size="11" fill="#fff">${i}</text><text x="${L - 15}" y="${B - p - S / 20 + 4}" text-anchor="middle" font-size="11" fill="#fff">${i}</text>` : ''}</g>`; }
-    s += `<text x="${L}" y="${B + 46}" text-anchor="middle" font-size="15" font-weight="700" fill="${M.grid}" pointer-events="none">${fine ? e.sx + ' ' + e.cx : e.sx}</text><text x="${L - 30}" y="${B + 5}" text-anchor="end" font-size="15" font-weight="700" fill="${M.grid}" pointer-events="none">${fine ? e.sy + ' ' + e.cy : e.sy}</text>`;
-    s += objMark(objX, objY, M, fine);
-    const lx = L + S * game.xv / 10, ly = B - S * game.yv / 10;
-    s += `<g class="cg-line" data-drag="x" tabindex="0" role="slider" aria-label="Vertikālā līnija (pa labi)" aria-valuemin="0" aria-valuemax="9" aria-valuenow="${game.xv}"><line x1="${lx}" y1="${T - 26}" x2="${lx}" y2="${B}" stroke="rgba(0,0,0,0)" stroke-width="28"/><line x1="${lx}" y1="${T - 6}" x2="${lx}" y2="${B}" stroke="${M.obj}" stroke-width="3"/><circle cx="${lx}" cy="${T - 14}" r="13" fill="${M.obj}"/><text x="${lx}" y="${T - 9}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${game.xv}</text></g>`;
-    s += `<g class="cg-line" data-drag="y" tabindex="0" role="slider" aria-label="Horizontālā līnija (uz augšu)" aria-valuemin="0" aria-valuemax="9" aria-valuenow="${game.yv}"><line x1="${L}" y1="${ly}" x2="${L + S + 30}" y2="${ly}" stroke="rgba(0,0,0,0)" stroke-width="28"/><line x1="${L}" y1="${ly}" x2="${L + S + 6}" y2="${ly}" stroke="${M.grid}" stroke-width="3"/><circle cx="${L + S + 16}" cy="${ly}" r="13" fill="${M.grid}"/><text x="${L + S + 16}" y="${ly + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${game.yv}</text></g>`;
+    const x0 = fine ? `${e.sx}${e.cx}` : `${e.sx}`, x1 = fine ? `${e.sx}${e.cx + 1}` : `${e.sx + 1}`, y0 = fine ? `${e.sy}${e.cy}` : `${e.sy}`, y1 = fine ? `${e.sy}${e.cy + 1}` : `${e.sy + 1}`;
+    let s = svgOpen(w, h, fine ? 'Koordināšu noteicējs: 100 m kvadrāta daļa ar 10 iedaļām' : 'Kilometra kvadrāts ar 10 iedaļām', `data-cg="zoom" data-l="${L}" data-b="${B}" data-s="${S}"`) + mapSheet(w, h, L, T, S, S, M);
+    if (!fine) { s += `<g pointer-events="none"><path d="M${L} ${T}h${S * .32}c-10 30-40 40-${S * .32} 46z" fill="${M.forest}" stroke="#8DB36A" stroke-width=".8"/>`; for (let k = 0; k < 3; k++) s += `<path d="M${L + S * (.72 + k * .07)} ${T}c-14 ${S * .3} 20 ${S * .55} 0 ${S}" fill="none" stroke="${M.contour}" stroke-width="${k === 1 ? 1.4 : .8}"/>`; s += '</g>'; }
+    for (let i = 1; i < 10; i++) { const p = S * i / 10; s += `<line x1="${L + p}" y1="${T}" x2="${L + p}" y2="${B}" stroke="${M.fine}" stroke-width="${i === 5 ? 1.2 : .8}" pointer-events="none"/><line x1="${L}" y1="${B - p}" x2="${L + S}" y2="${B - p}" stroke="${M.fine}" stroke-width="${i === 5 ? 1.2 : .8}" pointer-events="none"/>`; }
+    s += frame(L, T, S, S, M);
+    // Lineāli: iedaļas cipars stāv uz līnijas (0 — kvadrāta kreisā/apakšējā līnija).
+    s += `<rect x="${L - 10}" y="${B + 6}" width="${S + 20}" height="26" rx="4" fill="${M.paper}" stroke="${M.ink}" stroke-width="1" data-scale="x" class="cg-ruler"/><rect x="${L - 34}" y="${T - 10}" width="26" height="${S + 20}" rx="4" fill="${M.paper}" stroke="${M.ink}" stroke-width="1" data-scale="y" class="cg-ruler"/>`;
+    for (let i = 0; i <= 10; i++) { const p = S * i / 10; s += `<g pointer-events="none"><line x1="${L + p}" y1="${B + 6}" x2="${L + p}" y2="${B + (i % 5 ? 12 : 15)}" stroke="${M.ink}" stroke-width="1.2"/><line x1="${L - 8}" y1="${B - p}" x2="${L - (i % 5 ? 14 : 17)}" y2="${B - p}" stroke="${M.ink}" stroke-width="1.2"/>${i < 10 ? `<text x="${L + p}" y="${B + 28}" text-anchor="middle" font-size="12" font-weight="600" fill="${M.ink}">${i}</text><text x="${L - 23}" y="${B - p + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${M.ink}">${i}</text>` : ''}</g>`; }
+    // Kvadrāta līniju numuri stūros.
+    s += `<g pointer-events="none" font-weight="700" font-size="15" fill="${M.ink}"><text x="${L}" y="${B + 52}" text-anchor="middle">${x0}</text><text x="${L + S}" y="${B + 52}" text-anchor="middle">${x1}</text><text x="${L + S + 8}" y="${B + 5}">${y0}</text><text x="${L + S + 8}" y="${T + 5}">${y1}</text></g>`;
+    s += objMark(objX, objY, M, fine ? 1.6 : 1.2);
+    const lx = S * game.xv / 10, ly = -S * game.yv / 10;
+    s += `<g class="cg-line" data-drag="x" tabindex="0" role="slider" aria-label="Sarkanā līnija pa labi" aria-valuemin="0" aria-valuemax="9" aria-valuenow="${game.xv}" transform="translate(${lx} 0)"><line x1="${L}" y1="${T}" x2="${L}" y2="${B + 34}" stroke="rgba(0,0,0,0)" stroke-width="30"/><line x1="${L}" y1="${T}" x2="${L}" y2="${B}" stroke="${M.obj}" stroke-width="2.6"/>${pill(L, B + 72, game.xv, M.obj, 15).replace('<rect', '<rect class="cg-knob"')}<path d="M${L - 7} ${B + 44}l7 -10l7 10z" fill="${M.obj}"/></g>`;
+    s += `<g class="cg-line" data-drag="y" tabindex="0" role="slider" aria-label="Zilā līnija uz augšu" aria-valuemin="0" aria-valuemax="9" aria-valuenow="${game.yv}" transform="translate(0 ${ly})"><line x1="${L - 36}" y1="${B}" x2="${L + S}" y2="${B}" stroke="rgba(0,0,0,0)" stroke-width="30"/><line x1="${L}" y1="${B}" x2="${L + S}" y2="${B}" stroke="${M.y}" stroke-width="2.6"/>${pill(L - 50, B + 5, game.yv, M.y, 15)}<path d="M${L - 40} ${B - 7}l10 7l-10 7z" fill="${M.y}"/></g>`;
     return s + '</svg>';
 }
 // Koordinātu cipari, kas aizpildās spēles gaitā (pelēki — jau zināmi, krāsaini — tie, ko pašlaik nosaki).
@@ -77,12 +88,12 @@ function gameStep() {
     const msg = game.msg ? `<div class="tutorial-error" role="alert">${E(game.msg)}</div>` : game.ok ? `<div class="cg-ok" role="status">${E(game.ok)}</div>` : '';
     if (st === 1) {
         const found = game.sq && game.sq[0] === 1 && game.sq[1] === 1;
-        return head(1, 'Atrodi kvadrātu', 'Pieskaries kvadrātam, kurā atrodas objekts △. Tad ieraksti tā 4 ciparu koordinātes: līnija pa kreisi no objekta, tad līnija zem tā — „mājā iekšā, pa trepēm augšā”.') +
+        return head(1, 'Atrodi kvadrātu', found ? 'Sarkanā līnija ir pa kreisi no objekta, zilā — zem tā. Nolasi to numurus malā: vispirms sarkanās (pa labi), tad zilās (uz augšu).' : 'Pieskaries kvadrātam, kurā atrodas objekts △.') +
             `<div class="coordbox cg-box">${stage1Svg()}</div>${found ? `<label for="tFour" class="mt">Kvadrāta koordinātes (4 cipari)</label><div class="cg-answer"><input id="tFour" class="mono cg-in" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="····" value="${E(game.four)}">${btn('Pārbaudīt', 'cgCheck', '4', 'primary')}</div>` : ''}` + msg;
     }
-    if (st === 2) return head(2, 'Sadali kvadrātu 10 daļās', 'Kvadrāts ir tuvināts. Velc sarkano līniju pa labi un zilo uz augšu līdz iedaļai tieši pirms objekta — pa kreisi no tā un zem tā. Tā iegūsti 6 ciparu koordinātes (~100 m).') +
+    if (st === 2) return head(2, '6 cipari — 100 m', 'Kvadrāts sadalīts 10 daļās. Velc sarkano marķieri pa apakšējo lineālu un zilo pa kreiso, līdz līnijas ir tieši pa kreisi no objekta un zem tā.') +
         `<div class="coordbox cg-box">${zoomSvg(2)}</div>${slots([[e.sx, 'fixed'], [game.xv, 'live x'], '|', [e.sy, 'fixed'], [game.yv, 'live y']])}<div class="cg-actions">${btn('Pārbaudīt', 'cgCheck', '6', 'primary')}</div>` + msg;
-    if (st === 3) return head(3, 'Koordināšu noteicējs', 'Tagad redzama tikai iezīmētā daļa, sadalīta vēl 10 smalkās iedaļās (~10 m). Velc līnijas līdz objektam tāpat kā iepriekš.') +
+    if (st === 3) return head(3, '8 cipari — 10 m', 'Tagad redzama tikai tā 100 m daļa, kurā ir objekts, sadalīta vēl 10 iedaļās. Novieto līnijas tāpat kā iepriekš.') +
         `<div class="coordbox cg-box">${zoomSvg(3)}</div>${slots([[e.sx, 'fixed'], [e.cx, 'fixed'], [game.xv, 'live x'], '|', [e.sy, 'fixed'], [e.cy, 'fixed'], [game.yv, 'live y']])}<div class="cg-actions">${btn('Pārbaudīt', 'cgCheck', '8', 'primary')}</div>` + msg;
     return `<div class="cg-head"><span class="cg-stage ok">✓</span><h2>8 ciparu koordinātes</h2></div><p class="lead">Tieši tā tās raksta RouteCheck koordinātu laukā: 8 cipari bez atstarpēm, vispirms pa labi, tad uz augšu.</p>${slots([[e.sx, 'x'], [e.cx, 'x'], [e.fx, 'x'], '|', [e.sy, 'y'], [e.cy, 'y'], [e.fy, 'y']])}<label for="tCoord" class="mt">Ieraksti šīs koordinātes vienā laukā un spied „Turpināt”</label><input id="tCoord" class="mono cg-in" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="8 cipari" value="${E(tutorialCoord)}">` + msg;
 }
@@ -112,10 +123,8 @@ let cgDrag = null;
 function cgSet(axis, v) {
     v = Math.max(0, Math.min(9, v)); if (game[axis + 'v'] === v) return; game[axis + 'v'] = v; game.msg = ''; game.ok = '';
     const svg = document.querySelector?.('svg[data-cg="zoom"]'); if (!svg) return;
-    const L = +svg.dataset.l, B = +svg.dataset.b, S = +svg.dataset.s, g = svg.querySelector(`[data-drag="${axis}"]`), t = g.querySelector('text'), c = g.querySelector('circle');
-    if (axis === 'x') { const x = L + S * v / 10; g.querySelectorAll('line').forEach(l => { l.setAttribute('x1', x); l.setAttribute('x2', x); }); c.setAttribute('cx', x); t.setAttribute('x', x); }
-    else { const y = B - S * v / 10; g.querySelectorAll('line').forEach(l => { l.setAttribute('y1', y); l.setAttribute('y2', y); }); c.setAttribute('cy', y); t.setAttribute('y', y + 5); }
-    t.textContent = v; g.setAttribute('aria-valuenow', v);
+    const S = +svg.dataset.s, g = svg.querySelector(`[data-drag="${axis}"]`);
+    g.setAttribute('transform', axis === 'x' ? `translate(${S * v / 10} 0)` : `translate(0 ${-S * v / 10})`); g.querySelector('text').textContent = v; g.setAttribute('aria-valuenow', v);
     document.querySelectorAll(`.cg-slot.live.${axis}`).forEach(el => { el.textContent = v; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); });
     document.querySelectorAll('.tutorial .tutorial-error, .tutorial .cg-ok').forEach(el => el.remove());
 }
