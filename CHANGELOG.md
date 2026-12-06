@@ -5,8 +5,9 @@
 - Pamācības soļu secība: sākums, leņķis un attālums, iesniegšana, atkārtojums, noteikumi.
 - Skolēna skatā lauki kartītēs. Distance vienā rindā ar ritināšanu uz sāniem: aktīvais posms automātiski vidū, malās izbalēšana un bultiņas rāda, ka ir vēl punkti.
 - Datora nobīdes: sānjoslas līnija visā augstumā, vienāda vērtēšanas bloku struktūra, apguves līmeņi vienā rindā, piezīmes bez īsas līnijas.
+- Skaņas signāls apturētam darbam: trauksme (3 divu toņu signāli, vibrācija Android) un maigi pīkstieni ik pēc 2,5 s līdz atbloķēšanai, lai instruktors to pamana klasē. Instruktors var izslēgt.
 - Versijas zīme failu adresēs (`?v=5.2`), lai pārlūks pēc atjauninājuma ielādē jauno kodu.
-- 54 automatizēti testi.
+- 55 automatizēti testi.
 
 ## 5.0 — jauns dizains, kopīgs laiks, vērtēšana
 - Pilnīgi jauns dizains: gaišā un tumšā tēma (automātiski pēc ierīces vai pārslēdzama), Barlow un IBM Plex Mono fonti (lokāli), lieli skārienlauki, sānu izvēlne datorā un apakšējā josla telefonā, uzdevumu pārslēgšana augšējā joslā.

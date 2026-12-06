@@ -44,7 +44,7 @@ document.addEventListener('change', async (e) => {
     else if (t.id === 'legCount') { if (publicTask) return; const n = Math.max(1, Math.min(30, Math.round(+t.value || 1))); while (refs.length < n) refs.push(blankLeg(refs.at(-1)?.to || '')); if (refs.length > n) refs = refs.slice(0, n); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); }
     else if (t.id === 'rowIndex') rowIndex = +t.value;
     else if (t.id === 'active') active = +t.value;
-    else if (d.cfg && t.type === 'checkbox') { if (['strict', 'coordReview'].includes(d.cfg) && publicTask) return; cfg[d.cfg] = t.checked; }
+    else if (d.cfg && t.type === 'checkbox') { if (['strict', 'coordReview', 'alarm'].includes(d.cfg) && publicTask) return; cfg[d.cfg] = t.checked; }
     else if (d.cfg && t.tagName === 'SELECT') cfg[d.cfg] = t.value;
     else if (d.graded) graded[d.graded] = t.checked;
     else if (d.given) { if (publicTask) return; given[d.given] = t.checked; if (t.checked) graded[d.given] = false; }
@@ -80,7 +80,7 @@ document.addEventListener('click', async (e) => {
                 try { if (presentMode) await document.documentElement.requestFullscreen?.(); else if (document.fullscreenElement) await document.exitFullscreen(); } catch { }
                 break;
             case 'pickGo': active = +v; page = 'review'; break;
-            case 'testUnlock': if (standalone) break; lockedUntil = 0; incident = null; incidentLink = ''; lockStart = 0; try { localStorage.removeItem(lockKey()); } catch { } notice = 'Tests atbloķēts.'; break;
+            case 'testUnlock': if (standalone) break; stopAlarm(); lockedUntil = 0; incident = null; incidentLink = ''; lockStart = 0; try { localStorage.removeItem(lockKey()); } catch { } notice = 'Tests atbloķēts.'; break;
             case 'retryIncident': if (incident && !incidentLink) { incidentLink = await encryptPacket(incident); persistLock(); saveDraft(); } break;
             case 'startSession': await startSession(); page = 'qr'; notice = 'Laiks sākts. Darbs sāksies ' + clockTime(publicTask.start) + '.'; break;
             case 'nextGroup': await nextGroup($('nextGroupName')?.value); break;

@@ -1,5 +1,5 @@
 // Aktīvais uzdevums: publicētais (skolēnam) vai instruktora melnraksts.
-function draftTask() { return { v: 4, title, group, n: refs.length, values: refs.map(r => Object.fromEntries(fields.filter(([k]) => given[k]).map(([k]) => [k, r[k]]))), graded: cp(graded), given: cp(given), strict: cfg.strict, rev: cfg.coordReview === false ? 0 : 1, leaves: cfg.strict ? Math.max(0, Math.min(20, Math.round(+(cfg.leaveLimit ?? 3) || 0))) : 0, limit: Math.max(0, Math.min(600, Math.round(+cfg.limit || 0))), id: 'DRAFT' }; }
+function draftTask() { return { v: 4, title, group, n: refs.length, values: refs.map(r => Object.fromEntries(fields.filter(([k]) => given[k]).map(([k]) => [k, r[k]]))), graded: cp(graded), given: cp(given), strict: cfg.strict, rev: cfg.coordReview === false ? 0 : 1, alarm: cfg.strict && cfg.alarm !== false ? 1 : 0, leaves: cfg.strict ? Math.max(0, Math.min(20, Math.round(+(cfg.leaveLimit ?? 3) || 0))) : 0, limit: Math.max(0, Math.min(600, Math.round(+cfg.limit || 0))), id: 'DRAFT' }; }
 function task() { return publicTask || draftTask(); }
 function empty() { return Array.from({ length: task().n }, (_, i) => Object.fromEntries(fields.map(([k]) => [k, task().values[i]?.[k] ?? '']))); }
 // Testa atbildes instruktora priekšskatījumam: pareizās atbildes ar dažām apzinātām kļūdām.

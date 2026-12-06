@@ -160,6 +160,11 @@ async function student(taskLink, storage) {
   pass('review must be solved to continue; solution can be opened after two wrong tries');
   assert.ok(R("svgC4().includes('<svg') && svgC6().includes('<svg') && svgC8().includes('<svg')")); pass('review drawings render');
   run('cfg.coordReview=false'); assert.equal(run('draftTask().rev'), 0); run('cfg.coordReview=true'); pass('instructor can hide the coordinate review');
+
+  // Skaņas signāls apturētam darbam.
+  assert.equal(run('draftTask().alarm'), 1); run('cfg.alarm=false'); assert.equal(run('draftTask().alarm'), 0); run('cfg.alarm=true;cfg.strict=false'); assert.equal(run('draftTask().alarm'), 0); run('cfg.strict=true');
+  const al = await student(taskLink); al.run("name='Anna Bērziņa';studentGroup='9.b'"); await al.run('violation("tests")'); assert.ok(al.run('lockedUntil>Date.now()')); al.run('stopAlarm()'); assert.equal(al.run('alarmTimer'), null);
+  pass('alarm setting is part of the task; locking does not fail without audio');
   for (const data of [taskLink, incidentLink, run("link('unlock',unlockToken)"), packet]) assert.ok(qrVersion(run, data) > 0); pass('QR matrix generation for all four packet types');
   const invalid = await makeContext(url + '#task=invalid'); assert.equal(invalid.run('standalone'), true); assert.equal(invalid.run('page'), 'unlockError'); pass('malformed public link fails closed');
   const old = await makeContext(url + '#task=' + Buffer.from(JSON.stringify({ id: 'x', n: 3, key: { kty: 'RSA' } })).toString('base64url')); assert.match(old.run('notice'), /3\.4/); pass('old 3.4 task link gives a clear message');
