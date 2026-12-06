@@ -2,7 +2,7 @@
 
 ## Automatizēti testi
 
-`node tests/run.cjs` izpilda 55 scenārijus ar imitētu DOM, Node Web Crypto un CompressionStream. Pārbauda vērtēšanu, publicēšanas validāciju, QR izmēru, darba vides saglabāšanu pēc pārlādes, skolēna melnrakstu, incidentu, bloķēšanu un atbloķēšanu, importu, dublikātus, iesnieguma piesaisti pareizajam uzdevumam, CSV, rezerves kopiju, uzdevuma dzēšanu un 3.4 saišu apstrādi.
+`node tests/run.cjs` izpilda 56 scenārijus ar imitētu DOM, Node Web Crypto un CompressionStream. Pārbauda vērtēšanu, publicēšanas validāciju, QR izmēru, darba vides saglabāšanu pēc pārlādes, skolēna melnrakstu, incidentu, bloķēšanu un atbloķēšanu, importu, dublikātus, iesnieguma piesaisti pareizajam uzdevumam, CSV, rezerves kopiju, uzdevuma dzēšanu un 3.4 saišu apstrādi.
 
 ## Pārlūka pārbaude (4.0)
 
