@@ -1,0 +1,14 @@
+const $ = id => document.getElementById(id), E = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), cp = x => JSON.parse(JSON.stringify(x));
+const fields = [['from', 'Koordinātes no (8 cipari)'], ['to', 'Koordinātes uz (8 cipari)'], ['angle', 'Direkcijas leņķis'], ['distance', 'Attālums (metri)'], ['legend', 'Leģenda'], ['notes', 'Piezīmes'], ['mark', 'Marķējums punktā']];
+const pts = ['02158932', '02318901', '02428913', '02508926', '02608941', '02568957', '02408960', '02298955', '02108949', '02038940', '02098930', '02158932'];
+const legends = ['Ceļa krustojums', 'Takas līkums', 'Grāvis', 'Koks', 'Pļavas stūris', 'Meža mala', 'Taku krustojums', 'Tiltiņš', 'Ceļa līkums', 'Laukuma mala', 'Finišs'];
+let refs = pts.slice(1).map((p, i) => ({ from: pts[i], to: p, angle: String(i === 0 ? 341 : (i * 37 + 15) % 360), distance: String(100 + i * 25), legend: legends[i], notes: '', mark: 'RC' + (i + 1), over: {} }));
+let cfg = { x: 2, y: 2, angle: 2, scale: 25000, mm: 1, dmode: 'scale', meters: 25, strict: true };
+let title = 'Topogrāfija — maršruta kartīte Nr. 1', group = 'VAM-1', given = Object.fromEntries(fields.map(([k]) => [k, false])), graded = { from: true, to: true, angle: true, distance: true, legend: false, notes: false, mark: true };
+let tutorialStep = 0, tutorialDone = false, tutorialHelp = false, tutorialReturn = 'form', tutorialCoord = '', tutorialAngle = '', tutorialDistance = '', tutorialChoice = '', tutorialAgree = false, tutorialError = '';
+let violationCount = 0, incident = null, incidentLink = "", incidents = [], signPrivate = null, signPublic = null, unlockToken = "", selectedIncident = null, resumedAttempt = '', unlockScanOpen = false, unlockCamera = null, unlockScanSession = 0;
+let page = 'home', subview = 'form', notice = '', step = 0, name = '', studentGroup = '', attempt = '', lockedUntil = 0, events = [], unlockCode = '', rowIndex = 0, active = 0, answers = [], subs = [], publicTask = null, privateKey = null, publicKey = null, packetLink = '', assignmentLink = '', transfer = '', standalone = false, qrText = '', qrRender = false, qrLabel = '', importText = '', base = location.protocol === 'http:' || location.protocol === 'https:' ? location.href.split('#')[0] : '', camera = null, lockedDemo = false;
+const id = () => crypto.randomUUID?.() || Math.random().toString(36).slice(2) + Date.now();
+const seg = (i, n = refs.length) => (i ? 'KP' + i : 'S') + ' → ' + (i === n - 1 ? 'F' : 'KP' + (i + 1));
+const signed = n => n > 0 ? '+' + n : String(n);
+const dt = () => new Date().toLocaleString('lv-LV');

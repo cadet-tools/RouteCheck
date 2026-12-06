@@ -1,0 +1,23 @@
+PASS all scripts load in index order
+PASS coordinate ±2 independently in both axes
+PASS coordinate boundary and leading zeros
+PASS coordinate out of tolerance and invalid format
+PASS angle ±2°
+PASS angle wraps around 360°
+PASS map scale and direct distance tolerance
+PASS distance tolerance and numeric format
+PASS per-leg override
+PASS given fields excluded from scoring
+PASS public QR payload has no hidden reference answers
+PASS standalone opens tutorial
+PASS tutorial rejects invalid answers and requires confirmation
+PASS first incident immediately locks and encrypts report
+PASS lock and answers restored after reload
+PASS instructor decrypts incident and signs QR permission
+PASS tampered permission rejected
+PASS correct permission resumes answers; replay rejected
+PASS encrypted submission imports and duplicate is rejected
+PASS actual QR matrix generation for all four packet types
+PASS malformed public link fails closed
+
+21 checks passed. DOM is simulated; physical cameras and real browser rendering are not tested.

@@ -1,0 +1,3 @@
+function btn(s, a, v = '', c = '') { return `<button class="${c}" data-a="${a}" data-v="${E(v)}">${s}</button>`; }
+function input(k, v, attr = '', ph = '') { const c = k === 'from' || k === 'to'; return `<input class="${c ? 'mono' : ''}" value="${E(v)}" placeholder="${E(ph)}" ${c ? 'maxlength="8" inputmode="numeric" pattern="[0-9]{8}"' : k === 'angle' || k === 'distance' ? 'inputmode="decimal"' : ''} ${attr}>`; }
+function header(t, s, action = '') { return `<div class="heading"><div><div class="eyebrow">${page === 'student' ? 'Izglītojamais' : 'Instruktora darba vide'}</div><h1>${t}</h1><p class="muted">${s}</p></div>${action}</div>`; }
