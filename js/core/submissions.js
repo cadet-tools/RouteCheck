@@ -10,6 +10,13 @@ function validateRefs() {
     });
 }
 // Publicē aktīvo uzdevumu. Atkārtoti izsaucot, izmanto to pašu uzdevuma ID un atslēgas (jau izdalītie QR paliek derīgi).
+// Publicēta uzdevuma iestatījumus (godīga izpilde, signāls, atkārtojums, iziešanas, laiks) var mainīt, kamēr nav sākts laiks un nav saņemts neviens darbs.
+const settingsLocked = () => !!publicTask && (subs.length > 0 || !!publicTask.start);
+function syncPublic() {
+    if (!publicTask || settingsLocked()) return;
+    const d = draftTask(); Object.assign(publicTask, { strict: d.strict, rev: d.rev, alarm: d.alarm, leaves: d.leaves, limit: d.limit, title: d.title, group: d.group });
+    assignmentLink = '';
+}
 async function publish(silent = false) {
     if (!crypto.subtle) throw Error('Šifrēšanai nepieciešams HTTPS savienojums.');
     if (!publicTask) {

@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 5.2.1
+- Publicēta uzdevuma iestatījumus (godīga izpilde, skaņas signāls, koordinātu atkārtojums, iziešanas, laiks) var mainīt, kamēr nav sākts laiks un nav saņemts neviens darbs; QR atjaunojas automātiski. Pēc tam — paskaidrojums un „Izveidot kopiju”.
+- Skaņas signāls vairs netiek pieminēts skolēna noteikumos.
+- 56 automatizēti testi.
+
 ## 5.2 — koordinātu atkārtojums, dizaina labojumi
 - Pamācības beigās interaktīvs koordinātu atkārtojums pēc nodarbības „Topogrāfija: koordinātes”: 4 ciparu (kvadrāts), 6 ciparu (10 daļas), 8 ciparu (palielinājums ar 10 iedaļām) koordinātes un objekta noteikšanas punkts. Katram skolēnam savi nejauši vingrinājumi, kļūdas paziņojums nosauc nepareizo daļu, pēc 2 kļūdām var atvērt risinājumu ar zīmējumu. Instruktors to var izslēgt.
 - Pamācības soļu secība: sākums, leņķis un attālums, iesniegšana, atkārtojums, noteikumi.

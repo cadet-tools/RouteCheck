@@ -24,10 +24,10 @@ document.addEventListener('input', e => {
     }
     if (d.cfg && t.type === 'number') {
         let v = Math.max(0, +t.value || 0);
-        if (d.cfg === 'limit' && publicTask?.start) return;
-        if (d.cfg === 'leaveLimit' && publicTask) return;
+        if (['leaveLimit', 'limit', 'prep'].includes(d.cfg) && settingsLocked()) return;
         cfg[d.cfg] = ['x', 'y', 'limit', 'leaveLimit'].includes(d.cfg) ? Math.floor(v) : d.cfg === 'nearCredit' ? Math.min(100, v) : v;
         if ($('dTol')) $('dTol').textContent = '±' + distTol(cfg) + ' m';
+        if (['leaveLimit', 'limit'].includes(d.cfg)) syncPublic();
     }
     if (d.level) { cfg.levels = { ...(cfg.levels || { ap: 80, da: 50 }), [d.level]: Math.min(100, Math.max(0, +t.value || 0)) }; }
     if (d.gradeidx !== undefined) { const g = [...(cfg.grades || defaultGrades())]; g[+d.gradeidx] = Math.min(100, Math.max(0, +t.value || 0)); cfg.grades = g; }
@@ -44,7 +44,7 @@ document.addEventListener('change', async (e) => {
     else if (t.id === 'legCount') { if (publicTask) return; const n = Math.max(1, Math.min(30, Math.round(+t.value || 1))); while (refs.length < n) refs.push(blankLeg(refs.at(-1)?.to || '')); if (refs.length > n) refs = refs.slice(0, n); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); }
     else if (t.id === 'rowIndex') rowIndex = +t.value;
     else if (t.id === 'active') active = +t.value;
-    else if (d.cfg && t.type === 'checkbox') { if (['strict', 'coordReview', 'alarm'].includes(d.cfg) && publicTask) return; cfg[d.cfg] = t.checked; }
+    else if (d.cfg && t.type === 'checkbox') { if (['strict', 'coordReview', 'alarm'].includes(d.cfg) && settingsLocked()) return; cfg[d.cfg] = t.checked; syncPublic(); }
     else if (d.cfg && t.tagName === 'SELECT') cfg[d.cfg] = t.value;
     else if (d.graded) graded[d.graded] = t.checked;
     else if (d.given) { if (publicTask) return; given[d.given] = t.checked; if (t.checked) graded[d.given] = false; }
