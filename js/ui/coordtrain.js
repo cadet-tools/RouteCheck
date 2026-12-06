@@ -129,7 +129,7 @@ const POINT_Q = [
 const SYMBOLS = {
     geo: { p: [100, 118], d: '<path d="M100 52 158 150H42Z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><circle cx="100" cy="118" r="4" fill="currentColor"/>' },
     chim: { p: [100, 166], d: '<path d="M88 166V60h24v106" fill="none" stroke="currentColor" stroke-width="6"/><path d="M60 166h80" stroke="currentColor" stroke-width="6"/><path d="M112 60q20-18 6-34q-10-12 8-22" fill="none" stroke="currentColor" stroke-width="4"/>' },
-    tree: { p: [100, 166], d: '<path d="M100 166V62" stroke="currentColor" stroke-width="6"/><path d="M100 166h44" stroke="currentColor" stroke-width="6"/><path d="M100 80l-30-22M100 80l30-22M100 104l-34-22M100 104l34-22M100 128l-26-18M100 128l26-18" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>' },
+    tree: { p: [100, 166], d: '<path d="M100 166V48" stroke="currentColor" stroke-width="6"/><path d="M100 166h40" stroke="currentColor" stroke-width="6"/><path d="M76 78 100 54l24 24M70 106l30-30 30 30M64 134l36-36 36 36" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' },
     tower: { p: [100, 150], d: '<circle cx="100" cy="150" r="18" fill="none" stroke="currentColor" stroke-width="6"/><path d="M100 132V44M76 60h48M84 44l16-14 16 14" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>' },
 };
 const pointOk = () => { const S = SYMBOLS[POINT_Q[coordEx.q][2]]; return !!game.pt && Math.hypot(game.pt[0] - S.p[0], game.pt[1] - S.p[1]) <= 22; };
