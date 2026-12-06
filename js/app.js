@@ -18,13 +18,15 @@ document.addEventListener('input', e => {
     }
     if (d.answer) {
         if (timeUp()) return;
-        if (['from', 'to'].includes(d.answer)) t.value = t.value.replace(/\D/g, '').slice(0, 8);
-        answers[step][d.answer] = t.value; refreshResume();
+        const clean = sanitizeField(d.answer, t.value); if (clean !== t.value) t.value = clean;
+        answers[step][d.answer] = clean; refreshResume();
+        if (touched.has(step + ':' + d.answer) || visited.has(step)) showFieldError(d.answer);
     }
     if (d.cfg && t.type === 'number') {
         let v = Math.max(0, +t.value || 0);
         if (d.cfg === 'limit' && publicTask?.start) return;
-        cfg[d.cfg] = ['x', 'y', 'limit'].includes(d.cfg) ? Math.floor(v) : d.cfg === 'nearCredit' ? Math.min(100, v) : v;
+        if (d.cfg === 'leaveLimit' && publicTask) return;
+        cfg[d.cfg] = ['x', 'y', 'limit', 'leaveLimit'].includes(d.cfg) ? Math.floor(v) : d.cfg === 'nearCredit' ? Math.min(100, v) : v;
         if ($('dTol')) $('dTol').textContent = '±' + distTol(cfg) + ' m';
     }
     if (d.level) { cfg.levels = { ...(cfg.levels || { ap: 80, da: 50 }), [d.level]: Math.min(100, Math.max(0, +t.value || 0)) }; }
@@ -35,8 +37,11 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async (e) => {
     let t = e.target, d = t.dataset;
+    if (d.answer) { touched.add(step + ':' + d.answer); showFieldError(d.answer); return; }
+    if (t.id === 'name' || t.id === 'studentGroup') { touched.add(t.id); const m = t.id === 'name' ? nameError() : groupError(), el = $('err-' + t.id); if (el && 'textContent' in el) el.textContent = m; t.setAttribute?.('aria-invalid', m ? 'true' : 'false'); return; }
     if (t.id === 'taskSwitch') { await activate(t.value); notice = 'Atvērts: ' + title; if (['student', 'qr'].includes(page)) page = 'home'; }
     else if (d.level || d.gradeidx !== undefined || (d.points && t.type === 'number')) { if (d.level && cfg.levels.da > cfg.levels.ap) notice = 'DA sākuma procentam jābūt mazākam par AP.'; }
+    else if (t.id === 'legCount') { if (publicTask) return; const n = Math.max(1, Math.min(30, Math.round(+t.value || 1))); while (refs.length < n) refs.push(blankLeg(refs.at(-1)?.to || '')); if (refs.length > n) refs = refs.slice(0, n); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); }
     else if (t.id === 'rowIndex') rowIndex = +t.value;
     else if (t.id === 'active') active = +t.value;
     else if (d.cfg && t.type === 'checkbox') { if (d.cfg === 'strict' && publicTask) return; cfg[d.cfg] = t.checked; }
@@ -56,9 +61,9 @@ document.addEventListener('change', async (e) => {
 });
 document.addEventListener('click', async (e) => {
     let el = e.target.closest('[data-a]'); if (!el) return;
-    let a = el.dataset.a, v = el.dataset.v; notice = '';
-    if (page === 'student' && lockedUntil > Date.now() && !['page', 'scanUnlock', 'demoUnlock', 'receiveIncident'].includes(a)) return;
-    if (!['ask', 'delTask', 'delSub', 'wipe', 'newAttempt'].includes(a)) confirmAction = '';
+    let a = el.dataset.a, v = el.dataset.v; notice = ''; noticeTone = '';
+    if (page === 'student' && lockedUntil > Date.now() && !['page', 'scanUnlock', 'demoUnlock', 'receiveIncident', 'testUnlock', 'retryIncident', 'theme'].includes(a)) return;
+    if (!['ask', 'delTask', 'delSub', 'wipe', 'newAttempt', 'clearCard', 'sample'].includes(a)) confirmAction = '';
     try {
         switch (a) {
             case 'tutorialNext': tutorialNext(); break;
@@ -73,6 +78,8 @@ document.addEventListener('click', async (e) => {
                 try { if (presentMode) await document.documentElement.requestFullscreen?.(); else if (document.fullscreenElement) await document.exitFullscreen(); } catch { }
                 break;
             case 'pickGo': active = +v; page = 'review'; break;
+            case 'testUnlock': if (standalone) break; lockedUntil = 0; incident = null; incidentLink = ''; lockStart = 0; try { localStorage.removeItem(lockKey()); } catch { } notice = 'Tests atbloķēts.'; break;
+            case 'retryIncident': if (incident && !incidentLink) { incidentLink = await encryptPacket(incident); persistLock(); saveDraft(); } break;
             case 'startSession': await startSession(); page = 'qr'; notice = 'Laiks sākts. Darbs sāksies ' + clockTime(publicTask.start) + '.'; break;
             case 'nextGroup': await nextGroup($('nextGroupName')?.value); break;
             case 'page':
@@ -91,8 +98,17 @@ document.addEventListener('click', async (e) => {
                 if (publicTask) throw Error('Publicētam uzdevumam posmu skaitu mainīt nevar. Izveido kopiju.');
                 if (refs.length > 1) { refs.pop(); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); }
                 break;
-            case 'sample':
+            case 'clearCard':
                 if (publicTask) break;
+                refs = refs.map(() => blankLeg()); answers = empty(); confirmAction = ''; notice = 'Atbildes notīrītas.'; break;
+            case 'insLeg':
+                if (publicTask || refs.length >= 30) break;
+                refs.splice(+v + 1, 0, blankLeg(refs[+v].to)); answers = empty(); break;
+            case 'delLeg':
+                if (publicTask || refs.length <= 1) break;
+                refs.splice(+v, 1); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); break;
+            case 'sample':
+                if (publicTask) break; confirmAction = '';
                 refs = sampleRefs(); if (title === 'Jauna maršruta kartīte') title = 'Parauga maršruts'; answers = empty(); notice = 'Ielādēts parauga maršruts (izdomāti dati).';
                 break;
             case 'publish':
@@ -112,19 +128,21 @@ document.addEventListener('click', async (e) => {
             case 'newAttempt':
                 if (confirmAction !== 'newAttempt:x') { confirmAction = 'newAttempt:x'; break; }
                 confirmAction = ''; clearDraft(); packetLink = ''; attempt = ''; resetStudent(); break;
-            case 'step': step = +v; break;
-            case 'prev': step = Math.max(0, step - 1); break;
-            case 'next': step = Math.min(task().n - 1, step + 1); break;
+            case 'step': visited.add(step); step = +v; break;
+            case 'prev': visited.add(step); step = Math.max(0, step - 1); break;
+            case 'next': visited.add(step); step = Math.min(task().n - 1, step + 1); break;
             case 'preview': {
-                if (!name.trim() || !studentGroup.trim()) throw Error('Norādi vārdu, uzvārdu un grupu.');
-                if (timeUp()) { subview = 'preview'; break; }
-                const t = task();
-                let missing = answers.findIndex(a => fields.some(([k]) => t.graded[k] && !t.given[k] && !String(a[k] || '').trim()));
-                if (missing >= 0) { step = missing; throw Error('Aizpildi visus vērtējamos laukus.'); }
-                let invalid = answers.findIndex(a => ['from', 'to'].some(k => a[k] && !/^\d{8}$/.test(a[k])));
-                if (invalid >= 0) { step = invalid; throw Error('Koordinātēm jābūt tieši 8 cipariem.'); }
-                let badNumber = answers.findIndex(a => ['angle', 'distance'].some(k => String(a[k] || '').trim() && !isNum(a[k], k === 'angle' ? 360 : Infinity)));
-                if (badNumber >= 0) { step = badNumber; throw Error('Leņķim ievadi skaitli no 0 līdz 360, attālumam — nenegatīvu skaitli bez mērvienības.'); }
+                touched.add('name'); touched.add('studentGroup');
+                const who = nameError() || groupError();
+                if (timeUp()) { if (who) throw Error(who); subview = 'preview'; break; }
+                const errs = cardErrors();
+                answers.forEach((_, i) => visited.add(i));
+                if (errs.length) {
+                    const legs = new Set(errs.map(e => e[0])).size, [i, , l, e] = errs[0];
+                    step = i;
+                    throw Error(`Kartītē ir ${errs.length} ${errs.length === 1 ? 'kļūda' : 'kļūdas'} ${legs} ${legs === 1 ? 'posmā' : 'posmos'}. Sāc ar ${seg(i)}: ${l.replace(' (8 cipari)', '')} — ${e.toLowerCase()}.`);
+                }
+                if (who) throw Error(who);
                 subview = 'preview'; break;
             }
             case 'backForm': if (timeUp()) throw Error('Laiks ir beidzies — atbildes vairs nevar mainīt.'); subview = 'form'; break;
@@ -164,7 +182,7 @@ document.addEventListener('click', async (e) => {
                 return;
             }
         }
-    } catch (err) { notice = err.message || 'Darbība neizdevās.'; }
+    } catch (err) { notice = err.message || 'Darbība neizdevās.'; noticeTone = 'bad'; }
     refreshResume(); render();
     if (['next', 'prev', 'step', 'preview', 'backForm', 'page', 'pick', 'pickGo'].includes(a) || notice) try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { }
 });

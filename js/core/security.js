@@ -42,12 +42,12 @@ window.addEventListener('storage', async (e) => { if (standalone && page === 'st
 } });
 function lockKey() { return 'rc32-lock-' + task().id; }
 function persistLock() { try {
-    localStorage.setItem(lockKey(), JSON.stringify({ lockedUntil, incident, incidentLink, name, studentGroup, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, publicTask: task().ek ? task() : null }));
+    localStorage.setItem(lockKey(), JSON.stringify({ lockedUntil, incident, incidentLink, name, studentGroup, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, publicTask: task().ek ? task() : null }));
 }
 catch { } }
 function persistResume(token) { try {
     let key = lockKey(), old = JSON.parse(localStorage.getItem(key) || '{}');
-    localStorage.setItem(key, JSON.stringify({ lockedUntil: 0, incident: null, incidentLink: '', name, studentGroup, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, publicTask: task(), resumed: true, unlockProof: token || old.unlockProof || '' }));
+    localStorage.setItem(key, JSON.stringify({ lockedUntil: 0, incident: null, incidentLink: '', name, studentGroup, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, publicTask: task(), resumed: true, unlockProof: token || old.unlockProof || '' }));
 }
 catch { } }
 function refreshResume() { if (standalone && resumedAttempt === attempt && attempt && lockedUntil === 0 && subview !== 'sent')
@@ -55,13 +55,14 @@ function refreshResume() { if (standalone && resumedAttempt === attempt && attem
 // Skolēna melnraksts: atbildes pārdzīvo lapas pārlādi vai nejaušu aizvēršanu.
 const draftKey = () => 'routecheck:draft:' + task().id;
 function saveDraft() { if (!standalone || page !== 'student' || !attempt || !task().ek) return; try {
-    localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, answers, step, events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, startedAt, timeExtra, lockStart, timeUpLogged, saved: Date.now() }));
+    localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, answers, step, events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, saved: Date.now() }));
 } catch { } }
 function loadDraft() { if (!standalone) return; try {
     const x = JSON.parse(localStorage.getItem(draftKey()) || 'null');
     if (!x || !Array.isArray(x.answers) || x.answers.length !== task().n || typeof x.attempt !== 'string') return;
-    ({ attempt, name, studentGroup, answers, step } = x); startedAt = +x.startedAt || 0; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; events = Array.isArray(x.events) ? x.events : []; packetLink = x.packetLink || '';
+    ({ attempt, name, studentGroup, answers, step } = x); startedAt = +x.startedAt || 0; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || 0; hiddenAt = +x.hiddenAt || 0; events = Array.isArray(x.events) ? x.events : []; packetLink = x.packetLink || '';
     if (x.tutorialDone) { tutorialDone = true; tutorialHelp = false; subview = x.subview === 'sent' && packetLink ? 'sent' : x.subview === 'preview' ? 'preview' : 'form'; if (subview !== 'sent') events.push({ time: dt(), type: 'Darbs atvērts no jauna; atbildes atjaunotas no ierīces' }); }
+    if (hiddenAt && tutorialDone && subview !== 'sent') { const away = Date.now() - hiddenAt; hiddenAt = 0; setTimeout(() => countLeave(away), 0); }
 } catch { } }
 function clearDraft() { try { localStorage.removeItem(draftKey()); } catch { } }
 function restoreLock() { try {
@@ -73,7 +74,7 @@ function restoreLock() { try {
         localStorage.removeItem(lockKey());
         return;
     }
-    ({ lockedUntil, incident, incidentLink, name, studentGroup, attempt, answers, step, events, tutorialDone, subview } = x); startedAt = +x.startedAt || startedAt; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged;
+    ({ lockedUntil, incident, incidentLink, name, studentGroup, attempt, answers, step, events, tutorialDone, subview } = x); startedAt = +x.startedAt || startedAt; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || leaveCount;
     if (x.resumed) {
         resumedAttempt = attempt;
         violationCount = 0;
@@ -85,27 +86,18 @@ function restoreLock() { try {
 }
 catch { } }
 function resetStudent() { if (lockedUntil > Date.now())
-    return; resumedAttempt = ''; name = ''; studentGroup = ''; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startedAt = 0; timeExtra = 0; lockStart = 0; timeUpLogged = false; startTutorial(); loadDraft(); restoreLock(); }
+    return; resumedAttempt = ''; name = ''; studentGroup = ''; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startedAt = 0; timeExtra = 0; lockStart = 0; timeUpLogged = false; leaveCount = 0; hiddenAt = 0; touched = new Set(); visited = new Set(); startTutorial(); loadDraft(); restoreLock(); }
 async function violation(kind) { if (page !== 'student' || !task().strict || subview === 'sent' || !tutorialDone || lockedUntil > Date.now())
     return; events.push({ time: dt(), type: kind }); violationCount = 1; lockedUntil = Date.now() + 86400000; lockStart = Date.now(); unlockCode = ''; incidentLink = ''; incident = { kind: 'incident', incidentId: id(), id: attempt, task: task().id, name: name.trim(), group: studentGroup.trim(), type: kind, time: dt(), until: lockedUntil, pos: seg(step, task().n), view: subview }; notice = ''; persistLock(); render(); try {
-    if (!task().ek) {
-        if (standalone)
-            throw Error('Nav uzdevuma atslēgas.');
-        const oldKey = lockKey();
-        await publish(true);
-        incident.task = task().id;
-        try {
-            localStorage.removeItem(oldKey);
-        }
-        catch { }
-    }
+    // Instruktora testa skats nepublicētam uzdevumam: bloķējums bez QR (atbloķē ar pogu „Atbloķēt testu”).
+    if (!task().ek) { if (standalone) throw Error('Nav uzdevuma atslēgas.'); return; }
     incidentLink = await encryptPacket(incident);
     persistLock();
     saveDraft();
     render();
 }
 catch (err) {
-    notice = 'Incidenta QR neizdevās sagatavot. Vērsies pie instruktora.';
+    noticeTone = 'bad'; notice = 'Incidenta QR neizdevās izveidot. Spied „Izveidot QR vēlreiz” vai vērsies pie instruktora.';
     render();
 } }
 for (const event of ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'])
@@ -114,7 +106,7 @@ for (const event of ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'])
         if (['copy', 'cut', 'paste'].includes(event))
             violation('Bloķēts ' + ({ copy: 'kopēšanas', cut: 'izgriešanas', paste: 'ielīmēšanas' }[event]) + ' mēģinājums');
     } }, true);
-const guarding = () => page === 'student' && task().strict && subview !== 'sent' && tutorialDone && subview !== 'tutorial';
+const guarding = () => page === 'student' && task().strict && subview !== 'sent' && tutorialDone && subview !== 'tutorial' && lockedUntil <= Date.now() && phaseOf(task()) !== 'before';
 let lastBlurLog = 0;
 const infoEvent = type => { if (Date.now() - lastBlurLog < 15000) return; lastBlurLog = Date.now(); events.push({ time: dt(), type }); saveDraft(); };
 document.addEventListener('keydown', e => {
@@ -124,11 +116,37 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target.dataset?.a === 'detail') e.target.click();
 });
 document.addEventListener('keyup', e => { if (guarding() && e.key === 'PrintScreen') { $('blackout').hidden = false; violation('Ekrānuzņēmuma taustiņš'); } });
-// Kad lapa nav aktīva (cita lietotne, paziņojumu panelis, lietotņu pārslēdzējs), saturs tiek paslēpts. Tas nav pārkāpums.
+// Iziešana no darba lapas. Ja instruktors iestatījis limitu (task().leaves), katra iziešana ilgāka par 1 s tiek skaitīta;
+// pēc limita sasniegšanas darbs tiek apturēts. Lapas aizvēršana vai pārlāde darba vidū arī tiek skaitīta (sk. loadDraft).
+const leaveLimit = () => task().leaves || 0;
+function countLeave(ms) {
+    if (!guarding() || ms < 1000) return;
+    const lim = leaveLimit();
+    if (!lim) { infoEvent('Lapa paslēpta (informatīvi)'); return; }
+    leaveCount++;
+    if (leaveCount >= lim) { violation(`Izgāja no darba lapas ${leaveCount} reizes`); return; }
+    events.push({ time: dt(), type: `Izgāja no darba lapas (${leaveCount}. reize no ${lim})` });
+    noticeTone = 'warn'; notice = `Tu izgāji no darba lapas: ${leaveCount}. reize no ${lim}. Pēc ${lim}. reizes darbs tiks apturēts.`;
+    saveDraft(); render();
+}
 document.addEventListener('visibilitychange', () => {
-    if (page === 'student' && task().strict && subview !== 'sent') { $('blackout').hidden = !document.hidden; if (document.hidden && guarding()) infoEvent('Lapa paslēpta (informatīvi)'); }
+    if (page === 'student' && task().strict && subview !== 'sent') {
+        if (document.hidden) { $('blackout').hidden = false; if (guarding()) { hiddenAt = Date.now(); saveDraft(); } }
+        else { const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0; saveDraft(); countLeave(away); $('blackout').hidden = true; keepAwake(); }
+    }
     else $('blackout').hidden = true;
 });
+// Ekrāns darba laikā paliek ieslēgts, lai automātiska ekrāna izslēgšanās netiktu ieskaitīta kā iziešana.
+let wakeLock = null;
+function keepAwake() { try { if (guarding() && navigator.wakeLock && !wakeLock) navigator.wakeLock.request('screen').then(l => { wakeLock = l; l.addEventListener?.('release', () => { wakeLock = null; }); }).catch(() => { }); } catch { } }
+// iPhone/Android „atpakaļ” žests darba laikā neizved no lapas.
+let backGuard = false;
+function armBackGuard() { if (backGuard || !standalone || !guarding()) return; try { history.pushState({ rc: 1 }, ''); backGuard = true; } catch { } }
+window.addEventListener('popstate', () => {
+    if (!backGuard) return; backGuard = false;
+    if (guarding()) { armBackGuard(); noticeTone = 'warn'; notice = 'Darba laikā atpakaļ iet nevar. Ja vajag, izmanto pogas „Iepriekšējais” un „Pārskatīt kartīti”.'; render(); }
+});
+window.addEventListener('beforeunload', e => { if (standalone && guarding()) { e.preventDefault(); e.returnValue = ''; } });
 window.addEventListener('blur', () => { if (guarding()) { $('blackout').hidden = false; infoEvent('Lapa zaudēja fokusu (informatīvi)'); } });
 window.addEventListener('focus', () => { if (!document.hidden) $('blackout').hidden = true; });
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && guarding()) infoEvent('Iziets no pilnekrāna (informatīvi)'); });

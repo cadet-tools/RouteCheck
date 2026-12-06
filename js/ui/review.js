@@ -1,4 +1,4 @@
-const isInfo = e => /^Pamācība|Darbs atvērts no jauna|informatīvi|Laiks beidzās|Darbs sākts|Instruktors atbloķēja/.test(e.type);
+const isInfo = e => /^Pamācība|Darbs atvērts no jauna|informatīvi|Laiks beidzās|Darbs sākts|Instruktors atbloķēja|Izgāja no darba lapas \(/.test(e.type);
 const flagged = s => (s.events || []).filter(e => !isInfo(e));
 const durText = s => s.dur == null ? '–' : fmtTime(s.dur);
 const pts = n => String(n).replace('.', ',');
@@ -6,10 +6,10 @@ function review() {
     if (!subs.length) return header('Rezultāti', E(title)) + `<section class="card center"><h2>Vēl nav saņemtu darbu</h2><p class="muted mt-s">Kad skolēni pabeidz, noskenē viņu iesnieguma QR.</p><div class="row mt" style="justify-content:center">${btn(icon('scan') + 'Saņemt darbus', 'page', 'transfer', 'primary lg')}</div></section>`;
     active = Math.min(active, subs.length - 1);
     const s = subs[active], r = assess(s), all = subs.map(assess);
-    const avg = Math.round(all.reduce((n, x) => n + x.pct, 0) / all.length), showMark = cfg.gradeMode !== 'procenti', hasTime = subs.some(x => x.dur != null);
+    const avg = Math.round(all.reduce((n, x) => n + x.pct, 0) / all.length), showMark = cfg.gradeMode !== 'procenti', hasTime = subs.some(x => x.dur != null), hasLeaves = subs.some(x => x.leaves);
     const levelSum = ['apguve', 'abi'].includes(cfg.gradeMode) ? ['AP', 'DA', 'NA'].map(l => `<span class="lvl lvl-${l}">${l} ${all.filter(x => levelOf(x.pct) === l).length}</span>`).join(' ') : '';
     const summary = `<section class="card"><div class="section-title"><div><h2>Kopsavilkums</h2><p class="muted">${subs.length} darbi, vidēji ${avg}%</p></div><div class="row no-print">${levelSum ? `<div class="mark">${levelSum}</div>` : ''}${btn('Lejupielādēt CSV', 'csv', 'summary', 'primary sm')}${btn('CSV pa laukiem', 'csv', 'detail', 'sm')}${btn('Drukāt', 'print', '', 'sm')}</div></div>` +
-        `<div class="scroll"><table class="results"><thead><tr><th>Nr.</th><th>Vārds, uzvārds</th><th>Grupa</th><th>Punkti</th><th>%</th>${showMark ? '<th>Vērtējums</th>' : ''}<th>Kļūdas</th>${hasTime ? '<th>Laiks</th>' : ''}<th>Notikumi</th></tr></thead><tbody>${subs.map((x, i) => { const a = all[i], ev = flagged(x).length; return `<tr class="${i === active ? 'sel' : ''}" data-a="pick" data-v="${i}" tabindex="0"><td>${i + 1}</td><td><b>${E(x.name)}</b></td><td>${E(x.group)}</td><td>${pts(a.points)} / ${pts(a.total)}</td><td class="pct">${a.pct}%</td>${showMark ? `<td><div class="mark">${markHtml(a.pct)}</div></td>` : ''}<td>${a.bad}</td>${hasTime ? `<td>${durText(x)}${x.over > 60 ? ' <span class="chip warn">+' + fmtTime(x.over) + '</span>' : ''}</td>` : ''}<td>${ev ? `<span class="chip bad">${ev}</span>` : '<span class="muted">–</span>'}</td></tr>`; }).join('')}</tbody></table></div><p class="hint no-print">Izvēlies rindu, lai atvērtu darbu. CSV atveras Excel vai LibreOffice.</p></section>`;
+        `<div class="scroll"><table class="results"><thead><tr><th class="hide-s">Nr.</th><th>Vārds, uzvārds</th><th class="hide-s">Grupa</th><th class="hide-s">Punkti</th><th>%</th>${showMark ? '<th>Vērtējums</th>' : ''}<th class="hide-s">Kļūdas</th>${hasTime ? '<th class="hide-s">Laiks</th>' : ''}${hasLeaves ? '<th class="hide-s">Iziešanas</th>' : ''}<th>Pārk.</th></tr></thead><tbody>${subs.map((x, i) => { const a = all[i], ev = flagged(x).length; return `<tr class="${i === active ? 'sel' : ''}" data-a="pick" data-v="${i}" tabindex="0"><td class="hide-s">${i + 1}</td><td><b>${E(x.name)}</b>${x.updated ? ' <span class="chip" title="Skolēns iesniedza labotu darbu">labots</span>' : ''}<div class="show-s muted small">${E(x.group)}, ${pts(a.points)}/${pts(a.total)} p.${a.bad ? ', ' + a.bad + ' kļ.' : ''}</div></td><td class="hide-s">${E(x.group)}</td><td class="hide-s">${pts(a.points)} / ${pts(a.total)}</td><td class="pct">${a.pct}%</td>${showMark ? `<td><div class="mark">${markHtml(a.pct)}</div></td>` : ''}<td class="hide-s">${a.bad}</td>${hasTime ? `<td class="hide-s">${durText(x)}${x.over > 60 ? ' <span class="chip warn">+' + fmtTime(x.over) + '</span>' : ''}</td>` : ''}${hasLeaves ? `<td class="hide-s">${x.leaves ? `<span class="chip warn">${x.leaves}</span>` : '<span class="muted">–</span>'}</td>` : ''}<td>${ev ? `<span class="chip bad">${ev}</span>` : '<span class="muted">–</span>'}</td></tr>`; }).join('')}</tbody></table></div><p class="hint no-print">Izvēlies rindu, lai atvērtu darbu. CSV atveras Excel vai LibreOffice.</p></section>`;
     return header('Rezultāti', E(title) + (group ? ', ' + E(group) : '')) + summary +
         `<section class="card"><div class="section-title"><div><h2>${E(s.name)}</h2><p class="muted">${E(s.group)}, ${pts(r.points)} no ${pts(r.total)} punktiem${s.sent ? ', iesniegts ' + E(s.sent) : ''}${s.dur != null ? ', darba laiks ' + durText(s) : ''}</p></div><div class="mark"><span class="stat" style="border:none;padding:0 8px"><span class="v">${r.pct}%</span></span>${showMark ? markHtml(r.pct) : ''}</div></div>` +
         `<div class="tally"><span class="chip ok">${r.ok} precīzi</span><span class="chip warn">${r.near} pielaidē</span><span class="chip bad">${r.bad} kļūdas</span></div>` +
@@ -31,13 +31,13 @@ function resultsCSV(kind) {
     const head = ['Nr.', 'Vārds, uzvārds', 'Grupa', 'Punkti', 'Maks. punkti', 'Procenti'];
     if (m === 'apguve' || m === 'abi') head.push('Apguves līmenis');
     if (m === 'balles' || m === 'abi') head.push('Balles');
-    head.push('Precīzi', 'Pielaidē', 'Kļūdas', 'Darba laiks', 'Pārkāpumi', 'Iesniegts', 'Saņemts');
+    head.push('Precīzi', 'Pielaidē', 'Kļūdas', 'Darba laiks', 'Iziešanas no lapas', 'Pārkāpumi', 'Iesniegts', 'Saņemts');
     const rows = [head];
     subs.forEach((s, i) => {
         const a = assess(s), r = [i + 1, s.name, s.group, a.points, a.total, a.pct];
         if (m === 'apguve' || m === 'abi') r.push(levelOf(a.pct));
         if (m === 'balles' || m === 'abi') r.push(gradeOf(a.pct));
-        r.push(a.ok, a.near, a.bad, s.dur == null ? '' : fmtTime(s.dur), flagged(s).map(e => e.type).join(' | '), s.sent || '', s.received || '');
+        r.push(a.ok, a.near, a.bad, s.dur == null ? '' : fmtTime(s.dur), s.leaves || 0, flagged(s).map(e => e.type).join(' | '), s.sent || '', s.received || '');
         rows.push(r);
     });
     return toCSV(rows);

@@ -10,7 +10,17 @@
 - Godīga izpilde: ūdenszīme ar skolēna vārdu, darba kodu un laiku; satura paslēpšana, kad lapa nav aktīva; ekrānuzņēmuma taustiņu (PrintScreen, Win/Cmd+Shift+S/3/4/5) reģistrēšana datorā; pilnekrāns Android/datorā; informatīvie notikumi atdalīti no pārkāpumiem.
 - QR pilnekrāna režīms projektoram ar lielu laika atskaiti.
 - Sadaļa „Par rīku” un izstrādātāja informācija (CADET.LV).
-- 41 automatizēts tests.
+- Ievades validācija: laukos var ierakstīt tikai atļautās zīmes un garumu; pēc lauka atstāšanas redzams precīzs kļūdas teksts; posmi ar kļūdām iezīmēti distances joslā; pirms pārskata pārbauda visu kartīti, vārdu un grupu.
+- Iziešana no darba lapas: instruktors nosaka atļauto skaitu (noklusējums 3, 0 — neskaita); skolēns redz brīdinājumu, pēc pēdējās reizes darbs tiek apturēts. Iziešana īsāka par 1 s netiek skaitīta, lapas aizvēršana vai pārlāde darba vidū tiek skaitīta; ekrāns darba laikā netiek izslēgts.
+- Žesti: „atpakaļ” žests darba laikā neizved no lapas, atslēgta nejauša atsvaidzināšana, elastīgā ritināšana un dubultskāriena tālummaiņa.
+- Kartītes redaktors: posmu skaitu var ierakstīt, katram posmam pogas „ievietot” un „dzēst”, „Notīrīt atbildes”, parauga ielāde ar apstiprinājumu, platākas teksta kolonnas.
+- Pamācības koordinātu vingrinājums: katram skolēnam savs nejaušs X un Y, bez gatavas atbildes, ko pārrakstīt; kļūdas paziņojums par sajauktu secību. Noņemta mulsinošā priekšskatījuma tabula.
+- Instruktora testa skats nepublicētam uzdevumam: uzreiz testa rezultāts, pārkāpumu var atbloķēt ar pogu, uzdevums netiek publicēts automātiski. Skolēnam poga „Izveidot QR vēlreiz”.
+- Labots darbs pēc iesniegšanas aizstāj iepriekšējo versiju (agrāk tika klusi atmests kā dublikāts); rezultātos atzīme „labots”.
+- Instrukcija pašā rīkā (sadaļa „Instrukcija”); no „Par rīku” noņemts autors un GitHub saites.
+- AGENTS.md pārrakstīts atbilstoši produktam.
+- Telefona dizains: pārskata pogas blakus, AP/DA/NA josla pilnā platumā, rezultātu tabula telefonā rāda tikai svarīgāko, īsāki lauku nosaukumi redaktorā.
+- 50 automatizēti testi.
 
 ## 4.0 — lietošanai gatavs rīks
 - Instruktora darba vide saglabājas pārlūkā: vairāki uzdevumi, katram savas atslēgas, atbildes, pielaides, rezultāti un incidenti. Lapas pārlāde neko nezaudē.

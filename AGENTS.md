@@ -1,12 +1,26 @@
-# ROUTECHECK — izstrādes noteikumi
+# RouteCheck — noteikumi izstrādei (cilvēkiem un AI)
 
-- Lietotāja saskarne latviešu valodā. Dizains: gaišā (kartes papīrs) un tumšā (grafīts ar zaļiem akcentiem) tēma, krāsas tikai caur CSS mainīgajiem `css/main.css` sākumā. Ievades laukiem vismaz 16 px fonts (citādi iPhone palielina lapu), pogām vismaz 44 px augstums. Saglabāt mobilās ierīces lietojamību.
-- Koordinātes ir viena astoņciparu virkne, nulles sākumā saglabā. Pielaide katrai četrciparu daļai atsevišķi; neizmantot Eiklīda attālumu metros. Noklusējums X/Y ±2, leņķis ±2°, attālums ±1 mm kartē, mērogs konfigurējams.
-- Saglabāt papīra kartītes kolonnu secību, pamācību, pārskatu, iesniegumu un atbloķēšanu ar QR. Skolēnam neizpaust tehniskās incidentu noteikšanas detaļas; noteikumos norādīt patstāvīgu darbu un reģistrēšanu/bloķēšanu. Pirmais konstatētais pārkāpums uzreiz aptur darbu. Lapas paslēpšana nav automātisks pārkāpums.
-- Neapgalvot, ka parasta tīmekļa lapa spēj garantēti noteikt/bloķēt ekrānuzņēmumus. Lokālais bloķējums un žurnāls ir apejami. Instruktoram jāizvērtē reģistrētie notikumi.
-- QR uzdevumā nedrīkst ievietot slepenās pareizās atbildes. Izņēmums ir tieši skolēnam dotie lauki. Atbloķēšanai nelietot manuāli pārrakstāmus garus kodus vai privātu saraksti ar izglītojamo.
-- Nepublicēt reālu skolēnu informāciju, privātās atslēgas, darba rezultātus vai akreditācijas datus GitHub. Testiem izmantot tikai sintētiskus datus.
-- Pirms katra commit izpildīt `node tests/run.cjs`, pārbaudīt mainīto JavaScript sintaksi un aktualizēt CHANGELOG. Ja nav iespējams testēt pārlūkā, norādīt to.
-- Veikt nelielas mērķētas izmaiņas attiecīgajā failā; neapvienot projektu atkal vienā HTML. Vendor failu nemainīt bez nepieciešamības un licences pārbaudes.
-- Ja mainās URL vai datu formāti, pārbaudīt atpakaļsaderību, skaidri dokumentēt migrāciju. Pašreizējie formāti un localStorage atslēgas (`routecheck:v4:workspace`, `routecheck:draft:<id>`, `rc32-lock-<id>`) aprakstīti docs/ARCHITECTURE.md; instruktora darba vides formāta maiņai vajag migrāciju, jo tajā glabājas atslēgas un rezultāti.
-- Izmaiņas, kas skar skolēnu datu glabāšanu, autentifikāciju, bloķēšanu vai šifrēšanu, vispirms projektēt un pārbaudīt atsevišķā zarā. Nepublicēt nepārbaudītu versiju kā gatavu eksāmenu sistēmu.
+RouteCheck ir CADET.LV rīks topogrāfijas maršruta kartītēm: instruktors izveido uzdevumu, skolēni aizpilda telefonā, darbi tiek saņemti, novērtēti un saglabāti ar QR kodiem. Rīks ir paredzēts reālai lietošanai izglītībā — izmaiņām jāpadara tas ātrāks, ērtāks un uzticamāks instruktoram un skolēnam.
+
+## Produkts
+- Saskarne latviešu valodā, vienkāršiem vārdiem no lietotāja skatpunkta. Kļūdas paziņojums pasaka, kas tieši jāizlabo.
+- Telefons ir galvenā skolēna ierīce: pogas vismaz 44 px, ievades lauki vismaz 16 px (citādi iPhone palielina lapu), nekas nedrīkst būt atkarīgs no peles.
+- Dizains: gaišā (kartes papīrs) un tumšā (grafīts ar zaļu) tēma. Krāsas tikai caur CSS mainīgajiem `css/main.css` sākumā; jaunas krāsas nelikt tieši kodā.
+- Instruktors pats nosaka vērtēšanu: AP/DA/NA robežas, balles, punkti, pielaides, laiks, atļautās iziešanas. Noklusējumi: koordinātes ±2 katrā asī, leņķis ±2°, attālums ±1 mm kartē (1:25 000), AP no 80 %, DA no 50 %, sagatavošanās 3 min, 3 iziešanas.
+- Koordinātes ir viena 8 ciparu virkne ar nullēm sākumā; pielaide katrai 4 ciparu daļai atsevišķi.
+- Papīra kartītes kolonnu secība priekšskatījumā paliek kā drukātajā formā.
+
+## Drošība un godīgums
+- Pareizās atbildes nekad nenonāk uzdevuma QR (izņemot laukus, ko instruktors atzīmējis kā dotus).
+- Iesniegumi ir šifrēti uzdevuma instruktoram; privātās atslēgas un skolēnu dati paliek instruktora ierīcē un rezerves kopijā.
+- Par aizsardzību runāt godīgi: tīmekļa lapa nevar bloķēt telefona ekrānuzņēmumu vai otru ierīci. Instruktoram un dokumentācijā skaidri pateikt, ko rīks dara (ūdenszīme, iziešanu skaitīšana, bloķēšana) un ko nevar.
+- Atbloķēšana — tikai ar instruktora parakstītu QR, bez garu kodu pārrakstīšanas un privātas sarakstes.
+- Laiks grupai — pēc servera pulksteņa, nevis skolēna ierīces.
+
+## Kods
+- Bez būvēšanas soļa: parasti skripti, secība `index.html`. Neapvienot visu vienā failā.
+- Pirms commit: `node tests/run.cjs` (visiem testiem jāiziet), `node --check` mainītajiem failiem, CHANGELOG ieraksts. Jaunai funkcijai — tests.
+- Vizuālas izmaiņas pārbaudīt pārlūkā telefona un datora izmērā abās tēmās; ja nav iespējams, to pateikt.
+- Datu formātu maiņa (`routecheck:v4:workspace`, `routecheck:draft:<id>`, `rc32-lock-<id>`, QR saturs) — ar atpakaļsaderību vai migrāciju, aprakstīt docs/ARCHITECTURE.md.
+- Vendor failus (`js/vendor`, `assets/fonts`) nemainīt; jaunām atkarībām pārbaudīt licenci un pierakstīt docs/THIRD_PARTY.md.
+- GitHub nedrīkst nonākt reāli skolēnu dati, rezultāti, rezerves kopijas vai atslēgas. Testos tikai izdomāti dati.
