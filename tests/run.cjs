@@ -34,8 +34,11 @@ async function student(taskLink, storage) {
   const instrStore = new Map();
   const t = await makeContext(url, instrStore); const run = t.run;
   assert.equal(run('page'), 'home'); assert.equal(run('Object.keys(workspace.tasks).length'), 1); assert.equal(run('subs.length'), 0); pass('instructor workspace starts with one empty task, no demo results');
-  await assert.rejects(run('publish(true)'), /8 cipariem/); pass('publishing an empty card is rejected with a clear message');
-  run('refs=sampleRefs()');
+  await assert.rejects(run('publish(true)'), /vismaz vienu/); pass('publishing an empty card is rejected with a clear message');
+  run('refs[0].from="0215"'); await assert.rejects(run('publish(true)'), /8 cipariem/); pass('partial coordinates are rejected');
+  run('refs=[blankLeg(),blankLeg()];refs[0].mark="A1";autoGraded()'); assert.equal(run('graded.mark'), true); assert.equal(run('graded.from'), false); assert.equal(run('maxPoints()'), 1);
+  assert.equal(run("evaluate(refs[1],{mark:'x'},'mark').score"), null); pass('only fields with an entered answer are graded (per cell)');
+  run('refs=sampleRefs();autoGraded()');
   const grade = (p, v, k = 'from') => run(`evaluate({${k}:${JSON.stringify(p)},over:{}},{${k}:${JSON.stringify(v)}},'${k}').score`);
   for (const v of ['02168933', '02178934', '02148931', '02138930', '02158932']) assert.equal(grade('02158932', v), 1);
   pass('coordinate ±2 independently in both axes');
@@ -69,7 +72,7 @@ async function student(taskLink, storage) {
   reopened.ctx.token = token; await assert.rejects(r("verifyUnlock(token.slice(0,-5)+'XXXXX')")); assert.ok(r('lockedUntil>Date.now()')); pass('tampered permission rejected');
   await r('verifyUnlock(token)'); assert.equal(r('lockedUntil'), 0); assert.equal(r('answers[0].from'), '02178934'); await assert.rejects(r('verifyUnlock(token)')); pass('correct permission resumes answers; replay rejected');
 
-  r("for (const [i,a] of answers.entries()) Object.assign(a,{from:refsCopy[i][0],to:refsCopy[i][1],angle:refsCopy[i][2],distance:refsCopy[i][3],mark:refsCopy[i][4]})".replace(/refsCopy/g, JSON.stringify(JSON.parse(run('JSON.stringify(refs.map(x=>[x.from,x.to,x.angle,x.distance,x.mark]))')))) + ";subview='preview'");
+  r("for (const [i,a] of answers.entries()) Object.assign(a,{from:refsCopy[i][0],to:refsCopy[i][1],angle:refsCopy[i][2],distance:refsCopy[i][3],mark:refsCopy[i][4],legend:refsCopy[i][5]})".replace(/refsCopy/g, JSON.stringify(JSON.parse(run('JSON.stringify(refs.map(x=>[x.from,x.to,x.angle,x.distance,x.mark,x.legend]))')))) + ";subview='preview'");
   await r('submit()'); const packet = r('packetLink');
   assert.ok(packet.length < 900, 'submission ' + packet.length); pass(`submission QR is compact (${packet.length} chars, QR v${qrVersion(run, packet)})`);
   const sent = await makeContext(taskLink, st.storage); assert.equal(sent.run('subview'), 'sent'); assert.equal(sent.run('packetLink'), packet); pass('submitted QR is still shown after reload');
@@ -101,7 +104,7 @@ async function student(taskLink, storage) {
   assert.equal(run('gradeOf(100)'), 10); assert.equal(run('gradeOf(95)'), 10); assert.equal(run('gradeOf(94)'), 9); assert.equal(run('gradeOf(33)'), 4); assert.equal(run('gradeOf(0)'), 1);
   pass('AP/DA/NA levels and 10-point grades follow instructor thresholds');
   t2.run("cfg.points={...defaultPoints(),from:2,to:2}"); const pa = JSON.parse(t2.run('JSON.stringify((({points,total,pct})=>({points,total,pct}))(assess(subs[0])))'));
-  assert.equal(pa.total, 11 * 7); assert.equal(pa.points, 77); assert.equal(pa.pct, 100);
+  assert.equal(pa.total, 11 * 8); assert.equal(pa.points, 88); assert.equal(pa.pct, 100);
   t2.run("cfg.nearCredit=50"); t2.ctx.sub = { answers: JSON.parse(t2.run('JSON.stringify(refs.map(r=>({from:r.from.slice(0,7)+String((+r.from[7]+1)%10),to:r.to,angle:r.angle,distance:r.distance,mark:r.mark})))')) };
   const half = t2.run('assess(sub)'); assert.ok(half.points < half.total && half.near > 0); t2.run('cfg.nearCredit=100;cfg.points=defaultPoints()');
   pass('points per field and partial credit for answers within tolerance');
@@ -125,10 +128,10 @@ async function student(taskLink, storage) {
   assert.equal(sv("sanitizeField('from','02a31-8901x9')"), '02318901'); assert.equal(sv("sanitizeField('angle','12,5,3°')"), '12,53'); assert.equal(sv("sanitizeField('distance','350 m')"), '350'); assert.equal(sv("sanitizeField('mark','x'.repeat(50)).length"), 20);
   pass('input keeps only allowed characters and length');
   assert.equal(sv("fieldError('from','0231890')"), 'Vajag tieši 8 ciparus (tagad 7)'); assert.equal(sv("fieldError('from','')"), 'Aizpildi šo lauku'); assert.equal(sv("fieldError('angle','361')"), 'Ievadi grādus no 0 līdz 360, bez °');
-  assert.equal(sv("fieldError('distance','0')"), 'Ievadi metrus (skaitlis lielāks par 0), bez m'); assert.equal(sv("fieldError('legend','')"), ''); assert.equal(sv("fieldError('angle','126,5')"), '');
+  assert.equal(sv("fieldError('distance','0')"), 'Ievadi metrus (skaitlis lielāks par 0), bez m'); assert.equal(sv("fieldError('notes','')"), ''); assert.equal(sv("fieldError('angle','126,5')"), '');
   pass('field errors say exactly what is wrong; optional fields may stay empty');
   sv("name='A';studentGroup=''"); assert.ok(sv('nameError()')); assert.ok(sv('groupError()')); sv("name='Anna Bērziņa';studentGroup='9.b'"); assert.equal(sv('nameError()+groupError()'), '');
-  assert.equal(sv('cardErrors().length'), 11 * 5); sv("answers.forEach((a,i)=>Object.assign(a,{from:'02158932',to:'02318901',angle:'341',distance:'100',mark:'RC'}));answers[3].to='123'"); assert.equal(sv('cardErrors().length'), 1); assert.equal(sv('cardErrors()[0][0]'), 3);
+  assert.equal(sv('cardErrors().length'), 11 * 6); sv("answers.forEach((a,i)=>Object.assign(a,{from:'02158932',to:'02318901',angle:'341',distance:'100',mark:'RC',legend:'Koks'}));answers[3].to='123'"); assert.equal(sv('cardErrors().length'), 1); assert.equal(sv('cardErrors()[0][0]'), 3);
   pass('whole card is checked before review and points to the first error');
 
   // Iziešana no darba lapas.
@@ -150,15 +153,19 @@ async function student(taskLink, storage) {
   const pv = await makeContext(url, new Map()); pv.run("refs=sampleRefs();page='student';resetStudent();tutorialDone=true;subview='preview';name='Tests Testiņš';studentGroup='T';answers=demo()"); await pv.run('submit()');
   assert.equal(pv.run('subview'), 'testResult'); assert.equal(pv.run('publicTask'), null); pass('instructor preview shows a test result without publishing');
 
-  // Koordinātu atkārtojums pamācībā.
+  // Koordinātu atkārtojums pamācībā (spēle).
   const cr = await makeContext(taskLink); const R = cr.run;
-  assert.deepEqual(JSON.parse(R('JSON.stringify(tutorialSteps())')), ['start', 'angle', 'submit', 'c4', 'c6', 'c8', 'point', 'rules']);
-  R("coordEx={sx:47,sy:37,cx:4,cy:5,fx:2,fy:7,q:2}"); assert.equal(R("coordAnswer('c4')"), '4737'); assert.equal(R("coordAnswer('c6')"), '474375'); assert.equal(R("coordAnswer('c8')"), '47423757');
-  assert.match(R("coordFeedback('c4','3747')"), /Secība/); assert.match(R("coordFeedback('c6','474376')"), /Pirmā daļa/); assert.match(R("coordFeedback('c8','4742')"), /8 ciparus/);
-  pass('coordinate review: 4/6/8-digit answers follow "mājā iekšā, pa trepēm augšā" and feedback names the wrong part');
-  R("tutorialStep=3;tutorialCoord='1111';tutorialNext();tutorialCoord='1111';tutorialNext()"); assert.equal(R('tutorialKey()'), 'c4'); assert.match(R('tutorial()'), /Rādīt risinājumu/); R("tutorialCoord=coordAnswer('c4');tutorialNext()"); assert.equal(R('tutorialKey()'), 'c6');
-  pass('review must be solved to continue; solution can be opened after two wrong tries');
-  assert.ok(R("svgC4().includes('<svg') && svgC6().includes('<svg') && svgC8().includes('<svg')")); pass('review drawings render');
+  assert.deepEqual(JSON.parse(R('JSON.stringify(tutorialSteps())')), ['start', 'angle', 'submit', 'game', 'point', 'rules']);
+  R("coordEx={sx:47,sy:37,cx:4,cy:5,fx:2,fy:7,q:2,seed:5}"); assert.equal(R("coordAnswer('c4')"), '4737'); assert.equal(R("coordAnswer('c8')"), '47423757');
+  assert.match(R("coordFeedback('c4','3747')"), /Secība/); assert.match(R("coordFeedback('c8','4742')"), /8 ciparus/);
+  pass('coordinate answers follow "mājā iekšā, pa trepēm augšā"; feedback names the wrong part');
+  R("tutorialStep=3;resetGame();tutorialNext()"); assert.equal(R('tutorialKey()'), 'game'); assert.match(R('tutorialError'), /trīs posmus/);
+  R("game.four='3747'"); assert.equal(R('gameCheck(4)'), false); assert.match(R('game.msg'), /Secība/); R("game.four='4737'"); assert.equal(R('gameCheck(4)'), true); assert.equal(R('game.stage'), 2);
+  R('game.xv=5;game.yv=5'); assert.equal(R('gameCheck(6)'), false); assert.match(R('game.msg'), /Sarkanā līnija ir pa labi/); R('game.xv=4;game.yv=5'); assert.equal(R('gameCheck(6)'), true);
+  R('game.xv=2;game.yv=8'); assert.equal(R('gameCheck(8)'), false); assert.match(R('game.msg'), /Zilā līnija ir virs/); R('game.yv=7'); assert.equal(R('gameCheck(8)'), true); assert.equal(R('game.stage'), 4);
+  R("tutorialCoord='47423757';tutorialNext()"); assert.equal(R('tutorialKey()'), 'point'); pass('game: find square, drag lines in tenths and fine divisions, then type 8 digits');
+  R('game.pt=[20,20];tutorialNext()'); assert.equal(R('tutorialKey()'), 'point'); R('game.pt=SYMBOLS.tree.p.slice();tutorialNext()'); assert.equal(R('tutorialKey()'), 'rules'); pass('symbol point must be tapped at the right place');
+  assert.ok(R("stage1Svg().includes('data-sq') && zoomSvg(2).includes('data-drag') && zoomSvg(3).includes('data-scale') && pointStep().includes('svg')")); pass('game drawings render');
   run('cfg.coordReview=false'); assert.equal(run('draftTask().rev'), 0); run('cfg.coordReview=true'); pass('instructor can hide the coordinate review');
 
   // Skaņas signāls apturētam darbam.

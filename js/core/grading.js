@@ -1,7 +1,9 @@
 function toler(r) { return { ...cfg, ...r.over }; }
 function distTol(t) { return t.dmode === 'meters' ? +t.meters : +t.scale * +t.mm / 1000; }
-function evaluate(r, a, k) { const v = String(a[k] ?? ''), p = String(r[k] ?? ''), t = toler(r); if (given[k] || !graded[k])
-    return { s: 'off', p, v, why: given[k] ? 'Dots uzdevumā' : 'Manuāli / nevērtē', score: null }; if (!v.trim())
+// Vērtē tikai tos laukus, kuriem instruktors ievadījis pareizo atbildi; tukša pareizās atbildes šūna netiek vērtēta.
+function autoGraded() { const g = Object.fromEntries(fields.map(([k]) => [k, !given[k] && refs.some(r => String(r?.[k] ?? '').trim() !== '')])), changed = fields.some(([k]) => !!graded[k] !== g[k]); Object.assign(graded, g); return changed; }
+function evaluate(r, a, k) { const v = String(a[k] ?? ''), p = String(r[k] ?? ''), t = toler(r); if (given[k] || !graded[k] || !p.trim())
+    return { s: 'off', p, v, why: given[k] ? 'Dots uzdevumā' : 'Nevērtē', score: null }; if (!v.trim())
     return { s: 'bad', p, v, why: 'Nav atbildes', score: 0 }; let exact = false, ok = false, why = ''; if (k === 'from' || k === 'to') {
     if (!/^\d{8}$/.test(v) || !/^\d{8}$/.test(p))
         return { s: 'bad', p, v, why: 'Nepieciešami 8 cipari', score: 0 };
@@ -31,6 +33,7 @@ const defaultPoints = () => Object.fromEntries(fields.map(([k]) => [k, 1]));
 const round2 = n => Math.round(n * 100) / 100;
 function weigh(c, k) { const w = Math.max(0, +((cfg.points || defaultPoints())[k] ?? 1) || 0), credit = Math.max(0, Math.min(100, +(cfg.nearCredit ?? 100))) / 100; c.max = w; c.pts = c.score === null ? null : c.s === 'ok' ? w : c.s === 'near' ? round2(w * credit) : 0; return c; }
 function assess(s) {
+    autoGraded();
     const rows = refs.map((r, i) => Object.fromEntries(fields.map(([k]) => [k, weigh(evaluate(r, s.answers[i] || {}, k), k)])));
     const a = rows.flatMap(Object.values).filter(c => c.score !== null), points = round2(a.reduce((n, c) => n + c.pts, 0)), total = round2(a.reduce((n, c) => n + c.max, 0));
     return { rows, points, total, pct: total ? Math.round(points / total * 100) : 0, ok: a.filter(c => c.s === 'ok').length, near: a.filter(c => c.s === 'near').length, bad: a.filter(c => c.s === 'bad').length };
