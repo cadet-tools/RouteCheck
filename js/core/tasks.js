@@ -1,5 +1,7 @@
 // Aktīvais uzdevums: publicētais (skolēnam) vai instruktora melnraksts.
-function draftTask() { autoGraded(); return { v: 4, title, group, n: refs.length, values: refs.map(r => Object.fromEntries(fields.filter(([k]) => given[k]).map(([k]) => [k, r[k]]))), graded: cp(graded), given: cp(given), strict: cfg.strict, rev: cfg.coordReview === false ? 0 : 1, alarm: cfg.strict && cfg.alarm !== false ? 1 : 0, leaves: cfg.strict ? Math.max(0, Math.min(20, Math.round(+(cfg.leaveLimit ?? 3) || 0))) : 0, limit: Math.max(0, Math.min(600, Math.round(+cfg.limit || 0))), id: 'DRAFT' }; }
+function draftTask() { autoGraded(); return { v: 4, title, group, n: refs.length, values: refs.map(r => Object.fromEntries(fields.filter(([k]) => given[k]).map(([k]) => [k, r[k]]))), graded: cp(graded), given: cp(given), strict: cfg.strict, rev: cfg.coordReview === false ? 0 : 1, alarm: cfg.strict && cfg.alarm !== false ? 1 : 0, leaves: cfg.strict ? Math.max(0, Math.min(20, Math.round(+(cfg.leaveLimit ?? 3) || 0))) : 0, limit: Math.max(0, Math.min(600, Math.round(+cfg.limit || 0))), ins: insList(), id: 'DRAFT' }; }
+// Instruktoru saraksts skolēna izvēlnei (tukšs — skolēns ieraksta pats).
+function insList() { return [...new Set((cfg.instructors || []).map(x => String(x).trim().slice(0, 60)).filter(Boolean))].slice(0, 30); }
 function task() { return publicTask || draftTask(); }
 function empty() { return Array.from({ length: task().n }, (_, i) => Object.fromEntries(fields.map(([k]) => [k, task().values[i]?.[k] ?? '']))); }
 // Testa atbildes instruktora priekšskatījumam: pareizās atbildes ar dažām apzinātām kļūdām.

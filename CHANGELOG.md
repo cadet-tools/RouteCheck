@@ -1,5 +1,12 @@
 # Izmaiņu vēsture
 
+## 5.4 — instruktors un filtri
+- Jauns lauks „Instruktors”. Instruktors kartītes redaktorā var ievadīt instruktoru sarakstu (katrs savā rindā); tad skolēns izvēlas no izvēlnes vai izvēlas „Cits — ierakstīt”. Ja saraksta nav, skolēns ieraksta vārdu pats. Lauks ir obligāts. Saraksts tiek atcerēts jauniem uzdevumiem.
+- Instruktors redzams rezultātu tabulā, darba detaļās, papīra kartītē un abos CSV.
+- Rezultātos filtrs: grupa, instruktors, apguves līmenis un vārda meklēšana; kopsavilkums, tabula, pārslēgšana starp darbiem un CSV ņem vērā filtru.
+- Uzdevumu sarakstā filtrs: grupa, instruktors un nosaukums.
+- Saderība: vecāki uzdevumi un iesniegumi bez instruktora darbojas kā līdz šim.
+
 ## 5.3.5
 - Koordinātu spēles animācijas atjaunotas drošā veidā (SVG <animate>, darbojas iPhone): sarkanā līnija izaug no apakšas, zilā no kreisās puses, ap atrasto šūnu izplešas aplis, kartei iedegas zaļa mala; cipari ielec pa vienam, ievades rinda un paziņojumi ieslīd. Animācija atskaņojas vienu reizi, ne katrā pārzīmēšanā.
 
