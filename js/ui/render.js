@@ -34,7 +34,7 @@ function renderWatermark() {
     el.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 function render() {
-    stopScan();
+    if (!scanOv) stopScan();
     if (page !== 'student') autoGraded();
     const isStudent = page === 'student';
     document.body.classList.toggle('student-protected', isStudent && task().strict);
@@ -54,6 +54,7 @@ function render() {
         if (data) { try { drawQR(data, $('qrcanvas')); } catch (err) { $('qrcanvas').replaceWith(document.createTextNode('QR kodu neizdevās izveidot. Izmanto saites kopēšanu.')); } }
     }
     renderWatermark(); tickTimer(); fitCourse(); fitDevice();
+    { const sl = document.querySelector?.('.rs-list .pp.sel'), L = sl?.parentElement; if (L && 'scrollTop' in L && (sl.offsetTop < L.scrollTop || sl.offsetTop + sl.offsetHeight > L.scrollTop + L.clientHeight)) L.scrollTop = sl.offsetTop - 8; }
     if (isStudent) { keepAwake(); armBackGuard(); if (standalone && !render.persisted) { render.persisted = true; askPersist(); } }
     saveWorkspace(); saveDraft();
 }
