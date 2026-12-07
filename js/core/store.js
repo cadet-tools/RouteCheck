@@ -91,6 +91,11 @@ async function importBackup(text) {
     let x; try { x = JSON.parse(text); } catch { throw Error('Fails nav derīga rezerves kopija.'); }
     const tasks = x?.format === 'routecheck-backup' && x.workspace?.tasks;
     if (!tasks || typeof tasks !== 'object') throw Error('Fails nav ROUTECHECK 4 rezerves kopija.');
+    const { added, merged } = await mergeTasks(tasks);
+    return `Rezerves kopija ielādēta: ${added} jauni uzdevumi, ${merged} apvienoti.`;
+}
+// Apvieno uzdevumus no citas ierīces: jauns uzdevums tiek pievienots, esošajam pievieno trūkstošos darbus un incidentus.
+async function mergeTasks(tasks) {
     captureActive(); let added = 0, merged = 0;
     for (const r of Object.values(tasks)) {
         if (!r || typeof r.id !== 'string' || !Array.isArray(r.refs)) continue;
@@ -102,6 +107,41 @@ async function importBackup(text) {
         merged++;
     }
     keyCache.clear(); const cur = workspace.activeId; workspace.activeId = ''; await activate(workspace.tasks[cur] ? cur : sortedTasks()[0].id);
-    return `Rezerves kopija ielādēta: ${added} jauni uzdevumi, ${merged} apvienoti.`;
+    return { added, merged };
 }
 function storageSize() { try { return Math.round((localStorage.getItem(WS_KEY) || '').length / 1024); } catch { return 0; } }
+
+// ---------- Pārnešana uz telefonu (vai citu ierīci) ----------
+// Dators izveido vienreizēju 6 ciparu kodu un šifrē aktīvo uzdevumu (ar atslēgām, darbiem un incidentiem).
+// Šifrētais teksts tiek sadalīts QR daļās „RCH1:<sesija>:<nr>:<kopā>:<dati>”, ko telefons noskenē; kodu ieraksta ar roku.
+const HAND_CHUNK = 650, HAND_TTL = 30 * 60000;
+let handOut = null, handIn = { sid: '', n: 0, parts: [], pin: '' };
+async function makeHandover() {
+    captureActive();
+    const r = activeRecord(); if (!r) throw Error('Nav atvērta uzdevuma.');
+    const pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+    const sealed = await sealWithPin({ format: 'routecheck-handover', v: 1, exp: Date.now() + HAND_TTL, tasks: { [r.id]: cp(r) }, insDefault: workspace.insDefault || [] }, pin);
+    const sid = id().slice(0, 6), n = Math.ceil(sealed.length / HAND_CHUNK);
+    handOut = { pin, sealed, title: r.title, frames: Array.from({ length: n }, (_, i) => `RCH1:${sid}:${i + 1}:${n}:${sealed.slice(i * HAND_CHUNK, (i + 1) * HAND_CHUNK)}`), exp: Date.now() + HAND_TTL };
+    return handOut;
+}
+// Telefons: viena QR daļa. Atgriež {got, n, done}.
+function takeHandPart(v) {
+    const m = /^RCH1:([A-Za-z0-9_-]+):(\d+):(\d+):(.+)$/s.exec(String(v).trim()); if (!m) return null;
+    const [, sid, i, n, data] = m;
+    if (handIn.sid !== sid) handIn = { sid, n: +n, parts: Array(+n).fill(''), pin: '' };
+    handIn.parts[+i - 1] = data;
+    const got = handIn.parts.filter(Boolean).length; return { got, n: handIn.n, done: got === handIn.n };
+}
+async function openHandover(sealed, pin) {
+    pin = String(pin).replace(/\s/g, '');
+    if (!/^\d{6}$/.test(pin)) throw Error('Ieraksti 6 ciparu kodu no datora ekrāna.');
+    const x = await openWithPin(sealed, pin);
+    if (x?.format !== 'routecheck-handover' || !x.tasks) throw Error('Tie nav RouteCheck pārneses dati.');
+    if (Date.now() > x.exp) throw Error('Pārneses kods ir novecojis (derīgs 30 minūtes). Datorā izveido jaunu.');
+    if (Array.isArray(x.insDefault) && !workspace.insDefault?.length) workspace.insDefault = x.insDefault;
+    const r = Object.values(x.tasks)[0], res = await mergeTasks(x.tasks);
+    if (r?.id && workspace.tasks[r.id]) await activate(r.id);
+    handIn = { sid: '', n: 0, parts: [], pin: '' };
+    return `Uzdevums „${r?.title || ''}” pārnests uz šo ierīci${res.merged ? ' (apvienots ar esošo)' : ''}. Tagad šeit var saņemt, vērtēt darbus un atbloķēt.`;
+}

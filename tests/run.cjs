@@ -94,6 +94,14 @@ async function student(taskLink, storage) {
   await assert.rejects(ph.run("importSubmission('submit=AAAA')"), /bojāts/);
   const pc = await makeContext(url, instrStore); pc.ctx.file = ph.run('pendingFile()'); const cnt = await pc.run('importMany(file)'); assert.equal(cnt.dup + cnt.update + cnt.submission, 2); assert.equal(cnt.bad, 0);
   pass('phone without the task keeps submissions encrypted and passes them to the computer (file/text)');
+  // Dators → telefons: uzdevums ar atslēgām un darbiem, šifrēts ar vienreizēju kodu, QR daļās.
+  const h = await pc.run('makeHandover()'); assert.match(h.pin, /^\d{6}$/); assert.ok(h.frames.length >= 2 && h.frames.every(f => f.length < 700)); assert.ok(!h.sealed.includes('02158932'), 'answers are encrypted');
+  const ph2 = await makeContext(url, new Map()); ph2.ctx.frames = h.frames.slice().reverse(); ph2.ctx.pin = h.pin;
+  ph2.run('frames.forEach(f=>takeHandPart(f))'); assert.equal(ph2.run('handIn.parts.filter(Boolean).length'), h.frames.length);
+  await assert.rejects(ph2.run("openHandover(handIn.parts.join(''), '000000'===pin?'111111':'000000')"), /Nepareizs kods/);
+  await ph2.run("openHandover(handIn.parts.join(''), pin.slice(0,3)+' '+pin.slice(3))"); assert.equal(ph2.run('publicTask.id'), taskId); assert.ok(ph2.run('subs.length') >= 2); assert.ok(ph2.run('!!encPrivate'));
+  ph2.ctx.packet = packet; assert.equal((await ph2.run('importSubmission(packet,{quiet:true})')).kind, 'dup');
+  pass('computer → phone handover: one-time code, QR parts in any order, keys and results work on the phone');
 
   const csv = t2.run("resultsCSV('summary')"); assert.ok(csv.startsWith('﻿')); assert.ok(csv.includes('Testa skolēns;TEST;')); assert.ok(t2.run("resultsCSV('detail')").split('\r\n').length > 70);
   assert.equal(t2.run("csvCell('=1+1')"), "'=1+1"); pass('CSV export (Excel LV, formula injection guarded)');

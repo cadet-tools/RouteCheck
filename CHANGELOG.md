@@ -3,6 +3,7 @@
 ## 5.5 — darbu vākšana ar telefonu, rezultāti datorā
 - Telefons var vākt darbus uzdevumam, kas izveidots datorā: ja uzdevuma šajā ierīcē nav, darbs netiek noraidīts, bet saglabāts šifrēts sadaļā „Pārsūtīt uz datoru”. Telefons darbu saturu neredz — atslēgas paliek datorā.
 - Pārsūtīšana uz datoru trīs veidos: „Rādīt QR datoram” (telefons pēc kārtas rāda visu darbu QR; datorā „Ieslēgt kameru” tos uzņem, atkārtojumus izlaiž), „Sūtīt failu” (AirDrop, e-pasts, mākonis → datorā „Ielādēt failu”) un „Kopēt visus” (ielīmē datorā).
+- Pārnešana no datora uz telefonu („Dati un kopija” → „Rādīt QR telefonam”): atvērtais uzdevums ar atslēgām, atbildēm un darbiem tiek šifrēts ar vienreizēju 6 ciparu kodu (derīgs 30 min) un parādīts kā QR daļu virkne; telefons „Saņemt no datora” → „Skenēt no datora” savāc daļas jebkurā secībā un pēc koda ievades turpina darbu (saņemt, vērtēt, atbloķēt). Rezerves variants — šifrēts fails. Esošais uzdevums telefonā tiek apvienots, nevis pārrakstīts.
 - Datorā ielīmēšana un fails pieņem vairākus darbus uzreiz; sērijveida skenēšana vairs neatkārto „jau saņemts” vienam un tam pašam kodam.
 
 ## 5.4 — instruktors un filtri

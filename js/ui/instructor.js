@@ -77,8 +77,9 @@ function tasksPage() {
         `<p class="note">Dzēšot uzdevumu, tiek dzēsti arī tā rezultāti un atslēga, un šī uzdevuma iesniegumus vairs nevarēs atšifrēt. Pirms dzēšanas lejupielādē rezultātus vai rezerves kopiju.</p>`;
 }
 function dataPage() {
+    if (relay.on && relay.kind === 'hand' && handOut) return relayView() + `<div class="row mt" style="justify-content:center">${btn('Lejupielādēt failu', 'handFile', '', 'sm')}</div>`;
     const n = Object.values(workspace.tasks).reduce((a, r) => a + (r.subs?.length || 0), 0);
-    return header('Dati un rezerves kopija', 'Viss glabājas tikai šajā pārlūkā') +
+    return header('Dati un rezerves kopija', 'Viss glabājas tikai šajā pārlūkā') + handCards() +
         `<section class="card"><h2>Rezerves kopija</h2><p class="muted">Fails satur visus uzdevumus, atslēgas un rezultātus: ${Object.keys(workspace.tasks).length} uzdevumi, ${n} darbi, ~${storageSize()} KB. Ar to var atjaunot datus vai pārnest darba vidi uz citu datoru vai telefonu.</p><div class="row mt">${btn('Lejupielādēt kopiju', 'backup', '', 'primary')}${btn('Ielādēt kopiju', 'restore')}</div><input id="backupFile" type="file" accept=".json,application/json" hidden><p class="hint">${workspace.lastBackup ? 'Pēdējā kopija: ' + E(new Date(workspace.lastBackup).toLocaleString('lv-LV')) : 'Kopija vēl nav lejupielādēta.'} Glabā failu drošā vietā — ar to var atšifrēt skolēnu iesniegumus.</p></section>` +
         `<section class="card"><h2>Publiskā adrese</h2><p class="muted">Adrese, kas tiek ievietota uzdevuma QR. Parasti tā tiek noteikta automātiski.</p><div class="mt"><input id="base" value="${E(base)}" placeholder="https://cadet-tools.github.io/RouteCheck/"></div></section>` +
         `<section class="card"><h2>Notīrīt šo ierīci</h2><p class="muted">Dzēš visus uzdevumus, atslēgas un rezultātus no šī pārlūka, piemēram, pirms atstāj kopīgu datoru.</p><div class="row mt">${confirmBtn('Dzēst visus datus', 'wipe', 'all', 'Jā, dzēst visu', '')}</div></section>`;
@@ -118,3 +119,24 @@ function helpPage() {
             `Kopīgā datorā beigās: Dati un kopija → Dzēst visus datus.`], false);
 }
 function menuPage() { return header('Izvēlne') + NAV().map(([g, items]) => `<section class="card"><h2>${g}</h2><div class="stack mt-s">${items.map(navButton).join('')}</div></section>`).join('') + `<section class="card"><h2>Tēma</h2><div class="row mt-s">${btn(icon(themePref() === 'auto' ? 'auto' : themePref() === 'light' ? 'sun' : 'moon') + { auto: 'Pēc ierīces', light: 'Gaiša', dark: 'Tumša' }[themePref()], 'theme')}</div></section>`; }
+
+// Pārnešana starp ierīcēm (dators → telefons): sūtīšana un saņemšana.
+function handCards() {
+    const got = handIn.parts.filter(Boolean).length, ready = handIn.n && got === handIn.n;
+    const recv = ready ? `<div class="hand-open mt"><label for="handPin">Kods no datora ekrāna (6 cipari)</label><div class="row"><input id="handPin" class="mono" inputmode="numeric" maxlength="7" autocomplete="one-time-code" placeholder="000 000" style="max-width:180px;font-size:22px;letter-spacing:3px">${btn('Atvērt', 'handOpen', '', 'primary')}${btn('Atcelt', 'handReset', '', 'ghost')}</div></div>`
+        : `<div class="row mt">${btn(icon('scan') + (scanStop ? 'Apturēt kameru' : 'Skenēt no datora'), 'handScan', '', 'primary')}${btn('Ielādēt failu', 'handLoad', '', '')}</div><input id="handFileIn" type="file" accept=".json,application/json" hidden><div id="handBox" class="scan-view mt" hidden></div><p class="hint" id="handProg">${handIn.n ? `Saņemtas ${got} no ${handIn.n} daļām — turi kameru pret datora ekrānu.` : 'Datorā: „Dati un kopija” → „Rādīt QR telefonam”.'}</p>`;
+    const send = `<section class="card"><h2>Pārnest uz telefonu</h2><p class="muted">Pārnes atvērto uzdevumu „${E(title)}” ar atslēgām, pareizajām atbildēm un saņemtajiem darbiem uz telefonu vai citu ierīci — lai tur varētu turpināt darbu (saņemt, vērtēt, atbloķēt). Dati ir šifrēti ar vienreizēju kodu.</p><div class="row mt">${btn(icon('qr') + 'Rādīt QR telefonam', 'handStart', '', 'primary')}${btn('Lejupielādēt failu', 'handFile', '', '')}</div><p class="hint">Dari to, kad skolēni neredz ekrānu: QR kopā ar kodu ļauj atvērt pareizās atbildes.</p></section>`;
+    const get = `<section class="card"><h2>Saņemt no datora</h2><p class="muted">Šajā ierīcē saņem uzdevumu no datora. Esošie dati netiek dzēsti — tas pats uzdevums tiek apvienots.</p>${recv}</section>`;
+    // Telefonā vispirms saņemšana, datorā — sūtīšana.
+    const phone = typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches;
+    return phone || handIn.n ? get + send : send + get;
+}
+async function startHandScan() {
+    if (scanStop) { stopScan(); render(); return; }
+    scanStop = await startScanner($('handBox'), async v => {
+        const r = takeHandPart(v); if (!r) { beep(false); return; }
+        const p = $('handProg'); if (p) p.textContent = `Saņemtas ${r.got} no ${r.n} daļām — turi kameru pret datora ekrānu.`;
+        if (r.done) { beep(true); stopScan(); notice = 'Visas daļas saņemtas. Ieraksti kodu no datora ekrāna.'; render(); setTimeout(() => $('handPin')?.focus(), 50); }
+    }, { continuous: true });
+    render();
+}

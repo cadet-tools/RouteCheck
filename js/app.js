@@ -56,6 +56,7 @@ document.addEventListener('change', async (e) => {
     else if (d.cfg && t.type === 'checkbox') { if (['strict', 'coordReview', 'alarm'].includes(d.cfg) && settingsLocked()) return; cfg[d.cfg] = t.checked; syncPublic(); }
     else if (d.cfg && t.tagName === 'SELECT') cfg[d.cfg] = t.value;
     else if (d.given) { if (publicTask) return; given[d.given] = t.checked; autoGraded(); }
+    else if (t.id === 'handFileIn') { const f = t.files?.[0]; t.value = ''; if (!f) return; try { const x = JSON.parse(await f.text()); if (x?.format !== 'routecheck-handover-file' || !x.sealed) throw Error('Tas nav RouteCheck pārneses fails.'); handIn = { sid: 'file', n: 1, parts: [x.sealed], pin: '', sealed: x.sealed }; } catch (err) { notice = err.message.includes('JSON') ? 'Tas nav RouteCheck pārneses fails.' : err.message; noticeTone = 'bad'; } render(); return; }
     else if (t.id === 'packFile') { const f = t.files?.[0]; t.value = ''; if (!f) return; try { await importMany(await f.text()); } catch (err) { notice = err.message; noticeTone = 'bad'; render(); } return; }
     else if (t.id === 'qrImage') {
         try { const v = await decodeImageFile(t.files[0]); await importSubmission(v); return; }
@@ -172,12 +173,18 @@ document.addEventListener('click', async (e) => {
             case 'scan': await startBatchScan(); if (!scanStop) render(); else { el.innerHTML = icon('scan') + 'Apturēt kameru'; } return;
             case 'image': $('qrImage').click(); return;
             case 'packFile': $('packFile').click(); return;
-            case 'relayStart': stopScan(); relay.on = true; relay.paused = false; relay.i = 0; render(); relayTick(); return;
+            case 'relayStart': stopScan(); relay.kind = 'pend'; relay.on = true; relay.paused = false; relay.i = 0; render(); relayTick(); return;
             case 'relayStop': relay.on = false; relayTick(); break;
             case 'relayPause': relay.paused = !relay.paused; render(); relayTick(); return;
-            case 'relayStep': relay.paused = true; relay.i = (relay.i + (+v) + pendingList().length) % pendingList().length; render(); relayTick(); return;
+            case 'relayStep': relay.paused = true; relay.i = (relay.i + (+v) + relayItems().length) % relayItems().length; render(); relayTick(); return;
             case 'relaySpeed': relay.ms = Math.max(700, Math.min(4000, relay.ms + (+v) * 400)); relayTick(); notice = 'Katrs kods: ' + (relay.ms / 1000).toLocaleString('lv-LV') + ' s'; render(); return;
             case 'pendShare': await pendShare(); return;
+            case 'handStart': stopScan(); await makeHandover(); relay.kind = 'hand'; relay.on = true; relay.paused = false; relay.i = 0; relay.ms = Math.max(relay.ms, 1200); render(); relayTick(); return;
+            case 'handFile': { const h = handOut && handOut.exp > Date.now() ? handOut : await makeHandover(); downloadFile(`RouteCheck parnese ${fileSafe(h.title)}.json`, JSON.stringify({ format: 'routecheck-handover-file', v: 1, sealed: h.sealed }), 'application/json'); notice = `Fails lejupielādēts. Nosūti to uz telefonu (AirDrop, e-pasts) un tur ievadi kodu ${h.pin.slice(0, 3)} ${h.pin.slice(3)}.`; relay.kind = 'hand'; relay.on = true; relay.paused = true; render(); return; }
+            case 'handScan': await startHandScan(); return;
+            case 'handLoad': $('handFileIn').click(); return;
+            case 'handOpen': notice = await openHandover(handIn.sealed || handIn.parts.join(''), $('handPin')?.value || ''); page = 'home'; break;
+            case 'handReset': handIn = { sid: '', n: 0, parts: [], pin: '' }; break;
             case 'pendCopy': await copyText(pendingList().map(x => link('submit', x.t)).join('\n')); return;
             case 'pendClear': workspace.pending = []; relay.on = false; saveWorkspace(); notice = 'Saraksts notīrīts.'; break;
             case 'testViolation': violation('Simulēts pārkāpums (tests)'); return;

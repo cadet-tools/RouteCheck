@@ -110,6 +110,7 @@ async function startBatchScan() {
     if (scanStop) { stopScan(); render(); return; }
     const box = $('videoBox');
     scanStop = await startScanner(box, async value => {
+        if (value.startsWith('RCH1:')) { const h = takeHandPart(value); if (h) { logScan(`Pārnese no datora: ${h.got}/${h.n} daļas`, true); if (h.done) { beep(true); stopScan(); page = 'data'; notice = 'Visas daļas saņemtas. Ieraksti kodu no datora ekrāna.'; render(); } } return; }
         if (!value.includes('submit=')) { beep(false); logScan('Tas nav iesnieguma vai incidenta QR.', false); return; }
         if (scanSeen.has(value)) return;
         try {
