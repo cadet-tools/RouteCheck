@@ -72,7 +72,12 @@ const cleanEvents = ev => (Array.isArray(ev) ? ev : []).slice(0, 200).map(e => (
 async function importSubmission(value, { quiet = false } = {}) {
     const token = extract(value, 'submit');
     const hit = await findPacketTask(token);
-    if (!hit) throw Error('Šo kodu nevar atšifrēt nevienā šīs ierīces uzdevumā. Atver ierīci, kurā uzdevums izveidots, vai ielādē rezerves kopiju.');
+    if (!hit) {
+        if (!looksLikePacket(token)) throw Error('Šis kods ir bojāts vai nepilnīgs. Lūdz skolēnam parādīt QR vēlreiz.');
+        const added = keepPending(token);
+        if (quiet) return { kind: added ? 'pending' : 'pendingDup' };
+        notice = added ? 'Šis darbs ir uzdevumam no citas ierīces. Tas saglabāts šifrēts — pārsūti to uz datoru.' : 'Šis darbs jau ir saglabāts pārsūtīšanai.'; page = 'transfer'; render(); return;
+    }
     if (hit.id !== workspace.activeId) await activate(hit.id);
     const o = hit.o;
     if (o.kind === 'incident') {
@@ -97,4 +102,15 @@ async function importSubmission(value, { quiet = false } = {}) {
     active = subs.length - 1; saveWorkspace();
     if (quiet) return { kind: 'submission', name: subs.at(-1).name, pct: assess(subs.at(-1)).pct };
     notice = 'Iesniegums atšifrēts, saņemts un pārbaudīts.'; page = 'review'; render();
+}
+
+// Vairāki iesniegumi vienā tekstā vai failā (no telefona pārsūtīti): importē visus pēc kārtas.
+async function importMany(text) {
+    const toks = [...new Set([...String(text).matchAll(/submit=([A-Za-z0-9_-]{40,})/g)].map(m => m[1]))];
+    if (!toks.length) throw Error('Tekstā vai failā nav atrasts neviens iesnieguma kods.');
+    const c = { submission: 0, update: 0, dup: 0, incident: 0, pending: 0, pendingDup: 0, bad: 0 };
+    for (const t of toks) { try { const r = await importSubmission('submit=' + t, { quiet: true }); c[r.kind] = (c[r.kind] || 0) + 1; } catch { c.bad++; } }
+    const parts = [c.submission && `${c.submission} jauni darbi`, c.update && `${c.update} laboti`, c.dup && `${c.dup} jau bija`, c.incident && `${c.incident} incidenti`, (c.pending + c.pendingDup) && `${c.pending + c.pendingDup} citam uzdevumam (nav šajā ierīcē)`, c.bad && `${c.bad} bojāti`].filter(Boolean);
+    notice = 'Importēts: ' + parts.join(', ') + '.'; page = c.submission || c.update ? 'review' : 'transfer'; render();
+    return c;
 }

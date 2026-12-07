@@ -40,7 +40,7 @@ async function activate(taskId) {
 async function loadWorkspace() {
     let x = null;
     try { x = JSON.parse(localStorage.getItem(WS_KEY) || 'null'); } catch { }
-    if (x && x.v === 4 && x.tasks && typeof x.tasks === 'object') workspace = { v: 4, activeId: x.activeId, tasks: x.tasks, base: x.base || '' };
+    if (x && x.v === 4 && x.tasks && typeof x.tasks === 'object') workspace = { v: 4, activeId: x.activeId, tasks: x.tasks, base: x.base || '', pending: Array.isArray(x.pending) ? x.pending : [], insDefault: Array.isArray(x.insDefault) ? x.insDefault : [] };
     if (workspace.base && !base) base = workspace.base;
     if (!Object.keys(workspace.tasks).length) { const r = newRecord(); workspace.tasks[r.id] = r; workspace.activeId = r.id; }
     if (!workspace.tasks[workspace.activeId]) workspace.activeId = Object.keys(workspace.tasks)[0];
@@ -73,6 +73,12 @@ async function findPacketTask(token) {
     return null;
 }
 
+// Darbi citam uzdevumam (izveidots citā ierīcē, piem., datorā): šī ierīce tos nevar atšifrēt,
+// tāpēc tos glabā šifrētus un pārsūta uz datoru (QR virkne, fails vai starpliktuve). Nekas netiek atklāts.
+function pendingList() { if (!Array.isArray(workspace.pending)) workspace.pending = []; return workspace.pending; }
+function looksLikePacket(token) { try { const b = unb64(token); return b.length > 90 && b[0] === PACKET_VERSION; } catch { return false; } }
+function keepPending(token) { const l = pendingList(); if (l.some(x => x.t === token)) return false; l.push({ t: token, at: dt() }); saveWorkspace(); return true; }
+function pendingFile() { return JSON.stringify({ format: 'routecheck-packets', v: 1, exported: new Date().toISOString(), packets: pendingList().map(x => link('submit', x.t)) }, null, 1); }
 function backupJSON() { captureActive(); return JSON.stringify({ format: 'routecheck-backup', v: 4, exported: new Date().toISOString(), workspace }, null, 1); }
 function downloadFile(name, text, type) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;

@@ -36,3 +36,6 @@
 - Rezultātu atzīme 10 ballu skalā pēc konfigurējamas tabulas.
 - PWA/offline kešošana.
 - ES moduļu arhitektūra.
+
+## Darbu pārsūtīšana (5.5)
+`workspace.pending` — iesniegumu tokeni, ko šī ierīce nevar atšifrēt (uzdevums citā ierīcē): `[{t, at}]`. Tie paliek šifrēti. Pārsūtīšanas fails: `{format:'routecheck-packets', v:1, exported, packets:[saites]}`; dators importē visas `submit=` saites no faila vai teksta (`importMany`).

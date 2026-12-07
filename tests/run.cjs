@@ -87,6 +87,13 @@ async function student(taskLink, storage) {
   t2.ctx.packet2 = (await (async () => { const st2 = await student(taskLink); st2.run("name='Otrs';studentGroup='T';studentIns='J. Eglis';answers=answers.map(()=>Object.fromEntries(fields.map(([k])=>[k,''])));answers[0].from='02158932';subview='preview'"); await st2.run('submit()'); return st2.run('packetLink'); })());
   const res = await t2.run('importSubmission(packet2,{quiet:true})'); assert.equal(res.kind, 'submission'); assert.notEqual(t2.run('workspace.activeId'), other); assert.equal(t2.run('publicTask.id'), taskId);
   pass('submission for another task is routed to the right task automatically');
+  // Telefons bez šī uzdevuma: darbi glabājas šifrēti un tiek pārsūtīti uz datoru failā / tekstā.
+  const ph = await makeContext(url, new Map()); ph.ctx.packet = packet; ph.ctx.packet2 = t2.ctx.packet2;
+  assert.equal((await ph.run('importSubmission(packet,{quiet:true})')).kind, 'pending'); assert.equal((await ph.run('importSubmission(packet,{quiet:true})')).kind, 'pendingDup'); await ph.run('importSubmission(packet2,{quiet:true})');
+  assert.equal(ph.run('pendingList().length'), 2); assert.ok(!ph.run('pendingFile()').includes('Testa skolēns'), 'phone file stays encrypted');
+  await assert.rejects(ph.run("importSubmission('submit=AAAA')"), /bojāts/);
+  const pc = await makeContext(url, instrStore); pc.ctx.file = ph.run('pendingFile()'); const cnt = await pc.run('importMany(file)'); assert.equal(cnt.dup + cnt.update + cnt.submission, 2); assert.equal(cnt.bad, 0);
+  pass('phone without the task keeps submissions encrypted and passes them to the computer (file/text)');
 
   const csv = t2.run("resultsCSV('summary')"); assert.ok(csv.startsWith('﻿')); assert.ok(csv.includes('Testa skolēns;TEST;')); assert.ok(t2.run("resultsCSV('detail')").split('\r\n').length > 70);
   assert.equal(t2.run("csvCell('=1+1')"), "'=1+1"); pass('CSV export (Excel LV, formula injection guarded)');

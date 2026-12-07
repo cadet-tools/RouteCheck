@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 5.5 — darbu vākšana ar telefonu, rezultāti datorā
+- Telefons var vākt darbus uzdevumam, kas izveidots datorā: ja uzdevuma šajā ierīcē nav, darbs netiek noraidīts, bet saglabāts šifrēts sadaļā „Pārsūtīt uz datoru”. Telefons darbu saturu neredz — atslēgas paliek datorā.
+- Pārsūtīšana uz datoru trīs veidos: „Rādīt QR datoram” (telefons pēc kārtas rāda visu darbu QR; datorā „Ieslēgt kameru” tos uzņem, atkārtojumus izlaiž), „Sūtīt failu” (AirDrop, e-pasts, mākonis → datorā „Ielādēt failu”) un „Kopēt visus” (ielīmē datorā).
+- Datorā ielīmēšana un fails pieņem vairākus darbus uzreiz; sērijveida skenēšana vairs neatkārto „jau saņemts” vienam un tam pašam kodam.
+
 ## 5.4 — instruktors un filtri
 - Jauns lauks „Instruktors”. Instruktors kartītes redaktorā var ievadīt instruktoru sarakstu (katrs savā rindā); tad skolēns izvēlas no izvēlnes vai izvēlas „Cits — ierakstīt”. Ja saraksta nav, skolēns ieraksta vārdu pats. Lauks ir obligāts. Saraksts tiek atcerēts jauniem uzdevumiem.
 - Instruktors redzams rezultātu tabulā, darba detaļās, papīra kartītē un abos CSV.

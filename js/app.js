@@ -56,6 +56,7 @@ document.addEventListener('change', async (e) => {
     else if (d.cfg && t.type === 'checkbox') { if (['strict', 'coordReview', 'alarm'].includes(d.cfg) && settingsLocked()) return; cfg[d.cfg] = t.checked; syncPublic(); }
     else if (d.cfg && t.tagName === 'SELECT') cfg[d.cfg] = t.value;
     else if (d.given) { if (publicTask) return; given[d.given] = t.checked; autoGraded(); }
+    else if (t.id === 'packFile') { const f = t.files?.[0]; t.value = ''; if (!f) return; try { await importMany(await f.text()); } catch (err) { notice = err.message; noticeTone = 'bad'; render(); } return; }
     else if (t.id === 'qrImage') {
         try { const v = await decodeImageFile(t.files[0]); await importSubmission(v); return; }
         catch (err) { notice = err.message; }
@@ -167,9 +168,18 @@ document.addEventListener('click', async (e) => {
                 await submit(); return;
             case 'backPreview': subview = 'preview'; break;
             case 'receiveDemo': await importSubmission(packetLink); return;
-            case 'import': await importSubmission(importText); importText = ''; return;
+            case 'import': { const many = (importText.match(/submit=/g) || []).length > 1; if (many) await importMany(importText); else await importSubmission(importText); importText = ''; return; }
             case 'scan': await startBatchScan(); if (!scanStop) render(); else { el.innerHTML = icon('scan') + 'Apturēt kameru'; } return;
             case 'image': $('qrImage').click(); return;
+            case 'packFile': $('packFile').click(); return;
+            case 'relayStart': stopScan(); relay.on = true; relay.paused = false; relay.i = 0; render(); relayTick(); return;
+            case 'relayStop': relay.on = false; relayTick(); break;
+            case 'relayPause': relay.paused = !relay.paused; render(); relayTick(); return;
+            case 'relayStep': relay.paused = true; relay.i = (relay.i + (+v) + pendingList().length) % pendingList().length; render(); relayTick(); return;
+            case 'relaySpeed': relay.ms = Math.max(700, Math.min(4000, relay.ms + (+v) * 400)); relayTick(); notice = 'Katrs kods: ' + (relay.ms / 1000).toLocaleString('lv-LV') + ' s'; render(); return;
+            case 'pendShare': await pendShare(); return;
+            case 'pendCopy': await copyText(pendingList().map(x => link('submit', x.t)).join('\n')); return;
+            case 'pendClear': workspace.pending = []; relay.on = false; saveWorkspace(); notice = 'Saraksts notīrīts.'; break;
             case 'testViolation': violation('Simulēts pārkāpums (tests)'); return;
             case 'receiveIncident': await importSubmission(incidentLink); return;
             case 'selectIncident': selectedIncident = incidents.find(x => x.incidentId === v); unlockToken = ''; break;
