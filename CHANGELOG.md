@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 6.11 — cita skolēna QR bloķē tikai darba laikā, sakārtota simulācija
+- **Cita skolēna iesnieguma QR** bloķē ierīci tikai **darba laikā**: skolēna darbs sākts, vēl nav iesniegts un laiks nav beidzies (kartītei bez laika — 3 h no sākuma). Pēc iesniegšanas, pēc laika beigām vai citā dienā — tikai dzeltens brīdinājums „Šis ir cita skolēna iesniegums — to var atvērt tikai instruktors”, ierīce netiek bloķēta.
+- **Skolēna skats** pārkārtots: pa kreisi situācijas grupās „Pirms darba / Darba laikā / Pēc darba” (laiks iestatās pats), vidū ierīce, pa labi „Kad notiek / Skolēns redz / Tu dari” un skaņas pārbaude. Atsevišķā laika izvēlne noņemta. Telefonā situācijas — pogas rindās.
+- Jaunas situācijas: „Atver cita skolēna QR → bloķēts” un „… → tikai brīdinājums”.
+
 ## 6.10 — situāciju simulācija, cita darba QR incidents, kalkulators sānā
 - **Cita skolēna iesnieguma QR** skolēna ierīcē (kur ir šī rīka darbs un nav instruktora darba vides): izsaukuma zīme, paskaidrojums, ka tas nav atļauts, ierīce bloķēta kā incidents — atbloķē tikai instruktora atbloķēšanas QR. Sava iesnieguma QR atvēršana nebloķē (parāda iesniegumu).
 - **Skaņas signāls incidentā:** atjaunojas ar pirmo pieskārienu, ja pārlūks to apklusināja (piem., pēc lapas paslēpšanas); skan arī instruktora simulācijā.

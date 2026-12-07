@@ -172,8 +172,16 @@ window.addEventListener('afterprint', () => $('blackout').hidden = true);
 
 // ---------- Cita skolēna iesnieguma QR skolēna ierīcē (6.10) ----------
 // Ja šajā pārlūkā ir skolēna darbs (melnraksts) un nav instruktora darba vides ar atslēgām, iesnieguma saite (#submit=)
-// nozīmē, ka skolēns atvēra cita (vai sava) darba QR. Cita darbs — incidents: ierīce bloķēta, atbloķē tikai instruktora QR.
-let taskHash = '';
+// nozīmē, ka skolēns atvēra cita (vai sava) darba QR. Darba laikā (6.11) — incidents: ierīce bloķēta, atbloķē tikai instruktora QR.
+// Ārpus darba laika (iesniegts, laiks beidzies, cita diena) — tikai brīdinājums, nekas netiek bloķēts.
+let taskHash = '', foreignWarn = false;
+const SESSION_OPEN_MS = 3 * 3600000;
+// Vai šis melnraksts ir notiekošs darbs: nav iesniegts un uzdevuma laiks nav beidzies (bez laika — 3 h no sākuma/pēdējās darbības).
+function draftActive(d, t, at = now()) {
+    if (!d || d.packetLink || d.subview === 'sent') return false;
+    const w = windowOf(t); if (w) return at < w.end + (+d.timeExtra || 0);
+    const from = Math.max(+d.startedAt || 0, +d.at || 0); return !!from && at - from < SESSION_OPEN_MS;
+}
 function studentDrafts() {
     const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k?.startsWith('routecheck:draft:')) continue; try { const x = JSON.parse(localStorage.getItem(k)); if (x?.th && x.attempt) out.push(x); } catch { } } } catch { }
     return out.sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -196,6 +204,7 @@ async function foreignSubmission(value) {
     try { history.replaceState(null, '', location.pathname + location.search + d.th); } catch { }
     loadDraft(); restoreLock();
     if (tok && String(d.packetLink || '').includes(tok)) { subview = 'sent'; notice = 'Tas ir tavs iesniegums — parādi QR instruktoram.'; return true; }
-    await forceIncident('Atvērts cita skolēna iesnieguma QR kods');
+    if (!draftActive(d, t)) { foreignWarn = true; return true; }
+    await forceIncident('Atvērts cita skolēna iesnieguma QR kods (darba laikā)');
     return true;
 }

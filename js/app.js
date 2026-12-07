@@ -41,8 +41,6 @@ document.addEventListener('input', e => {
         else if (touched.has(step + ':' + d.answer) || visited.has(step)) showFieldError(d.answer);
     }
     if (t.id === 'ptCustom') { if (!structChange()) { t.value = cfg.ptCustom || ''; render(); return; } cfg.ptCustom = t.value.slice(0, 400); saveWorkspace(); document.querySelectorAll('[data-seg]').forEach(el => { el.textContent = seg(+el.dataset.seg); }); return; }
-    if (t.id === 'simSel') { previewSim = t.value; render(); return; }
-    if (t.id === 'sceneSel') { previewScene = t.value; render(); return; }
     if (d.plan) { const [i, k] = d.plan.split(':'), p = cfg.plan?.[+i]; if (p) { p[k] = k === 'g' ? t.value.slice(0, 60) : t.value; saveWorkspace(); } return; }
     if (d.cfg && t.type === 'number') {
         let v = Math.max(0, +t.value || 0);
@@ -124,6 +122,8 @@ document.addEventListener('click', async (e) => {
             case 'ansToggle': toggleAnswers(); break;
             case 'calcOpen': openCalc(); return;
             case 'device': previewDevice = v === 'desktop' ? 'desktop' : 'phone'; break;
+            case 'scene': if (SCENES[v]) previewScene = v; break;
+            case 'foreignOk': foreignWarn = false; break;
             case 'deviceReload': break;
             case 'alarmTest': alarmTest(); return;
             case 'copyHere': await copyText(location.href); return;
@@ -347,10 +347,11 @@ window.addEventListener('hashchange', async () => {
 async function simulateScene() {
     const m = (location.search.match(/[?&]sc=(\w+)/) || [])[1] || 'start';
     if (m === 'start') return;
-    name = 'Testa Skolēns'; studentGroup ||= 'Testa grupa'; studentIns = (task().instructors || [])[0] || 'Instruktors'; tutorialDone = true; tutorialHelp = false; subview = 'form'; startedAt ||= Date.now();
+    name = 'Testa Skolēns'; studentGroup ||= 'Testa grupa'; studentIns = (task().ins || [])[0] || 'Instruktors'; tutorialDone = true; tutorialHelp = false; subview = 'form'; startedAt ||= Date.now();
     if (m === 'incident') await forceIncident('Iziets no uzdevuma lapas (simulācija)');
     else if (m === 'foreign') await forceIncident('Atvērts cita skolēna iesnieguma QR kods');
     else if (m === 'sent') { try { await submit(); } catch { } }
+    else if (m === 'foreignAfter') { try { await submit(); } catch { } foreignWarn = true; }
 }
 // Skolēna skata (iframe ?preview=1&sim=…) laika simulācija. Maina tikai šī loga kopiju; nekas netiek saglabāts.
 function simulateTime() {

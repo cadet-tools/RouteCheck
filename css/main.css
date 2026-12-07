@@ -1234,3 +1234,32 @@ body.calc-docked #layout,body.calc-docked .foot{margin-right:min(380px,42vw)}
 .pv{padding-top:max(68px,4vh)}
 .pv-qr canvas{width:min(calc(100dvh - 160px),44vw)!important}
 @media(max-aspect-ratio:1/1),(max-width:900px){.pv-qr canvas{width:min(56vh,86vw)!important}}
+
+/* 6.11: brīdinājums par cita skolēna QR ārpus darba laika */
+.warn-mark{background:var(--near-soft);color:var(--near)}
+/* 6.11: skolēna skata simulācija — situāciju panelis pa kreisi, ierīce pa labi */
+.sim{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:24px;align-items:start}
+.sim-panel{position:sticky;top:80px;display:grid;gap:14px}
+.sim-group{display:grid;gap:6px}
+.sim-group h3{margin:0;font-size:13px;color:var(--muted);font-weight:700}
+.sim-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;text-align:left;cursor:pointer}
+.sim-opt:hover:not(:disabled){border-color:var(--line-strong)}
+.sim-opt.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.sim-opt:disabled{opacity:.5;cursor:not-allowed}
+.sim-opt small{font-weight:500;color:var(--muted);font-size:12px}
+.sim .sim-info{margin:0;max-width:none;display:grid;gap:10px}
+.sim-info h3{margin:0;font-size:17px}
+.sim-info dl{margin:0;display:grid;gap:6px}
+.sim-info dt{font-size:12px;font-weight:700;color:var(--muted);margin:0}
+.sim-info dd{margin:0 0 4px;line-height:1.45}
+.sim-info .btn,.sim-info button{justify-self:start}
+.sim .dev-stage{min-width:0}
+@media(max-width:900px){.sim{grid-template-columns:1fr}.sim-panel{position:static}}
+
+.sim{grid-template-columns:minmax(220px,280px) auto minmax(260px,1fr);grid-template-areas:"list dev side"}
+.sim-panel{grid-area:list;top:80px;max-height:calc(100vh - 96px);overflow:auto}
+.sim .dev-stage{grid-area:dev}
+.sim-side{grid-area:side;position:sticky;top:80px;display:grid;gap:10px;align-content:start}
+@media(max-width:1300px){.sim{grid-template-columns:minmax(220px,300px) minmax(0,1fr);grid-template-areas:"list dev" "side dev"}.sim-side{position:static}}
+@media(max-width:900px){.sim{grid-template-columns:1fr;grid-template-areas:"side" "list" "dev"}.sim-panel{max-height:none;overflow:visible}}
+@media(max-width:900px){.sim{grid-template-areas:"list" "side" "dev"}.sim-group{display:flex;flex-wrap:wrap;gap:6px}.sim-group h3{flex-basis:100%}.sim-opt{width:auto;padding:8px 12px}.sim-panel{gap:10px}}
