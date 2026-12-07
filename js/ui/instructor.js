@@ -16,7 +16,7 @@ function home() {
     ];
     const now = steps.findIndex(s => !s[0]);
     return backupNote +
-        `<section class="hero"><div class="row">${st}${cfg.limit ? `<span class="chip">${cfg.limit} min</span>` : ''}${group ? `<span class="chip">${E(group)}</span>` : ''}</div><h1 class="mt-s">${E(title)}</h1><p class="meta">${refs.length} posmi, ${cfg.gradeMode === 'procenti' ? 'vērtējums procentos' : GRADE_MODES.find(m => m[0] === cfg.gradeMode)[1].toLowerCase()}</p><div class="actions">${cta}</div></section>` +
+        `<section class="hero"><div class="row">${st}${cfg.limit ? `<span class="chip">${cfg.limit} min</span>` : ''}${group ? `<span class="chip">${E(group)}</span>` : ''}</div><h1 class="mt-s">${E(title)}</h1><p class="meta">${refs.length} posmi, ${cfg.gradeMode === 'procenti' ? 'vērtējums procentos' : GRADE_MODES.find(m => m[0] === cfg.gradeMode)[1].replace(/^./, c => c.toLowerCase())}</p><div class="actions">${cta}</div></section>` +
         `<div class="stats"><div class="stat"><div class="v">${subs.length}</div><div class="l">saņemti darbi</div></div><div class="stat"><div class="v">${avg === null ? '–' : avg + '%'}</div><div class="l">vidējais rezultāts</div></div><div class="stat"><div class="v">${incidents.length}</div><div class="l">pārkāpumi</div></div>${levels ? `<div class="stat stat-wide"><div class="mark mt-s">${levels}</div><div class="l mt-s">apguves līmeņi</div></div>` : ''}</div>` +
         `<div class="grid2"><section class="card"><h2>Nodarbības gaita</h2><ol class="checklist mt">${steps.map(([d, t, s, b], i) => `<li class="${d ? 'done' : i === now ? 'now' : ''}"><div><b>${t}</b><span>${s}</span></div>${b}</li>`).join('')}</ol></section>` +
         `<section class="card"><div class="section-title"><h2>Pēdējie darbi</h2>${subs.length ? btn('Visi rezultāti', 'page', 'review', 'sm ghost') : ''}</div>${subs.length ? `<table class="results"><tbody>${subs.slice(-6).reverse().map(s => { const i = subs.indexOf(s), r = list[i]; return `<tr data-a="pickGo" data-v="${i}" tabindex="0"><td>${E(s.name)}<div class="muted small">${E(s.group)}</div></td><td class="pct">${r.pct}%</td><td>${markHtml(r.pct)}</td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">Kad noskenēsi pirmo iesniegumu, tas parādīsies šeit.</p>'}</section></div>`;
@@ -84,7 +84,7 @@ function taskFilterBar() {
     return `<div class="filter-row mb">${sel('tfG', 'g', 'Grupa', 'Visas grupas', groups)}${ins.length ? sel('tfI', 'i', 'Instruktors', 'Visi instruktori', ins) : ''}<div><label for="tfQ">Meklēt uzdevumu</label><input id="tfQ" type="search" value="${E(tf.q)}" placeholder="Nosaukums" autocomplete="off"></div></div>${on ? `<div class="row mb"><span class="muted">Rāda ${n} no ${all.length}</span><span class="spacer"></span>${btn('Notīrīt filtrus', 'tfClear', '', 'sm ghost')}</div>` : ''}`;
 }
 function tasksPage() {
-    return header('Visi uzdevumi', 'Katram uzdevumam savas atbildes, atslēgas un rezultāti', btn(icon('plus') + 'Jauns uzdevums', 'newTask', '', 'primary')) +
+    return header('Visi uzdevumi', 'Katram uzdevumam savas atbildes, atslēgas un rezultāti', btn(icon('plus') + 'Jauna kartīte', 'newTask', '', 'primary')) +
         taskFilterBar() + `<div class="tasklist">${(sortedTasks().filter(taskMatch).length ? '' : '<p class="muted">Neviens uzdevums neatbilst filtram.</p>')}${sortedTasks().filter(taskMatch).map(r => { const on = r.id === workspace.activeId; return `<div class="taskrow ${on ? 'on' : ''}"><div><h3>${E(r.title)}</h3><div class="meta">${[r.group, r.refs.length + ' posmi', r.published ? 'publicēts' : 'melnraksts', (r.subs || []).length + ' darbi', (r.incidents || []).length ? r.incidents.length + ' pārkāpumi' : ''].filter(Boolean).map(E).join(', ')}</div></div><div class="row">${on ? '<span class="chip ok">Atvērts</span>' : btn('Atvērt', 'openTask', r.id, 'sm primary')}${btn('Kopēt', 'dupTask', r.id, 'sm')}${confirmBtn('Dzēst', 'delTask', r.id, 'Dzēst neatgriezeniski')}</div></div>`; }).join('')}</div>` +
         `<p class="note">Dzēšot uzdevumu, tiek dzēsti arī tā rezultāti un atslēga, un šī uzdevuma iesniegumus vairs nevarēs atšifrēt. Pirms dzēšanas lejupielādē rezultātus vai rezerves kopiju.</p>`;
 }
@@ -107,11 +107,11 @@ function helpPage() {
     const go = (p, l) => btn(l, 'page', p, 'sm ghost');
     return header('Instrukcija', 'Kā novadīt nodarbību ar RouteCheck') +
         sec('Pirms nodarbības', [
-            `<b>Izveido uzdevumu.</b> Ieraksti nosaukumu un grupu. ${go('tasks', 'Visi uzdevumi')}`,
-            `<b>Ievadi pareizās atbildes.</b> Koordinātes — 8 cipari vienā laukā (piem., 02318901), leņķi grādos, attālumu metros. Posmu skaitu vari ierakstīt uzreiz; katram posmam ir pogas „ievietot” un „dzēst”. ${go('editor', 'Maršruta kartīte')}`,
+            `<b>Izveido kartīti.</b> Augšā „+ Jauna kartīte”, ieraksti nosaukumu. Grupu norādīsi, kad rādīsi QR. ${go('tasks', 'Visi uzdevumi')}`,
+            `<b>Ievadi pareizās atbildes.</b> Koordinātes — 8 cipari vienā laukā (piem., 02318901), leņķi grādos, attālumu metros. Posmus pievieno ar „+ Pievienot posmu”, katrā rindā ir zaļais „+” (ievietot aiz) un sarkanais „×” (dzēst). Atbildes aizmiglotas projektora dēļ — „Rādīt atbildes” tās parāda. ${go('editor', 'Maršruta kartīte')}`,
             `<b>Iestati vērtēšanu un laiku:</b> darba laiks un sagatavošanās laiks, vērtējums (AP/DA/NA, balles vai abi) ar savām procentu robežām, punkti katram laukam, pielaides, atļautās iziešanas no lapas, koordinātu atkārtojums pamācībā (ieslēgt vai izslēgt). ${go('settings', 'Vērtēšana un laiks')}`,
             `<b>Pārbaudi kā skolēns.</b> Skolēna skatā vari aizpildīt testa darbu un uzreiz redzēt testa rezultātu. ${go('student', 'Skolēna skats')}`,
-            `<b>Publicē uzdevumu.</b> Rīks pārbauda, vai pareizās atbildes ir aizpildītas. Pēc publicēšanas posmu skaitu mainīt nevar, bet atbildes, pielaides un vērtēšanu — var.`]) +
+            `<b>Rādi uzdevuma QR.</b> Ieraksti, kas pildīs (kurss vai grupa). Posmus var mainīt, kamēr neviens nav iesniedzis darbu un laiks nav sākts; pēc tam — atbildes, pielaides un vērtēšanu var, posmu skaitu ne (izveido kopiju).`]) +
         sec('Nodarbībā', [
             `<b>Uzdevuma QR → Sākt laiku.</b> Darbs visiem sāksies apaļā minūtē pēc sagatavošanās laika un beigsies vienlaikus. Rādi QR pilnā ekrānā uz projektora. ${go('qr', 'Uzdevuma QR')}`,
             `<b>Skolēni noskenē QR</b>, iziet pamācību un ieraksta vārdu. Sākuma brīdī kartīte atveras visiem. Kas noskenē vēlāk, tam paliek mazāk laika.`,

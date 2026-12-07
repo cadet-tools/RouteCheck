@@ -1,5 +1,11 @@
 # Izmaiņu vēsture
 
+## 5.9.2 — dizaina pārbaude
+- Skolēna formā blakus esošie lauki vienā līmenī arī tad, ja vienam ir papildu rinda (attālums ar mērogu).
+- Instrukcija atjaunota: jauna kartīte, posmu pievienošana, aizmiglotas atbildes, grupa pie QR, posmu maiņa līdz pirmajam darbam.
+- Vienots nosaukums „Jauna kartīte” arī sadaļā „Visi uzdevumi”; pārskatā „apguves līmenis (AP / DA / NA)” ar lielajiem burtiem.
+- Pārbaudītas visas lapas datorā un telefonā abās tēmās.
+
 ## 5.9.1
 - Skolēnam poga „Kalkulators” ar ikonu skaidri redzama augšējā joslā (apakšējā poga noņemta).
 - Instruktora „Skolēna skatā” tukšo lauku paraugi (piem. 02318901) vairs netiek aizmigloti; attāluma laukam mērogs mazā rindā zem nosaukuma.

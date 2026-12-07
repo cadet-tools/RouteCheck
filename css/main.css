@@ -201,7 +201,7 @@ table.editor td.leg{font-weight:700;white-space:nowrap}
 .leg-head h2{font-size:28px;letter-spacing:-.3px}
 .leg-head .of{color:var(--muted);font-variant-numeric:tabular-nums}
 .fields{display:grid;gap:14px;margin-top:8px}
-.fields .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fields .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
 .actionbar{position:sticky;bottom:0;z-index:20;display:grid;grid-template-columns:1fr 1.6fr;gap:10px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:20px;background:linear-gradient(transparent,var(--bg) 22%)}
 .who{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
 .who-ins{grid-column:1/-1}
