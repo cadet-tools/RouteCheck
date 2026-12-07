@@ -38,6 +38,8 @@ function render() {
     document.body.classList.toggle('standalone', standalone);
     document.body.classList.toggle('instructor', !standalone);
     document.body.classList.toggle('present', presentMode && page === 'qr');
+    document.body.classList.toggle('hide-ans', !showAnswers && !standalone);
+    if (page !== 'editor' && showAnswers) { showAnswers = false; clearTimeout(showAnsTimer); }
     $('main').classList.toggle('protected', isStudent && task().strict);
     renderTop(); renderNav(); renderFoot();
     const warn = !standalone && storageError ? `<div class="notice bad">${E(storageError)}</div>` : '';

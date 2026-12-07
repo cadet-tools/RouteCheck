@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 5.6 — projektoram drošāk un skaistāk
+- Pilnekrāna QR pārveidots projektoram: kreisajā pusē uzdevuma nosaukums, grupa, laiks līdz sākumam / beigām un trīs soļi skolēniem, labajā — liels QR baltā kartē; fonā kartes tīkls; cadet.lv logo; poga „Aizvērt” stūrī. Vertikālā ekrānā QR augšā.
+- Pareizās atbildes redaktorā pēc noklusējuma aizmiglotas (ekrāns var būt dublēts uz projektora): redzams tikai lauks, kuru rediģē. Poga „Rādīt atbildes” tās atklāj uz 2 minūtēm vai līdz aiziešanai no lapas. Aizmiglots arī instruktora „Skolēna skats” (tajā ir testa atbildes).
+
 ## 5.5.2
 - Kājenē (arī skolēna skatā) izstrādātāja logo un uzraksts „Izstrādātājs: cadet.lv” ar saiti; logo krāsa pielāgojas gaišajai un tumšajai tēmai. Logo arī sadaļā „Par rīku”.
 

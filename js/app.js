@@ -91,6 +91,7 @@ document.addEventListener('click', async (e) => {
                 try { if (presentMode) await document.documentElement.requestFullscreen?.(); else if (document.fullscreenElement) await document.exitFullscreen(); } catch { }
                 break;
             case 'pickGo': active = +v; page = 'review'; break;
+            case 'ansToggle': toggleAnswers(); break;
             case 'tfClear': tf = { g: '', i: '', q: '' }; break;
             case 'gradeToggle': if (settingsLocked()) throw Error('Darbs jau sākts — vērtējamās kolonnas mainīt nevar.'); cfg.gradeOff = { ...(cfg.gradeOff || {}), [v]: !cfg.gradeOff?.[v] }; autoGraded(); syncPublic(); break;
             case 'rfClear': rf = { g: '', i: '', l: '', q: '' }; break;
