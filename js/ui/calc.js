@@ -79,7 +79,9 @@ function calcView() {
 // Instruktoram datorā kalkulators ir pārvietojams logs vai piestiprināts sānā, lai var strādāt ar kartīti vienlaikus.
 // Skolēnam un šauros ekrānos — pilns ekrāns.
 const calcFloatAllowed = () => !standalone && !previewMode && typeof innerWidth !== 'undefined' && innerWidth >= 760;
-function calcMode() { if (!calcFloatAllowed()) return 'full'; try { return localStorage.getItem('routecheck:calcmode') === 'float' ? 'float' : 'dock'; } catch { return 'dock'; } }
+// 6.11: jauna atslēga — iepriekš saglabātā „logs” izvēle (vecais noklusējums) vairs neietekmē; noklusējums ir sānu panelis.
+try { localStorage.removeItem('routecheck:calcmode'); } catch { }
+function calcMode() { if (!calcFloatAllowed()) return 'full'; try { return localStorage.getItem('routecheck:calcmode2') === 'float' ? 'float' : 'dock'; } catch { return 'dock'; } }
 function calcPos() { try { const p = JSON.parse(localStorage.getItem('routecheck:calcpos') || 'null'); if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) return p; } catch { } return { x: innerWidth - 400, y: 84 }; }
 function calcClamp(p, el) { const w = el?.offsetWidth || 370, h = el?.offsetHeight || 500; return { x: Math.max(8, Math.min(innerWidth - w - 8, p.x)), y: Math.max(8, Math.min(innerHeight - 60, p.y)) }; }
 function calcRender() {
@@ -114,7 +116,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
         const b = e.target.closest?.('[data-calc]'); if (!b) return;
         const a = b.dataset.calc, v = b.dataset.v;
         if (a === 'close') closeCalc();
-        else if (a === 'mode') { try { localStorage.setItem('routecheck:calcmode', v === 'dock' ? 'dock' : 'float'); } catch { } calcRender(); }
+        else if (a === 'mode') { try { localStorage.setItem('routecheck:calcmode2', v === 'dock' ? 'dock' : 'float'); } catch { } calcRender(); }
         else if (a === 'tab') { calc.tab = v; calcRender(); }
         else if (a === 'key') calcKey(v);
         else if (a === 'hist') { const x = calcHistory()[+v]; if (x) { calc.tab = 'calc'; calc.expr = (calc.expr && /[+\-*/(]$/.test(calc.expr) ? calc.expr : '') + String(x.value); calc.last = null; calcRender(); } }

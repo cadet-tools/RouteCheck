@@ -5,6 +5,7 @@
 - **Skolēna skats** pārkārtots: pa kreisi situācijas grupās „Pirms darba / Darba laikā / Pēc darba” (laiks iestatās pats), vidū ierīce, pa labi „Kad notiek / Skolēns redz / Tu dari” un skaņas pārbaude. Atsevišķā laika izvēlne noņemta. Telefonā situācijas — pogas rindās.
 - Jaunas situācijas: „Atver cita skolēna QR → bloķēts” un „… → tikai brīdinājums”.
 - **Testa rezultāts** (instruktora skatā): kopsavilkums ar precīzi / pielaidē / kļūdas / tukši un tabula pa posmiem — kļūdas sarkanas un pārsvītrotas, zem tām pareizā atbilde; vairs ne garš saraksts.
+- **Kalkulators** tagad tiešām atveras sānā arī tiem, kam iepriekš bija saglabāts „logs” (vecais noklusējums); logu var atdalīt ar pogu.
 - **Datorā** kartīte, pārskats un testa rezultāts izmanto ekrāna platumu (līdz ~1160 px), nevis šauru joslu vidū.
 
 ## 6.10 — situāciju simulācija, cita darba QR incidents, kalkulators sānā
