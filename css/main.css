@@ -1164,3 +1164,41 @@ body.standalone input[data-answer]:not([data-given]):not(:focus):not(:placeholde
 .ins-del{width:44px;height:44px;min-height:44px;padding:0;flex:none;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface);color:var(--bad);cursor:pointer}
 .ins-del svg{width:18px;height:18px}
 .ins-del:hover{background:var(--bad-soft)}
+/* ===== 6.9: kartīte pa punktiem, tabulas pārskats, aizmiglojums ar aci centrā ===== */
+body.standalone input[data-cell]:not(:focus):not(:placeholder-shown),body.preview input[data-cell]:not(:focus):not(:placeholder-shown){color:transparent!important;text-shadow:0 0 10px color-mix(in srgb,var(--ink) 85%,transparent)}
+body.standalone input[data-answer]:not([data-given]):not(:focus):not(:placeholder-shown),body.preview input[data-answer]:not([data-given]):not(:focus):not(:placeholder-shown),
+body.standalone input[data-cell]:not(:focus):not(:placeholder-shown),body.preview input[data-cell]:not(:focus):not(:placeholder-shown){background-image:var(--eye-ico);background-repeat:no-repeat;background-position:center;background-size:22px;padding-right:14px}
+.bl{filter:none;position:relative;display:inline-block;min-width:3.2em;color:transparent!important;text-shadow:0 0 9px color-mix(in srgb,var(--ink) 80%,transparent)}
+.bl::after{content:'';position:absolute;inset:0;background:var(--eye-ico) center/20px no-repeat;pointer-events:none}
+.bl.peek{color:inherit!important;text-shadow:none}
+.bl.peek::after{display:none}
+.sheet .bl{color:transparent!important;text-shadow:0 0 8px rgba(27,58,143,.85)}
+.sheet .bl.peek{color:var(--ink-pen)!important}
+.cf-pips{flex-wrap:wrap;overflow:visible}
+.cf-pip{min-width:0;flex:1 1 72px}
+.cf-nav{display:flex;gap:10px;justify-content:space-between;margin-top:14px}
+.cf-nav button{min-height:44px;padding:0 16px;font-size:16px}
+.cf-nav button.primary{flex:1;max-width:320px;margin-left:auto}
+.cf-nav button.hide{visibility:hidden}
+.cf-table td.na{background:var(--surface-2)}
+.cf-table tbody th{font-weight:700}
+/* Pārskata tabula — kā kartīte */
+.rt-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+.rt{border-collapse:collapse;min-width:820px;width:100%;font-size:15px}
+.rt th,.rt td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.rt thead th{background:var(--surface-2);font-size:13px;color:var(--muted);white-space:nowrap}
+.rt tbody th{position:sticky;left:0;background:var(--surface);z-index:1;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.rt td{min-width:96px}
+.rt td.mono .bl,.rt td.mono .rt-empty{font-family:var(--mono,ui-monospace,monospace)}
+.rt-pt{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.rt-empty{color:var(--muted)}
+.rt td.empty{background:color-mix(in srgb,var(--near) 12%,transparent)}
+.rt td.empty .rt-empty{color:var(--near);font-weight:700;font-size:13px}
+.rt td.bad{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.rt td small{display:block;color:var(--bad);font-size:12px;font-weight:600}
+.rt-edit{width:36px;height:36px;min-height:36px;padding:0;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink)}
+.rt-edit svg{width:16px;height:16px}
+.rt tbody th{display:table-cell;vertical-align:middle}
+.rt-n{display:flex;align-items:center;gap:6px}
+.rt td.mono .rt-empty,.rt .rt-empty{font-family:inherit;white-space:nowrap}
+.rt td{vertical-align:middle}

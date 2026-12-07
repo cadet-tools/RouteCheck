@@ -196,14 +196,17 @@ async function student(taskLink, storage) {
   {
     const cm = await student(taskLink); const C = cm.run;
     C("tutorialDone=true;subview='form';name='Kolonnu Skolēns';studentGroup='T';studentIns='A. Kalns'");
-    assert.equal(C('fillMode'), 'card'); const html = C('student()'); assert.match(html, /cf-slide|cf-table/); assert.match(html, /data-leg="1"/);
-    assert.equal(C('cardCols().length'), C('fields.filter(([k])=>!task().given[k]).length'));
-    C("linkPoints(0,'to','11112222')"); assert.equal(C('answers[1].from'), '11112222'); C("linkPoints(0,'to','33334444')"); assert.equal(C('answers[1].from'), '33334444');
-    C("answers[2].from='55556666'"); C("linkPoints(1,'to','77778888')"); assert.equal(C('answers[2].from'), '55556666', 'manually typed value is not overwritten');
+    assert.equal(C('fillMode'), 'card'); const html = C('student()'); assert.match(html, /cf-slide|cf-table/); assert.match(html, /data-cell="pt:0"/); assert.match(html, /Starts \(S\)/); assert.match(html, /Finišs \(F\)/);
+    const n = C('task().n'); assert.match(html, new RegExp(`data-cell="pt:${n}"`)); assert.ok(!html.includes(`data-cell="angle:${n}"`));
+    C("cellSet('pt',1,'11112222')"); assert.equal(C('answers[1].from'), '11112222'); assert.equal(C('answers[0].to'), '11112222', 'one point fills both legs');
+    C(`cellSet('pt',${n},'99990000')`); assert.equal(C(`answers[${n - 1}].to`), '99990000');
+    C("cellSet('pt',0,'12121212')"); assert.equal(C('answers[0].from'), '12121212');
+    assert.match(html, /par KP1/);
     C("fillMode='legs'"); assert.match(C('student()'), /leg-card/); C("colIdx=99;fillMode='card'"); C('student()'); assert.equal(C('colIdx'), C('cardCols().length-1'));
-    C("subview='preview'"); assert.match(C('student()'), /data-peek/);
+    C("linkPoints(2,'to','33334444')"); assert.equal(C('answers[3].from'), '33334444');
+    C("subview='preview'"); const rv = C('student()'); assert.match(rv, /data-peek/); assert.match(rv, /class="rt"/); assert.match(rv, /tukšs/);
   }
-  pass('column-wise "Kartīte" fill mode, switchable; point "to" fills next "from"; review values blurred with one-at-a-time peek');
+  pass('"Kartīte" fill mode by points (start, KP…, finish) like the paper card; review is a real card table with blurred values and visible empty cells');
   {
     const ie = await makeContext(url, new Map()); const I = ie.run;
     I("refs=sampleRefs();cfg.instructors=['A. Kalns','B. Liepa']"); const h = I("insEditor('card')");

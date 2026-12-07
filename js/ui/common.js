@@ -14,6 +14,7 @@ const ICONS = {
     results: 'M5 20V10M12 20V4M19 20v-7',
     flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
     phone: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
+    edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
     table: 'M3 5h18v14H3zM3 10h18M3 15h18M9 5v14',
     list: 'M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0',
     phone: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',

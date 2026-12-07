@@ -26,6 +26,12 @@ document.addEventListener('input', e => {
         // Nākamā posma sākums = šī posma beigas (ja nākamais vēl nav aizpildīts vai sakrita ar iepriekšējo vērtību).
         if (d.k === 'to' && refs[+d.ref + 1]) { const nx = refs[+d.ref + 1]; if (!nx.from || nx.from === nx._autoFrom) { nx.from = t.value; nx._autoFrom = t.value; const el = document.querySelector(`[data-ref="${+d.ref + 1}"][data-k="from"]`); if (el) el.value = t.value; } }
     }
+    if (d.cell) {
+        if (timeUp()) return;
+        const [k, j] = d.cell.split(':'), f = k === 'pt' ? 'from' : k, clean = sanitizeField(f, t.value);
+        if (clean !== t.value) t.value = clean;
+        cellSet(k, +j, clean); refreshResume(); cellError(k, +j); updateCardProgress(); saveDraft(); return;
+    }
     if (d.answer) {
         if (timeUp()) return;
         const li = d.leg !== undefined ? +d.leg : step;
@@ -53,6 +59,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async (e) => {
     let t = e.target, d = t.dataset;
+    if (d.cell) { const [k, j] = d.cell.split(':'); touched.add('c:' + k + ':' + j); cellError(k, +j); if (k === 'angle' && t.value.trim() && !fieldError('angle', t.value)) calcTip(); return; }
     if (d.answer && d.leg !== undefined) { touched.add(d.leg + ':' + d.answer); cellError(+d.leg, d.answer); if (d.answer === 'angle' && t.value.trim() && !fieldError('angle', t.value)) calcTip(); return; }
     if (d.answer) { touched.add(step + ':' + d.answer); showFieldError(d.answer); if (d.answer === 'angle' && t.value.trim() && !fieldError('angle', t.value)) calcTip(); return; }
     if (d.rf) { rf[d.rf] = t.value; active = -1; render(); return; }
@@ -293,7 +300,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && scanOv) { closeScanOverlay(); return; }
     if (e.key === 'Escape' && presentMode && !presentWin) { presentMode = false; render(); }
     // Telefona tastatūras „Tālāk” pārvieto uz nākamo lauku.
-    if (e.key === 'Enter' && e.target.matches?.('.student input')) { e.preventDefault(); const all = [...document.querySelectorAll('.student input:not([readonly])')], i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus(); else e.target.blur(); }
+    if (e.key === 'Enter' && e.target.matches?.('.student input') && !e.target.dataset?.cell) { e.preventDefault(); const all = [...document.querySelectorAll('.student input:not([readonly])')], i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus(); else e.target.blur(); }
 });
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && presentMode && !presentWin) { presentMode = false; render(); } });
 // Prezentācijas logs seko instruktora logam (uzdevums, grupa, laiks).
