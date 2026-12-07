@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 5.7.1
+- Poga „Jauna kartīte” vairs nepazūd, uzbraucot ar kursoru (gaišajā un tumšajā tēmā).
+
 ## 5.7 — skaidrāka kartīte un grupas
 - Posmus var pievienot un dzēst arī pēc publicēšanas, kamēr neviens skolēns nav iesniedzis darbu un laiks nav sākts; QR tiek izveidots no jauna. Kad ar kodu jau strādā, redaktorā skaidrs paskaidrojums un „Izveidot kopiju”.
 - Rindu pogas (+ ×) vienmēr redzamas arī šaurā ekrānā (piestiprinātas tabulas labajā malā); „Pievienot posmu” arī posmu kartes augšā.

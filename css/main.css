@@ -642,3 +642,5 @@ body.hide-ans .sheet td,body.hide-ans .preview-table td{filter:blur(5px)}
 /* Rindu pogas (+ ×) vienmēr redzamas, arī šaurā ekrānā, kad tabula ritinās uz sāniem */
 table.editor td.rowtools,table.editor thead th:last-child:empty{position:sticky;right:0;z-index:1;background:var(--surface);box-shadow:-10px 0 12px -10px rgba(0,0,0,.25)}
 table.editor td.rowtools{padding-left:8px}
+.newcard:hover,.newcard:focus-visible{background:var(--accent-hover);color:var(--accent-ink)}
+.pv-close:hover{background:var(--surface)}
