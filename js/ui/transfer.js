@@ -20,7 +20,7 @@ function qrPage() {
     if (timed && !publicTask.start) return header('Uzdevuma QR', E(title) + (group ? ', ' + E(group) : '')) +
         `<section class="card center"><h2>Sāc laiku, kad grupa ir gatava</h2><p class="muted mt-s">QR parādīsies uzreiz. Sagatavošanās laikā skolēni noskenē kodu un iziet pamācību; darbs visiem sākas apaļā minūtē un beidzas vienlaikus.</p><div class="grid2 mt" style="max-width:460px;margin-left:auto;margin-right:auto;text-align:left"><div><label for="prep">Sagatavošanās (min)</label><input id="prep" type="number" inputmode="numeric" min="0" max="60" data-cfg="prep" value="${E(cfg.prep ?? 3)}"></div><div><label for="limit2">Darba laiks (min)</label><input id="limit2" type="number" inputmode="numeric" min="1" max="600" data-cfg="limit" value="${E(cfg.limit)}"></div></div><div class="row mt-l" style="justify-content:center">${btn('Sākt laiku un rādīt QR', 'startSession', '', 'primary lg')}</div><p class="hint">Laiks tiek ņemts no servera pulksteņa, nevis no ierīcēm.</p></section>`;
     const st = sessionState();
-    if (presentMode) return `<div class="center present"><h1 class="present-title">${E(title)}${group ? ' — ' + E(group) : ''}</h1>${st ? sessionPanel() : `<p class="lead" style="margin:6px auto 0">Noskenē QR ar telefona kameru</p>`}${qrCanvas()}<div class="row" style="justify-content:center">${btn('Aizvērt pilnekrānu', 'present', '', 'lg')}</div></div>`;
+    if (presentMode) return presentView(st);
     return header('Uzdevuma QR', E(title) + (group ? ', ' + E(group) : ''), btn('Rādīt pilnā ekrānā', 'present', '', 'primary') + btn('Kopēt saiti', 'copyTask') + btn('Drukāt', 'print')) +
         `<section class="card center">${st ? sessionPanel() : ''}<div class="qr-meta mt">${`<span class="chip">${refs.length} posmi</span>`}${cfg.strict ? '<span class="chip ok">Godīga izpilde ieslēgta</span>' : ''}${st && st.k === 'ended' ? '<span class="chip bad">Šis kods vairs neļauj sākt darbu</span>' : ''}</div>${qrCanvas()}<p class="muted">${base ? 'Saiti var arī nosūtīt skolēniem, piemēram, e-klasē.' : 'Lapa atvērta kā lokāls fails, tāpēc QR satur kodu, nevis saiti. Lieto publicēto adresi.'}</p><div class="row mt no-print" style="justify-content:center">${btn('Izmēģināt kā skolēns', 'openStudent', '', 'ghost')}</div></section>` +
         nextGroupForm() +
@@ -87,4 +87,15 @@ async function pendShare() {
         if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'RouteCheck darbi' }); notice = 'Fails nosūtīts. Datorā: „Saņemt darbus” → „Ielādēt failu”.'; render(); return; }
     } catch (e) { if (e?.name === 'AbortError') return; }
     downloadFile(nameF, text, 'application/json'); notice = 'Fails lejupielādēts. Nosūti to uz datoru un tur spied „Ielādēt failu”.'; render();
+}
+
+// Pilnekrāna QR projektoram: kreisajā pusē nosaukums, laiks un trīs soļi, labajā — liels QR.
+function presentView(st) {
+    const steps = [['Atver kameru', 'telefonā'], ['Noskenē QR', 'un atver saiti'], ['Izej pamācību', st && st.k === 'before' ? 'darbs sāksies visiem kopā' : 'un sāc darbu']];
+    return `<div class="pv"><button class="pv-close" data-a="present" type="button">${icon('x')}Aizvērt</button>` +
+        `<div class="pv-info"><p class="pv-kicker">Maršruta kartīte${refs.length ? ` · ${refs.length} posmi` : ''}</p><h1>${E(title)}</h1>${group ? `<p class="pv-group">${E(group)}</p>` : ''}` +
+        `${st ? `<div class="pv-session ${st.k}">${sessionPanel()}</div>` : ''}` +
+        `<ol class="pv-steps">${steps.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol>` +
+        `<div class="pv-brand"><i class="cadet-mark" role="img" aria-label="${APP.developer}"></i><span>RouteCheck</span></div></div>` +
+        `<div class="pv-qr">${st && st.k === 'ended' ? '<p class="pv-ended">Šis kods vairs neļauj sākt darbu</p>' : ''}${qrCanvas()}</div></div>`;
 }
