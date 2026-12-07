@@ -6,7 +6,7 @@ document.addEventListener('input', e => {
     if (t.id === 'tDistance') tutorialDistance = t.value;
     if (t.id === 'tAgree') tutorialAgree = t.checked;
     if (t.id === 'title') { title = t.value; if (publicTask) publicTask.title = title; }
-    if (t.id === 'group') { group = t.value; if (publicTask) publicTask.group = group; }
+    if (t.id === 'group' || t.id === 'qrGroup') { group = t.value; }
     if (t.id === 'insList' && !settingsLocked()) { cfg.instructors = t.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 30); workspace.insDefault = [...cfg.instructors]; syncPublic(); }
     if (t.id === 'name') { name = t.value; renderWatermark(); saveDraft(); }
     if (t.id === 'studentGroup') { studentGroup = t.value; renderWatermark(); saveDraft(); }
@@ -47,16 +47,17 @@ document.addEventListener('change', async (e) => {
     if (d.answer) { touched.add(step + ':' + d.answer); showFieldError(d.answer); return; }
     if (d.rf) { rf[d.rf] = t.value; active = 0; render(); return; }
     if (d.tf) { tf[d.tf] = t.value; render(); return; }
+    if (t.id === 'qrGroup') { group = t.value.trim().slice(0, 60); if (publicTask && !settingsLocked()) { publicTask.group = group; await publish(true); notice = group ? 'QR atjaunots grupai ' + group + '.' : 'QR atjaunots.'; noticeTone = ''; } saveWorkspace(); render(); return; }
     if (t.id === 'studentInsSel') { touched.add('studentIns'); insOther = t.value === '__other'; studentIns = insOther ? '' : t.value; saveDraft(); render(); if (insOther) setTimeout(() => $('studentIns')?.focus(), 30); return; }
     if (t.id === 'name' || t.id === 'studentGroup' || t.id === 'studentIns') { touched.add(t.id); const m = t.id === 'name' ? nameError() : t.id === 'studentGroup' ? groupError() : insError(), el = $('err-' + t.id); if (el && 'textContent' in el) el.textContent = m; t.setAttribute?.('aria-invalid', m ? 'true' : 'false'); return; }
     if (t.id === 'taskSwitch') { await activate(t.value); notice = 'Atvērts: ' + title; if (['student', 'qr'].includes(page)) page = 'home'; }
     else if (d.level || d.gradeidx !== undefined || (d.points && t.type === 'number')) { if (d.level && cfg.levels.da > cfg.levels.ap) notice = 'DA sākuma procentam jābūt mazākam par AP.'; }
-    else if (t.id === 'legCount') { if (publicTask) return; const n = Math.max(1, Math.min(30, Math.round(+t.value || 1))); while (refs.length < n) refs.push(blankLeg(refs.at(-1)?.to || '')); if (refs.length > n) refs = refs.slice(0, n); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); }
+    else if (t.id === 'legCount') { if (!structChange()) { render(); return; } const n = Math.max(1, Math.min(30, Math.round(+t.value || 1))); while (refs.length < n) refs.push(blankLeg(refs.at(-1)?.to || '')); if (refs.length > n) refs = refs.slice(0, n); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); }
     else if (t.id === 'rowIndex') rowIndex = +t.value;
     else if (t.id === 'active') active = +t.value;
     else if (d.cfg && t.type === 'checkbox') { if (['strict', 'coordReview', 'alarm'].includes(d.cfg) && settingsLocked()) return; cfg[d.cfg] = t.checked; syncPublic(); }
     else if (d.cfg && t.tagName === 'SELECT') cfg[d.cfg] = t.value;
-    else if (d.given) { if (publicTask) return; given[d.given] = t.checked; autoGraded(); }
+    else if (d.given) { if (!structChange()) { render(); return; } given[d.given] = t.checked; autoGraded(); }
     else if (t.id === 'handFileIn') { const f = t.files?.[0]; t.value = ''; if (!f) return; try { const x = JSON.parse(await f.text()); if (x?.format !== 'routecheck-handover-file' || !x.sealed) throw Error('Tas nav RouteCheck pārneses fails.'); handIn = { sid: 'file', n: 1, parts: [x.sealed], pin: '', sealed: x.sealed }; } catch (err) { notice = err.message.includes('JSON') ? 'Tas nav RouteCheck pārneses fails.' : err.message; noticeTone = 'bad'; } render(); return; }
     else if (t.id === 'packFile') { const f = t.files?.[0]; t.value = ''; if (!f) return; try { await importMany(await f.text()); } catch (err) { notice = err.message; noticeTone = 'bad'; render(); } return; }
     else if (t.id === 'qrImage') {
@@ -110,27 +111,27 @@ document.addEventListener('click', async (e) => {
             case 'ask': confirmAction = v; break;
             case 'cancelConfirm': break;
             case 'add':
-                if (publicTask) throw Error('Publicētam uzdevumam posmu skaitu mainīt nevar. Izveido kopiju.');
+                if (!structChange()) break;
                 if (refs.length < 30) { refs.push(blankLeg(refs.at(-1).to)); answers = empty(); }
                 break;
             case 'remove':
-                if (publicTask) throw Error('Publicētam uzdevumam posmu skaitu mainīt nevar. Izveido kopiju.');
+                if (!structChange()) break;
                 if (refs.length > 1) { refs.pop(); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); }
                 break;
             case 'wipeCard':
-                if (publicTask) break;
+                if (!structChange()) break;
                 refs = [blankLeg()]; rowIndex = 0; answers = empty(); confirmAction = ''; notice = 'Kartīte notīrīta: visi posmi un atbildes dzēsti.'; break;
             case 'clearCard':
-                if (publicTask) break;
+                if (!structChange()) break;
                 refs = refs.map(() => blankLeg()); answers = empty(); confirmAction = ''; notice = 'Atbildes notīrītas.'; break;
             case 'insLeg':
-                if (publicTask || refs.length >= 30) break;
+                if (refs.length >= 30 || !structChange()) break;
                 refs.splice(+v + 1, 0, blankLeg(refs[+v].to)); answers = empty(); break;
             case 'delLeg':
-                if (publicTask || refs.length <= 1) break;
+                if (refs.length <= 1 || !structChange()) break;
                 refs.splice(+v, 1); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); break;
             case 'sample':
-                if (publicTask) break; confirmAction = '';
+                if (!structChange()) break; confirmAction = '';
                 refs = sampleRefs(); if (title === 'Jauna maršruta kartīte') title = 'Parauga maršruts'; answers = empty(); notice = 'Ielādēts parauga maršruts (izdomāti dati).';
                 break;
             case 'publish':
@@ -204,7 +205,8 @@ document.addEventListener('click', async (e) => {
             case 'pick': active = Math.max(0, Math.min(subs.length - 1, +v)); break;
             case 'csv': downloadCSV(v); return;
             case 'delSub': subs = subs.filter(s => s.id !== v); active = Math.max(0, Math.min(active, subs.length - 1)); confirmAction = ''; notice = 'Darbs dzēsts.'; break;
-            case 'newTask': await createTask(); page = 'editor'; break;
+            case 'newTask': await createTask(); page = 'editor'; notice = 'Jauna kartīte izveidota. Ievadi nosaukumu un pareizās atbildes.'; noticeTone = ''; break;
+            case 'showQr': if (!publicTask) await publish(true); page = 'qr'; await publish(true); break;
             case 'openTask': await activate(v); page = 'home'; break;
             case 'dupTask': await duplicateTask(v); page = 'editor'; notice = 'Izveidota kopija. Tā ir melnraksts — vari mainīt posmus un iestatījumus.'; break;
             case 'delTask': await deleteTask(v); confirmAction = ''; notice = 'Uzdevums dzēsts.'; break;

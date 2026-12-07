@@ -74,3 +74,8 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 2. Telefonā: **Vairāk** → **Dati un kopija** → **Skenēt no datora** un turi kameru pret datora ekrānu, līdz visas daļas saņemtas.
 3. Ieraksti kodu un spied **Atvērt**. Uzdevums ar atbildēm, atslēgām un saņemtajiem darbiem tagad ir arī telefonā.
 Bez kameras: datorā **Lejupielādēt failu**, nosūti to uz telefonu un tur **Ielādēt failu** + kods.
+
+## Kartīte un grupas
+- Kartīte nav piesaistīta grupai. Grupu ieraksti, kad rādi uzdevuma QR (**Kas pildīs — kurss vai grupa**); skolēniem tā būs jau ierakstīta.
+- Citai grupai to pašu kartīti dod ar **Nākamā grupa** — jauns kods, rezultāti atsevišķi.
+- Posmus var mainīt, kamēr neviens nav iesniedzis darbu un laiks nav sākts (QR mainās — skolēniem jānoskenē jaunais).

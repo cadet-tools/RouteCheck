@@ -634,3 +634,11 @@ body.hide-ans .sheet td,body.hide-ans .preview-table td{filter:blur(5px)}
 
 .saved-note{display:flex;gap:8px;align-items:flex-start;margin:14px 2px 0;color:var(--muted);font-size:14px;line-height:1.4}
 .saved-note svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--ok)}
+
+.qr-group{max-width:420px;margin:0 auto 6px;text-align:left}
+.newcard{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;margin-right:8px;border-radius:12px;background:var(--accent);color:var(--accent-ink);border:0;font-weight:700;cursor:pointer;white-space:nowrap}
+.newcard svg{width:18px;height:18px}
+@media(max-width:700px){.newcard span{display:none}.newcard{padding:0 10px}}
+/* Rindu pogas (+ ×) vienmēr redzamas, arī šaurā ekrānā, kad tabula ritinās uz sāniem */
+table.editor td.rowtools,table.editor thead th:last-child:empty{position:sticky;right:0;z-index:1;background:var(--surface);box-shadow:-10px 0 12px -10px rgba(0,0,0,.25)}
+table.editor td.rowtools{padding-left:8px}

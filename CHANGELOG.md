@@ -1,5 +1,12 @@
 # Izmaiņu vēsture
 
+## 5.7 — skaidrāka kartīte un grupas
+- Posmus var pievienot un dzēst arī pēc publicēšanas, kamēr neviens skolēns nav iesniedzis darbu un laiks nav sākts; QR tiek izveidots no jauna. Kad ar kodu jau strādā, redaktorā skaidrs paskaidrojums un „Izveidot kopiju”.
+- Rindu pogas (+ ×) vienmēr redzamas arī šaurā ekrānā (piestiprinātas tabulas labajā malā); „Pievienot posmu” arī posmu kartes augšā.
+- Poga „Jauna kartīte” augšējā joslā un redaktora galvenē.
+- Grupa vairs nav kartītes daļa: to norāda, dodot uzdevuma QR („Kas pildīs — kurss vai grupa”), un skolēniem tā ir jau ierakstīta. Citai grupai — „Nākamā grupa” (jauns kods, rezultāti atsevišķi).
+- „Rādīt uzdevuma QR” vienmēr pieejams — vajadzības gadījumā publicē automātiski.
+
 ## 5.6.1 — skolēna darbs nepazūd
 - Atbildes saglabājas skolēna telefonā pēc katra cipara (kā līdz šim); atverot to pašu QR vai saiti vēlreiz tajā pašā pārlūkā, darbs turpinās ar paziņojumu „Tavs darbs atjaunots”.
 - Jauns: saglabājas arī pamācības vieta un koordinātu uzdevums — pēc izmešanas nav jāsāk pamācība no sākuma.
