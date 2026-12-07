@@ -475,15 +475,20 @@ table.editor td.rowtools .rt{width:36px;height:36px;min-height:0;padding:0;borde
 button.add-btn{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:var(--ok-soft)}
 button.del-btn.ghost{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:var(--bad-soft)}
 @media(max-width:900px){table.editor td.rowtools{display:flex;justify-content:flex-end;gap:8px}table.editor td.rowtools .rt{width:44px;height:40px;margin:0}}
-.gtag{display:block;width:max-content;margin:6px 0 0;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap;color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
-.gtag::after{content:'nevērtē'}
-.gtag.on{color:var(--ok);background:var(--ok-soft);border-color:transparent}
-.gtag.on::after{content:'vērtē'}
-.gtag.given::after{content:''}
+.gtag{display:flex;align-items:center;gap:6px;width:max-content;min-height:0;height:26px;margin:6px 0 0;padding:0 10px 0 8px;border-radius:99px;font:600 12px/1 inherit;white-space:nowrap;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);cursor:pointer;box-shadow:none}
+.gtag .gdot{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.55}
+.gtag.on{color:var(--ok);background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.gtag.on .gdot{opacity:1}
+.gtag.off{color:var(--bad);background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}
+.gtag.wait{color:var(--muted);border-style:dashed}
+.gtag.given{cursor:default;padding:0 10px}
+.gtag:disabled{cursor:not-allowed;opacity:.7}
+@media(hover:hover){.gtag:not(:disabled):not(.given):hover{border-color:var(--accent)}}
+.gtag.wide{margin:0}
 @media(max-width:900px){table.editor thead{display:table-header-group}table.editor thead tr{display:flex;flex-wrap:wrap;gap:6px 14px;border:none;padding:0 0 8px;margin:0;background:none}table.editor thead th{border:none;padding:0;background:none}table.editor thead th:first-child,table.editor thead th:last-child{display:none}table.editor thead th small{display:none}}
 
 table.editor td.rowtools{white-space:nowrap}
-@media(max-width:900px){table.editor .gtag{display:inline-block;margin:0 0 0 4px}}
+@media(max-width:900px){table.editor .gtag{display:inline-flex;margin:0 0 0 4px;vertical-align:middle}}
 .cg-ruler{cursor:pointer}
 .cg-line{cursor:grab}
 .cg-slot.live.y,.cg-slot.y{border-color:var(--map-y);color:var(--map-y)}
