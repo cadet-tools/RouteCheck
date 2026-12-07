@@ -127,3 +127,17 @@ if (typeof document !== 'undefined' && document.addEventListener) {
         if (v != null) { e.preventDefault(); e.stopPropagation(); calcKey(v); }
     }, true);
 }
+
+// Vienreizējs padoms skolēnam: pēc pirmā aizpildītā direkcijas leņķa mirgo kalkulatora poga un parādās paziņojums.
+function calcTip() {
+    if (!(standalone || previewMode) || page !== 'student') return;
+    const key = 'rc-calctip-' + (task().id || ''); try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { }
+    document.body.classList.add('calc-hint');
+    let el = document.getElementById('calcTip');
+    if (!el) { el = document.createElement('div'); el.id = 'calcTip'; el.className = 'calc-tip'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.innerHTML = `<div class="calc-tip-ic">${icon('calc')}</div><div><b>Attālumam vari lietot kalkulatoru</b><span>Poga „Kalkulators” ir augšā. Lapa netiek pamesta.</span></div><button type="button" data-calc-open="1" class="calc-tip-go">Atvērt</button><button type="button" class="calc-tip-x" aria-label="Aizvērt">×</button>`;
+    el.hidden = false; requestAnimationFrame?.(() => el.classList.add('show'));
+    const hide = () => { el.classList.remove('show'); document.body.classList.remove('calc-hint'); setTimeout(() => { el.hidden = true; }, 300); };
+    el.querySelector('.calc-tip-x').onclick = hide; el.querySelector('.calc-tip-go').addEventListener('click', hide);
+    clearTimeout(calcTip.t); calcTip.t = setTimeout(hide, 9000);
+}

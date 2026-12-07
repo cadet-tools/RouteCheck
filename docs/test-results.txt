@@ -28,7 +28,7 @@ PASS lock and answers restored after reload
 PASS instructor decrypts incident and signs QR permission
 PASS tampered permission rejected
 PASS correct permission resumes answers; replay rejected
-PASS submission QR is compact (903 chars, QR v21)
+PASS submission QR is compact (904 chars, QR v21)
 PASS submitted QR is still shown after reload
 PASS instructor keys and task survive reload; submission imports, grades 100%, duplicate rejected
 PASS batch scan treats repeated QR as duplicate, not error
