@@ -96,6 +96,8 @@ document.addEventListener('click', async (e) => {
             case 'pickGo': active = +v; page = 'review'; break;
             case 'ansToggle': toggleAnswers(); break;
             case 'calcOpen': openCalc(); return;
+            case 'device': previewDevice = v === 'desktop' ? 'desktop' : 'phone'; break;
+            case 'deviceReload': break;
             case 'copyHere': await copyText(location.href); return;
             case 'tfClear': tf = { g: '', i: '', q: '' }; break;
             case 'gradeToggle': if (settingsLocked()) throw Error('Darbs jau sākts — vērtējamās kolonnas mainīt nevar.'); cfg.gradeOff = { ...(cfg.gradeOff || {}), [v]: !cfg.gradeOff?.[v] }; autoGraded(); syncPublic(); break;
@@ -106,7 +108,7 @@ document.addEventListener('click', async (e) => {
             case 'startSession': await startSession(); page = 'qr'; notice = 'Laiks sākts. Darbs sāksies ' + clockTime(publicTask.start) + '.'; break;
             case 'nextGroup': await nextGroup($('nextGroupName')?.value); break;
             case 'page':
-                if (standalone) return;
+                if (standalone || previewMode) return;
                 stopUnlockCamera(); page = v; presentMode = false;
                 if (v === 'qr' && publicTask) await publish(true);
                 if (page === 'student' && !attempt) resetStudent();
@@ -251,7 +253,7 @@ const appReady = (async () => {
             publicTask = t; standalone = true; page = 'student'; await syncClock(); resetStudent();
         }
         else if (location.hash.startsWith('#submit=')) { standalone = true; page = 'transfer'; transfer = location.href; }
-        else { await loadWorkspace(); syncClock().then(() => { if (page === 'qr' || page === 'home') render(); }); }
+        else { await loadWorkspace(); if (previewMode) { page = 'student'; resetStudent(); } syncClock().then(() => { if (page === 'qr' || page === 'home') render(); }); }
     } catch (err) {
         publicTask = null; standalone = true;
         notice = 'Saiti nevar atvērt: ' + err.message; page = 'unlockError';

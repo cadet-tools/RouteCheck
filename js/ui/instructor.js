@@ -169,3 +169,28 @@ function toggleAnswers() {
     showAnswers = !showAnswers; clearTimeout(showAnsTimer);
     if (showAnswers) showAnsTimer = setTimeout(() => { showAnswers = false; if (page === 'editor') render(); }, 120000);
 }
+
+// ---------- Skolēna skats: simulēta ierīce ----------
+// Iekšā īsta skolēna lapa (iframe ar ?preview=1) dabiskajā izmērā, samazināta, lai ietilpst ekrānā.
+let previewDevice = 'phone';
+const DEVICES = { phone: { w: 390, h: 844, label: 'Telefons', note: 'iPhone, 390 × 844' }, desktop: { w: 1280, h: 800, label: 'Dators', note: 'Dators, 1280 × 800' } };
+function devicePage() {
+    const d = DEVICES[previewDevice], src = `${location.pathname}?preview=1&d=${previewDevice}&t=${Date.now()}`;
+    const tog = Object.entries(DEVICES).map(([k, v]) => `<button type="button" class="${previewDevice === k ? 'on' : ''}" data-a="device" data-v="${k}" aria-pressed="${previewDevice === k}">${icon(k === 'phone' ? 'phone' : 'monitor')}${v.label}</button>`).join('');
+    const chrome = previewDevice === 'phone'
+        ? `<div class="dev-status"><b>9:41</b><span class="dev-island"></span><span>5G ▮▮▮</span></div><div class="dev-url">🔒 ${E(location.host || 'cadet-tools.github.io')}</div>`
+        : `<div class="dev-bar"><span class="dots"><i></i><i></i><i></i></span><div class="dev-url">🔒 ${E((location.host || 'cadet-tools.github.io') + location.pathname)}#task=…</div></div>`;
+    return header('Skolēna skats', 'Tieši tā, kā skolēns redz uzdevumu savā ierīcē. Vari iziet pamācību, aizpildīt un iesniegt testa darbu.',
+        `<div class="dev-toggle" role="group" aria-label="Ierīce">${tog}</div>` + btn(icon('refresh') + 'Sākt no jauna', 'deviceReload', '', '')) +
+        `<p class="hint dev-hint">${d.note}. Testa darbs netiek saglabāts un iziešanas no lapas šeit netiek skaitītas. ${publicTask ? '' : 'Uzdevums vēl nav publicēts — skolēni to redzēs pēc QR parādīšanas.'}</p>` +
+        `<div class="dev-stage" id="devStage"><div class="device ${previewDevice}" id="devBox" style="--dw:${d.w}px;--dh:${d.h}px"><div class="dev-screen">${chrome}<div class="dev-view"><iframe id="devFrame" src="${src}" title="Skolēna skats: ${d.label}" style="width:${d.w}px;height:${d.h - (previewDevice === 'phone' ? 98 : 44)}px"></iframe></div></div></div></div>`;
+}
+// Mērogo ierīci, lai tā ietilpst pieejamajā platumā un ekrāna augstumā.
+function fitDevice() {
+    const st = document.getElementById?.('devStage'), box = document.getElementById?.('devBox'); if (!st?.getBoundingClientRect || !box?.style || typeof innerHeight === 'undefined') return;
+    const d = DEVICES[previewDevice], pad = previewDevice === 'phone' ? 28 : 16, W = d.w + pad, H = d.h + pad + (previewDevice === 'desktop' ? 0 : 0);
+    const top = st.getBoundingClientRect().top, availH = Math.max(420, innerHeight - Math.max(top, 80) - 24), availW = st.clientWidth;
+    const k = Math.min(1, availW / W, previewDevice === 'phone' ? availH / H : 1);
+    box.style.transform = `scale(${k})`; st.style.height = Math.ceil(H * k) + 'px';
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => fitDevice());
