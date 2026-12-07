@@ -204,6 +204,7 @@ table.editor td.leg{font-weight:700;white-space:nowrap}
 .fields .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .actionbar{position:sticky;bottom:0;z-index:20;display:grid;grid-template-columns:1fr 1.6fr;gap:10px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:20px;background:linear-gradient(transparent,var(--bg) 22%)}
 .who{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+.who-ins{grid-column:1/-1}
 .done-mark{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;margin:0 auto 12px;background:var(--accent-soft);color:var(--accent);font-size:32px;font-weight:700}
 .locked-mark{background:var(--bad-soft);color:var(--bad)}
 
@@ -568,3 +569,9 @@ table.editor td.rowtools{white-space:nowrap}
 @keyframes czrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .cz-stage{transition:box-shadow .3s}
 .cz-stage:has(.cz-found.anim){box-shadow:0 0 0 3px color-mix(in srgb,var(--cz-ok) 55%,transparent),var(--cz-stage-shadow)}
+
+/* Rezultātu filtrs */
+.filters{padding-top:14px;padding-bottom:14px}
+.filter-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 12px}
+.filter-row label{margin-top:0}
+.mb{margin-bottom:12px}

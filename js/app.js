@@ -7,8 +7,12 @@ document.addEventListener('input', e => {
     if (t.id === 'tAgree') tutorialAgree = t.checked;
     if (t.id === 'title') { title = t.value; if (publicTask) publicTask.title = title; }
     if (t.id === 'group') { group = t.value; if (publicTask) publicTask.group = group; }
+    if (t.id === 'insList' && !settingsLocked()) { cfg.instructors = t.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 30); workspace.insDefault = [...cfg.instructors]; syncPublic(); }
     if (t.id === 'name') { name = t.value; renderWatermark(); saveDraft(); }
     if (t.id === 'studentGroup') { studentGroup = t.value; renderWatermark(); saveDraft(); }
+    if (t.id === 'studentIns') { studentIns = t.value; saveDraft(); if (touched.has('studentIns')) { const m = insError(), el = $('err-studentIns'); if (el) el.textContent = m; t.setAttribute?.('aria-invalid', m ? 'true' : 'false'); } }
+    if (t.id === 'tfQ') { tf.q = t.value; const pos = t.selectionStart; render(); const q = $('tfQ'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch { } } return; }
+    if (t.id === 'rfQ') { rf.q = t.value; const pos = t.selectionStart; render(); const q = $('rfQ'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch { } } return; }
     if (t.id === 'base') base = t.value.trim().split('#')[0];
     if (t.id === 'importText') importText = t.value;
     if (d.ref !== undefined) {
@@ -40,7 +44,10 @@ document.addEventListener('input', e => {
 document.addEventListener('change', async (e) => {
     let t = e.target, d = t.dataset;
     if (d.answer) { touched.add(step + ':' + d.answer); showFieldError(d.answer); return; }
-    if (t.id === 'name' || t.id === 'studentGroup') { touched.add(t.id); const m = t.id === 'name' ? nameError() : groupError(), el = $('err-' + t.id); if (el && 'textContent' in el) el.textContent = m; t.setAttribute?.('aria-invalid', m ? 'true' : 'false'); return; }
+    if (d.rf) { rf[d.rf] = t.value; active = 0; render(); return; }
+    if (d.tf) { tf[d.tf] = t.value; render(); return; }
+    if (t.id === 'studentInsSel') { touched.add('studentIns'); insOther = t.value === '__other'; studentIns = insOther ? '' : t.value; saveDraft(); render(); if (insOther) setTimeout(() => $('studentIns')?.focus(), 30); return; }
+    if (t.id === 'name' || t.id === 'studentGroup' || t.id === 'studentIns') { touched.add(t.id); const m = t.id === 'name' ? nameError() : t.id === 'studentGroup' ? groupError() : insError(), el = $('err-' + t.id); if (el && 'textContent' in el) el.textContent = m; t.setAttribute?.('aria-invalid', m ? 'true' : 'false'); return; }
     if (t.id === 'taskSwitch') { await activate(t.value); notice = 'Atvērts: ' + title; if (['student', 'qr'].includes(page)) page = 'home'; }
     else if (d.level || d.gradeidx !== undefined || (d.points && t.type === 'number')) { if (d.level && cfg.levels.da > cfg.levels.ap) notice = 'DA sākuma procentam jābūt mazākam par AP.'; }
     else if (t.id === 'legCount') { if (publicTask) return; const n = Math.max(1, Math.min(30, Math.round(+t.value || 1))); while (refs.length < n) refs.push(blankLeg(refs.at(-1)?.to || '')); if (refs.length > n) refs = refs.slice(0, n); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); }
@@ -81,6 +88,8 @@ document.addEventListener('click', async (e) => {
                 try { if (presentMode) await document.documentElement.requestFullscreen?.(); else if (document.fullscreenElement) await document.exitFullscreen(); } catch { }
                 break;
             case 'pickGo': active = +v; page = 'review'; break;
+            case 'tfClear': tf = { g: '', i: '', q: '' }; break;
+            case 'rfClear': rf = { g: '', i: '', l: '', q: '' }; break;
             case 'czCheck': if (czCheck()) czAdvance(); else render(); break;
             case 'testUnlock': if (standalone) break; stopAlarm(); lockedUntil = 0; incident = null; incidentLink = ''; lockStart = 0; try { localStorage.removeItem(lockKey()); } catch { } notice = 'Tests atbloķēts.'; break;
             case 'retryIncident': if (incident && !incidentLink) { incidentLink = await encryptPacket(incident); persistLock(); saveDraft(); } break;
@@ -126,7 +135,7 @@ document.addEventListener('click', async (e) => {
             case 'openStudent': page = 'student'; attempt = ''; resetStudent(); break;
             case 'demo':
                 if (lockedUntil > Date.now() || !tutorialDone) break;
-                name = 'Testa skolēns'; studentGroup = group || 'TESTS'; answers = demo(); if (!attempt) attempt = id(); subview = 'form'; step = 0;
+                name = 'Testa skolēns'; studentGroup = group || 'TESTS'; studentIns = task().ins?.[0] || 'Instruktors'; answers = demo(); if (!attempt) attempt = id(); subview = 'form'; step = 0;
                 break;
             case 'reset':
                 if (lockedUntil > Date.now()) throw Error('Darbs ir bloķēts.');
@@ -139,8 +148,8 @@ document.addEventListener('click', async (e) => {
             case 'prev': visited.add(step); step = Math.max(0, step - 1); break;
             case 'next': visited.add(step); step = Math.min(task().n - 1, step + 1); break;
             case 'preview': {
-                touched.add('name'); touched.add('studentGroup');
-                const who = nameError() || groupError();
+                touched.add('name'); touched.add('studentGroup'); touched.add('studentIns');
+                const who = whoError();
                 if (timeUp()) { if (who) throw Error(who); subview = 'preview'; break; }
                 const errs = cardErrors();
                 answers.forEach((_, i) => visited.add(i));

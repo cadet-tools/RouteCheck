@@ -63,7 +63,7 @@ async function student(taskLink, storage) {
   B('tutorialNext()'); assert.equal(B('tutorialKey()'), 'angle'); B('tutorialNext()'); assert.equal(B('tutorialKey()'), 'angle'); assert.ok(B('tutorialError'));
   B("for (let i = 0; i < 20 && tutorialKey() !== 'rules'; i++) { tutorialSolve(); tutorialNext(); }"); B('tutorialNext()'); assert.equal(B('tutorialDone'), false); B('tutorialAgree=true;tutorialNext()'); assert.equal(B('tutorialDone'), true); pass('tutorial rejects invalid answers and requires confirmation');
 
-  s('name="Testa skolēns";studentGroup="TEST";answers[0].from="02178934";step=1;saveDraft()');
+  s('name="Testa skolēns";studentGroup="TEST";studentIns="J. Eglis";answers[0].from="02178934";step=1;saveDraft()');
   const again = await makeContext(taskLink, st.storage); assert.equal(again.run('answers[0].from'), '02178934'); assert.equal(again.run('name'), 'Testa skolēns'); assert.equal(again.run('tutorialDone'), true); assert.equal(again.run('attempt'), s('attempt')); pass('student draft survives reload');
 
   await s('violation("Testa ielīmēšanas mēģinājums")'); assert.ok(s('lockedUntil>Date.now()')); const incidentLink = s('incidentLink'); assert.ok(incidentLink.includes('#submit=')); pass('first incident immediately locks and encrypts report');
@@ -74,7 +74,7 @@ async function student(taskLink, storage) {
 
   r("for (const [i,a] of answers.entries()) Object.assign(a,{from:refsCopy[i][0],to:refsCopy[i][1],angle:refsCopy[i][2],distance:refsCopy[i][3],mark:refsCopy[i][4],legend:refsCopy[i][5]})".replace(/refsCopy/g, JSON.stringify(JSON.parse(run('JSON.stringify(refs.map(x=>[x.from,x.to,x.angle,x.distance,x.mark,x.legend]))')))) + ";subview='preview'");
   await r('submit()'); const packet = r('packetLink');
-  assert.ok(packet.length < 900, 'submission ' + packet.length); pass(`submission QR is compact (${packet.length} chars, QR v${qrVersion(run, packet)})`);
+  assert.ok(packet.length < 960, 'submission ' + packet.length); pass(`submission QR is compact (${packet.length} chars, QR v${qrVersion(run, packet)})`);
   const sent = await makeContext(taskLink, st.storage); assert.equal(sent.run('subview'), 'sent'); assert.equal(sent.run('packetLink'), packet); pass('submitted QR is still shown after reload');
 
   // Instruktora "pārlāde": jauns konteksts ar to pašu localStorage.
@@ -84,7 +84,7 @@ async function student(taskLink, storage) {
   assert.equal((await t2.run('importSubmission(packet,{quiet:true})')).kind, 'dup'); pass('batch scan treats repeated QR as duplicate, not error');
 
   await t2.run('createTask()'); const other = t2.run('workspace.activeId'); assert.notEqual(t2.run('publicTask'), taskId);
-  t2.ctx.packet2 = (await (async () => { const st2 = await student(taskLink); st2.run("name='Otrs';studentGroup='T';answers=answers.map(()=>Object.fromEntries(fields.map(([k])=>[k,''])));answers[0].from='02158932';subview='preview'"); await st2.run('submit()'); return st2.run('packetLink'); })());
+  t2.ctx.packet2 = (await (async () => { const st2 = await student(taskLink); st2.run("name='Otrs';studentGroup='T';studentIns='J. Eglis';answers=answers.map(()=>Object.fromEntries(fields.map(([k])=>[k,''])));answers[0].from='02158932';subview='preview'"); await st2.run('submit()'); return st2.run('packetLink'); })());
   const res = await t2.run('importSubmission(packet2,{quiet:true})'); assert.equal(res.kind, 'submission'); assert.notEqual(t2.run('workspace.activeId'), other); assert.equal(t2.run('publicTask.id'), taskId);
   pass('submission for another task is routed to the right task automatically');
 
@@ -108,6 +108,10 @@ async function student(taskLink, storage) {
   t2.run("cfg.nearCredit=50"); t2.ctx.sub = { answers: JSON.parse(t2.run('JSON.stringify(refs.map(r=>({from:r.from.slice(0,7)+String((+r.from[7]+1)%10),to:r.to,angle:r.angle,distance:r.distance,mark:r.mark})))')) };
   const half = t2.run('assess(sub)'); assert.ok(half.points < half.total && half.near > 0); t2.run('cfg.nearCredit=100;cfg.points=defaultPoints()');
   pass('points per field and partial credit for answers within tolerance');
+  assert.equal(t2.run('subs[0].ins'), 'J. Eglis'); t2.run("subs.push({...cp(subs[0]),id:'x2',name:'Zane Ozola',group:'9.a',ins:'A. Bērziņa'})");
+  t2.run("rf={g:'9.a',i:'',l:'',q:''}"); assert.equal(t2.run('shownIdx().length'), 1); assert.equal(t2.run('shownIdx()[0]'), 2); assert.ok(t2.run("resultsCSV('summary')").includes('Zane Ozola') && !t2.run("resultsCSV('summary')").includes(t2.run('subs[0].name')));
+  t2.run("rf={g:'',i:'A. Bērziņa',l:'',q:''}"); assert.equal(t2.run('shownIdx()[0]'), 2); t2.run("rf={g:'',i:'',l:'',q:'zane'}"); assert.equal(t2.run('shownIdx().length'), 1); assert.ok(t2.run('review()').includes('Rāda 1 no 3'));
+  t2.run("rf={g:'',i:'',l:'',q:''};subs.pop()"); pass('submission keeps instructor; results filter by group, instructor, level and name (table and CSV)');
   const csv2 = t2.run("cfg.gradeMode='abi';resultsCSV('summary')"); assert.ok(csv2.split('\r\n')[0].includes('Apguves līmenis;Balles')); pass('CSV includes chosen grading');
 
   // Kopīgais laiks grupai (pasaules pulkstenis).
@@ -130,12 +134,12 @@ async function student(taskLink, storage) {
   assert.equal(sv("fieldError('from','0231890')"), 'Vajag tieši 8 ciparus (tagad 7)'); assert.equal(sv("fieldError('from','')"), 'Aizpildi šo lauku'); assert.equal(sv("fieldError('angle','361')"), 'Ievadi grādus no 0 līdz 360, bez °');
   assert.equal(sv("fieldError('distance','0')"), 'Ievadi metrus (skaitlis lielāks par 0), bez m'); assert.equal(sv("fieldError('notes','')"), ''); assert.equal(sv("fieldError('angle','126,5')"), '');
   pass('field errors say exactly what is wrong; optional fields may stay empty');
-  sv("name='A';studentGroup=''"); assert.ok(sv('nameError()')); assert.ok(sv('groupError()')); sv("name='Anna Bērziņa';studentGroup='9.b'"); assert.equal(sv('nameError()+groupError()'), '');
+  sv("name='A';studentGroup=''"); assert.ok(sv('nameError()')); assert.ok(sv('groupError()')); sv("name='Anna Bērziņa';studentGroup='9.b';studentIns='J. Eglis'"); assert.equal(sv('nameError()+groupError()'), ''); sv("studentIns=''"); assert.match(sv('whoError()'), /instruktor/); sv("studentIns='J. Eglis'");
   assert.equal(sv('cardErrors().length'), 11 * 6); sv("answers.forEach((a,i)=>Object.assign(a,{from:'02158932',to:'02318901',angle:'341',distance:'100',mark:'RC',legend:'Koks'}));answers[3].to='123'"); assert.equal(sv('cardErrors().length'), 1); assert.equal(sv('cardErrors()[0][0]'), 3);
   pass('whole card is checked before review and points to the first error');
 
   // Iziešana no darba lapas.
-  const lv = await student(taskLink); const L = lv.run; L("name='Anna Bērziņa';studentGroup='9.b'");
+  const lv = await student(taskLink); const L = lv.run; L("name='Anna Bērziņa';studentGroup='9.b';studentIns='J. Eglis'");
   assert.equal(L('task().leaves'), 3); L('countLeave(500)'); assert.equal(L('leaveCount'), 0); pass('leave shorter than 1 s is not counted');
   L('countLeave(4000)'); L('countLeave(4000)'); assert.equal(L('leaveCount'), 2); assert.ok(L('lockedUntil<=Date.now()')); assert.match(L('notice'), /2\. reize no 3/);
   L('countLeave(4000)'); assert.ok(L('lockedUntil>Date.now()')); assert.match(L('incident.type'), /3 reizes/); pass('third leave stops the work; earlier leaves warn the student');
@@ -144,13 +148,13 @@ async function student(taskLink, storage) {
   run('cfg.leaveLimit=0'); assert.equal(run('draftTask().leaves'), 0); run('cfg.leaveLimit=3'); pass('instructor can switch leave counting off');
 
   // Labots darbs pēc iesniegšanas aizstāj veco versiju.
-  const ed = await student(taskLink); ed.run("name='Ilze Liepa';studentGroup='9.b';answers.forEach(a=>Object.assign(a,{from:'02158932',to:'02318901',angle:'341',distance:'100',mark:'RC'}));subview='preview'"); await ed.run('submit()'); t2.ctx.p1 = ed.run('packetLink');
+  const ed = await student(taskLink); ed.run("name='Ilze Liepa';studentGroup='9.b';studentIns='J. Eglis';answers.forEach(a=>Object.assign(a,{from:'02158932',to:'02318901',angle:'341',distance:'100',mark:'RC'}));subview='preview'"); await ed.run('submit()'); t2.ctx.p1 = ed.run('packetLink');
   const before = t2.run('subs.length'); await t2.run('importSubmission(p1,{quiet:true})');
   ed.run("answers[0].angle='342';subview='preview'"); await ed.run('submit()'); t2.ctx.p2 = ed.run('packetLink');
   assert.equal((await t2.run('importSubmission(p2,{quiet:true})')).kind, 'update'); assert.equal(t2.run('subs.length'), before + 1); assert.equal(t2.run("subs.find(s=>s.name==='Ilze Liepa').answers[0].angle"), '342');
   assert.equal((await t2.run('importSubmission(p2,{quiet:true})')).kind, 'dup'); pass('corrected resubmission replaces the old version; identical one is a duplicate');
   // Testa skats nepublicētam uzdevumam: uzreiz rezultāts, uzdevums netiek publicēts.
-  const pv = await makeContext(url, new Map()); pv.run("refs=sampleRefs();page='student';resetStudent();tutorialDone=true;subview='preview';name='Tests Testiņš';studentGroup='T';answers=demo()"); await pv.run('submit()');
+  const pv = await makeContext(url, new Map()); pv.run("refs=sampleRefs();page='student';resetStudent();tutorialDone=true;subview='preview';name='Tests Testiņš';studentGroup='T';studentIns='J. Eglis';answers=demo()"); await pv.run('submit()');
   assert.equal(pv.run('subview'), 'testResult'); assert.equal(pv.run('publicTask'), null); pass('instructor preview shows a test result without publishing');
 
   // Koordinātu atkārtojums pamācībā (spēle).
@@ -172,7 +176,7 @@ async function student(taskLink, storage) {
 
   // Skaņas signāls apturētam darbam.
   assert.equal(run('draftTask().alarm'), 1); run('cfg.alarm=false'); assert.equal(run('draftTask().alarm'), 0); run('cfg.alarm=true;cfg.strict=false'); assert.equal(run('draftTask().alarm'), 0); run('cfg.strict=true');
-  const al = await student(taskLink); al.run("name='Anna Bērziņa';studentGroup='9.b'"); await al.run('violation("tests")'); assert.ok(al.run('lockedUntil>Date.now()')); al.run('stopAlarm()'); assert.equal(al.run('alarmTimer'), null);
+  const al = await student(taskLink); al.run("name='Anna Bērziņa';studentGroup='9.b';studentIns='J. Eglis'"); await al.run('violation("tests")'); assert.ok(al.run('lockedUntil>Date.now()')); al.run('stopAlarm()'); assert.equal(al.run('alarmTimer'), null);
   pass('alarm setting is part of the task; locking does not fail without audio');
 
   // Publicēta uzdevuma iestatījumi maināmi līdz sākumam / pirmajam darbam.

@@ -16,7 +16,7 @@ function validateRefs() {
 const settingsLocked = () => !!publicTask && (subs.length > 0 || !!publicTask.start);
 function syncPublic() {
     if (!publicTask || settingsLocked()) return;
-    const d = draftTask(); Object.assign(publicTask, { graded: d.graded, strict: d.strict, rev: d.rev, alarm: d.alarm, leaves: d.leaves, limit: d.limit, title: d.title, group: d.group });
+    const d = draftTask(); Object.assign(publicTask, { ins: d.ins, graded: d.graded, strict: d.strict, rev: d.rev, alarm: d.alarm, leaves: d.leaves, limit: d.limit, title: d.title, group: d.group });
     assignmentLink = '';
 }
 async function publish(silent = false) {
@@ -57,10 +57,10 @@ async function nextGroup(groupName) {
     page = 'qr'; notice = 'Jauns kods' + (gname ? ' grupai ' + gname : '') + (publicTask.start ? '. Darbs sāksies ' + clockTime(publicTask.start) + '.' : '.');
 }
 async function submit() {
-    if (nameError() || groupError()) throw Error(nameError() || groupError());
+    if (whoError()) throw Error(whoError());
     // Instruktora testa skats nepublicētam uzdevumam: uzreiz parāda testa rezultātu, uzdevumu nepublicē.
     if (!task().ek) { if (standalone) throw Error('Uzdevumam nav publiskās atslēgas.'); subview = 'testResult'; render(); return; }
-    let t = task(), data = { id: attempt, task: t.id, name: name.trim().slice(0, 120), group: studentGroup.trim().slice(0, 60), sent: dt(), ...timing(t), leaves: leaveCount, a: answers.map(a => fields.map(([k]) => String(a[k] || '').slice(0, 200))), events };
+    let t = task(), data = { id: attempt, task: t.id, name: name.trim().slice(0, 120), group: studentGroup.trim().slice(0, 60), ins: studentIns.trim().slice(0, 60), sent: dt(), ...timing(t), leaves: leaveCount, a: answers.map(a => fields.map(([k]) => String(a[k] || '').slice(0, 200))), events };
     const packet = await encryptPacket(data);
     if (lockedUntil > Date.now()) return;
     packetLink = packet; qrText = packetLink; qrRender = true; subview = 'sent'; page = 'student';
@@ -84,7 +84,7 @@ async function importSubmission(value, { quiet = false } = {}) {
         notice = 'Incidenta ziņojums saņemts.'; page = 'incidents'; render(); return;
     }
     if (!Array.isArray(o.a) || o.a.length !== refs.length || !o.a.every(a => Array.isArray(a) && a.length === fields.length && a.every(v => typeof v === 'string'))) throw Error('Nederīga iesnieguma struktūra.');
-    const fresh = { id: String(o.id), name: String(o.name).slice(0, 120), group: String(o.group).slice(0, 60), sent: String(o.sent || ''), received: dt(), dur: Number.isFinite(o.dur) ? o.dur : null, leaves: Number.isFinite(o.leaves) ? o.leaves : 0, over: Number.isFinite(o.over) ? o.over : 0, answers: o.a.map(a => Object.fromEntries(fields.map(([k], i) => [k, a[i]]))), events: cleanEvents(o.events) };
+    const fresh = { id: String(o.id), name: String(o.name).slice(0, 120), group: String(o.group).slice(0, 60), ins: String(o.ins || '').slice(0, 60), sent: String(o.sent || ''), received: dt(), dur: Number.isFinite(o.dur) ? o.dur : null, leaves: Number.isFinite(o.leaves) ? o.leaves : 0, over: Number.isFinite(o.over) ? o.over : 0, answers: o.a.map(a => Object.fromEntries(fields.map(([k], i) => [k, a[i]]))), events: cleanEvents(o.events) };
     const old = subs.findIndex(s => s.id === o.id);
     if (old >= 0) {
         // Tas pats skolēna darbs vēlreiz: ja atbildes nav mainījušās — dublikāts; ja mainījušās — jaunākā versija aizstāj veco.

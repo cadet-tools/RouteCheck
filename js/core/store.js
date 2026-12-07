@@ -5,7 +5,7 @@ let workspace = { v: 4, activeId: '', tasks: {}, base: '' }, activeKeys = null, 
 const keyCache = new Map();
 
 function newRecord(sample = false) {
-    return { id: id(), title: sample ? 'Parauga maršruts' : 'Jauna maršruta kartīte', group: '', refs: sample ? sampleRefs() : [blankLeg(), blankLeg(), blankLeg()], cfg: defaultCfg(), given: defaultGiven(), graded: defaultGraded(), published: null, keys: null, subs: [], incidents: [], created: Date.now() };
+    return { id: id(), title: sample ? 'Parauga maršruts' : 'Jauna maršruta kartīte', group: '', refs: sample ? sampleRefs() : [blankLeg(), blankLeg(), blankLeg()], cfg: { ...defaultCfg(), instructors: [...(workspace.insDefault || [])] }, given: defaultGiven(), graded: defaultGraded(), published: null, keys: null, subs: [], incidents: [], created: Date.now() };
 }
 function activeRecord() { return workspace.tasks[workspace.activeId]; }
 function captureActive() {

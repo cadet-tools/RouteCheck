@@ -54,3 +54,8 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 - Rezerves kopijas fails satur atslēgas un skolēnu rezultātus. Glabā to drošā vietā.
 - Kopīgā datorā beigās izvēlies **Dati un kopija → Dzēst visus datus**.
 - Tēmu (gaiša, tumša vai pēc ierīces) maina poga augšējā labajā stūrī.
+
+## Instruktors un filtri
+- Kartītes redaktorā laukā **Instruktori skolēna izvēlnei** ieraksti instruktorus, katru savā rindā. Skolēns tad izvēlas instruktoru no izvēlnes vai ieraksta citu. Ja saraksts ir tukšs, skolēns ieraksta vārdu pats.
+- **Rezultātos** filtrē pēc grupas, instruktora, apguves līmeņa vai vārda. CSV lejupielāde satur tikai filtrētos darbus.
+- **Visos uzdevumos** filtrē pēc grupas, instruktora vai nosaukuma.

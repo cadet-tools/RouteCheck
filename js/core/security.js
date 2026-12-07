@@ -42,12 +42,12 @@ window.addEventListener('storage', async (e) => { if (standalone && page === 'st
 } });
 function lockKey() { return 'rc32-lock-' + task().id; }
 function persistLock() { try {
-    localStorage.setItem(lockKey(), JSON.stringify({ lockedUntil, incident, incidentLink, name, studentGroup, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, publicTask: task().ek ? task() : null }));
+    localStorage.setItem(lockKey(), JSON.stringify({ lockedUntil, incident, incidentLink, name, studentGroup, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, publicTask: task().ek ? task() : null }));
 }
 catch { } }
 function persistResume(token) { try {
     let key = lockKey(), old = JSON.parse(localStorage.getItem(key) || '{}');
-    localStorage.setItem(key, JSON.stringify({ lockedUntil: 0, incident: null, incidentLink: '', name, studentGroup, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, publicTask: task(), resumed: true, unlockProof: token || old.unlockProof || '' }));
+    localStorage.setItem(key, JSON.stringify({ lockedUntil: 0, incident: null, incidentLink: '', name, studentGroup, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, publicTask: task(), resumed: true, unlockProof: token || old.unlockProof || '' }));
 }
 catch { } }
 function refreshResume() { if (standalone && resumedAttempt === attempt && attempt && lockedUntil === 0 && subview !== 'sent')
@@ -55,12 +55,12 @@ function refreshResume() { if (standalone && resumedAttempt === attempt && attem
 // Skolēna melnraksts: atbildes pārdzīvo lapas pārlādi vai nejaušu aizvēršanu.
 const draftKey = () => 'routecheck:draft:' + task().id;
 function saveDraft() { if (!standalone || page !== 'student' || !attempt || !task().ek) return; try {
-    localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, answers, step, events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, saved: Date.now() }));
+    localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, studentIns, insOther, answers, step, events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, saved: Date.now() }));
 } catch { } }
 function loadDraft() { if (!standalone) return; try {
     const x = JSON.parse(localStorage.getItem(draftKey()) || 'null');
     if (!x || !Array.isArray(x.answers) || x.answers.length !== task().n || typeof x.attempt !== 'string') return;
-    ({ attempt, name, studentGroup, answers, step } = x); startedAt = +x.startedAt || 0; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || 0; hiddenAt = +x.hiddenAt || 0; events = Array.isArray(x.events) ? x.events : []; packetLink = x.packetLink || '';
+    ({ attempt, name, studentGroup, answers, step } = x); studentIns = String(x.studentIns || ''); insOther = !!x.insOther; startedAt = +x.startedAt || 0; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || 0; hiddenAt = +x.hiddenAt || 0; events = Array.isArray(x.events) ? x.events : []; packetLink = x.packetLink || '';
     if (x.tutorialDone) { tutorialDone = true; tutorialHelp = false; subview = x.subview === 'sent' && packetLink ? 'sent' : x.subview === 'preview' ? 'preview' : 'form'; if (subview !== 'sent') events.push({ time: dt(), type: 'Darbs atvērts no jauna; atbildes atjaunotas no ierīces' }); }
     if (hiddenAt && tutorialDone && subview !== 'sent') { const away = Date.now() - hiddenAt; hiddenAt = 0; setTimeout(() => countLeave(away), 0); }
 } catch { } }
@@ -74,7 +74,7 @@ function restoreLock() { try {
         localStorage.removeItem(lockKey());
         return;
     }
-    ({ lockedUntil, incident, incidentLink, name, studentGroup, attempt, answers, step, events, tutorialDone, subview } = x); startedAt = +x.startedAt || startedAt; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || leaveCount;
+    ({ lockedUntil, incident, incidentLink, name, studentGroup, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview } = x); studentIns = String(studentIns || ''); insOther = !!insOther; startedAt = +x.startedAt || startedAt; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || leaveCount;
     if (x.resumed) {
         resumedAttempt = attempt;
         violationCount = 0;
@@ -86,7 +86,7 @@ function restoreLock() { try {
 }
 catch { } }
 function resetStudent() { if (lockedUntil > Date.now())
-    return; resumedAttempt = ''; name = ''; studentGroup = ''; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startedAt = 0; timeExtra = 0; lockStart = 0; timeUpLogged = false; leaveCount = 0; hiddenAt = 0; touched = new Set(); visited = new Set(); startTutorial(); loadDraft(); restoreLock(); }
+    return; resumedAttempt = ''; name = ''; studentGroup = ''; studentIns = ''; insOther = false; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startedAt = 0; timeExtra = 0; lockStart = 0; timeUpLogged = false; leaveCount = 0; hiddenAt = 0; touched = new Set(); visited = new Set(); startTutorial(); loadDraft(); restoreLock(); }
 async function violation(kind) { if (page !== 'student' || !task().strict || subview === 'sent' || !tutorialDone || lockedUntil > Date.now())
     return; events.push({ time: dt(), type: kind }); violationCount = 1; lockedUntil = Date.now() + 86400000; lockStart = Date.now(); startAlarm(); unlockCode = ''; incidentLink = ''; incident = { kind: 'incident', incidentId: id(), id: attempt, task: task().id, name: name.trim(), group: studentGroup.trim(), type: kind, time: dt(), until: lockedUntil, pos: seg(step, task().n), view: subview }; notice = ''; persistLock(); render(); try {
     // Instruktora testa skats nepublicētam uzdevumam: bloķējums bez QR (atbloķē ar pogu „Atbloķēt testu”).
