@@ -162,7 +162,7 @@ function reviewList(t = task(), up = timeUp()) {
 }
 
 // ---------- Pildīšana „Kartīte” (6.9): kā papīra kartītē ----------
-// Rindas = punkti: katra punkta koordinātes ieraksta vienreiz (Starts, KP1 … Finišs), leņķis un attālums — posmam uz nākamo punktu,
+// Rindas = punkti: katra punkta koordinātes ieraksta vienreiz (Starts, KP1 … Finišs), direkcijas leņķis un attālums — posmam uz nākamo punktu,
 // leģenda, piezīmes, marķējums — par nākamo punktu. Telefonā viena kolonna ekrānā, datorā visa tabula.
 let fillMode = 'card', colIdx = 0;
 const isWide = () => { try { return matchMedia('(min-width: 760px)').matches; } catch { return false; } };
@@ -175,7 +175,7 @@ function cardCols(t = task()) {
         .forEach(([k, label, hint]) => { if (!t.given[k]) out.push({ k, label, hint }); });
     return out;
 }
-const COL_SHORT = { pt: 'Koord.', angle: 'Leņķis', distance: 'Attālums', legend: 'Leģenda', notes: 'Piezīmes', mark: 'Marķ.' };
+const COL_SHORT = { pt: 'Koord.', angle: 'Dir. ∢', distance: 'Attālums', legend: 'Leģenda', notes: 'Piezīmes', mark: 'Marķ.' };
 // Šūnas vērtība un ierakstīšana.
 function cellGet(k, j) { const n = task().n; if (k === 'pt') return j < n ? answers[j]?.from ?? '' : answers[n - 1]?.to ?? ''; return answers[j]?.[k] ?? ''; }
 function cellSet(k, j, v) {
@@ -206,7 +206,7 @@ function cardForm(t = task()) {
         const ks = ['pt', 'angle', 'distance', 'legend', 'notes', 'mark'];
         const head = ks.map(k => { const j = cols.findIndex(c => c.k === k), c = cols[j]; const lab = { pt: 'Koordinātes (8 cipari)', angle: 'Direkcijas leņķis', distance: 'Attālums (m)', legend: 'Leģenda', notes: 'Piezīmes', mark: 'Marķējums punktā' }[k]; return `<th class="${j === colIdx ? 'cur' : ''}">${c ? `<button type="button" data-a="col" data-v="${j}">${lab}</button>` : `${lab}<small>dots</small>`}</th>`; }).join('');
         const rows = Array.from({ length: n + 1 }, (_, j) => `<tr><th scope="row">${E(ptTitle(j, n))}</th>${ks.map(k => { const on = cols.some(c => c.k === k); if (k !== 'pt' && j === n) return '<td class="na"></td>'; return `<td class="${cur.k === k ? 'cur' : ''}">${on ? cellInput(k, j) : `<span class="muted">${E(k === 'pt' ? cellGet('pt', j) : answers[j]?.[k] ?? '')}</span>`}</td>`; }).join('')}</tr>`).join('');
-        return `<section class="card cf"><div class="cf-head"><h2>${E(cur.label)}</h2><span class="muted">${E(cur.hint)}</span></div>${pips}<div class="cf-table-wrap"><table class="cf-table"><thead><tr><th>Punkts</th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="hint">Katra rinda — punkts: tā koordinātes, tad leņķis un attālums līdz nākamajam punktam un ziņas par nākamo punktu. Enter — nākamā rinda.</p>${nav}</section>`;
+        return `<section class="card cf"><div class="cf-head"><h2>${E(cur.label)}</h2><span class="muted">${E(cur.hint)}</span></div>${pips}<div class="cf-table-wrap"><table class="cf-table"><thead><tr><th>Punkts</th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="hint">Katra rinda — punkts: tā koordinātes, tad direkcijas leņķis un attālums līdz nākamajam punktam un ziņas par nākamo punktu. Enter — nākamā rinda.</p>${nav}</section>`;
     }
     const slides = cols.map((c, ci) => `<div class="cf-slide" data-col="${ci}"><div class="cf-head"><h2>${E(c.label)}</h2><span class="muted">${E(c.hint)}</span></div>${Array.from({ length: cellRows(c.k, n) }, (_, j) => `<div class="cf-row"><label for="c-${c.k}-${j}">${E(rowLabel(c.k, j, n))}</label>${cellInput(c.k, j)}</div>`).join('')}</div>`).join('');
     return `<section class="card cf cf-phone">${pips}<div class="cf-slides" id="cfSlides">${slides}</div>${nav}</section>`;

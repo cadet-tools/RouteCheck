@@ -1,5 +1,5 @@
 // Pamācība pirms darba. Soļi: sākums, leņķis/attālums, iesniegšana, koordinātu atkārtojums (ja instruktors to rāda), noteikumi.
-const TUTORIAL_TITLES = { start: 'Darba sākšana', angle: 'Leņķis un attālums', submit: 'Pārbaude un iesniegšana', game: 'Koordinātu spēle', point: 'Objekta punkts', rules: 'Godīga izpilde' };
+const TUTORIAL_TITLES = { start: 'Darba sākšana', angle: 'Direkcijas leņķis un attālums', submit: 'Pārbaude un iesniegšana', game: 'Koordinātu spēle', point: 'Objekta punkts', rules: 'Godīga izpilde' };
 function tutorialSteps(t = task()) { return ['start', 'angle', 'submit', ...(t.rev === 0 ? [] : ['game', 'point']), 'rules']; }
 const tutorialKey = () => tutorialSteps()[tutorialStep];
 function tutorial() {
@@ -18,7 +18,7 @@ function tutorialSolve() { const k = tutorialKey(); if (k === 'angle') { tutoria
 function tutorialNext() {
     tutorialError = ''; const keys = tutorialSteps(), k = keys[tutorialStep];
     if (!tutorialHelp) {
-        if (k === 'angle' && (Number(String(tutorialAngle).replace(',', '.')) !== 126 || Number(String(tutorialDistance).replace(',', '.')) !== 350)) { tutorialError = 'Pārbaudi piemēru: ievadi leņķi un attālumu bez mērvienību simboliem.'; return; }
+        if (k === 'angle' && (Number(String(tutorialAngle).replace(',', '.')) !== 126 || Number(String(tutorialDistance).replace(',', '.')) !== 350)) { tutorialError = 'Pārbaudi piemēru: ievadi direkcijas leņķi un attālumu bez mērvienību simboliem.'; return; }
         if (k === 'submit' && tutorialChoice !== 'qr') { tutorialError = 'Izvēlies, kā instruktors saņem darbu. Mēģini vēlreiz.'; return; }
         if (['game', 'point'].includes(k)) { const err = coordCheck(k); if (err) { tutorialError = err; return; } }
         if (k === 'rules' && !tutorialAgree) { tutorialError = 'Pirms darba uzsākšanas apstiprini, ka esi iepazinies ar noteikumiem.'; return; }

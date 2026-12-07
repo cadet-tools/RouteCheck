@@ -3,6 +3,7 @@
 ## 6.9 — kartīte pa punktiem, pārskata tabula
 - **Kartīte** tagad kā papīra maršruta kartītē: rindas = punkti (Starts, KP1 … Finišs). Katra punkta koordinātes ieraksta vienreiz — tās kļūst par posma „No” un iepriekšējā posma „Uz”. Leņķis un attālums — posmam uz nākamo punktu (S → KP1), leģenda, piezīmes, marķējums — „par KP1” utt. Datorā tabula ar rindām pa punktiem, telefonā viena kolonna.
 - Kolonnu pogas vairs nepaslēpjas (pārnesas jaunā rindā); navigācijas pogas mazākas.
+- Visur „Direkcijas leņķis”; kur vieta šaura — „Dir. ∢”.
 - Aizmiglotajos laukos acs ikona ir centrā, lai skaidrs, ka saturs paslēpts.
 - **Pārskats** — īsta kartītes tabula (N. p. k., koordinātes no/uz ar punktu numuriem, leņķis, attālums, leģenda, piezīmes, marķējums), ritinās uz sāniem; tukšie lauki redzami kā „tukšs”; vērtības aizmiglotas, pieskaroties atveras viena; pie rindas — „Labot”.
 
