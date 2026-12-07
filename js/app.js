@@ -210,6 +210,7 @@ document.addEventListener('click', async (e) => {
             case 'whatsapp': window.open('https://wa.me/?text=' + encodeURIComponent(transfer), '_blank', 'noopener,noreferrer'); return;
             case 'pick': active = Math.max(0, Math.min(subs.length - 1, +v)); break;
             case 'csv': downloadCSV(v); return;
+            case 'fbShow': { const l = shownIdx(); await openFeedbackShow(l, v === 'all' ? 0 : Math.max(0, l.indexOf(active))); return; }
             case 'delSub': subs = subs.filter(s => s.id !== v); active = Math.max(0, Math.min(active, subs.length - 1)); confirmAction = ''; notice = 'Darbs dzēsts.'; break;
             case 'newTask': await createTask(); page = 'editor'; notice = 'Jauna kartīte izveidota. Ievadi nosaukumu un pareizās atbildes.'; noticeTone = ''; break;
             case 'showQr': if (!publicTask) await publish(true); page = 'qr'; await publish(true); break;
@@ -235,6 +236,7 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && ['pick', 'pickGo'].includes(e.target.dataset?.a)) e.target.click();
     if (e.key === 'Enter' && ['czX', 'czY'].includes(e.target.id)) { e.preventDefault(); if (czCheck()) czAdvance(); else { render(); setTimeout(() => $(e.target.id)?.focus(), 30); } return; }
+    if (e.key === 'Escape' && fbShow) { closeFeedbackShow(); return; }
     if (e.key === 'Escape' && scanOv) { closeScanOverlay(); return; }
     if (e.key === 'Escape' && presentMode) { presentMode = false; render(); }
     // Telefona tastatūras „Tālāk” pārvieto uz nākamo lauku.
@@ -242,12 +244,12 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && presentMode) { presentMode = false; render(); } });
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (themePref() === 'auto') { applyTheme(); } });
-setInterval(() => { tickTimer(); if (page === 'student' && Date.now() % 60000 < 1000) renderWatermark(); }, 1000);
+setInterval(() => { if (page === 'result' && fbView) { const l = $('fbLeft'), m = fbView.exp - now(); if (m <= 0) render(); else if (l) l.textContent = Math.ceil(m / 60000) + ' min'; } tickTimer(); if (page === 'student' && Date.now() % 60000 < 1000) renderWatermark(); }, 1000);
 
 // Palaišana. Tieša saite (#task=, #submit=, #unlock=) atver tikai skolēna vai pārsūtīšanas skatu; bez saites — instruktora darba vidi.
 const appReady = (async () => {
     try {
-        if (/^#(?:unlock|task|submit)=/.test(location.hash)) { standalone = true; page = 'unlockError'; }
+        if (/^#(?:unlock|task|submit|result)=/.test(location.hash)) { standalone = true; page = 'unlockError'; }
         if (location.hash.startsWith('#unlock=')) { await openUnlockLink(); }
         else if (location.hash.startsWith('#task=')) {
             const t = await unpackObj(location.hash.slice(6));
@@ -255,13 +257,21 @@ const appReady = (async () => {
             if (!t || typeof t.id !== 'string' || typeof t.ek !== 'string' || typeof t.vk !== 'string' || !Number.isInteger(t.n) || t.n < 1 || t.n > 30 || !t.graded || !t.given || !Array.isArray(t.values)) throw Error('Nederīgs uzdevuma kods.');
             publicTask = t; standalone = true; page = 'student'; await syncClock(); resetStudent();
         }
+        else if (location.hash.startsWith('#result=')) { await syncClock(); const h = location.href; try { history.replaceState(null, '', location.pathname + location.search); } catch { } await openFeedback(h); page = 'result'; }
         else if (location.hash.startsWith('#submit=')) { standalone = true; page = 'transfer'; transfer = location.href; }
         else { await loadWorkspace(); if (previewMode) { page = 'student'; resetStudent(); } syncClock().then(() => { if (page === 'qr' || page === 'home') render(); }); }
     } catch (err) {
         publicTask = null; standalone = true;
-        notice = 'Saiti nevar atvērt: ' + err.message; page = 'unlockError';
+        notice = 'Saiti nevar atvērt: ' + err.message; noticeTone = 'bad'; page = 'unlockError';
     }
     render();
 })();
 
 document.addEventListener('click', e => { if (e.target.closest?.('[data-calc-open]')) openCalc(); });
+// Rezultāta saite, atverot to jau atvērtā lapā (maina tikai # daļu).
+window.addEventListener('hashchange', async () => {
+    if (!location.hash.startsWith('#result=')) return;
+    const h = location.href; try { history.replaceState(null, '', location.pathname + location.search); } catch { }
+    try { stopScan(); await openFeedback(h); standalone = true; page = 'result'; notice = ''; } catch (e) { standalone = true; page = 'unlockError'; notice = 'Saiti nevar atvērt: ' + e.message; noticeTone = 'bad'; }
+    render(); try { window.scrollTo(0, 0); } catch { }
+});

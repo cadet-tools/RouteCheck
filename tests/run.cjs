@@ -107,6 +107,21 @@ async function student(taskLink, storage) {
   t2.ctx.packet2 = (await (async () => { const st2 = await student(taskLink); st2.run("name='Otrs';studentGroup='T';studentIns='J. Eglis';answers=answers.map(()=>Object.fromEntries(fields.map(([k])=>[k,''])));answers[0].from='02158932';subview='preview'"); await st2.run('submit()'); return st2.run('packetLink'); })());
   const res = await t2.run('importSubmission(packet2,{quiet:true})'); assert.equal(res.kind, 'submission'); assert.notEqual(t2.run('workspace.activeId'), other); assert.equal(t2.run('publicTask.id'), taskId);
   pass('submission for another task is routed to the right task automatically');
+  {
+    const st3 = await student(taskLink);
+    st3.run("name='Rezultāta skolēns';studentGroup='T';studentIns='J. Eglis';answers=refs0.map(r=>({...r}));answers[0].angle=String((+answers[0].angle+20)%360);answers[1].from='';subview='preview'".replace('refs0', JSON.stringify(t2.run('refs'))));
+    await st3.run('submit()'); t2.ctx.p3 = st3.run('packetLink'); await t2.run('importSubmission(p3,{quiet:true})');
+    const fl = await t2.run('feedbackLink(subs.at(-1))'); assert.ok(fl.includes('result=' + taskId + '.'));
+    st3.ctx.fl = fl; const v = await st3.run('openFeedback(fl)');
+    assert.equal(v.name, 'Rezultāta skolēns'); assert.equal(v.pct, t2.run('assess(subs.at(-1)).pct'));
+    const flat = JSON.stringify({ ...v, answers: null }); const correct = t2.run('refs.map(r=>r.from)'); assert.ok(!correct.some(c => flat.includes(c)), 'no correct answers in feedback');
+    assert.equal(v.r[0][1 + 1], '6'); assert.equal(v.r[1][0], '3'); assert.equal(st3.run("fbText(6,'angle')"), 'novirze 10–30°');
+    assert.ok(st3.run('feedbackPage()').includes('novirze 10–30°'));
+    const other3 = await student(taskLink); other3.ctx.fl = fl; other3.run("saveDraft()"); await assert.rejects(other3.run('openFeedback(fl)'), /nav tavs|nav tava darba/);
+    st3.run('fbView.exp = now() - 1'); assert.ok(st3.run('feedbackPage()').includes('beidzies'));
+    t2.run('subs.pop();saveWorkspace()');
+  }
+  pass('student result code: only own device opens it, shows deviation bands, no correct answers, expires');
   // Telefons bez šī uzdevuma: darbi glabājas šifrēti un tiek pārsūtīti uz datoru failā / tekstā.
   const ph = await makeContext(url, new Map()); ph.ctx.packet = packet; ph.ctx.packet2 = t2.ctx.packet2;
   assert.equal((await ph.run('importSubmission(packet,{quiet:true})')).kind, 'pending'); assert.equal((await ph.run('importSubmission(packet,{quiet:true})')).kind, 'pendingDup'); await ph.run('importSubmission(packet2,{quiet:true})');
