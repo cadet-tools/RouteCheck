@@ -1,5 +1,12 @@
 # Izmaiņu vēsture
 
+## 6.9 — kartīte pa punktiem, pārskata tabula
+- **Kartīte** tagad kā papīra maršruta kartītē: rindas = punkti (Starts, KP1 … Finišs). Katra punkta koordinātes ieraksta vienreiz — tās kļūst par posma „No” un iepriekšējā posma „Uz”. Leņķis un attālums — posmam uz nākamo punktu (S → KP1), leģenda, piezīmes, marķējums — „par KP1” utt. Datorā tabula ar rindām pa punktiem, telefonā viena kolonna.
+- Kolonnu pogas vairs nepaslēpjas (pārnesas jaunā rindā); navigācijas pogas mazākas.
+- Visur „Direkcijas leņķis”; kur vieta šaura — „Dir. ∢”.
+- Aizmiglotajos laukos acs ikona ir centrā, lai skaidrs, ka saturs paslēpts.
+- **Pārskats** — īsta kartītes tabula (N. p. k., koordinātes no/uz ar punktu numuriem, leņķis, attālums, leģenda, piezīmes, marķējums), ritinās uz sāniem; tukšie lauki redzami kā „tukšs”; vērtības aizmiglotas, pieskaroties atveras viena; pie rindas — „Labot”.
+
 ## 6.8 — pildīšana „Kartīte” pa kolonnām
 - Jauns pildīšanas veids **Kartīte**: kā papīra kartītē pa kolonnām — visu posmu koordinātes no, tad uz, tad direkcijas leņķi, attālumi, leģenda, piezīmes, marķējums (dotās kolonnas izlaiž). Telefonā viena kolonna ekrānā (velk uz sāniem vai „Nākamā kolonna”), datorā visa tabula ar iezīmētu kolonnu. Augšā — kolonnu pogas ar aizpildījumu (piem. „2/4”). Enter pārlec uz nākamo posmu.
 - Skolēns jebkurā brīdī pārslēdz **Kartīte / Pa posmiem**; izvēle saglabājas melnrakstā.
