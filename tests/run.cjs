@@ -204,6 +204,15 @@ async function student(taskLink, storage) {
     C("subview='preview'"); assert.match(C('student()'), /data-peek/);
   }
   pass('column-wise "Kartīte" fill mode, switchable; point "to" fills next "from"; review values blurred with one-at-a-time peek');
+  {
+    const ie = await makeContext(url, new Map()); const I = ie.run;
+    I("refs=sampleRefs();cfg.instructors=['A. Kalns','B. Liepa']"); const h = I("insEditor('card')");
+    assert.match(h, /data-ins="card:0"/); assert.match(h, /data-ins="card:1"/); assert.match(h, /insAdd/); assert.match(h, /insDel/); assert.match(h, /Dzēst visus/);
+    I("insArr('card').splice(0,1);insChanged('card')"); assert.deepEqual(JSON.parse(I('JSON.stringify(insList())')), ['B. Liepa']);
+    I("insArr('card').push('');insChanged('card')"); assert.equal(I('insList().length'), 1, 'empty box is not offered to students');
+    I("insArr('def').push('C. Ozola')"); assert.match(I("insEditor('def')"), /C\. Ozola/);
+  }
+  pass('instructor list: one box per instructor, add, delete one, delete all');
   // Telefons bez šī uzdevuma: darbi glabājas šifrēti un tiek pārsūtīti uz datoru failā / tekstā.
   const ph = await makeContext(url, new Map()); ph.ctx.packet = packet; ph.ctx.packet2 = t2.ctx.packet2;
   assert.equal((await ph.run('importSubmission(packet,{quiet:true})')).kind, 'pending'); assert.equal((await ph.run('importSubmission(packet,{quiet:true})')).kind, 'pendingDup'); await ph.run('importSubmission(packet2,{quiet:true})');

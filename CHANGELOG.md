@@ -5,6 +5,7 @@
 - Skolēns jebkurā brīdī pārslēdz **Kartīte / Pa posmiem**; izvēle saglabājas melnrakstā.
 - Viens punkts — divi lauki: posma „Koordinātes uz” automātiski aizpilda nākamā posma „Koordinātes no” (un otrādi), ja tas ir tukšs vai iepriekš aizpildīts automātiski. Pašrocīgi ierakstītu vērtību nemaina.
 - Skolēna aizpildītie lauki aizmiglojas (acs ikona) — redzams tikai rakstāmais lauks; pieskaroties lauks atveras.
+- Instruktoru saraksts (kartītē un Iestatījumos): katrs instruktors savā lauciņā ar iniciāļiem, „Pievienot instruktoru”, dzēst pa vienam (×) vai „Dzēst visus” (ar apstiprinājumu).
 - Pārskats: posmi kā kartītes, ko velk uz sāniem; vērtības aizmiglotas, pieskaroties atveras tikai viena uz 3 s (nav pogas „rādīt visu”); arī papīra kartītē. Vārda bloks pārskatā sakļauts.
 
 ## 6.7 — prezentācija, sagatavotās grupas, skolēna iesniegšana

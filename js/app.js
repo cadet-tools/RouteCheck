@@ -7,7 +7,7 @@ document.addEventListener('input', e => {
     if (t.id === 'tAgree') tutorialAgree = t.checked;
     if (t.id === 'title') { title = t.value; if (publicTask) publicTask.title = title; }
     if (t.id === 'group' || t.id === 'qrGroup') { group = t.value; }
-    if (t.id === 'insList' && !settingsLocked()) { cfg.instructors = t.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 30); workspace.insDefault = [...cfg.instructors]; syncPublic(); }
+    if (d.ins) { const [sc, i] = d.ins.split(':'); if (sc === 'card' && settingsLocked()) return; const L = insArr(sc); L[+i] = t.value.slice(0, 60); insChanged(sc); const av = t.previousElementSibling; if (av) av.textContent = initials(t.value) || '?'; return; }
     if (t.id === 'name') { name = t.value; renderWatermark(); saveDraft(); }
     if (t.id === 'studentGroup') { studentGroup = t.value; renderWatermark(); saveDraft(); }
     if (t.id === 'studentIns') { studentIns = t.value; saveDraft(); if (touched.has('studentIns')) { const m = insError(), el = $('err-studentIns'); if (el) el.textContent = m; t.setAttribute?.('aria-invalid', m ? 'true' : 'false'); } }
@@ -18,7 +18,6 @@ document.addEventListener('input', e => {
     if (t.id === 'shareText') shareIn = t.value;
     if (t.id === 'bgPick') { setStyle('custom', t.value); return; }
     if (t.id === 'profName') { profile().name = t.value.slice(0, 60); profileSuggest = ''; saveWorkspace(); const b = document.querySelector('.profbtn'); if (b) b.innerHTML = avatar(); const a = document.querySelector('.prof .av'); if (a) a.outerHTML = avatar('lg'); return; }
-    if (t.id === 'insDef') { workspace.insDefault = t.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 30); saveWorkspace(); return; }
     if (d.ref !== undefined) {
         if (['from', 'to'].includes(d.k)) t.value = t.value.replace(/\D/g, '').slice(0, 8);
         refs[+d.ref][d.k] = t.value;
@@ -207,6 +206,9 @@ document.addEventListener('click', async (e) => {
             case 'fillMode': fillMode = v === 'legs' ? 'legs' : 'card'; saveDraft(); break;
             case 'col': colIdx = Math.max(0, +v); saveDraft(); render(); scrollCardCol(true); return;
             case 'colStep': { const n = cardCols().length, to = colIdx + (+v); colIdx = Math.max(0, Math.min(n - 1, to)); saveDraft(); render(); scrollCardCol(true); return; }
+            case 'insAdd': { if (v === 'card' && settingsLocked()) break; const L = insArr(v); if (L.length >= 30) throw Error('Ne vairāk kā 30 instruktori.'); if (L.length && !String(L.at(-1)).trim()) { setTimeout(() => $(`ins-${v}-${L.length - 1}`)?.focus(), 30); break; } L.push(''); insChanged(v); render(); setTimeout(() => $(`ins-${v}-${L.length - 1}`)?.focus(), 30); return; }
+            case 'insDel': { const [sc, i] = v.split(':'); if (sc === 'card' && settingsLocked()) break; insArr(sc).splice(+i, 1); insChanged(sc); break; }
+            case 'insClear': { if (v === 'card' && settingsLocked()) break; insArr(v).length = 0; insChanged(v); confirmAction = ''; notice = 'Instruktoru saraksts notīrīts.'; break; }
             case 'whoToggle': whoOpen = !whoOpen; break;
             case 'backPreview': subview = 'preview'; break;
             case 'receiveDemo': await importSubmission(packetLink); return;
