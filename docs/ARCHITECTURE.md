@@ -36,3 +36,7 @@
 - Rezultātu atzīme 10 ballu skalā pēc konfigurējamas tabulas.
 - PWA/offline kešošana.
 - ES moduļu arhitektūra.
+
+## Darbu pārsūtīšana (5.5)
+`workspace.pending` — iesniegumu tokeni, ko šī ierīce nevar atšifrēt (uzdevums citā ierīcē): `[{t, at}]`. Tie paliek šifrēti. Pārsūtīšanas fails: `{format:'routecheck-packets', v:1, exported, packets:[saites]}`; dators importē visas `submit=` saites no faila vai teksta (`importMany`).
+Pārnešana uz citu ierīci: `{format:'routecheck-handover', v:1, exp, tasks, insDefault}` → PBKDF2-SHA-256 (250 000, sāls 16 B) + AES-GCM ar vienreizēju 6 ciparu kodu; QR daļas `RCH1:<sesija>:<nr>:<kopā>:<dati>` (≤650 rakstzīmes). Fails: `{format:'routecheck-handover-file', v:1, sealed}`. Saņemot uzdevumi tiek apvienoti (`mergeTasks`).

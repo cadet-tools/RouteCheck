@@ -91,3 +91,17 @@ async function verifyUnlock(code, { persist = true } = {}) {
     saveDraft();
     notice = 'Darbs atbloķēts. Atbildes saglabātas.';
 }
+
+// Darba vides pārnešana uz citu ierīci: saturs šifrēts ar vienreizēju 6 ciparu kodu (PBKDF2-SHA-256 → AES-GCM).
+async function pinKey(pin, salt) { const base = await crypto.subtle.importKey('raw', enc.encode(String(pin)), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+async function sealWithPin(obj, pin) {
+    const raw = enc.encode(JSON.stringify(obj)), z = await zip(raw), body = z && z.length < raw.length ? z : raw;
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await pinKey(pin, salt), body));
+    const out = new Uint8Array(2 + 16 + 12 + c.length); out.set([1, body === z ? 1 : 0]); out.set(salt, 2); out.set(iv, 18); out.set(c, 30); return b64(out);
+}
+async function openWithPin(s, pin) {
+    const b = unb64(String(s).trim()); if (b.length < 40 || b[0] !== 1) throw Error('Pārneses dati ir bojāti.');
+    let p; try { p = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(18, 30) }, await pinKey(pin, b.slice(2, 18)), b.slice(30))); } catch { throw Error('Nepareizs kods. Ieraksti 6 ciparus, kas redzami datora ekrānā.'); }
+    return JSON.parse(dec.decode(b[1] ? await unzip(p) : p));
+}

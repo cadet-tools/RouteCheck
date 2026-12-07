@@ -575,3 +575,12 @@ table.editor td.rowtools{white-space:nowrap}
 .filter-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 12px}
 .filter-row label{margin-top:0}
 .mb{margin-bottom:12px}
+
+/* Darbu pārsūtīšana no telefona uz datoru */
+.pend{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.relay .qr canvas{max-width:min(92vw,520px)!important;width:100%!important;height:auto!important;background:#fff;padding:12px;border-radius:14px}
+.relay-bar{display:flex;align-items:center;gap:12px;max-width:520px;margin:10px auto 14px}
+.relay-prog{flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.relay-prog span{display:block;height:100%;background:var(--accent);transition:width .3s}
+.hand-pin{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin:14px auto 4px;padding:10px 22px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.hand-pin b{font:600 34px 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:4px}

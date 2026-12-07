@@ -59,3 +59,18 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 - Kartītes redaktorā laukā **Instruktori skolēna izvēlnei** ieraksti instruktorus, katru savā rindā. Skolēns tad izvēlas instruktoru no izvēlnes vai ieraksta citu. Ja saraksts ir tukšs, skolēns ieraksta vārdu pats.
 - **Rezultātos** filtrē pēc grupas, instruktora, apguves līmeņa vai vārda. CSV lejupielāde satur tikai filtrētos darbus.
 - **Visos uzdevumos** filtrē pēc grupas, instruktora vai nosaukuma.
+
+## Sagatavo datorā, vāc ar telefonu
+1. Datorā izveido un publicē uzdevumu, parādi QR skolēniem.
+2. Telefonā atver RouteCheck → **Saņemt** → **Ieslēgt kameru** un noskenē skolēnu darbus. Tā kā uzdevums ir datorā, telefons darbus saglabā šifrētus sadaļā **Pārsūtīt uz datoru** (saturu redzēt nevar).
+3. Pārsūti uz datoru:
+   - **Rādīt QR datoram** — datorā atver **Saņemt darbus** → **Ieslēgt kameru** un pavērs telefonu pret datora kameru; kodi mainās paši;
+   - vai **Sūtīt failu** (AirDrop, e-pasts) → datorā **Ielādēt failu**;
+   - vai **Kopēt visus** → datorā ielīmē laukā **Ielīmēt saiti vai kodu**.
+4. Kad dators darbus saņēmis, telefonā spied **Notīrīt pārsūtītos**.
+
+## Pārnest uzdevumu no datora uz telefonu
+1. Datorā: **Dati un kopija** → **Rādīt QR telefonam**. Parādās 6 ciparu kods un mainīgs QR. Dari to, kad skolēni neredz ekrānu.
+2. Telefonā: **Vairāk** → **Dati un kopija** → **Skenēt no datora** un turi kameru pret datora ekrānu, līdz visas daļas saņemtas.
+3. Ieraksti kodu un spied **Atvērt**. Uzdevums ar atbildēm, atslēgām un saņemtajiem darbiem tagad ir arī telefonā.
+Bez kameras: datorā **Lejupielādēt failu**, nosūti to uz telefonu un tur **Ielādēt failu** + kods.

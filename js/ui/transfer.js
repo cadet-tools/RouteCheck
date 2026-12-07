@@ -37,13 +37,54 @@ function unlockErrorPage() { return `<section class="student card center"><h1>Sa
 function transferPage() {
     if (standalone)
         return header('Iesnieguma pārsūtīšana', 'Šifrēts skolēna iesniegums') + `<section class="card"><p>Šo saturu var atvērt tikai instruktora ierīce, kurā uzdevums izveidots. Pārsūti saiti uz to un ielīmē sadaļā „Saņemt darbus”.</p><textarea id="relay" class="mt" rows="4" readonly>${E(transfer)}</textarea><div class="row mt">${btn('Kopēt saiti', 'copyRelay', '', 'primary')}${btn('Pārsūtīt WhatsApp', 'whatsapp')}</div></section>`;
-    return header('Saņemt darbus', 'Skenē skolēnu iesnieguma un incidentu QR pēc kārtas', `<span class="chip ok">Saņemti: <b id="subCount">${subs.length}</b></span>`) +
+    if (relay.on && relay.kind === 'pend' && pendingList().length) return relayView();
+    return header('Saņemt darbus', 'Skenē skolēnu iesnieguma un incidentu QR pēc kārtas', `<span class="chip ok">Saņemti: <b id="subCount">${subs.length}</b></span>`) + pendingCard() +
         `<section class="card"><div class="row">${btn(icon('scan') + (scanStop ? 'Apturēt kameru' : 'Ieslēgt kameru'), 'scan', '', 'primary lg')}${btn('Nolasīt no attēla', 'image', '', 'lg')}</div><input id="qrImage" type="file" accept="image/*" hidden><div id="videoBox" class="scan-view mt" hidden></div><div id="scanLog" class="mt">${scanLogHtml()}</div><p class="hint">Katrs darbs tiek atšifrēts, novērtēts un saglabāts automātiski, un atskan signāls. Darbi no citiem šīs ierīces uzdevumiem tiek atpazīti paši.</p></section>` +
-        `<section class="card"><h2>Ielīmēt saiti vai kodu</h2><p class="muted">Ja skolēns atsūtīja iesnieguma saiti vai kodu.</p><textarea id="importText" rows="3" class="mt" placeholder="https://…#submit=… vai submit=…">${E(importText)}</textarea><div class="row mt">${btn('Importēt', 'import', '', 'primary')}</div></section>` +
+        `<section class="card"><h2>No telefona</h2><p class="muted">Ja darbus savāci ar telefonu: telefonā atver „Saņemt darbus” → „Rādīt QR datoram” un ieslēdz šeit kameru, vai ielādē no telefona nosūtīto failu.</p><div class="row mt">${btn('Ielādēt failu', 'packFile', '', '')}</div><input id="packFile" type="file" accept=".json,.txt,application/json,text/plain" hidden></section>` +
+        `<section class="card"><h2>Ielīmēt saiti vai kodu</h2><p class="muted">Viens vai vairāki iesniegumi — piemēram, no telefona nokopēti.</p><textarea id="importText" rows="3" class="mt" placeholder="https://…#submit=… vai submit=…">${E(importText)}</textarea><div class="row mt">${btn('Importēt', 'import', '', 'primary')}</div></section>` +
         `<p class="note">Datoram bez kameras: noskenē QR ar telefona kameru, nosūti saiti uz datoru un ielīmē augstāk. Telefons saturu izlasīt nevar, tikai pārsūta.</p>`;
 }
 async function copyText(s) {
     try { await navigator.clipboard.writeText(s); }
     catch { let t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
     notice = 'Nokopēts.'; render();
+}
+
+// ---------- Darbu pārsūtīšana no telefona uz datoru ----------
+// Telefons noskenē darbus uzdevumam, kas izveidots datorā. Tos nevar atšifrēt telefonā, tāpēc tie glabājas šifrēti
+// un tiek parādīti datoram kā QR virkne (dators skenē ar kameru) vai nosūtīti failā / starpliktuvē.
+let relay = { on: false, kind: 'pend', i: 0, paused: false, timer: null, ms: 1500 };
+const relayItems = () => relay.kind === 'hand' ? (handOut?.frames || []) : pendingList().map(x => link('submit', x.t));
+function pendingCard() {
+    const n = pendingList().length; if (!n) return '';
+    return `<section class="card pend"><div class="section-title"><div><h2>Pārsūtīt uz datoru: <span id="pendCount">${n}</span></h2><p class="muted">Šie darbi ir uzdevumam, kas izveidots citā ierīcē. Šeit tos atvērt nevar — tie glabājas šifrēti, līdz pārsūti uz datoru.</p></div></div>` +
+        `<div class="row mt">${btn(icon('qr') + 'Rādīt QR datoram', 'relayStart', '', 'primary lg')}${btn('Sūtīt failu', 'pendShare', '', 'lg')}${btn('Kopēt visus', 'pendCopy', '', 'lg')}</div>` +
+        `<p class="hint">Datorā atver „Saņemt darbus” → „Ieslēgt kameru” un pavērs telefonu pret kameru; kodi mainās paši. Failu vari nosūtīt ar AirDrop, e-pastu vai mākoni un datorā spiest „Ielādēt failu”.</p>` +
+        `<div class="row mt">${confirmBtn('Notīrīt pārsūtītos', 'pendClear', '', 'Jā, dators tos jau saņēma')}</div></section>`;
+}
+function relayLink() { const l = relayItems(); return l.length ? l[relay.i % l.length] : ''; }
+function relayView() {
+    const n = relayItems().length, hand = relay.kind === 'hand';
+    const head = hand ? `<h1 class="present-title">Pārnest uz telefonu</h1><p class="lead" style="margin:6px auto 0">Telefonā: RouteCheck → „Dati un kopija” → „Skenēt no datora”. Pēc tam ieraksti kodu.</p><div class="hand-pin" aria-label="Vienreizējais kods"><span class="muted">Kods telefonam</span><b>${handOut.pin.slice(0, 3)} ${handOut.pin.slice(3)}</b><span class="muted">Derīgs 30 min. Nerādi šo ekrānu skolēniem.</span></div>` : `<h1 class="present-title">Darbi datoram</h1><p class="lead" style="margin:6px auto 0">Datorā: „Saņemt darbus” → „Ieslēgt kameru”. Turi telefonu 20–40 cm no kameras.</p>`;
+    return `<div class="center relay">${head}${qrCanvas()}<div class="relay-bar"><span class="chip"><b id="relayPos">${relay.i % n + 1}</b> / ${n}</span><div class="relay-prog"><span id="relayProg" style="width:${((relay.i % n + 1) / n * 100).toFixed(1)}%"></span></div></div>` +
+        `<div class="row" style="justify-content:center">${btn('Iepriekšējais', 'relayStep', '-1', '')}${btn(relay.paused ? 'Turpināt' : 'Pauze', 'relayPause', '', 'primary')}${btn('Nākamais', 'relayStep', '1', '')}</div><div class="row mt" style="justify-content:center">${btn('Lēnāk', 'relaySpeed', '1', 'sm ghost')}${btn('Ātrāk', 'relaySpeed', '-1', 'sm ghost')}${btn('Beigt', 'relayStop', '', 'sm')}</div><p class="hint">${hand ? `${n} QR daļas tiek rādītas pēc kārtas atkal un atkal; telefons savāc visas. Ja telefonam nav kameras piekļuves — „Lejupielādēt failu” un ievadi to pašu kodu.` : 'Katrs kods tiek rādīts pēc kārtas atkal un atkal; dators atkārtotus kodus izlaiž.'}</p></div>`;
+}
+function relayDraw() {
+    const l = relayItems(), c = $('qrcanvas'); if (!l.length || !c) return;
+    try { drawQR(relayLink(), c); } catch { }
+    const p = $('relayPos'); if (p) p.textContent = relay.i % l.length + 1;
+    const g = $('relayProg'); if (g) g.style.width = ((relay.i % l.length + 1) / l.length * 100).toFixed(1) + '%';
+}
+function relayTick() {
+    clearInterval(relay.timer); relay.timer = null;
+    if (!relay.on || relay.paused) return;
+    relay.timer = setInterval(() => { if (page !== (relay.kind === 'hand' ? 'data' : 'transfer') || !relay.on) { clearInterval(relay.timer); relay.timer = null; return; } relay.i = (relay.i + 1) % Math.max(1, relayItems().length); relayDraw(); }, relay.ms);
+}
+async function pendShare() {
+    const text = pendingFile(), nameF = `RouteCheck darbi ${today()}.json`;
+    try {
+        const file = new File([text], nameF, { type: 'application/json' });
+        if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'RouteCheck darbi' }); notice = 'Fails nosūtīts. Datorā: „Saņemt darbus” → „Ielādēt failu”.'; render(); return; }
+    } catch (e) { if (e?.name === 'AbortError') return; }
+    downloadFile(nameF, text, 'application/json'); notice = 'Fails lejupielādēts. Nosūti to uz datoru un tur spied „Ielādēt failu”.'; render();
 }

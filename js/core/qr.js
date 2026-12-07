@@ -99,7 +99,7 @@ async function scanUnlockCamera() {
 }
 
 // Instruktora sērijveida skenēšana: katrs noskenētais iesniegums tiek uzreiz importēts.
-let scanStop = null, scanLog = [];
+let scanStop = null, scanLog = [], scanSeen = new Set();
 function stopScan() { try { scanStop?.(); } catch { } scanStop = null; }
 function logScan(text, ok) {
     scanLog.unshift({ time: new Date().toLocaleTimeString('lv-LV'), text, ok }); scanLog = scanLog.slice(0, 50);
@@ -110,10 +110,14 @@ async function startBatchScan() {
     if (scanStop) { stopScan(); render(); return; }
     const box = $('videoBox');
     scanStop = await startScanner(box, async value => {
+        if (value.startsWith('RCH1:')) { const h = takeHandPart(value); if (h) { logScan(`Pārnese no datora: ${h.got}/${h.n} daļas`, true); if (h.done) { beep(true); stopScan(); page = 'data'; notice = 'Visas daļas saņemtas. Ieraksti kodu no datora ekrāna.'; render(); } } return; }
         if (!value.includes('submit=')) { beep(false); logScan('Tas nav iesnieguma vai incidenta QR.', false); return; }
+        if (scanSeen.has(value)) return;
         try {
-            const r = await importSubmission(value, { quiet: true });
+            const r = await importSubmission(value, { quiet: true }); scanSeen.add(value);
             if (r.kind === 'dup') { logScan(`${r.name}: jau saņemts`, true); return; }
+            if (r.kind === 'pendingDup') return;
+            if (r.kind === 'pending') { beep(true); logScan(`📦 Darbs citam uzdevumam — saglabāts pārsūtīšanai uz datoru (kopā ${pendingList().length})`, true); const p = $('pendCount'); if (p) p.textContent = pendingList().length; return; }
             beep(true);
             if (r.kind === 'update') { logScan(`↻ ${r.name}: labots darbs, ${r.pct}% (jaunākā versija)`, true); return; }
             logScan(r.kind === 'incident' ? `⚑ Incidents: ${r.name} — atver sadaļu "Pārkāpumi"` : `✓ ${r.name}: ${r.pct}% · ${title}`, r.kind !== 'incident');
