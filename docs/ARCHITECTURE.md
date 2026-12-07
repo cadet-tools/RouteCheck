@@ -71,4 +71,5 @@ Pārnešana uz citu ierīci: `{format:'routecheck-handover', v:1, exp, tasks, in
 - `manifest.webmanifest`, `assets/icon-*.png`.
 
 ## 6.8
+- 6.10: melnrakstā arī `th` (uzdevuma saites #task=… daļa) un `at` (laiks). Pēc tiem `#submit=` saite skolēna ierīcē (ir melnraksts, nav darba vides ar atslēgām) atjauno pēdējo uzdevumu un izveido incidentu (`forceIncident`); vecie melnraksti bez `th` tiek ignorēti. Instruktora simulācija (`?preview=1`) bloķējumu nesaglabā.
 - Melnrakstā `routecheck:draft:<id>` papildus `fillMode` ('card'|'legs') un `colIdx`; atbildēs var būt palīglauki `_afrom`/`_ato` (automātiski aizpildītās vērtības), tie netiek iesniegti.

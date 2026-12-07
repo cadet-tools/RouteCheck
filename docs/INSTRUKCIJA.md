@@ -102,6 +102,8 @@ Saņemšana: **Pārsūtīšana → Saņemt** → **Skenēt QR** vai **Ielādēt 
 - **Uzdevuma QR → Atvērt jaunā logā**: atveras atsevišķs logs. Pārvelc to uz projektora ekrānu un spied **Pilnekrāns**. Tas seko tavam logam (uzdevums, grupa, laiks); atbildes tajā netiek rādītas.
 - **Sagatavotās grupas** (Uzdevuma QR lapā): pirms nodarbības pievieno grupas un laiku. Nodarbībā spied **Sākt** pie vajadzīgās grupas.
 - **Noņemt šo QR**: atceļ publicēšanu un laiku; kartīti var labot un publicēt no jauna. Saņemtie darbi paliek.
+- **Skolēna skats → Situācija**: izvēlies, ko skolēns redz (sākums, darbs, incidents, cita skolēna QR noskenēts, iesniegts) — zem izvēlnes rakstīts, ko redz skolēns un kā rīkoties tev. „Pārbaudīt skaņas signālu” atskaņo incidenta signālu.
+- Ja skolēns savā telefonā atver cita skolēna iesnieguma QR, viņa ierīce tiek bloķēta kā incidents; atbloķē ar savu atbloķēšanas QR kā citus incidentus.
 - **Skolēna skats → Laika simulācija**: pārbaudi gaidīšanu, darbu vai laika beigas jebkurā brīdī; īsto QR tas nemaina.
 - **Punktu nosaukumi** (Maršruta kartīte): S/KP/F, A B C, 1 2 3 vai savi.
 - Skolēns var iesniegt nepilnu kartīti — pēc apstiprinājuma ar slīdni.

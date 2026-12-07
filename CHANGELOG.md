@@ -1,5 +1,15 @@
 # Izmaiņu vēsture
 
+## 6.10 — situāciju simulācija, cita darba QR incidents, kalkulators sānā
+- **Cita skolēna iesnieguma QR** skolēna ierīcē (kur ir šī rīka darbs un nav instruktora darba vides): izsaukuma zīme, paskaidrojums, ka tas nav atļauts, ierīce bloķēta kā incidents — atbloķē tikai instruktora atbloķēšanas QR. Sava iesnieguma QR atvēršana nebloķē (parāda iesniegumu).
+- **Skaņas signāls incidentā:** atjaunojas ar pirmo pieskārienu, ja pārlūks to apklusināja (piem., pēc lapas paslēpšanas); skan arī instruktora simulācijā.
+- **Skolēna skats → Situācija:** sākums, darbs, incidents, cita darba QR, iesniegts — katrai „Skolēns redz / Tu dari”; poga „Pārbaudīt skaņas signālu”.
+- **Kartīte:** pogas „Iepriekšējā / Nākamā kolonna” paliek ekrāna apakšā, lapas augša vairs neaizslīd.
+- **Skolēna stili:** tikai „Pēc ierīces” (noklusējums), gaišs un OLED; noklusējums — neitrāls tumši zils (#12151C) ar zilu akcentu.
+- **Kalkulators** pēc noklusējuma atveras sānā kā panelis (logu var atdalīt ar pogu); nesašaurinās, kad parādās vēsture; panelis pielāgojas mazākiem ekrāniem.
+- **Prezentācija:** teksts nesaplūst ar augstumlīknēm; laika blokā sākums/beigas lieli un līdzināti; pogas augšā vairs nepārklāj QR.
+- Redaktorā: tabulas pogas vairs neizstiepjas; kolonnu virsraksti līdzināti (leģenda/piezīmes/marķējums ar paskaidrojumu).
+
 ## 6.9 — kartīte pa punktiem, pārskata tabula
 - **Kartīte** tagad kā papīra maršruta kartītē: rindas = punkti (Starts, KP1 … Finišs). Katra punkta koordinātes ieraksta vienreiz — tās kļūst par posma „No” un iepriekšējā posma „Uz”. Leņķis un attālums — posmam uz nākamo punktu (S → KP1), leģenda, piezīmes, marķējums — „par KP1” utt. Datorā tabula ar rindām pa punktiem, telefonā viena kolonna.
 - Kolonnu pogas vairs nepaslēpjas (pārnesas jaunā rindā); navigācijas pogas mazākas.

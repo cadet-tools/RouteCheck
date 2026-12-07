@@ -1,5 +1,6 @@
 // Kopīgie UI elementi.
 const ICONS = {
+    bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16M10 20a2 2 0 0 0 4 0',
     home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5',
     route: 'M5 19a2 2 0 1 0 0-.01M19 5a2 2 0 1 0 0-.01M7 18c6 0 4-6 8-7s4-4 4-4',
     sliders: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4',
