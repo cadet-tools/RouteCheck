@@ -123,7 +123,7 @@ for (const event of ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'])
         if (['copy', 'cut', 'paste'].includes(event))
             violation('Bloķēts ' + ({ copy: 'kopēšanas', cut: 'izgriešanas', paste: 'ielīmēšanas' }[event]) + ' mēģinājums');
     } }, true);
-const guarding = () => page === 'student' && task().strict && subview !== 'sent' && tutorialDone && subview !== 'tutorial' && lockedUntil <= Date.now() && phaseOf(task()) !== 'before';
+const guarding = () => !previewMode && page === 'student' && task().strict && subview !== 'sent' && tutorialDone && subview !== 'tutorial' && lockedUntil <= Date.now() && phaseOf(task()) !== 'before';
 let lastBlurLog = 0;
 const infoEvent = type => { if (Date.now() - lastBlurLog < 15000) return; lastBlurLog = Date.now(); events.push({ time: dt(), type }); saveDraft(); };
 document.addEventListener('keydown', e => {

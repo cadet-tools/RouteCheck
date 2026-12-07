@@ -7,18 +7,18 @@ const NAV = () => [
 const TABS = [['home', 'home', 'Pārskats'], ['editor', 'route', 'Kartīte'], ['transfer', 'scan', 'Saņemt'], ['review', 'results', 'Rezultāti'], ['menu', 'menu', 'Vairāk']];
 function navButton([p, ic, l, count, alert]) { return `<button class="nav-item ${page === p ? 'active' : ''}" data-a="page" data-v="${p}" ${page === p ? 'aria-current="page"' : ''}>${icon(ic)}<span>${l}</span>${count !== undefined ? `<span class="count ${alert ? 'alert' : ''}">${count}</span>` : ''}</button>`; }
 function renderNav() {
-    $('nav').innerHTML = standalone ? '' : NAV().map(([g, items]) => `<div class="nav-title">${g}</div>` + items.map(navButton).join('')).join('');
-    const tb = $('tabbar'); if (tb) tb.innerHTML = standalone ? '' : TABS.map(([p, ic, l]) => `<button class="${page === p || (p === 'menu' && !TABS.some(t => t[0] === page)) ? 'active' : ''}" data-a="page" data-v="${p}">${icon(ic)}<span>${l}</span></button>`).join('');
+    $('nav').innerHTML = standalone || previewMode ? '' : NAV().map(([g, items]) => `<div class="nav-title">${g}</div>` + items.map(navButton).join('')).join('');
+    const tb = $('tabbar'); if (tb) tb.innerHTML = standalone || previewMode ? '' : TABS.map(([p, ic, l]) => `<button class="${page === p || (p === 'menu' && !TABS.some(t => t[0] === page)) ? 'active' : ''}" data-a="page" data-v="${p}">${icon(ic)}<span>${l}</span></button>`).join('');
 }
 function renderTop() {
     const tp = themePref();
     const themeBtn = `<button class="iconbtn ghost" data-a="theme" title="Tēma: ${{ auto: 'pēc ierīces', light: 'gaiša', dark: 'tumša' }[tp]}" aria-label="Mainīt tēmu">${icon(tp === 'auto' ? 'auto' : tp === 'light' ? 'sun' : 'moon')}</button>`;
     let mid = '';
-    if (!standalone) mid = `<select class="taskswitch" id="taskSwitch" aria-label="Aktīvais uzdevums">${sortedTasks().map(r => `<option value="${E(r.id)}" ${r.id === workspace.activeId ? 'selected' : ''}>${E(r.title)}${r.group ? ' (' + E(r.group) + ')' : ''}</option>`).join('')}</select>`;
-    const newBtn = standalone ? '' : `<button class="newcard" data-a="newTask" title="Izveidot jaunu maršruta kartīti">${icon('plus')}<span>Jauna kartīte</span></button>`;
+    if (!(standalone || previewMode)) mid = `<select class="taskswitch" id="taskSwitch" aria-label="Aktīvais uzdevums">${sortedTasks().map(r => `<option value="${E(r.id)}" ${r.id === workspace.activeId ? 'selected' : ''}>${E(r.title)}${r.group ? ' (' + E(r.group) + ')' : ''}</option>`).join('')}</select>`;
+    const newBtn = (standalone || previewMode) ? '' : `<button class="newcard" data-a="newTask" title="Izveidot jaunu maršruta kartīti">${icon('plus')}<span>Jauna kartīte</span></button>`;
     // Skolēnam kalkulators skaidri redzams augšā ar uzrakstu; instruktoram — ikona.
-    const calcBtn = standalone && page === 'student' ? `<button class="calc-top" data-calc-open="1" aria-label="Atvērt kalkulatoru">${icon('calc')}<span>Kalkulators</span></button>` : `<button class="iconbtn ghost calc-open-btn" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`;
-    $('top').innerHTML = `<div class="brand">${LOGO}<b>Route<span>Check</span><small>${standalone ? 'maršruta kartīte' : 'instruktora darba vide'}</small></b></div><div class="spacer"></div>${newBtn}${mid}${calcBtn}${themeBtn}`;
+    const calcBtn = (standalone || previewMode) && page === 'student' ? `<button class="calc-top" data-calc-open="1" aria-label="Atvērt kalkulatoru">${icon('calc')}<span>Kalkulators</span></button>` : `<button class="iconbtn ghost calc-open-btn" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`;
+    $('top').innerHTML = `<div class="brand">${LOGO}<b>Route<span>Check</span><small>${(standalone || previewMode) ? 'maršruta kartīte' : 'instruktora darba vide'}</small></b></div><div class="spacer"></div>${newBtn}${mid}${calcBtn}${themeBtn}`;
 }
 // Kājene ar izstrādātāja logo (arī skolēna skatā).
 function renderFoot() { const f = $('foot'); f.classList?.toggle('stu', page === 'student'); f.innerHTML = `<a class="dev-logo" href="${APP.url}" target="_blank" rel="noopener" aria-label="Izstrādātājs: ${APP.developer}"><span>Izstrādātājs: ${APP.developer}</span><i class="cadet-mark" role="img" aria-hidden="true"></i></a><span class="foot-meta"><span>RouteCheck ${VERSION}</span><span>Dati paliek tavā ierīcē</span></span>`; }
@@ -38,20 +38,22 @@ function render() {
     if (page !== 'student') autoGraded();
     const isStudent = page === 'student';
     document.body.classList.toggle('student-protected', isStudent && task().strict);
-    document.body.classList.toggle('standalone', standalone);
-    document.body.classList.toggle('instructor', !standalone);
+    const asStudent = standalone || previewMode;
+    document.body.classList.toggle('standalone', asStudent);
+    document.body.classList.toggle('instructor', !asStudent);
+    document.body.classList.toggle('preview', previewMode);
     document.body.classList.toggle('present', presentMode && page === 'qr');
-    document.body.classList.toggle('hide-ans', !showAnswers && !standalone);
+    document.body.classList.toggle('hide-ans', !showAnswers && !asStudent);
     if (page !== 'editor' && showAnswers) { showAnswers = false; clearTimeout(showAnsTimer); }
     $('main').classList.toggle('protected', isStudent && task().strict);
     renderTop(); renderNav(); renderFoot();
     const warn = !standalone && storageError ? `<div class="notice bad">${E(storageError)}</div>` : '';
-    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(notice)}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, transfer: transferPage, incidents: incidentsPage, student: () => storageWarning() + student(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, menu: menuPage, unlockError: unlockErrorPage }[page] || home)();
+    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(notice)}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, transfer: transferPage, incidents: incidentsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, menu: menuPage, unlockError: unlockErrorPage }[page] || home)();
     if ($('qrcanvas')) {
         let data = relay.on && (page === 'transfer' || page === 'data') ? relayLink() : page === 'incidents' ? link('unlock', unlockToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : packetLink) : assignmentLink;
         if (data) { try { drawQR(data, $('qrcanvas')); } catch (err) { $('qrcanvas').replaceWith(document.createTextNode('QR kodu neizdevās izveidot. Izmanto saites kopēšanu.')); } }
     }
-    renderWatermark(); tickTimer(); fitCourse();
+    renderWatermark(); tickTimer(); fitCourse(); fitDevice();
     if (isStudent) { keepAwake(); armBackGuard(); if (standalone && !render.persisted) { render.persisted = true; askPersist(); } }
     saveWorkspace(); saveDraft();
 }

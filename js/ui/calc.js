@@ -3,7 +3,7 @@
 const CALC_KEY = 'routecheck:calc';
 let calc = { open: false, tab: 'calc', expr: '', last: null, err: '', mm: '', m: '', unit: 'mm', scale: 0, custom: '' };
 // Mēroga pārrēķins ir tikai instruktoram — skolēniem attālumi jāprot izrēķināt pašiem.
-const calcScaleAllowed = () => !standalone;
+const calcScaleAllowed = () => !standalone && !previewMode;
 const SCALE_KEY = 'routecheck:scales', BASE_SCALES = [10000, 25000, 50000, 100000];
 function savedScales() { try { const a = JSON.parse(localStorage.getItem(SCALE_KEY) || '[]'); return Array.isArray(a) ? a.map(Number).filter(n => n > 0 && !BASE_SCALES.includes(n)) : []; } catch { return []; } }
 function setSavedScales(a) { try { localStorage.setItem(SCALE_KEY, JSON.stringify([...new Set(a)].sort((x, y) => x - y).slice(0, 20))); } catch { } }

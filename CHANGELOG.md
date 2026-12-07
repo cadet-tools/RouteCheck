@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 6.0 — skolēna skats kā īsta ierīce
+- „Skolēna skats” tagad ir simulēta ierīce: pogas „Telefons” (390 × 844, iPhone rāmis ar statusa joslu un adreses joslu) un „Dators” (1280 × 800, pārlūka logs). Iekšā ir īstā skolēna lapa tieši tā, kā to redz skolēns — ar skolēna augšējo joslu, kalkulatoru, pamācību, formu un kājeni —, nevis sajaukta ar instruktora darba vidi. Ierīce mērogojas, lai ietilptu ekrānā. „Sākt no jauna” atiestata testu.
+- Simulācijā testa darbs netiek saglabāts instruktora datos, iziešanas no lapas netiek skaitītas un signāls neskan.
+- Labots: skolēna lapā datorā vairs nav tukšas kreisās kolonnas (instruktora sānjoslas vieta) — saturs ir centrā.
+
 ## 5.9.2 — dizaina pārbaude
 - Skolēna formā blakus esošie lauki vienā līmenī arī tad, ja vienam ir papildu rinda (attālums ar mērogu).
 - Instrukcija atjaunota: jauna kartīte, posmu pievienošana, aizmiglotas atbildes, grupa pie QR, posmu maiņa līdz pirmajam darbam.

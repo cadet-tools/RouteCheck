@@ -46,7 +46,7 @@ function alarmPlay(kind) {
     if (alarmCtx) alarmCtx.resume().then(() => { if (!web()) el(); }).catch(el);
     el();
 }
-const alarmOn = () => task().alarm !== 0 && page === 'student';
+const alarmOn = () => !previewMode && task().alarm !== 0 && page === 'student';
 const alarmLocked = () => lockedUntil > Date.now() && page === 'student';
 function startAlarm() {
     if (!alarmOn()) return;
