@@ -1304,3 +1304,129 @@ body.calc-docked #layout,body.calc-docked .foot{margin-right:min(380px,42vw)}
 .sim .dev-stage{padding-bottom:0}
 @media(max-width:1300px){.sim{grid-template-columns:260px minmax(0,1fr)}}
 @media(max-width:900px){.sim{grid-template-columns:1fr}.sim-opt{height:40px;min-height:40px}}
+
+/* ===== 6.12 ===== */
+/* Gaidīšanas taimeris — tāds pats laika bloks kā prezentācijā */
+.wait-card{text-align:center;display:grid;gap:8px;justify-items:center}
+.wait-card h2,.wait-card p{margin:0}
+.wait-box{width:100%;display:grid;justify-items:center;gap:6px;margin-top:8px;padding:18px 16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.wait-l{font-size:14px;font-weight:600;color:var(--muted)}
+.wait-clock{font:500 clamp(52px,16vw,72px)/1 'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--link)}
+.wait-times{display:grid;grid-template-columns:auto auto auto auto;align-items:baseline;gap:4px 10px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
+.wait-times span{font-size:14px;color:var(--muted)}
+.wait-times b{font-size:20px;font-variant-numeric:tabular-nums;margin-right:10px}
+.wait-times b:last-child{margin-right:0}
+/* Kartītes navigācija: viena poga — visā platumā, centrēta; divas — vienādās daļās */
+.cf-nav{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+.cf-nav.one{grid-template-columns:1fr}
+.cf-nav button,.cf-nav button.primary{width:100%;max-width:none;margin:0;justify-content:center}
+/* Skolēna lapā kājene uzreiz aiz satura, bez tukšas atstarpes */
+body.standalone #layout,body.preview #layout{flex:0 0 auto}
+body.standalone main,body.preview main{padding-bottom:28px}
+/* Apturēta darba zīme pulsē (bez kustības, ja ierīcē tā izslēgta) */
+@keyframes rcPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 55%,transparent);transform:scale(1)}50%{transform:scale(1.06)}70%{box-shadow:0 0 0 18px transparent}100%{box-shadow:0 0 0 0 transparent;transform:scale(1)}}
+@keyframes rcPulseW{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--near) 50%,transparent)}70%{box-shadow:0 0 0 16px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.locked-mark{animation:rcPulse 1.6s ease-out infinite}
+.warn-mark{animation:rcPulseW 2s ease-out infinite}
+@media(prefers-reduced-motion:reduce){.locked-mark,.warn-mark{animation:none}}
+/* „Laiks beidzies” — centrēti bloki visā platumā */
+body.standalone main>.notice,body.preview main>.notice{max-width:600px;margin:0 auto 12px;text-align:center}
+main:has(.student.wide)>.notice{max-width:min(1160px,100%)}
+.student>.row.between{justify-content:center;margin-bottom:12px}
+.student>.row.between .timer{display:flex;justify-content:center;width:100%;padding:10px 14px;font-size:18px;border-radius:12px}
+/* Skolēna rezultāta skats (6.12) — vienots, centrēts, vienādi bloki */
+.fbx{display:grid;gap:12px}
+.fbx .card{margin:0}
+.fbx-hero{text-align:center;display:grid;justify-items:center;gap:10px;padding-top:22px}
+.fbx-k{margin:0;color:var(--muted);font-size:14px;font-weight:600}
+.fbx-hero h1{margin:0;font-size:26px}
+.fbx-ring{--c:var(--muted);width:156px;height:156px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--surface-2) 0);margin:4px 0}
+.fbx-ring.ok{--c:var(--ok)}.fbx-ring.near{--c:var(--near)}.fbx-ring.bad{--c:var(--bad)}
+.fbx-ring>div{width:124px;height:124px;border-radius:50%;background:var(--surface);display:grid;place-content:center;gap:2px}
+.fbx-ring b{font:700 38px/1 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.fbx-ring span{font-size:13px;color:var(--muted)}
+.fbx-mark{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-height:30px}
+.fbx-grade{padding:4px 10px;border-radius:8px;background:var(--surface-2);font-weight:700}
+.fbx-tiles{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fbx-tile{display:grid;gap:2px;padding:12px 4px;border-radius:14px;background:var(--surface-2);text-align:center}
+.fbx-tile b{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.fbx-tile span{font-size:13px;color:var(--muted)}
+.fbx-tile.ok b{color:var(--ok)}.fbx-tile.near b{color:var(--near)}.fbx-tile.bad b{color:var(--bad)}.fbx-tile.empty b{color:var(--muted)}
+.fbx-meta{margin:0;color:var(--muted);font-size:14px}
+.fbx-h{margin:0 0 12px;font-size:18px}
+.fbx-sub{margin:-6px 0 12px;color:var(--muted);font-size:14px}
+.fbx-fields{display:grid;gap:12px}
+.fbx-fh{display:flex;justify-content:space-between;gap:10px;font-size:15px;margin-bottom:6px}
+.fbx-fh span{font-weight:600}.fbx-fh b{font-variant-numeric:tabular-nums}
+.fbx-bar{display:flex;height:10px;border-radius:10px;overflow:hidden;background:var(--surface-2);gap:2px}
+.fbx-bar i.ok{background:var(--ok)}.fbx-bar i.near{background:var(--near)}.fbx-bar i.bad{background:var(--bad)}
+.fbx-legs{display:grid;gap:10px}
+.fbx-leg{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface-2)}
+.fbx-leg.bad{border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
+.fbx-legh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.fbx-legh b{font-size:17px}
+.fbx-tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+.fbx-tag.bad{background:var(--bad-soft);color:var(--bad)}.fbx-tag.near{background:var(--near-soft);color:var(--near)}
+.fbx-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.fbx-row span{font-weight:600}
+.fbx-row em{font-style:normal;font-weight:700;text-align:center;padding:6px 10px;border-radius:10px;font-size:14px;line-height:1.3}
+.fbx-row em.bad{background:var(--bad-soft);color:var(--bad)}.fbx-row em.near{background:var(--near-soft);color:var(--near)}
+.fbx-clean{display:flex;flex-wrap:wrap;gap:6px}
+.fbx-clean span{padding:6px 12px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-weight:700;font-size:14px}
+.fbx-help dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:15px}
+.fbx-help dt{font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.fbx-help dd{margin:0;color:var(--muted)}
+.fbx-help i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.fbx-help i.ok{background:var(--ok)}.fbx-help i.near{background:var(--near)}.fbx-help i.bad{background:var(--bad)}.fbx-help i.empty{background:var(--surface-2);border:1px solid var(--line-strong)}
+.fbx-note{margin:4px 0 0;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
+@media(max-width:420px){.fbx-tiles{grid-template-columns:repeat(2,1fr)}.fbx-help dl{grid-template-columns:1fr}.fbx-help dd{margin-bottom:6px}}
+/* Simulācija (6.12): telefona režīmā sānu paneļi telefona augstumā; datora režīmā ekrāns ir galvenais */
+.sim:not(.desk){align-items:stretch}
+.sim:not(.desk) .sim-panel{position:static;max-height:none;align-content:start}
+.sim:not(.desk) .sim-side{position:static;display:flex;flex-direction:column}
+.sim:not(.desk) .sim-side .sim-info{flex:1;display:flex;flex-direction:column}
+.sim-info .sim-note{margin-top:auto}
+/* Datora režīms: platā ekrānā paneļi sānos (kā telefonam), ekrāns vidū aizņem visu atlikušo platumu;
+   mazākā ekrānā — situācijas augšā rindā, ekrāns pa visu platumu, paskaidrojums apakšā */
+@media(min-width:1700px){
+ main:has(.sim.desk){max-width:none}
+ .sim.desk{grid-template-columns:220px minmax(0,1fr) 270px;grid-template-areas:"list dev side";align-items:stretch}
+ .sim.desk .sim-panel{position:static;max-height:none;align-content:start}
+ .sim.desk .sim-side{position:static;display:flex;flex-direction:column}
+ .sim.desk .sim-side .sim-info{flex:1;display:flex;flex-direction:column}
+ .sim.desk .sim-info>button{align-self:flex-start}
+}
+@media(max-width:1699px){
+ .sim.desk{grid-template-columns:minmax(0,1fr);grid-template-areas:"list" "dev" "side"}
+ .sim.desk .sim-panel{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:10px 20px;padding:12px 14px}
+ .sim.desk .sim-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+ .sim.desk .sim-group h3{flex-basis:100%}
+ .sim.desk .sim-opt{width:auto;height:40px;min-height:40px}
+ .sim.desk .sim-side{position:static}
+ .sim.desk .sim-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
+ .sim.desk .sim-info h3,.sim.desk .sim-info .sim-note,.sim.desk .sim-info>p,.sim.desk .sim-info>button{grid-column:1/-1}
+ .sim.desk .sim-info>button{justify-self:start}
+ .sim.desk .sim-info dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 20px}
+ .sim.desk .sim-info dl dt{grid-row:1}
+ .sim.desk .sim-info dl dd{grid-row:2}
+}
+@media(max-width:900px){.sim.desk .sim-info,.sim.desk .sim-info dl{grid-template-columns:1fr}.sim.desk .sim-info dl dt,.sim.desk .sim-info dl dd{grid-row:auto}}
+.sim:not(.desk) .sim-info>button{align-self:flex-start}
+/* Redaktora tabula (6.12): kolonnu virsraksti vienā līmenī, lauki visā kolonnas platumā, rindas pogas vienādas */
+@media(min-width:901px){
+ table.editor{min-width:900px}
+ table.editor thead th{vertical-align:top;text-align:left;padding:10px 8px 12px;border-bottom:1px solid var(--line-strong)}
+ table.editor .eh-l{display:block;font-size:14px;font-weight:700;color:var(--ink);line-height:1.2;min-height:32px}
+ table.editor .eh-l small{display:block;margin-top:2px;font-size:12px;font-weight:500;color:var(--muted);opacity:1}
+ table.editor thead .gtag{margin:8px 0 0}
+ table.editor tbody td{padding:8px;vertical-align:middle}
+ table.editor tbody td input,table.editor tbody td textarea{width:100%;min-width:0;box-sizing:border-box}
+ table.editor td.leg{padding-left:8px}
+ table.editor th.eh-tools{text-align:right}
+ table.editor th.eh-tools small{text-align:right}
+ table.editor td.rowtools{text-align:right;white-space:nowrap}
+ table.editor td.rowtools .rt{width:44px;height:44px;margin-left:6px;border-radius:10px}
+}
+@media(max-width:900px){table.editor th.eh-tools{display:none}table.editor .eh-l small{display:inline;margin-left:4px}}
+@media(min-width:901px){table.editor tbody td input{padding-left:10px;padding-right:8px;font-size:16px!important;letter-spacing:0}}
+@media(min-width:901px){table.editor .eh-l small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}table.editor thead .gtag{padding:0 8px 0 7px}}
