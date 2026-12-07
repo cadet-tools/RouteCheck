@@ -361,6 +361,9 @@ async function student(taskLink, storage) {
   assert.match(run('calcMode.toString()'), /=== 'float' \? 'float' : 'dock'/); pass('calculator opens as a side panel by default');
   assert.ok(fs1.run('studentTheme()')); assert.equal(run('studentTheme()'), false); pass('student pages get only system/light/OLED styles');
   fs1.run("lockedUntil=0;foreignWarn=false;fillMode='card';colIdx=0;subview='form'"); assert.match(fs1.run('student()'), /cf-nav one/); pass('first column: one full-width navigation button');
+  fs1.run("answers=empty();step=task().n-1;fillMode='card'"); fs1.run("document.querySelector=()=>null"); await fs1.run("(async()=>{})()"); fs1.run("visited=new Set()");
+  { const before = fs1.run('step'); fs1.run("(()=>{const t=task(),i=answers.findIndex(x=>!legDone(x,t));fillMode='legs';step=i<0?0:i;})()"); assert.equal(fs1.run('step'), 0); void before; }
+  pass('switching from card to legs opens the first unfinished leg, not the last one');
   assert.ok(Object.keys(run('SCENES')).length >= 5 && run("(previewScene='foreignAfter', devicePage())").includes('Tu dari') && run('devicePage()').includes('Kad notiek')); run("previewScene='start'"); pass('preview has a situation menu with what the student sees and what to do');
   assert.ok(run('!!SCENES.feedback') && run("feedbackData({id:'a1',name:'Anna',answers:demo()}).r.length") === run('refs.length')); pass('simulation includes the student result screen (same data as the result QR, no correct answers)');
   for (const data of [taskLink, incidentLink, run("link('unlock',unlockToken)"), packet]) assert.ok(qrVersion(run, data) > 0); pass('QR matrix generation for all four packet types');

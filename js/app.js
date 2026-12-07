@@ -124,6 +124,7 @@ document.addEventListener('click', async (e) => {
             case 'device': previewDevice = v === 'desktop' ? 'desktop' : 'phone'; break;
             case 'scene': if (SCENES[v]) previewScene = v; break;
             case 'foreignOk': foreignWarn = false; break;
+            case 'pickIns': { const l = task().ins || []; touched.add('studentIns'); insOther = v === 'other'; studentIns = insOther ? '' : String(l[+v] || ''); saveDraft(); render(); if (insOther) setTimeout(() => $('studentIns')?.focus(), 30); return; }
             case 'deviceReload': break;
             case 'alarmTest': alarmTest(); return;
             case 'copyHere': await copyText(location.href); return;
@@ -212,7 +213,12 @@ document.addEventListener('click', async (e) => {
             case 'submitBack': { submitAsk = false; if (timeUp()) break; const e = cardErrors()[0]; subview = 'form'; if (e) step = e[0]; answers.forEach((_, i) => visited.add(i)); break; }
             case 'paperView': paperView = v === '1'; break;
             case 'editLeg': if (timeUp()) throw Error('Laiks ir beidzies — atbildes vairs nevar mainīt.'); subview = 'form'; step = +v; break;
-            case 'fillMode': fillMode = v === 'legs' ? 'legs' : 'card'; saveDraft(); break;
+            case 'fillMode': {
+                const was = fillMode; fillMode = v === 'legs' ? 'legs' : 'card';
+                // No kartītes uz posmiem: atver pirmo nepabeigto posmu (sākumā — 1. posmu), nevis pēdējo skatīto.
+                if (was === 'card' && fillMode === 'legs') { const t = task(), i = answers.findIndex(x => !legDone(x, t)); step = i < 0 ? 0 : i; }
+                saveDraft(); try { window.scrollTo(0, 0); } catch { } break;
+            }
             case 'col': colIdx = Math.max(0, +v); saveDraft(); render(); scrollCardCol(true); return;
             case 'colStep': { const n = cardCols().length, to = colIdx + (+v); colIdx = Math.max(0, Math.min(n - 1, to)); saveDraft(); render(); scrollCardCol(true); return; }
             case 'insAdd': { if (v === 'card' && settingsLocked()) break; const L = insArr(v); if (L.length >= 30) throw Error('Ne vairāk kā 30 instruktori.'); if (L.length && !String(L.at(-1)).trim()) { setTimeout(() => $(`ins-${v}-${L.length - 1}`)?.focus(), 30); break; } L.push(''); insChanged(v); render(); setTimeout(() => $(`ins-${v}-${L.length - 1}`)?.focus(), 30); return; }
