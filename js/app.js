@@ -95,6 +95,7 @@ document.addEventListener('click', async (e) => {
                 break;
             case 'pickGo': active = +v; page = 'review'; break;
             case 'ansToggle': toggleAnswers(); break;
+            case 'calcOpen': openCalc(v === 'scale' ? 'scale' : null); return;
             case 'copyHere': await copyText(location.href); return;
             case 'tfClear': tf = { g: '', i: '', q: '' }; break;
             case 'gradeToggle': if (settingsLocked()) throw Error('Darbs jau sākts — vērtējamās kolonnas mainīt nevar.'); cfg.gradeOff = { ...(cfg.gradeOff || {}), [v]: !cfg.gradeOff?.[v] }; autoGraded(); syncPublic(); break;
@@ -257,3 +258,5 @@ const appReady = (async () => {
     }
     render();
 })();
+
+document.addEventListener('click', e => { if (e.target.closest?.('[data-calc-open]')) openCalc(); });
