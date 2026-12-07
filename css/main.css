@@ -757,3 +757,31 @@ body.calc-hint .calc-top{animation:calcPulse 1s ease-in-out infinite}
 .calc-tip-go{height:36px;min-height:0;padding:0 12px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer}
 .calc-tip-x{width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){body.calc-hint .calc-top{animation:none;outline:3px solid var(--accent)}}
+
+/* Kalkulators kā logs (instruktors) vai piestiprināts sānā */
+.calc.float,.calc.dock{inset:auto;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.calc.float{position:fixed;width:370px;max-height:calc(100vh - 16px);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.28);display:flex;flex-direction:column}
+.calc.dock{position:fixed;top:64px;right:0;bottom:0;width:380px;border-width:0 0 0 1px;box-shadow:-12px 0 30px rgba(0,0,0,.08);overflow:auto}
+body.calc-docked #layout,body.calc-docked .foot{margin-right:380px}
+.calc.float .calc-sheet,.calc.dock .calc-sheet{padding:12px 14px 14px;min-height:0;max-width:none;overflow:auto}
+.calc.float .calc-head{cursor:grab;padding:0 0 10px;user-select:none;-webkit-user-select:none;touch-action:none}
+.calc.float.dragging .calc-head{cursor:grabbing}
+.calc-grip{display:grid;place-items:center;color:var(--muted);margin-right:-4px}.calc-grip svg{width:18px;height:18px}
+.calc.float .calc-main,.calc.dock .calc-main{grid-template-columns:1fr;gap:12px}
+.calc.float .calc-display,.calc.dock .calc-display{min-height:78px;padding:10px 14px}
+.calc.float .calc-expr,.calc.dock .calc-expr{font-size:28px}
+.calc.float .calc-keys,.calc.dock .calc-keys{gap:7px}
+.calc.float .calc-key,.calc.dock .calc-key{height:48px;font-size:21px;border-radius:12px}
+.calc.float .calc-key.eq,.calc.dock .calc-key.eq{font-size:24px}
+.calc.float .calc-side,.calc.dock .calc-side{max-height:180px;padding:10px 12px;border-radius:14px}
+.calc.dock .calc-side{max-height:none}
+.calc.float .calc-tab,.calc.dock .calc-tab{height:34px;padding:0 12px}
+.calc.float .calc-close,.calc.dock .calc-close{height:36px;padding:0 10px}
+.calc-mode{display:grid;place-items:center;width:36px;height:36px;min-height:0;padding:0;margin-left:auto;margin-right:6px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.calc-mode svg{width:18px;height:18px}
+.calc.float .calc-scale,.calc.dock .calc-scale{padding:12px}
+.calc.float .calc-scalesel,.calc.dock .calc-scalesel{grid-template-columns:repeat(2,1fr)}
+.calc-wintitle{font-size:15px;margin-left:6px;margin-right:auto}
+.calc-tabs-row{margin-bottom:10px;display:flex}.calc-tabs-row .calc-tab{flex:1}
+.calc.float .calc-head,.calc.dock .calc-head{justify-content:flex-start}
+.calc.float .calc-mode,.calc.dock .calc-mode{margin-left:auto}
