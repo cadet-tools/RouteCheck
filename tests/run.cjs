@@ -305,6 +305,7 @@ async function student(taskLink, storage) {
   // Testa skats nepublicētam uzdevumam: uzreiz rezultāts, uzdevums netiek publicēts.
   const pv = await makeContext(url, new Map()); pv.run("refs=sampleRefs();page='student';resetStudent();tutorialDone=true;subview='preview';name='Tests Testiņš';studentGroup='T';studentIns='A. Kalns';answers=demo()"); await pv.run('submit()');
   assert.equal(pv.run('subview'), 'testResult'); assert.equal(pv.run('publicTask'), null); pass('instructor preview shows a test result without publishing');
+  assert.ok(/class="rvt trt"/.test(pv.run('student()')) && /tr-tile/.test(pv.run('student()')) && /student wide/.test(pv.run('student()'))); pass('test result is a per-leg table with summary tiles and uses the full width');
 
   // Koordinātu atkārtojums pamācībā (spēle).
   const cr = await makeContext(taskLink); const R = cr.run;
@@ -339,11 +340,18 @@ async function student(taskLink, storage) {
   assert.equal(await fs1.run('foreignSubmission(' + JSON.stringify(packet) + ')'), true); assert.equal(fs1.run('lockedUntil>Date.now()'), false); assert.equal(fs1.run('subview'), 'sent');
   fs1.run("packetLink='';subview='form';saveDraft()"); assert.equal(await fs1.run('foreignSubmission(' + JSON.stringify(packet) + ')'), true); assert.ok(fs1.run('lockedUntil>Date.now()'));
   assert.match(fs1.run('incident.type'), /cita skolēna/); assert.match(fs1.run('student()'), /nav atļauta/); fs1.run('stopAlarm()');
-  pass('opening another student\'s submission QR on a student device locks it as an incident; own QR does not');
+  pass('opening another student\'s submission QR during work locks the device as an incident; own QR does not');
+  const fs2 = await student(taskLink); fs2.run("name='Anna Bērziņa';studentGroup='9.b';studentIns='A. Kalns';tutorialDone=true;subview='sent';packetLink='#submit=xyz';saveDraft()");
+  assert.equal(await fs2.run('foreignSubmission(' + JSON.stringify(packet) + ')'), true); assert.equal(fs2.run('lockedUntil>Date.now()'), false); assert.equal(fs2.run('foreignWarn'), true);
+  assert.match(fs2.run('student()'), /cita skolēna iesniegums/); fs2.run('foreignWarn=false');
+  assert.equal(fs2.run("draftActive({startedAt:Date.now()-4*3600000,at:Date.now()-4*3600000},{})"), false); assert.equal(fs2.run("draftActive({startedAt:Date.now()-60000},{})"), true);
+  assert.equal(fs2.run("draftActive({startedAt:Date.now()},{start:Date.now()-7200000,end:Date.now()-3600000,limit:60})"), false);
+  pass('after submitting, after the time ends or hours later it is only a warning, no lock');
   assert.equal(run('instructorDevice()'), true); pass('instructor device opens submission QR as transfer, not as incident');
   assert.match(run('calcMode.toString()'), /=== 'float' \? 'float' : 'dock'/); pass('calculator opens as a side panel by default');
   assert.ok(fs1.run('studentTheme()')); assert.equal(run('studentTheme()'), false); pass('student pages get only system/light/OLED styles');
-  assert.ok(Object.keys(run('SCENES')).length >= 5 && run("(previewScene='foreign', devicePage())").includes('Tu dari')); run("previewScene='start'"); pass('preview has a situation menu with what the student sees and what to do');
+  assert.ok(Object.keys(run('SCENES')).length >= 5 && run("(previewScene='foreignAfter', devicePage())").includes('Tu dari') && run('devicePage()').includes('Kad notiek')); run("previewScene='start'"); pass('preview has a situation menu with what the student sees and what to do');
+  assert.ok(run('!!SCENES.feedback') && run("feedbackData({id:'a1',name:'Anna',answers:demo()}).r.length") === run('refs.length')); pass('simulation includes the student result screen (same data as the result QR, no correct answers)');
   for (const data of [taskLink, incidentLink, run("link('unlock',unlockToken)"), packet]) assert.ok(qrVersion(run, data) > 0); pass('QR matrix generation for all four packet types');
   const invalid = await makeContext(url + '#task=invalid'); assert.equal(invalid.run('standalone'), true); assert.equal(invalid.run('page'), 'unlockError'); pass('malformed public link fails closed');
   const old = await makeContext(url + '#task=' + Buffer.from(JSON.stringify({ id: 'x', n: 3, key: { kty: 'RSA' } })).toString('base64url')); assert.match(old.run('notice'), /3\.4/); pass('old 3.4 task link gives a clear message');

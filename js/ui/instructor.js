@@ -160,31 +160,40 @@ function toggleAnswers() {
 // Iekšā īsta skolēna lapa (iframe ar ?preview=1) dabiskajā izmērā, samazināta, lai ietilpst ekrānā.
 let previewDevice = 'phone';
 const DEVICES = { phone: { w: 390, h: 844, label: 'Telefons', note: 'iPhone, 390 × 844' }, desktop: { w: 1280, h: 800, label: 'Dators', note: 'Dators, 1280 × 800' } };
-// Skolēna skata laika simulācija: īstais laiks vai simulēta sesija no šī brīža.
-let previewSim = 'run';
-const SIMS = [['real', 'Kā īstenībā (pēc QR laika)'], ['wait', 'Gaidīšana — darbs sākas pēc 1 min'], ['run', 'Darbs notiek — sākts tikko'], ['end', 'Laiks beidzies']];
-// Situāciju simulācija: ko skolēns pēkšņi redz ekrānā un kā rīkoties instruktoram.
+// Skolēna skata simulācija: situācija nosaka arī simulēto laiku (sim=…), iframe to izspēlē (sc=…). Nekas netiek saglabāts.
 let previewScene = 'start';
+const SCENE_GROUPS = [['before', 'Pirms darba'], ['during', 'Darba laikā'], ['after', 'Pēc darba']];
+// [grupa, nosaukums, laiks, vajag darba laiku, skolēns redz, tu dari, kad tas notiek]
 const SCENES = {
-    start: ['Sākums — pamācība', 'Skolēns atvēris uzdevuma saiti: īsa pamācība, tad vārds, grupa, instruktors un „Sākt darbu”.', 'Pārliecinies, ka visi atvēruši pareizo QR un izvēlējušies tevi kā instruktoru.'],
-    work: ['Darbs aizpildīšanā', 'Kartīte ar punktiem (Starts, KP…, Finišs), augšā laiks un progress.', 'Nekas nav jādara. Ja skolēns jautā par lauku — atbildes šeit ir aizmiglotas.'],
-    incident: ['Incidents — iziets no lapas', 'Sarkana izsaukuma zīme „Darbs apturēts”, incidenta QR un skaņas signāls. Darbs ir bloķēts.', 'Atver „Saņemt darbus” un noskenē skolēna incidenta QR. Izlem: atbloķēt (parādi atbloķēšanas QR) vai nē.'],
-    foreign: ['Noskenēts cita skolēna iesnieguma QR', '„Darbs apturēts” — cita skolēna iesnieguma QR atvēršana nav atļauta, ierīce bloķēta. Skan signāls.', 'Noskenē incidenta QR un noskaidro, kāpēc skolēns skenēja cita darbu. Atbloķē tikai ar savu atbloķēšanas QR.'],
-    sent: ['Darbs iesniegts', 'Iesnieguma QR kods un aicinājums to parādīt instruktoram.', 'Atver „Saņemt darbus” un noskenē skolēna QR. Darbs nonāks rezultātos.']
+    wait: ['before', 'Gaida sākumu', 'wait', true, 'Atpakaļskaitīšanu līdz kopējam sākumam; pa to laiku ieraksta vārdu, grupu un izvēlas instruktoru. Kartīti vēl aizpildīt nevar.', 'Pārliecinies, ka visi ir šajā ekrānā un izvēlējušies tevi. Darbs sāksies visiem vienlaikus.', 'Kad QR parādīts ar sagatavošanās laiku — līdz sākuma brīdim.'],
+    start: ['during', 'Pamācība un vārds', 'run', false, 'Īsu pamācību, tad vārdu, grupu, instruktoru un „Sākt darbu”.', 'Seko, lai visi atver pareizo QR un izvēlas pareizo instruktoru.', 'Uzreiz pēc uzdevuma QR noskenēšanas.'],
+    work: ['during', 'Pilda kartīti', 'run', false, 'Kartīti ar punktiem (Starts, KP…, Finišs), augšā laiku un progresu.', 'Nekas nav jādara. Atbildes tavā ekrānā ir aizmiglotas.', 'Visu darba laiku.'],
+    incident: ['during', 'Iziet no lapas → bloķē', 'run', false, 'Sarkanu „!” un „Darbs apturēts”, incidenta QR un skaņas signālu.', 'Atver „Saņemt darbus”, noskenē incidenta QR un izlem — atbloķēt (parādi atbloķēšanas QR) vai nē.', 'Ja stingrajā režīmā skolēns aiziet no lapas, kopē vai ielīmē.'],
+    foreign: ['during', 'Cita skolēna QR → bloķē', 'run', false, '„Darbs apturēts”: cita skolēna iesnieguma QR atvēršana nav atļauta, ierīce bloķēta. Skan signāls.', 'Noskenē incidenta QR un noskaidro, kāpēc skolēns atvēra cita darbu. Atbloķē tikai ar savu atbloķēšanas QR.', 'Tikai darba laikā: darbs sākts, vēl nav iesniegts un laiks nav beidzies (kartītei bez laika — 3 h no sākuma).'],
+    ended: ['after', 'Laiks beidzies', 'end', true, 'Ziņu, ka laiks beidzies; aizpildīto var iesniegt.', 'Savāc iesniegumus („Saņemt darbus”). Ja vajag — pagarini laiku.', 'Kad pienāk darba beigu laiks.'],
+    sent: ['after', 'Iesniegts', 'run', false, 'Iesnieguma QR un aicinājumu to parādīt instruktoram.', 'Atver „Saņemt darbus” un noskenē QR — darbs nonāk rezultātos.', 'Pēc „Iesniegt”.'],
+    feedback: ['after', 'Rezultāta kods', 'run', false, 'Savu rezultātu: procents, atzīme, punkti un pa posmiem — kurā laukā kļūda un aptuvena novirze (piem., „novirze 30–90°”). Pareizās atbildes netiek rādītas. Skats derīgs 20 min un netiek saglabāts.', 'Rezultātos atver skolēna darbu → „Rādīt rezultātu skolēnam” (vai „Rezultāti skolēniem” visiem pēc kārtas). Skolēns to noskenē savā telefonā, tajā pašā pārlūkā, kurā pildīja darbu.', 'Kad tu parādi skolēna rezultāta kodu (pēc darba, piem., konsultācijā).'],
+    foreignAfter: ['after', 'Cita skolēna QR → brīdina', 'run', false, 'Dzeltenu brīdinājumu „Šis ir cita skolēna iesniegums — to var atvērt tikai instruktors”. Ierīce netiek bloķēta.', 'Nekas nav jādara — skolēns vienkārši apskatījās kodu.', 'Pēc iesniegšanas, pēc darba laika beigām vai citā dienā.']
 };
 function devicePage() {
-    const d = DEVICES[previewDevice], src = `${location.pathname}?preview=1&d=${previewDevice}&sim=${previewSim}&sc=${previewScene}&t=${Date.now()}`, sc = SCENES[previewScene] || SCENES.start;
+    const d = DEVICES[previewDevice], lim = +(publicTask?.limit || cfg.limit) || 0;
+    if (!SCENES[previewScene] || (SCENES[previewScene][3] && !lim)) previewScene = 'start';
+    const sc = SCENES[previewScene], src = `${location.pathname}?preview=1&d=${previewDevice}&sim=${sc[2]}&sc=${previewScene}&t=${Date.now()}`;
     const tog = Object.entries(DEVICES).map(([k, v]) => `<button type="button" class="${previewDevice === k ? 'on' : ''}" data-a="device" data-v="${k}" aria-pressed="${previewDevice === k}">${icon(k === 'phone' ? 'phone' : 'monitor')}${v.label}</button>`).join('');
     const chrome = previewDevice === 'phone'
         ? `<div class="dev-status"><b>9:41</b><span class="dev-island"></span><span>5G ▮▮▮</span></div><div class="dev-url">🔒 ${E(location.host || 'cadet-tools.github.io')}</div>`
         : `<div class="dev-bar"><span class="dots"><i></i><i></i><i></i></span><div class="dev-url">🔒 ${E((location.host || 'cadet-tools.github.io') + location.pathname)}#task=…</div></div>`;
-    return header('Skolēna skats', 'Tieši tā, kā skolēns redz uzdevumu savā ierīcē. Vari iziet pamācību, aizpildīt un iesniegt testa darbu.',
+    const groups = SCENE_GROUPS.map(([g, title]) => `<div class="sim-group"><h3>${title}</h3>${Object.entries(SCENES).filter(([, v]) => v[0] === g).map(([k, v]) => {
+        const off = v[3] && !lim; return `<button type="button" class="sim-opt ${previewScene === k ? 'on' : ''}" data-a="scene" data-v="${k}" aria-pressed="${previewScene === k}" ${off ? 'disabled title="Kartītei nav darba laika"' : ''}>${E(v[1])}${off ? '<small>nav darba laika</small>' : ''}</button>`; }).join('')}</div>`).join('');
+    const sound = ['incident', 'foreign'].includes(previewScene);
+    return header('Skolēna skats', 'Izvēlies situāciju — ierīcē redzēsi tieši to, kas pēkšņi parādās skolēna ekrānā.',
         `<div class="dev-toggle" role="group" aria-label="Ierīce">${tog}</div>` + btn(icon('refresh') + 'Sākt no jauna', 'deviceReload', '', '')) +
-        `<div class="sim-bar"><label for="sceneSel">Situācija</label><select id="sceneSel">${Object.entries(SCENES).map(([k, v]) => `<option value="${k}" ${previewScene === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select>${btn(icon('bell') + 'Pārbaudīt skaņas signālu', 'alarmTest', '', 'sm')}</div>` +
-        `<div class="sim-info"><p><b>Skolēns redz:</b> ${sc[1]}</p><p><b>Tu dari:</b> ${sc[2]}</p>${['incident', 'foreign'].includes(previewScene) ? '<p class="muted small">Simulētajā ierīcē signāls sāksies, kad tai pieskarsies (pārlūks skaņu atļauj tikai pēc pieskāriena). Īstā telefonā tas jau ir atļauts, jo skolēns ekrānam pieskārās, pildot darbu.</p>' : ''}</div>` +
-        `<div class="sim-bar"><label for="simSel">Laika simulācija</label><select id="simSel">${SIMS.map(([k, l]) => `<option value="${k}" ${previewSim === k ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="muted small">${+(publicTask?.limit || cfg.limit) ? `Darba laiks ${publicTask?.limit || cfg.limit} min. Simulācija nemaina īsto QR un laiku.` : 'Šai kartītei nav darba laika.'}</span></div>` +
-        `<p class="hint dev-hint">${d.note}. Testa darbs netiek saglabāts un iziešanas no lapas šeit netiek skaitītas. ${publicTask ? '' : 'Uzdevums vēl nav publicēts — skolēni to redzēs pēc QR parādīšanas.'}</p>` +
-        `<div class="dev-stage" id="devStage"><div class="device ${previewDevice}" id="devBox" style="--dw:${d.w}px;--dh:${d.h}px"><div class="dev-screen">${chrome}<div class="dev-view"><iframe id="devFrame" allow="autoplay" src="${src}" title="Skolēna skats: ${d.label}" style="width:${d.w}px;height:${d.h - (previewDevice === 'phone' ? 98 : 44)}px"></iframe></div></div></div></div>`;
+        `<div class="sim"><aside class="sim-panel" aria-label="Situācija">${groups}</aside>
+        <div class="sim-side"><div class="sim-info"><h3>${E(sc[1])}</h3><dl><dt>Kad notiek</dt><dd>${sc[6]}</dd><dt>Skolēns redz</dt><dd>${sc[4]}</dd><dt>Tu dari</dt><dd>${sc[5]}</dd></dl>
+        ${sound ? '<p class="muted small">Simulētajā ierīcē signāls sāksies, kad tai pieskarsies — pārlūks skaņu atļauj tikai pēc pieskāriena. Skolēna telefonā tas jau ir atļauts.</p>' : ''}
+        ${btn(icon('bell') + 'Pārbaudīt skaņas signālu', 'alarmTest', '', 'sm')}
+        <p class="muted small sim-note">${d.note}. ${lim ? `Darba laiks ${lim} min; simulācija nemaina īsto QR un laiku.` : 'Kartītei nav darba laika.'} Testa darbs netiek saglabāts. ${publicTask ? '' : 'Uzdevums vēl nav publicēts — skolēni to redzēs pēc QR parādīšanas.'}</p></div></div>` +
+        `<div class="dev-stage" id="devStage"><div class="device ${previewDevice}" id="devBox" style="--dw:${d.w}px;--dh:${d.h}px"><div class="dev-screen">${chrome}<div class="dev-view"><iframe id="devFrame" allow="autoplay" src="${src}" title="Skolēna skats: ${d.label}" style="width:${d.w}px;height:${d.h - (previewDevice === 'phone' ? 98 : 44)}px"></iframe></div></div></div></div></div>`;
 }
 // Mērogo ierīci, lai tā ietilpst pieejamajā platumā un ekrāna augstumā.
 function fitDevice() {

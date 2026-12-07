@@ -1234,3 +1234,73 @@ body.calc-docked #layout,body.calc-docked .foot{margin-right:min(380px,42vw)}
 .pv{padding-top:max(68px,4vh)}
 .pv-qr canvas{width:min(calc(100dvh - 160px),44vw)!important}
 @media(max-aspect-ratio:1/1),(max-width:900px){.pv-qr canvas{width:min(56vh,86vw)!important}}
+
+/* 6.11: brīdinājums par cita skolēna QR ārpus darba laika */
+.warn-mark{background:var(--near-soft);color:var(--near)}
+/* 6.11: skolēna skata simulācija — situāciju panelis pa kreisi, ierīce pa labi */
+.sim{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:24px;align-items:start}
+.sim-panel{position:sticky;top:80px;display:grid;gap:14px}
+.sim-group{display:grid;gap:6px}
+.sim-group h3{margin:0;font-size:13px;color:var(--muted);font-weight:700}
+.sim-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;text-align:left;cursor:pointer}
+.sim-opt:hover:not(:disabled){border-color:var(--line-strong)}
+.sim-opt.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.sim-opt:disabled{opacity:.5;cursor:not-allowed}
+.sim-opt small{font-weight:500;color:var(--muted);font-size:12px}
+.sim .sim-info{margin:0;max-width:none;display:grid;gap:10px}
+.sim-info h3{margin:0;font-size:17px}
+.sim-info dl{margin:0;display:grid;gap:6px}
+.sim-info dt{font-size:12px;font-weight:700;color:var(--muted);margin:0}
+.sim-info dd{margin:0 0 4px;line-height:1.45}
+.sim-info .btn,.sim-info button{justify-self:start}
+.sim .dev-stage{min-width:0}
+@media(max-width:900px){.sim{grid-template-columns:1fr}.sim-panel{position:static}}
+
+.sim{grid-template-columns:minmax(220px,280px) auto minmax(260px,1fr);grid-template-areas:"list dev side"}
+.sim-panel{grid-area:list;top:80px;max-height:calc(100vh - 96px);overflow:auto}
+.sim .dev-stage{grid-area:dev}
+.sim-side{grid-area:side;position:sticky;top:80px;display:grid;gap:10px;align-content:start}
+@media(max-width:1300px){.sim{grid-template-columns:minmax(220px,300px) minmax(0,1fr);grid-template-areas:"list dev" "side dev"}.sim-side{position:static}}
+@media(max-width:900px){.sim{grid-template-columns:1fr;grid-template-areas:"side" "list" "dev"}.sim-panel{max-height:none;overflow:visible}}
+@media(max-width:900px){.sim{grid-template-areas:"list" "side" "dev"}.sim-group{display:flex;flex-wrap:wrap;gap:6px}.sim-group h3{flex-basis:100%}.sim-opt{width:auto;padding:8px 12px}.sim-panel{gap:10px}}
+/* 6.11: datorā skolēna kartīte, pārskats un testa rezultāts izmanto ekrāna platumu */
+@media(min-width:1000px){.student.wide{max-width:min(1160px,100%)}}
+/* 6.11: testa rezultāts — kopsavilkums un tabula pa posmiem */
+.tr-sum{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px}
+.tr-sum p{margin:0}
+.tr-pct{font:600 56px/1 'IBM Plex Mono',ui-monospace,monospace;margin:6px 0}
+.tr-sum .mark{margin:4px 0 6px}
+.tr-tiles{display:grid;grid-template-columns:repeat(4,minmax(84px,1fr));gap:8px;flex:1;max-width:520px}
+.tr-tile{border-radius:14px;padding:12px;background:var(--surface-2);display:grid;gap:2px;text-align:center}
+.tr-tile b{font-size:28px;line-height:1.1}
+.tr-tile span{font-size:13px;color:var(--muted)}
+.tr-tile.ok b{color:var(--ok)}.tr-tile.near b{color:var(--near)}.tr-tile.bad b{color:var(--bad)}.tr-tile.empty b{color:var(--muted)}
+.trt{min-width:640px}
+.trt td{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:15px}
+.trt td small{font-family:'Barlow',system-ui,sans-serif;font-weight:600;font-size:12px;margin-top:2px}
+.trt td.tr-ok{background:transparent}.trt td.tr-ok .tr-v{color:var(--ok);font-weight:600}
+.trt td.tr-near{background:color-mix(in srgb,var(--near) 12%,transparent)}.trt td.tr-near small{color:var(--near)}
+.trt td.tr-bad{background:color-mix(in srgb,var(--bad) 10%,transparent)}.trt td.tr-bad .tr-v{color:var(--bad);text-decoration:line-through}
+.trt td.tr-empty{background:var(--surface-2)}.trt td.tr-empty .tr-v{color:var(--muted);font-family:'Barlow',system-ui,sans-serif;font-style:italic}.trt td.tr-empty small{color:var(--ink)}
+.trt td.tr-skip{color:var(--muted);text-align:center}
+.tr-key{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}
+.tr-key.ok{background:color-mix(in srgb,var(--ok) 45%,transparent)}.tr-key.near{background:color-mix(in srgb,var(--near) 45%,transparent)}.tr-key.bad{background:color-mix(in srgb,var(--bad) 40%,transparent)}.tr-key.empty{background:var(--surface-2);border:1px solid var(--line)}
+@media(max-width:600px){.tr-tiles{grid-template-columns:repeat(2,1fr)}.tr-pct{font-size:44px}}
+
+/* 6.11: simulācija — vienādi paneļi, vienādas pogas, viss līdzināts pēc augšas */
+.sim{grid-template-columns:260px auto minmax(280px,360px);justify-content:start;gap:24px;align-items:start}
+.sim-panel,.sim .sim-info{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.sim-panel{gap:14px}
+.sim-group{gap:6px}
+.sim-group h3{font-size:12px;letter-spacing:.02em;margin:0 0 2px}
+.sim-opt{flex-direction:row;align-items:center;justify-content:space-between;height:44px;min-height:44px;padding:0 12px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface-2);border-color:transparent}
+.sim-opt.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.sim-opt small{white-space:nowrap}
+.sim .sim-info{border-left:1px solid var(--line);gap:12px}
+.sim-info h3{font-size:18px}
+.sim-info dl{gap:4px}
+.sim-info dd{margin:0 0 8px;font-size:15px}
+.sim-note{margin:0;padding-top:10px;border-top:1px solid var(--line)}
+.sim .dev-stage{padding-bottom:0}
+@media(max-width:1300px){.sim{grid-template-columns:260px minmax(0,1fr)}}
+@media(max-width:900px){.sim{grid-template-columns:1fr}.sim-opt{height:40px;min-height:40px}}
