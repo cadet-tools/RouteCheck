@@ -40,6 +40,10 @@ async function student(taskLink, storage) {
   assert.equal(run("evaluate(refs[1],{mark:'x'},'mark').score"), null); pass('only fields with an entered answer are graded (per cell)');
   run("cfg.gradeOff={mark:true};autoGraded()"); assert.equal(run('graded.mark'), false); assert.equal(run('maxPoints()'), 0); assert.ok(run("gtag('mark')").includes('nevērtē')); run("cfg.gradeOff={};autoGraded()"); assert.equal(run('graded.mark'), true);
   pass('instructor can switch a column off even when answers are entered');
+  { const ed = await makeContext(url, new Map()); ed.run('refs=sampleRefs()'); await ed.run('publish(true)'); assert.ok(ed.run('!!publicTask'));
+    ed.run("act=null"); assert.equal(ed.run('isLocked()'), false); assert.equal(ed.run('structChange()'), true); assert.equal(ed.run('publicTask'), null);
+    await ed.run('publish(true)'); ed.run("subs.push({id:'z',name:'X',group:'',answers:refs.map(()=>({}))})"); assert.equal(ed.run('isLocked()'), true); assert.equal(ed.run('structChange()'), false); assert.ok(ed.run('!!publicTask'));
+    pass('legs can be added after publishing until students submit; then the card is protected'); }
   run('refs=sampleRefs();autoGraded()');
   const grade = (p, v, k = 'from') => run(`evaluate({${k}:${JSON.stringify(p)},over:{}},{${k}:${JSON.stringify(v)}},'${k}').score`);
   for (const v of ['02168933', '02178934', '02148931', '02138930', '02158932']) assert.equal(grade('02158932', v), 1);

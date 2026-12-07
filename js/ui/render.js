@@ -15,7 +15,8 @@ function renderTop() {
     const themeBtn = `<button class="iconbtn ghost" data-a="theme" title="Tēma: ${{ auto: 'pēc ierīces', light: 'gaiša', dark: 'tumša' }[tp]}" aria-label="Mainīt tēmu">${icon(tp === 'auto' ? 'auto' : tp === 'light' ? 'sun' : 'moon')}</button>`;
     let mid = '';
     if (!standalone) mid = `<select class="taskswitch" id="taskSwitch" aria-label="Aktīvais uzdevums">${sortedTasks().map(r => `<option value="${E(r.id)}" ${r.id === workspace.activeId ? 'selected' : ''}>${E(r.title)}${r.group ? ' (' + E(r.group) + ')' : ''}</option>`).join('')}</select>`;
-    $('top').innerHTML = `<div class="brand">${LOGO}<b>Route<span>Check</span><small>${standalone ? 'maršruta kartīte' : 'instruktora darba vide'}</small></b></div><div class="spacer"></div>${mid}${themeBtn}`;
+    const newBtn = standalone ? '' : `<button class="newcard" data-a="newTask" title="Izveidot jaunu maršruta kartīti">${icon('plus')}<span>Jauna kartīte</span></button>`;
+    $('top').innerHTML = `<div class="brand">${LOGO}<b>Route<span>Check</span><small>${standalone ? 'maršruta kartīte' : 'instruktora darba vide'}</small></b></div><div class="spacer"></div>${newBtn}${mid}${themeBtn}`;
 }
 // Kājene ar izstrādātāja logo (arī skolēna skatā).
 function renderFoot() { const f = $('foot'); f.classList?.toggle('stu', page === 'student'); f.innerHTML = `<a class="dev-logo" href="${APP.url}" target="_blank" rel="noopener" aria-label="Izstrādātājs: ${APP.developer}"><span>Izstrādātājs: ${APP.developer}</span><i class="cadet-mark" role="img" aria-hidden="true"></i></a><span class="foot-meta"><span>RouteCheck ${VERSION}</span><span>Dati paliek tavā ierīcē</span></span>`; }
