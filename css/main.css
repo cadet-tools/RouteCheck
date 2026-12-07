@@ -525,7 +525,7 @@ table.editor td.rowtools{white-space:nowrap}
 .cz-okcell{fill:color-mix(in srgb,var(--cz-ok) 22%,transparent);stroke:var(--cz-ok);stroke-width:2.4;vector-effect:non-scaling-stroke}
 .cz-lx,.cz-ly{stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .cz-lx{stroke:var(--cz-x)}.cz-ly{stroke:var(--cz-y)}
-.cz-found.anim{animation:czfade .35s ease-out}
+.cz-ring{fill:none;stroke:var(--cz-ok);stroke-width:3;vector-effect:non-scaling-stroke}
 .cz-badge circle{stroke:var(--cz-bg);stroke-width:2;vector-effect:non-scaling-stroke}
 .cz-badge.x circle{fill:var(--cz-x)}.cz-badge.y circle{fill:var(--cz-y)}
 .cz-badge text{fill:#fff;font-weight:800;text-anchor:middle}
@@ -552,7 +552,7 @@ table.editor td.rowtools{white-space:nowrap}
 @keyframes czpulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}
 @keyframes czblink{50%{opacity:.35}}
 @keyframes czshake{25%{transform:translateX(-1%)}75%{transform:translateX(1%)}}
-@media(prefers-reduced-motion:reduce){.cz *{animation:none!important}.cz-found.anim .cz-lx,.cz-found.anim .cz-ly{stroke-dashoffset:0}.cz-found.anim .cz-badge,.cz-found.anim .cz-okcell{opacity:1}}
+@media(prefers-reduced-motion:reduce){.cz *{animation:none!important}}
 .cz-symbol .cz-red{color:var(--cz-x)}
 .cz-read{display:flex;gap:10px;align-items:flex-end;justify-content:center;margin:14px auto 0;max-width:440px;animation:czfade .25s}
 .cz-read label{display:flex;flex-direction:column;gap:4px;margin:0;font-weight:800;font-size:13px}
@@ -561,3 +561,10 @@ table.editor td.rowtools{white-space:nowrap}
 .cz-read label.x input{border-color:color-mix(in srgb,var(--cz-x) 60%,transparent)}
 .cz-read label.y input{border-color:color-mix(in srgb,var(--cz-y) 60%,transparent)}
 .cz-read button{height:52px;min-height:52px}
+.cz-d.on:nth-child(2){animation-delay:.06s}.cz-d.on:nth-child(3){animation-delay:.12s}.cz-d.on:nth-child(4){animation-delay:.18s}
+.cz-d.on{animation-fill-mode:both}
+.cz-read{animation:czrise .3s ease-out}
+.cz-msg{animation:czrise .25s ease-out}
+@keyframes czrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cz-stage{transition:box-shadow .3s}
+.cz-stage:has(.cz-found.anim){box-shadow:0 0 0 3px color-mix(in srgb,var(--cz-ok) 55%,transparent),var(--cz-stage-shadow)}

@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 5.3.5
+- Koordinātu spēles animācijas atjaunotas drošā veidā (SVG <animate>, darbojas iPhone): sarkanā līnija izaug no apakšas, zilā no kreisās puses, ap atrasto šūnu izplešas aplis, kartei iedegas zaļa mala; cipari ielec pa vienam, ievades rinda un paziņojumi ieslīd. Animācija atskaņojas vienu reizi, ne katrā pārzīmēšanā.
+
 ## 5.3.4
 - Koordinātu spēle: iPhone pārtrauktās līnijas salabotas (Safari kļūda ar līniju zīmēšanas animāciju — animācija noņemta); līnijas tuvinājumā paliek kvadrāta robežās.
 - Objekts novietots precīzāk: tas vienmēr ir šūnas iekšpusē, apzīmējuma izmērs tuvinājumā ir šūnas daļa, un koordināšu punkts ir trīsstūra centrā.
