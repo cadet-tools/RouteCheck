@@ -644,3 +644,7 @@ table.editor td.rowtools,table.editor thead th:last-child:empty{position:sticky;
 table.editor td.rowtools{padding-left:8px}
 .newcard:hover,.newcard:focus-visible{background:var(--accent-hover);color:var(--accent-ink)}
 .pv-close:hover{background:var(--surface)}
+
+.scale-box{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:12px 16px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+.scale-box span{color:var(--muted)}
+.scale-box span b{color:var(--ink)}

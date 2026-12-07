@@ -1,5 +1,12 @@
 # Izmaiņu vēsture
 
+## 5.8 — attālums pēc kartes mēroga
+- Attāluma pielaide vienmēr ir milimetros kartē (mēra ar lineālu) un kartes mērogā: izvēle 1:10 000, 1:25 000, 1:50 000, 1:100 000 vai cits. Rīks parāda pārrēķinu, piem., „1 cm kartē = 250 m dabā · 1 mm kartē = 25 m dabā” un „Pielaide: ±1 mm kartē = ±25 m dabā”.
+- Režīms „metri dabā” noņemts; vecie iestatījumi automātiski pārrēķināti uz mm kartē.
+- Pielaides sadalītas pa sadaļām (koordinātes, leņķis, attālums); koordinātu piemērs vairs nav pie attāluma.
+- Skolēns redz kartes mērogu pie attāluma lauka: „Attālums dabā (m) · karte 1:25 000”.
+- Atsevišķa posma pielaidē attālums — mm kartē.
+
 ## 5.7.1
 - Poga „Jauna kartīte” vairs nepazūd, uzbraucot ar kursoru (gaišajā un tumšajā tēmā).
 

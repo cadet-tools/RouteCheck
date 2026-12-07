@@ -1,5 +1,12 @@
 function toler(r) { return { ...cfg, ...r.over }; }
-function distTol(t) { return t.dmode === 'meters' ? +t.meters : +t.scale * +t.mm / 1000; }
+// Attāluma pielaide metros dabā: attālumu mēra ar lineālu kartē (mm), tāpēc pielaide ir mm kartē × mērogs.
+// Piem., 1:25 000 → 1 mm kartē = 25 m dabā. Vecie uzdevumi ar „metri dabā” režīmu tiek nolasīti kā līdz šim.
+function distTol(t) { return t.dmode === 'meters' ? +t.meters : Math.round(+t.scale * +t.mm / 1000 * 100) / 100; }
+const fmtNum = n => (+n).toLocaleString('lv-LV', { maximumFractionDigits: 2 });
+// „1 cm kartē = 250 m dabā · 1 mm = 25 m” — mēroga skaidrojums cilvēkam.
+function scaleText(sc) { sc = +sc || 0; if (!sc) return ''; const cm = sc / 100, mm = sc / 1000; return `1 cm kartē = ${fmtNum(cm)} m dabā · 1 mm kartē = ${fmtNum(mm)} m dabā`; }
+// Vecais „metri dabā” režīms → mm kartē (lai visur būtu viens princips).
+function migrateDist(c) { if (c && c.dmode === 'meters' && +c.scale > 0) { c.mm = Math.round(+c.meters / +c.scale * 1000 * 100) / 100; c.dmode = 'scale'; } return c; }
 // Vērtē tikai tos laukus, kuriem instruktors ievadījis pareizo atbildi; tukša pareizās atbildes šūna netiek vērtēta.
 function autoGraded() { const off = cfg.gradeOff || {}, g = Object.fromEntries(fields.map(([k]) => [k, !given[k] && !off[k] && refs.some(r => String(r?.[k] ?? '').trim() !== '')])), changed = fields.some(([k]) => !!graded[k] !== g[k]); Object.assign(graded, g); return changed; }
 function evaluate(r, a, k) { const v = String(a[k] ?? ''), p = String(r[k] ?? ''), t = toler(r); if (given[k] || !graded[k] || !p.trim())

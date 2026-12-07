@@ -30,7 +30,7 @@ async function activate(taskId) {
     captureActive();
     const r = workspace.tasks[taskId]; if (!r) throw Error('Uzdevums nav atrasts.');
     workspace.activeId = taskId;
-    title = r.title; group = r.group; refs = cp(r.refs); cfg = { ...defaultCfg(), ...r.cfg }; given = { ...defaultGiven(), ...r.given }; graded = { ...defaultGraded(), ...r.graded };
+    title = r.title; group = r.group; refs = cp(r.refs); cfg = migrateDist({ ...defaultCfg(), ...r.cfg }); given = { ...defaultGiven(), ...r.given }; graded = { ...defaultGraded(), ...r.graded };
     publicTask = r.published ? cp(r.published) : null; activeKeys = r.keys || null; subs = cp(r.subs || []); incidents = cp(r.incidents || []);
     const k = await encKeyFor(r); encPrivate = k?.enc || null; signPrivate = k?.sign || null;
     assignmentLink = ''; selectedIncident = null; unlockToken = ''; active = Math.max(0, subs.length - 1); rowIndex = 0; confirmAction = '';
