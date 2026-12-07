@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 5.3.3
+- Koordinātu spēlē cipari vairs neparādās paši: pēc pareizā pieskāriena skolēns nolasa izcelto līniju numurus un ieraksta X un Y (sajauktu secību un nepareizo daļu paskaidro).
+
 ## 5.3.2
 - Koordinātu atkārtojums pārtaisīts par modernu tuvināšanas spēli: skolēns pieskaras šūnai ar objektu kilometra kvadrātā, tad 100 m daļā, tad 10 m daļā; pēc katra pareiza pieskāriena izceļas līnijas (X sarkana, Y zila), skolēns pats nolasa un ieraksta to numurus (X un Y; sajauktu secību atpazīst), tad cipari aizpildās un karte plūstoši tuvinās. Mūsdienīga vektorkartes izskata karte (mežs, ezers, upe, ceļš, augstumlīknes) gaišā un tumšā krāsā; kļūdas gadījumā norāde, kurā virzienā meklēt, pēc 2 kļūdām iezīmē pareizo šūnu; vibrācija telefonā.
 - Objekta noteikšanas punkts: 9 apzīmējumi pārzīmēti pēc nodarbības slaidiem (ģeodēziskais punkts, bāka, bedre, dūmenis, vējdzirnavas, atsevišķs koks, vēja dzinējs, tornis, transformators).

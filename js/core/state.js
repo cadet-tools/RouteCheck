@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id), E = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), cp = x => JSON.parse(JSON.stringify(x));
-const VERSION = '5.3.2';
+const VERSION = '5.3.3';
 // Rīka un izstrādātāja informācija (rāda kājenē un sadaļā „Par rīku”).
 const APP = { name: 'RouteCheck', developer: 'CADET.LV', url: 'https://cadet.lv' };
 // Atzīmju skala: minimālais procents atzīmei 1…10 (instruktors var mainīt).
