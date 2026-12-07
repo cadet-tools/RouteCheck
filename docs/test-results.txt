@@ -11,6 +11,7 @@ PASS angle ±2°
 PASS angle wraps around 360°
 PASS map scale and direct distance tolerance
 PASS distance tolerance is mm on the map × scale; old metre setting migrates; students see the map scale
+PASS calculator: + − × ÷ %, brackets, decimal comma; scale conversion; history is kept
 PASS distance tolerance and numeric format
 PASS per-leg override
 PASS given fields excluded from scoring
@@ -65,4 +66,4 @@ PASS QR matrix generation for all four packet types
 PASS malformed public link fails closed
 PASS old 3.4 task link gives a clear message
 
-66 checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.
+67 checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.

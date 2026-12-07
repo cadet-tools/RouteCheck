@@ -1,5 +1,11 @@
 # Izmaiņu vēsture
 
+## 5.9 — kalkulators
+- Iebūvēts kalkulators visā ekrānā skolēnam un instruktoram (poga augšējā joslā; skolēnam arī „Kalkulators” formas apakšā un „Mērogs” pie attāluma lauka). Lapa netiek pamesta, tāpēc tas nav incidents.
+- Cilne „Kalkulators”: + − × ÷ %, iekavas, decimālkomats, ⌫, C; datorā strādā tastatūra (Enter, Esc). Aprēķins bez eval.
+- Cilne „Mērogs”: izvēlas 1:10 000 / 1:25 000 / 1:50 000 / 1:100 000 (skolēnam automātiski uzdevuma mērogs) un pārrēķina mm vai cm kartē → m dabā un m dabā → mm kartē.
+- Vēsture saglabājas šajā ierīcē (līdz 50 rindām); pieskaroties rindai, rezultātu var izmantot vēlreiz. Poga „Iziet” aizver kalkulatoru.
+
 ## 5.8 — attālums pēc kartes mēroga
 - Attāluma pielaide vienmēr ir milimetros kartē (mēra ar lineālu) un kartes mērogā: izvēle 1:10 000, 1:25 000, 1:50 000, 1:100 000 vai cits. Rīks parāda pārrēķinu, piem., „1 cm kartē = 250 m dabā · 1 mm kartē = 25 m dabā” un „Pielaide: ±1 mm kartē = ±25 m dabā”.
 - Režīms „metri dabā” noņemts; vecie iestatījumi automātiski pārrēķināti uz mm kartē.

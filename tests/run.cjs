@@ -56,6 +56,10 @@ async function student(taskLink, storage) {
   assert.equal(run("scaleText(25000)"), '1 cm kartē = 250 m dabā · 1 mm kartē = 25 m dabā'); assert.equal(run('distTol({...cfg,scale:25000,mm:0.5})'), 12.5);
   { const c = run('migrateDist({scale:25000,mm:1,dmode:"meters",meters:50})'); assert.equal(c.mm, 2); assert.equal(c.dmode, 'scale'); }
   assert.equal(run('draftTask().sc * 1000'), run('cfg.scale')); pass('distance tolerance is mm on the map × scale; old metre setting migrates; students see the map scale');
+  assert.equal(run('calcEval("2+3×4")'), 14); assert.equal(run('calcEval("(1,5+2)*2")'), 7); assert.equal(run('calcEval("12*25000/1000")'), 300); assert.equal(run('calcEval("-3+10%")'), -2.9);
+  assert.throws(() => run('calcEval("5/0")'), /nulli/); assert.throws(() => run('calcEval("(2+3")'), /iekavas/);
+  run("calc.scale=25000;calc.unit='cm';calc.mm='1,2';calc.m='500'"); { const r = run('scaleResult()'); assert.equal(r.toM, 300); assert.equal(r.toMm, 20); }
+  run("calcPush('2+2',4)"); assert.equal(run('calcHistory()[0].value'), 4); pass('calculator: + − × ÷ %, brackets, decimal comma; scale conversion; history is kept');
   assert.equal(grade('100', '125', 'distance'), 1); assert.equal(grade('100', '126', 'distance'), 0); assert.equal(grade('100', '0x64', 'distance'), 0); pass('distance tolerance and numeric format');
   assert.equal(run("evaluate({from:'02158932',over:{x:1}},{from:'02178932'},'from').score"), 0); pass('per-leg override');
   run('given.from=true'); assert.equal(grade('02158932', '02158932'), null); run('given.from=false'); pass('given fields excluded from scoring');
