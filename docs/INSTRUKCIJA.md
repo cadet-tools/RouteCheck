@@ -61,6 +61,17 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 - Kopīgā datorā beigās izvēlies **Dati un kopija → Dzēst visus datus**.
 - Tēmu (gaiša, tumša vai pēc ierīces) maina poga augšējā labajā stūrī.
 
+## Profils un pārbaude
+
+- **Iestatījumi** (aplis ar iniciāļiem augšā): ieraksti savu vārdu un uzvārdu. Ja skolēns izvēlējies citu instruktoru, darbs netiek saglabāts, kamēr neizlem — **Pieņemt tomēr** (darbam atzīme „cits instr.”) vai **Atcelt** (skolēns lai iet pie sava instruktora).
+- Profils pāriet uz telefonu kopā ar „Pārnest uz telefonu”. Ja uzdevumu nodod kolēģim, viņš telefonā ieraksta savu vārdu.
+
+## Koplietot kartīti ar kolēģi
+
+1. **Dati un kopija → Koplietot kartīti ar instruktoru.** Izvēlies **Tikai kartīti** (kolēģis publicē ar savu QR un rezultātiem) vai **Kopīgu nodarbību** (tas pats skolēnu QR; katrs saņem savus darbus).
+2. Ieraksti paroli un spied **Izveidot**. Nosūti saiti vai failu, bet **paroli pasaki atsevišķi**.
+3. Kolēģis atver saiti (vai **Atvērt kolēģa kartīti** un fails), ievada paroli. Bez paroles kartīti neatver neviens — arī skolēns ar RouteCheck.
+
 ## Instruktors un filtri
 - Kartītes redaktorā laukā **Instruktori skolēna izvēlnei** ieraksti instruktorus, katru savā rindā. Skolēns tad izvēlas instruktoru no izvēlnes vai ieraksta citu. Ja saraksts ir tukšs, skolēns ieraksta vārdu pats.
 - **Rezultātos** filtrē pēc grupas, instruktora, apguves līmeņa vai vārda. CSV lejupielāde satur tikai filtrētos darbus.

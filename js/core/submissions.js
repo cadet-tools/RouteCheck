@@ -69,7 +69,7 @@ async function submit() {
 }
 const cleanEvents = ev => (Array.isArray(ev) ? ev : []).slice(0, 200).map(e => ({ time: String(e?.time ?? '').slice(0, 40), type: String(e?.type ?? '').slice(0, 160) }));
 // Importē iesniegumu vai incidentu. quiet=true: nepārslēdz lapu (sērijveida skenēšanai), atgriež rezultātu.
-async function importSubmission(value, { quiet = false } = {}) {
+async function importSubmission(value, { quiet = false, acceptOther = false } = {}) {
     const token = extract(value, 'submit');
     const hit = await findPacketTask(token);
     if (!hit) {
@@ -91,6 +91,15 @@ async function importSubmission(value, { quiet = false } = {}) {
     if (!Array.isArray(o.a) || o.a.length !== refs.length || !o.a.every(a => Array.isArray(a) && a.length === fields.length && a.every(v => typeof v === 'string'))) throw Error('Nederīga iesnieguma struktūra.');
     const fresh = { id: String(o.id), name: String(o.name).slice(0, 120), group: String(o.group).slice(0, 60), ins: String(o.ins || '').slice(0, 60), sent: String(o.sent || ''), received: dt(), dur: Number.isFinite(o.dur) ? o.dur : null, leaves: Number.isFinite(o.leaves) ? o.leaves : 0, over: Number.isFinite(o.over) ? o.over : 0, answers: o.a.map(a => Object.fromEntries(fields.map(([k], i) => [k, a[i]]))), events: cleanEvents(o.events) };
     const old = subs.findIndex(s => s.id === o.id);
+    // Skolēns izvēlējies citu instruktoru: nesaglabā, kamēr instruktors nav izlēmis (pieņemt vai atcelt).
+    if (wrongInstructor(fresh.ins)) {
+        const known = old >= 0 && subs[old].otherIns;
+        if (!acceptOther && !known && !(old >= 0 && JSON.stringify(subs[old].answers) === JSON.stringify(fresh.answers))) {
+            if (quiet) return { kind: 'otherIns', name: fresh.name, ins: fresh.ins };
+            queueOther(value, fresh); notice = `${fresh.name} izvēlējās instruktoru „${fresh.ins}”, nevis tevi. Izlem — pieņemt vai atcelt.`; noticeTone = 'warn'; page = 'transfer'; render(); return;
+        }
+        fresh.otherIns = profileName();
+    }
     if (old >= 0) {
         // Tas pats skolēna darbs vēlreiz: ja atbildes nav mainījušās — dublikāts; ja mainījušās — jaunākā versija aizstāj veco.
         if (JSON.stringify(subs[old].answers) === JSON.stringify(fresh.answers)) { if (quiet) return { kind: 'dup', name: fresh.name }; throw Error('Šis iesniegums jau ir saņemts.'); }
@@ -108,9 +117,9 @@ async function importSubmission(value, { quiet = false } = {}) {
 async function importMany(text) {
     const toks = [...new Set([...String(text).matchAll(/submit=([A-Za-z0-9_-]{40,})/g)].map(m => m[1]))];
     if (!toks.length) throw Error('Tekstā vai failā nav atrasts neviens iesnieguma kods.');
-    const c = { submission: 0, update: 0, dup: 0, incident: 0, pending: 0, pendingDup: 0, bad: 0 };
-    for (const t of toks) { try { const r = await importSubmission('submit=' + t, { quiet: true }); c[r.kind] = (c[r.kind] || 0) + 1; } catch { c.bad++; } }
-    const parts = [c.submission && `${c.submission} jauni darbi`, c.update && `${c.update} laboti`, c.dup && `${c.dup} jau bija`, c.incident && `${c.incident} incidenti`, (c.pending + c.pendingDup) && `${c.pending + c.pendingDup} citam uzdevumam (nav šajā ierīcē)`, c.bad && `${c.bad} bojāti`].filter(Boolean);
-    notice = 'Importēts: ' + parts.join(', ') + '.'; page = c.submission || c.update ? 'review' : 'transfer'; render();
+    const c = { submission: 0, update: 0, dup: 0, incident: 0, pending: 0, pendingDup: 0, otherIns: 0, bad: 0 };
+    for (const t of toks) { try { const r = await importSubmission('submit=' + t, { quiet: true }); c[r.kind] = (c[r.kind] || 0) + 1; if (r.kind === 'otherIns') queueOther('submit=' + t, r); } catch { c.bad++; } }
+    const parts = [c.submission && `${c.submission} jauni darbi`, c.update && `${c.update} laboti`, c.dup && `${c.dup} jau bija`, c.incident && `${c.incident} incidenti`, (c.pending + c.pendingDup) && `${c.pending + c.pendingDup} citam uzdevumam (nav šajā ierīcē)`, c.otherIns && `${c.otherIns} izvēlējušies citu instruktoru — izlem zemāk`, c.bad && `${c.bad} bojāti`].filter(Boolean);
+    notice = 'Importēts: ' + parts.join(', ') + '.'; page = (c.submission || c.update) && !c.otherIns ? 'review' : 'transfer'; render();
     return c;
 }

@@ -2,7 +2,7 @@
 const NAV = () => [
     ['Nodarbība', [['home', 'home', 'Pārskats'], ['qr', 'qr', 'Uzdevuma QR'], ['transfer', 'scan', 'Saņemt darbus'], ['review', 'results', 'Rezultāti', subs.length], ['incidents', 'flag', 'Pārkāpumi', incidents.length, incidents.length > 0]]],
     ['Uzdevums', [['editor', 'route', 'Maršruta kartīte'], ['settings', 'sliders', 'Vērtēšana un laiks'], ['student', 'phone', 'Skolēna skats']]],
-    ['Vispārīgi', [['tasks', 'list', 'Visi uzdevumi', Object.keys(workspace.tasks).length], ['data', 'data', 'Dati un kopija'], ['help', 'book', 'Instrukcija'], ['about', 'info', 'Par rīku']]],
+    ['Vispārīgi', [['tasks', 'list', 'Visi uzdevumi', Object.keys(workspace.tasks).length], ['data', 'data', 'Dati un kopija'], ['prefs', 'user', 'Iestatījumi'], ['help', 'book', 'Instrukcija'], ['about', 'info', 'Par rīku']]],
 ];
 const TABS = [['home', 'home', 'Pārskats'], ['editor', 'route', 'Kartīte'], ['transfer', 'scan', 'Saņemt'], ['review', 'results', 'Rezultāti'], ['menu', 'menu', 'Vairāk']];
 function navButton([p, ic, l, count, alert]) { return `<button class="nav-item ${page === p ? 'active' : ''}" data-a="page" data-v="${p}" ${page === p ? 'aria-current="page"' : ''}>${icon(ic)}<span>${l}</span>${count !== undefined ? `<span class="count ${alert ? 'alert' : ''}">${count}</span>` : ''}</button>`; }
@@ -18,7 +18,7 @@ function renderTop() {
     const newBtn = (standalone || previewMode) ? '' : `<button class="newcard" data-a="newTask" title="Izveidot jaunu maršruta kartīti">${icon('plus')}<span>Jauna kartīte</span></button>`;
     // Skolēnam kalkulators skaidri redzams augšā ar uzrakstu; instruktoram — ikona.
     const calcBtn = (standalone || previewMode) && page === 'student' ? `<button class="calc-top" data-calc-open="1" aria-label="Atvērt kalkulatoru">${icon('calc')}<span>Kalkulators</span></button>` : `<button class="iconbtn ghost calc-open-btn" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`;
-    $('top').innerHTML = `<div class="brand">${LOGO}<b>Route<span>Check</span><small>${(standalone || previewMode) ? 'maršruta kartīte' : 'instruktora darba vide'}</small></b></div><div class="spacer"></div>${newBtn}${mid}${calcBtn}${themeBtn}`;
+    $('top').innerHTML = `<div class="brand">${LOGO}<b>Route<span>Check</span><small>${(standalone || previewMode) ? 'maršruta kartīte' : 'instruktora darba vide'}</small></b></div><div class="spacer"></div>${newBtn}${mid}${calcBtn}${themeBtn}${(standalone || previewMode) ? '' : `<button class="profbtn" data-a="page" data-v="prefs" title="${profileName() ? E(profileName()) + ' — iestatījumi' : 'Iestatījumi: norādi savu vārdu'}" aria-label="Iestatījumi">${avatar()}</button>`}`;
 }
 // Kājene ar izstrādātāja logo (arī skolēna skatā).
 function renderFoot() { const f = $('foot'); f.classList?.toggle('stu', page === 'student'); f.innerHTML = `<a class="dev-logo" href="${APP.url}" target="_blank" rel="noopener" aria-label="Izstrādātājs: ${APP.developer}"><span>Izstrādātājs: ${APP.developer}</span><i class="cadet-mark" role="img" aria-hidden="true"></i></a><span class="foot-meta"><span>RouteCheck ${VERSION}</span><span>Dati paliek tavā ierīcē</span></span>`; }
@@ -48,7 +48,7 @@ function render() {
     $('main').classList.toggle('protected', isStudent && task().strict);
     renderTop(); renderNav(); renderFoot();
     const warn = !standalone && storageError ? `<div class="notice bad">${E(storageError)}</div>` : '';
-    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(notice)}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, transfer: transferPage, incidents: incidentsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, menu: menuPage, unlockError: unlockErrorPage, result: feedbackPage }[page] || home)();
+    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(notice)}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, transfer: transferPage, incidents: incidentsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, menu: menuPage, unlockError: unlockErrorPage, result: feedbackPage, prefs: prefsPage, shareOpen: shareOpenPage }[page] || home)();
     if ($('qrcanvas')) {
         let data = relay.on && (page === 'transfer' || page === 'data') ? relayLink() : page === 'incidents' ? link('unlock', unlockToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : packetLink) : assignmentLink;
         if (data) { try { drawQR(data, $('qrcanvas')); } catch (err) { $('qrcanvas').replaceWith(document.createTextNode('QR kodu neizdevās izveidot. Izmanto saites kopēšanu.')); } }

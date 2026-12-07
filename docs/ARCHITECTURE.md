@@ -11,6 +11,8 @@
 | `js/core/tasks.js` | Uzdevuma modelis, tukšas kartītes, testa atbildes |
 | `js/core/crypto.js` | ECDH P-256 + HKDF + AES-GCM, ECDSA, deflate-raw saspiešana, kodējums |
 | `js/core/qr.js` | QR zīmēšana, skeneris (BarcodeDetector/jsQR), sērijveida skenēšana |
+| `js/core/profile.js` | Instruktora profils, skolēna izvēlētā instruktora pārbaude, kartītes koplietošana ar paroli |
+| `js/ui/prefs.js` | Iestatījumi, koplietošanas un „cits instruktors” kartes |
 | `js/core/feedback.js` | Rezultāta kods skolēnam (`#result=`): šifrēts kopsavilkums ar novirzes intervāliem, instruktora rādīšanas skats |
 | `js/core/submissions.js` | Uzdevuma publicēšana, iesniegšana un imports |
 | `js/core/security.js` | Incidenti, bloķējums, skolēna melnraksts (`routecheck:draft:<id>`) |
@@ -47,3 +49,9 @@ Pārnešana uz citu ierīci: `{format:'routecheck-handover', v:1, exp, tasks, in
 - Saite `#result=<uzdevuma ID>.<b64(iv ‖ AES-GCM)>`. Atslēga = SHA-256(`routecheck-fb1|` + uzdevuma ID + `|` + mēģinājuma ID). Mēģinājuma ID ir nejaušs un zināms tikai skolēna pārlūkam (`routecheck:draft:<id>`) un instruktoram (iesniegumā), tāpēc atvērt var tikai skolēna paša ierīce.
 - Saturs (JSON, saspiests): vārds, %, līmenis/balles, punkti, skaiti, laiku lauki un katram posmam ciparu virkne: 0 nevērtē, 1 precīzi, 2 pielaidē, 3 nav atbildes, 4 formāts, 5–8 novirzes intervāls (koordinātes 100 m / 300 m / 1 km; leņķis 10° / 30° / 90°; attālums 10 % / 25 % / 50 %), 9 atšķirīgs teksts. Pareizās atbildes, skolēna atbildes un novirzes zīme netiek iekļautas.
 - `exp` = izveide + 20 min (pēc `now()`); skolēna ierīcē nekas netiek saglabāts, saite tiek noņemta no adreses joslas.
+
+## Profils un koplietošana (6.5)
+
+- `workspace.profile = { name, check, sound }` (atpakaļsaderīgi: ja nav — tukšs). Pārneses (`routecheck-handover`) datos `from` = sūtītāja vārds.
+- Iesniegumam, kas pieņemts no cita instruktora skolēna, `sub.otherIns = <profila vārds>`.
+- Koplietošana: `#share=<sealWithPin(obj, parole)>` vai fails `{format:'routecheck-share-file', v:1, share}`. `obj = {format:'routecheck-share', v:1, mode:'card'|'session', from, made, record}`. `card` — tikai `title, refs, cfg, given, graded` (saņēmējs veido jaunu uzdevumu); `session` — viss uzdevums ar atslēgām, bez `subs` un `incidents` (apvieno ar `mergeTasks`).

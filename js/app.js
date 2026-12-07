@@ -15,6 +15,9 @@ document.addEventListener('input', e => {
     if (t.id === 'rfQ') { rf.q = t.value; const pos = t.selectionStart; render(); const q = $('rfQ'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch { } } return; }
     if (t.id === 'base') base = t.value.trim().split('#')[0];
     if (t.id === 'importText') importText = t.value;
+    if (t.id === 'shareText') shareIn = t.value;
+    if (t.id === 'profName') { profile().name = t.value.slice(0, 60); profileSuggest = ''; saveWorkspace(); const b = document.querySelector('.profbtn'); if (b) b.innerHTML = avatar(); const a = document.querySelector('.prof .av'); if (a) a.outerHTML = avatar('lg'); return; }
+    if (t.id === 'insDef') { workspace.insDefault = t.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 30); saveWorkspace(); return; }
     if (d.ref !== undefined) {
         if (['from', 'to'].includes(d.k)) t.value = t.value.replace(/\D/g, '').slice(0, 8);
         refs[+d.ref][d.k] = t.value;
@@ -62,6 +65,8 @@ document.addEventListener('change', async (e) => {
     else if (d.cfg && t.tagName === 'SELECT') cfg[d.cfg] = t.value;
     else if (d.given) { if (!structChange()) { render(); return; } given[d.given] = t.checked; autoGraded(); }
     else if (t.id === 'handFileIn') { const f = t.files?.[0]; t.value = ''; if (!f) return; try { const x = JSON.parse(await f.text()); if (x?.format !== 'routecheck-handover-file' || !x.sealed) throw Error('Tas nav RouteCheck pārneses fails.'); handIn = { sid: 'file', n: 1, parts: [x.sealed], pin: '', sealed: x.sealed }; } catch (err) { notice = err.message.includes('JSON') ? 'Tas nav RouteCheck pārneses fails.' : err.message; noticeTone = 'bad'; } render(); return; }
+    else if (t.id === 'profCheck' || t.id === 'profSound') { profile()[t.id === 'profCheck' ? 'check' : 'sound'] = t.checked; saveWorkspace(); return; }
+    else if (t.id === 'shareFileIn') { const f = t.files?.[0]; t.value = ''; if (!f) return; shareIn = await f.text(); notice = 'Fails izvēlēts — ievadi paroli un spied „Atvērt”.'; noticeTone = ''; render(); setTimeout(() => $('shareOpenPw')?.focus(), 30); return; }
     else if (t.id === 'packFile') { const f = t.files?.[0]; t.value = ''; if (!f) return; try { await importMany(await f.text()); } catch (err) { notice = err.message; noticeTone = 'bad'; render(); } return; }
     else if (t.id === 'qrImage') {
         try { const v = await decodeImageFile(t.files[0]); await importSubmission(v); return; }
@@ -196,7 +201,7 @@ document.addEventListener('click', async (e) => {
             case 'handFile': { const h = handOut && handOut.exp > Date.now() ? handOut : await makeHandover(); downloadFile(`RouteCheck parnese ${fileSafe(h.title)}.json`, JSON.stringify({ format: 'routecheck-handover-file', v: 1, sealed: h.sealed }), 'application/json'); notice = `Fails lejupielādēts. Nosūti to uz telefonu (AirDrop, e-pasts) un tur ievadi kodu ${h.pin.slice(0, 3)} ${h.pin.slice(3)}.`; relay.kind = 'hand'; relay.on = true; relay.paused = true; render(); return; }
             case 'handScan': await startHandScan(); return;
             case 'handLoad': $('handFileIn').click(); return;
-            case 'handOpen': notice = await openHandover(handIn.sealed || handIn.parts.join(''), $('handPin')?.value || ''); page = 'home'; break;
+            case 'handOpen': notice = await openHandover(handIn.sealed || handIn.parts.join(''), $('handPin')?.value || ''); page = profileSuggest ? 'prefs' : 'home'; break;
             case 'handReset': handIn = { sid: '', n: 0, parts: [], pin: '' }; break;
             case 'pendCopy': await copyText(pendingList().map(x => link('submit', x.t)).join('\n')); return;
             case 'pendClear': workspace.pending = []; relay.on = false; saveWorkspace(); notice = 'Saraksts notīrīts.'; break;
@@ -213,6 +218,17 @@ document.addEventListener('click', async (e) => {
             case 'pick': active = Math.max(0, Math.min(subs.length - 1, +v)); break;
             case 'csv': downloadCSV(v); return;
             case 'fbShow': { const l = shownIdx(); await openFeedbackShow(l, v === 'all' ? 0 : Math.max(0, l.indexOf(active))); return; }
+            case 'profMe': profile().name = profileSuggest; profileSuggest = ''; saveWorkspace(); notice = 'Profils saglabāts.'; break;
+            case 'setTheme': try { localStorage.setItem('routecheck:theme', v); } catch { } applyTheme(); break;
+            case 'shareMake': { const m = document.querySelector('input[name=shareMode]:checked')?.value || 'card'; shareOut = { ...(await makeShare(m, $('sharePw')?.value)), mode: m }; break; }
+            case 'shareCopy': if (shareOut) await copyText(shareOut.link); return;
+            case 'shareFile': if (shareOut) downloadFile(fileSafe(shareOut.title) + ' kartite.routecheck.json', shareFile(shareOut), 'application/json'); return;
+            case 'shareClear': shareOut = null; break;
+            case 'shareLoad': $('shareFileIn').click(); return;
+            case 'shareCancel': shareIn = ''; page = 'home'; break;
+            case 'shareOpen': { const tok = shareToken(shareIn || $('shareText')?.value); notice = await openShare(tok, $('shareOpenPw')?.value); shareIn = ''; page = profileName() ? 'editor' : 'prefs'; if (!profileName()) notice += ' Ieraksti savu vārdu — pēc tā pārbauda, kuru instruktoru izvēlējies skolēns.'; break; }
+            case 'otherYes': await decideOther(v, true); break;
+            case 'otherNo': await decideOther(v, false); break;
             case 'delSub': subs = subs.filter(s => s.id !== v); active = Math.max(0, Math.min(active, subs.length - 1)); confirmAction = ''; notice = 'Darbs dzēsts.'; break;
             case 'newTask': await createTask(); page = 'editor'; notice = 'Jauna kartīte izveidota. Ievadi nosaukumu un pareizās atbildes.'; noticeTone = ''; break;
             case 'showQr': if (!publicTask) await publish(true); page = 'qr'; await publish(true); break;
@@ -261,6 +277,7 @@ const appReady = (async () => {
         }
         else if (location.hash.startsWith('#result=')) { await syncClock(); const h = location.href; try { history.replaceState(null, '', location.pathname + location.search); } catch { } await openFeedback(h); page = 'result'; }
         else if (location.hash.startsWith('#submit=')) { standalone = true; page = 'transfer'; transfer = location.href; }
+        else if (location.hash.startsWith('#share=')) { await loadWorkspace(); shareIn = location.href; try { history.replaceState(null, '', location.pathname + location.search); } catch { } page = 'shareOpen'; }
         else { await loadWorkspace(); if (previewMode) { page = 'student'; resetStudent(); } syncClock().then(() => { if (page === 'qr' || page === 'home') render(); }); }
     } catch (err) {
         publicTask = null; standalone = true;
