@@ -102,7 +102,9 @@ function insField(t = task()) {
     const text = (lbl = true) => `${lbl ? '<label for="studentIns">Instruktors</label>' : ''}<input id="studentIns" value="${E(studentIns)}" maxlength="60" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="${list.length ? 'Ieraksti instruktora vārdu' : ''}" aria-invalid="${bad ? 'true' : 'false'}">`;
     if (!list.length) return `<div class="who-ins">${text()}${err}</div>`;
     const sel = insOther ? '__other' : list.includes(studentIns) ? studentIns : '';
-    return `<div class="who-ins"><label for="studentInsSel">Instruktors</label><select id="studentInsSel" aria-invalid="${bad && !insOther ? 'true' : 'false'}"><option value="" ${sel ? '' : 'selected'} disabled>Izvēlies instruktoru</option>${list.map(n => `<option ${sel === n ? 'selected' : ''}>${E(n)}</option>`).join('')}<option value="__other" ${sel === '__other' ? 'selected' : ''}>Cits — ierakstīt</option></select>${insOther ? `<div class="mt-s">${text(false)}</div>` : ''}${err}</div>`;
+    // Rīka stila izvēle (nevis pārlūka noklusētais saraksts): katrs instruktors kā poga, izvēlētais iezīmēts.
+    const opt = (v, label, on, extra = '') => `<button type="button" class="ins-opt ${on ? 'on' : ''} ${extra}" role="radio" aria-checked="${on}" data-a="pickIns" data-v="${v}"><span class="ins-dot" aria-hidden="true"></span><span class="ins-name">${label}</span></button>`;
+    return `<div class="who-ins"><span class="lbl" id="insLbl">Instruktors</span><div class="ins-pick ${bad && !insOther ? 'bad' : ''}" role="radiogroup" aria-labelledby="insLbl">${list.map((n, i) => opt(i, E(n), sel === n)).join('')}${opt('other', 'Cits — ierakstīt', sel === '__other', 'other')}</div>${insOther ? `<div class="mt-s">${text(false)}</div>` : ''}${err}</div>`;
 }
 
 // Brīdinājums, ja šajā pārlūkā darbs var pazust (nav saglabāšanas vai iebūvēts lietotnes pārlūks).

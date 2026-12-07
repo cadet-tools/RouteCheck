@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 6.13 — slīdnis, instruktora izvēle, pāreja uz posmiem
+- Iesniegšanas slīdnī vairs nav pelēkā kvadrāta vidū (bija redzama slēptā darbības poga). Visā rīkā elementi ar `hidden` vairs netiek parādīti.
+- **Instruktora izvēle** skolēnam rīka stilā: katrs instruktors kā rinda ar apli, izvēlētais iezīmēts; „Cits — ierakstīt” atver lauku. Vairs nav telefona/datora noklusētā saraksta.
+- Pārslēdzot no „Kartīte” uz „Pa posmiem”, atveras pirmais nepabeigtais posms (sākumā — 1. posms), nevis pēdējais.
+
 ## 6.12 — skolēna rezultāts, taimeris, redaktora tabula, simulācija
 - **Skolēna rezultāts** (pēc rezultāta koda) pārveidots: centrēts aplis ar procentu un punktiem, atzīme, četri vienādi lodziņi (precīzi / pielaidē / kļūdas / tukši), sadalījums **pa lauku veidiem**, „Kur jāpārbauda” pa posmiem, „Bez kļūdām” un skaidrojums **„Ko nozīmē”** (arī, kas ir „pielaidē” un cik punktu par to). Ja zināms — darba ilgums.
 - **Koordinātes** rezultātā vairs nerāda „nobīdi metros”: rīks salīdzina ciparus, tāpēc norādīts, kura daļa nepareiza — X (pirmie 4 cipari), Y (pēdējie 4), abi vai sajaukti vietām; vai „jābūt 8 cipariem”. Leņķim un attālumam — aptuvena novirze (lai neatklātu atbildi).
