@@ -4,16 +4,16 @@ let profileSuggest = '';
 const profile = () => (workspace.profile ||= { name: '', check: true, sound: true });
 const profileName = () => String(profile().name || '').trim();
 function initials(n) { return (String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => [...w.replace(/[^\p{L}]/gu, '')][0] || '').join('') || '').toLocaleUpperCase('lv'); }
-// Vārdu salīdzināšana bez garumzīmēm, punktiem un reģistra. „J. Eglis” atbilst „Jānis Eglis” (sakrīt uzvārds un vārda sākumburts).
+// Vārdu salīdzināšana bez garumzīmēm, punktiem un reģistra. „A. Kalns” atbilst „Andris Kalns” (sakrīt uzvārds un vārda sākumburts).
 const foldName = t => [...String(t || '')].map(c => c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase() || c).join('').replace(/[.,]/g, ' ').split(/\s+/).filter(Boolean);
 function sameInstructor(a, b) {
     const x = foldName(a), y = foldName(b); if (!x.length || !y.length) return false;
     if (x.join(' ') === y.join(' ')) return true;
     const [xs, ys] = [x.at(-1), y.at(-1)], [xf, yf] = [x[0], y[0]];
     if (x.length > 1 && y.length > 1 && xs === ys && (xf.length === 1 || yf.length === 1) && xf[0] === yf[0]) return true;
-    // Tikai viens vārds (piem., „Eglis”): sakrīt ar uzvārdu vai vārdu.
+    // Tikai viens vārds (piem., „Kalns”): sakrīt ar uzvārdu vai vārdu.
     if ((x.length === 1 && y.includes(x[0])) || (y.length === 1 && x.includes(y[0]))) return true;
-    // Uzvārds pirmais: „Eglis J.” / „Eglis Jānis”.
+    // Uzvārds pirmais: „Kalns A.” / „Kalns Andris”.
     if (x.length > 1 && y.length > 1 && x[0] === y.at(-1) && y[0] === x.at(-1)) return true;
     return false;
 }

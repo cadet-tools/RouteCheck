@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.6.1
+- Piemēros un paskaidrojumos vairs nav reāla instruktora vārda — tikai izdomāti piemēri („A. Kalns” = „Andris Kalns”).
+
 ## 6.6 — skaidra pārsūtīšana, rezultāti kolēģim, stili
 - Jauna sadaļa **Pārsūtīšana** ar četrām skaidri atdalītām iespējām: „Uz savu citu ierīci” (viss uzdevums, abos virzienos dators ⇄ telefons), „Rezultātus citam instruktoram”, „Kartīti kolēģim (ar paroli)”, „Saņemt”. „Dati un kopija” paliek rezerves kopijai.
 - **Rezultātus citam instruktoram:** atzīmē personas (ātri — „Atzīmēt pēc izvēlētā instruktora”), nodod ar QR + kodu vai failu. Kolēģis saņem tikai šos darbus, bez atslēgām; pēc nodošanas tos var dzēst pie sevis. Rezultātu darbā — poga „Nodot kolēģim”.
@@ -9,7 +12,7 @@
 
 ## 6.5 — instruktora profils, pārbaude un kartītes koplietošana
 - Jauna sadaļa **Iestatījumi** (arī ikona ar iniciāļiem augšā): instruktora vārds, uzvārds; pārbaude, kuru instruktoru izvēlējies skolēns; tēma; skaņas signāls skenējot; noklusējuma instruktoru saraksts jaunām kartītēm. Profils pāriet uz telefonu ar „Pārnest uz telefonu” — saņemot piedāvā „Tas esmu es” vai ļauj ierakstīt cita instruktora vārdu.
-- Ja skolēns izvēlējies citu instruktoru, darbs netiek saglabāts, līdz instruktors izlemj: skenerī — jautājums „Pieņemt tomēr / Atcelt”, ielīmējot vai no faila — saraksts sadaļā „Saņemt darbus”. Salīdzina bez garumzīmēm un punktiem („J. Eglis” = „Jānis Eglis” = „Eglis”).
+- Ja skolēns izvēlējies citu instruktoru, darbs netiek saglabāts, līdz instruktors izlemj: skenerī — jautājums „Pieņemt tomēr / Atcelt”, ielīmējot vai no faila — saraksts sadaļā „Saņemt darbus”. Salīdzina bez garumzīmēm un punktiem („A. Kalns” = „Andris Kalns” = „Kalns”).
 - Pieņemtie darbi rezultātos ar atzīmi „cits instr.”, filtrā „Pieņemti no cita instruktora skolēniem” un CSV kolonnā.
 - **Koplietot kartīti ar instruktoru** („Dati un kopija”): šifrēts ar paroli (PBKDF2 + AES-GCM), saite vai fails. Divi veidi: „Tikai kartīte” (kolēģis publicē ar savu QR un rezultātiem) vai „Kopīga nodarbība” (tas pats skolēnu QR, bez saņemtajiem darbiem). Atvērt var tikai RouteCheck ar paroli; nepareiza parole — skaidrs paziņojums.
 

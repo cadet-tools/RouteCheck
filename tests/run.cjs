@@ -80,7 +80,7 @@ async function student(taskLink, storage) {
   B('tutorialNext()'); assert.equal(B('tutorialKey()'), 'angle'); B('tutorialNext()'); assert.equal(B('tutorialKey()'), 'angle'); assert.ok(B('tutorialError'));
   B("for (let i = 0; i < 20 && tutorialKey() !== 'rules'; i++) { tutorialSolve(); tutorialNext(); }"); B('tutorialNext()'); assert.equal(B('tutorialDone'), false); B('tutorialAgree=true;tutorialNext()'); assert.equal(B('tutorialDone'), true); pass('tutorial rejects invalid answers and requires confirmation');
 
-  s('name="Testa skolēns";studentGroup="TEST";studentIns="J. Eglis";answers[0].from="02178934";step=1;saveDraft()');
+  s('name="Testa skolēns";studentGroup="TEST";studentIns="A. Kalns";answers[0].from="02178934";step=1;saveDraft()');
   const again = await makeContext(taskLink, st.storage); assert.equal(again.run('answers[0].from'), '02178934'); assert.equal(again.run('name'), 'Testa skolēns'); assert.equal(again.run('tutorialDone'), true); assert.equal(again.run('attempt'), s('attempt')); pass('student draft survives reload');
   const tu = await makeContext(taskLink, new Map()); tu.run('tutorialSolve();tutorialNext();tutorialSolve();tutorialNext();game.stage=2;game.got=1;saveDraft()'); const ex = tu.run('coordEx.sx');
   const tu2 = await makeContext(taskLink, tu.storage); assert.equal(tu2.run('tutorialStep'), 2); assert.equal(tu2.run('tutorialDone'), false); assert.equal(tu2.run('coordEx.sx'), ex); assert.equal(tu2.run('game.stage'), 2); assert.match(tu2.run('notice'), /atjaunots/);
@@ -104,12 +104,12 @@ async function student(taskLink, storage) {
   assert.equal((await t2.run('importSubmission(packet,{quiet:true})')).kind, 'dup'); pass('batch scan treats repeated QR as duplicate, not error');
 
   await t2.run('createTask()'); const other = t2.run('workspace.activeId'); assert.notEqual(t2.run('publicTask'), taskId);
-  t2.ctx.packet2 = (await (async () => { const st2 = await student(taskLink); st2.run("name='Otrs';studentGroup='T';studentIns='J. Eglis';answers=answers.map(()=>Object.fromEntries(fields.map(([k])=>[k,''])));answers[0].from='02158932';subview='preview'"); await st2.run('submit()'); return st2.run('packetLink'); })());
+  t2.ctx.packet2 = (await (async () => { const st2 = await student(taskLink); st2.run("name='Otrs';studentGroup='T';studentIns='A. Kalns';answers=answers.map(()=>Object.fromEntries(fields.map(([k])=>[k,''])));answers[0].from='02158932';subview='preview'"); await st2.run('submit()'); return st2.run('packetLink'); })());
   const res = await t2.run('importSubmission(packet2,{quiet:true})'); assert.equal(res.kind, 'submission'); assert.notEqual(t2.run('workspace.activeId'), other); assert.equal(t2.run('publicTask.id'), taskId);
   pass('submission for another task is routed to the right task automatically');
   {
     const st3 = await student(taskLink);
-    st3.run("name='Rezultāta skolēns';studentGroup='T';studentIns='J. Eglis';answers=refs0.map(r=>({...r}));answers[0].angle=String((+answers[0].angle+20)%360);answers[1].from='';subview='preview'".replace('refs0', JSON.stringify(t2.run('refs'))));
+    st3.run("name='Rezultāta skolēns';studentGroup='T';studentIns='A. Kalns';answers=refs0.map(r=>({...r}));answers[0].angle=String((+answers[0].angle+20)%360);answers[1].from='';subview='preview'".replace('refs0', JSON.stringify(t2.run('refs'))));
     await st3.run('submit()'); t2.ctx.p3 = st3.run('packetLink'); await t2.run('importSubmission(p3,{quiet:true})');
     const fl = await t2.run('feedbackLink(subs.at(-1))'); assert.ok(fl.includes('result=' + taskId + '.'));
     st3.ctx.fl = fl; const v = await st3.run('openFeedback(fl)');
@@ -126,24 +126,24 @@ async function student(taskLink, storage) {
     const sw = await student(taskLink);
     sw.run("tutorialDone=true;subview='form';name='';studentGroup='';studentIns=''");
     assert.ok(sw.run('student()').includes('Vispirms tavi dati') && !sw.run('student()').includes('leg-card'));
-    sw.run("name='Jānis Bērziņš';studentGroup='9.a';studentIns='J. Eglis'"); assert.ok(sw.run('student()').includes('leg-card'));
+    sw.run("name='Mārtiņš Bērziņš';studentGroup='9.a';studentIns='A. Kalns'"); assert.ok(sw.run('student()').includes('leg-card'));
     sw.run("studentIns='';publicTask.limit=1;startedAt=Date.now()-120000;subview='preview'");
     const pv = sw.run('student()'); assert.ok(/id="studentIns(Sel)?"/.test(pv) && pv.includes('Iesniegt darbu'), 'instructor can be chosen after time is up');
     await assert.rejects(sw.run('submit()'), /instruktor/i);
-    sw.run("studentIns='J. Eglis'"); await sw.run('submit()'); assert.equal(sw.run('subview'), 'sent');
+    sw.run("studentIns='A. Kalns'"); await sw.run('submit()'); assert.equal(sw.run('subview'), 'sent');
   }
   pass('work does not open without name, group and instructor; after time is up they can still be fixed and submitted');
   {
-    assert.equal(t2.run("sameInstructor('J. Eglis','Jānis Eglis')"), true); assert.equal(t2.run("sameInstructor('eglis','Jānis Eglis')"), true); assert.equal(t2.run("sameInstructor('Eglis Jānis','jānis eglis')"), true);
-    assert.equal(t2.run("sameInstructor('A. Bērziņa','Jānis Eglis')"), false); assert.equal(t2.run("sameInstructor('K. Eglis','Jānis Eglis')"), false);
+    assert.equal(t2.run("sameInstructor('A. Kalns','Andris Kalns')"), true); assert.equal(t2.run("sameInstructor('kalns','Andris Kalns')"), true); assert.equal(t2.run("sameInstructor('Kalns Andris','andris kalns')"), true);
+    assert.equal(t2.run("sameInstructor('A. Bērziņa','Andris Kalns')"), false); assert.equal(t2.run("sameInstructor('K. Kalns','Andris Kalns')"), false);
     const so = await student(taskLink); so.run("tutorialDone=true;name='Cits Skolēns';studentGroup='T';studentIns='A. Ozola';answers=answers.map(()=>Object.fromEntries(fields.map(([k])=>[k,'1'])));subview='preview'");
     await so.run('submit()'); t2.ctx.po = so.run('packetLink'); const n0 = t2.run('subs.length');
-    t2.run("profile().name='Jānis Eglis'");
+    t2.run("profile().name='Andris Kalns'");
     const r1 = await t2.run('importSubmission(po,{quiet:true})'); assert.equal(r1.kind, 'otherIns'); assert.equal(t2.run('subs.length'), n0);
     await t2.run('importMany(po)'); assert.equal(t2.run('otherQueue.length'), 1); assert.match(t2.run('transferPage()'), /Pieņemt tomēr/);
     await t2.run('decideOther(otherQueue[0].t,false)'); assert.equal(t2.run('subs.length'), n0); assert.equal(t2.run('otherQueue.length'), 0);
-    const r2 = await t2.run('importSubmission(po,{quiet:true,acceptOther:true})'); assert.equal(r2.kind, 'submission'); assert.equal(t2.run('subs.at(-1).otherIns'), 'Jānis Eglis');
-    assert.equal((await t2.run('importSubmission(po,{quiet:true})')).kind, 'dup'); assert.ok(t2.run("resultsCSV('summary')").includes('jā (Jānis Eglis)'));
+    const r2 = await t2.run('importSubmission(po,{quiet:true,acceptOther:true})'); assert.equal(r2.kind, 'submission'); assert.equal(t2.run('subs.at(-1).otherIns'), 'Andris Kalns');
+    assert.equal((await t2.run('importSubmission(po,{quiet:true})')).kind, 'dup'); assert.ok(t2.run("resultsCSV('summary')").includes('jā (Andris Kalns)'));
     t2.run("rf={g:'',i:OTHER_LBL,l:'',q:''}"); assert.equal(t2.run('shownIdx().length'), 1); t2.run("rf={g:'',i:'',l:'',q:''};subs.pop();profile().check=false");
     assert.equal((await t2.run('importSubmission(po,{quiet:true})')).kind, 'submission'); t2.run("subs.pop();profile().check=true;profile().name='';saveWorkspace()");
   }
@@ -168,7 +168,7 @@ async function student(taskLink, storage) {
     const msg = await col.run('openHandover(hs,hp)'); assert.match(msg, /Saņemti 1 darbi/);
     assert.equal(col.run('subs.length'), 1); assert.equal(col.run('activeKeys'), null); assert.equal(col.run('subs[0].id'), id0);
     const d = await t2.run('makeHandover()'); assert.equal(d.kind, 'device'); assert.equal(d.count, n);
-    t2.run("profile().name='Jānis Eglis'"); assert.equal(t2.run("isOtherIns({ins:'A. Ozola'})"), true); assert.equal(t2.run("isOtherIns({ins:'J. Eglis'})"), false); t2.run("profile().name=''");
+    t2.run("profile().name='Andris Kalns'"); assert.equal(t2.run("isOtherIns({ins:'A. Ozola'})"), true); assert.equal(t2.run("isOtherIns({ins:'A. Kalns'})"), false); t2.run("profile().name=''");
     assert.equal(t2.run("paletteFrom('#0F1A2B').dark"), true); assert.ok(t2.run("contrast(paletteFrom('#0F1A2B').vars.accent,'#0F1A2B')") >= 4.5); assert.ok(t2.run("contrast(paletteFrom('#F3EEE2').vars.accent,'#F3EEE2')") >= 4.5); assert.equal(t2.run("paletteFrom('#F3EEE2').dark"), false);
   }
   pass('hand over selected results to another instructor (no keys); custom background palette keeps contrast');
@@ -208,7 +208,7 @@ async function student(taskLink, storage) {
   t2.run("cfg.nearCredit=50"); t2.ctx.sub = { answers: JSON.parse(t2.run('JSON.stringify(refs.map(r=>({from:r.from.slice(0,7)+String((+r.from[7]+1)%10),to:r.to,angle:r.angle,distance:r.distance,mark:r.mark})))')) };
   const half = t2.run('assess(sub)'); assert.ok(half.points < half.total && half.near > 0); t2.run('cfg.nearCredit=100;cfg.points=defaultPoints()');
   pass('points per field and partial credit for answers within tolerance');
-  assert.equal(t2.run('subs[0].ins'), 'J. Eglis'); t2.run("subs.push({...cp(subs[0]),id:'x2',name:'Zane Ozola',group:'9.a',ins:'A. Bērziņa'})");
+  assert.equal(t2.run('subs[0].ins'), 'A. Kalns'); t2.run("subs.push({...cp(subs[0]),id:'x2',name:'Zane Ozola',group:'9.a',ins:'A. Bērziņa'})");
   t2.run("rf={g:'9.a',i:'',l:'',q:''}"); assert.equal(t2.run('shownIdx().length'), 1); assert.equal(t2.run('shownIdx()[0]'), 2); assert.ok(t2.run("resultsCSV('summary')").includes('Zane Ozola') && !t2.run("resultsCSV('summary')").includes(t2.run('subs[0].name')));
   t2.run("rf={g:'',i:'A. Bērziņa',l:'',q:''}"); assert.equal(t2.run('shownIdx()[0]'), 2); t2.run("rf={g:'',i:'',l:'',q:'zane'}"); assert.equal(t2.run('shownIdx().length'), 1); assert.ok(t2.run('review()').includes('Rāda 1 no 3'));
   t2.run("rf={g:'',i:'',l:'',q:''};"); pass('submission keeps instructor; results filter by group, instructor, level and name (table and CSV)');
@@ -239,12 +239,12 @@ async function student(taskLink, storage) {
   assert.equal(sv("fieldError('from','0231890')"), 'Vajag tieši 8 ciparus (tagad 7)'); assert.equal(sv("fieldError('from','')"), 'Aizpildi šo lauku'); assert.equal(sv("fieldError('angle','361')"), 'Ievadi grādus no 0 līdz 360, bez °');
   assert.equal(sv("fieldError('distance','0')"), 'Ievadi metrus (skaitlis lielāks par 0), bez m'); assert.equal(sv("fieldError('notes','')"), ''); assert.equal(sv("fieldError('angle','126,5')"), '');
   pass('field errors say exactly what is wrong; optional fields may stay empty');
-  sv("name='A';studentGroup=''"); assert.ok(sv('nameError()')); assert.ok(sv('groupError()')); sv("name='Anna Bērziņa';studentGroup='9.b';studentIns='J. Eglis'"); assert.equal(sv('nameError()+groupError()'), ''); sv("studentIns=''"); assert.match(sv('whoError()'), /instruktor/); assert.ok(!sv('calcView()').includes('Mērogs') && !sv('calcScaleAllowed()'), 'students get only the plain calculator'); sv("studentIns='J. Eglis'");
+  sv("name='A';studentGroup=''"); assert.ok(sv('nameError()')); assert.ok(sv('groupError()')); sv("name='Anna Bērziņa';studentGroup='9.b';studentIns='A. Kalns'"); assert.equal(sv('nameError()+groupError()'), ''); sv("studentIns=''"); assert.match(sv('whoError()'), /instruktor/); assert.ok(!sv('calcView()').includes('Mērogs') && !sv('calcScaleAllowed()'), 'students get only the plain calculator'); sv("studentIns='A. Kalns'");
   assert.equal(sv('cardErrors().length'), 11 * 6); sv("answers.forEach((a,i)=>Object.assign(a,{from:'02158932',to:'02318901',angle:'341',distance:'100',mark:'RC',legend:'Koks'}));answers[3].to='123'"); assert.equal(sv('cardErrors().length'), 1); assert.equal(sv('cardErrors()[0][0]'), 3);
   pass('whole card is checked before review and points to the first error');
 
   // Iziešana no darba lapas.
-  const lv = await student(taskLink); const L = lv.run; L("name='Anna Bērziņa';studentGroup='9.b';studentIns='J. Eglis'");
+  const lv = await student(taskLink); const L = lv.run; L("name='Anna Bērziņa';studentGroup='9.b';studentIns='A. Kalns'");
   assert.equal(L('task().leaves'), 3); L('countLeave(500)'); assert.equal(L('leaveCount'), 0); pass('leave shorter than 1 s is not counted');
   L('countLeave(4000)'); L('countLeave(4000)'); assert.equal(L('leaveCount'), 2); assert.ok(L('lockedUntil<=Date.now()')); assert.match(L('notice'), /2\. reize no 3/);
   L('countLeave(4000)'); assert.ok(L('lockedUntil>Date.now()')); assert.match(L('incident.type'), /3 reizes/); pass('third leave stops the work; earlier leaves warn the student');
@@ -253,13 +253,13 @@ async function student(taskLink, storage) {
   run('cfg.leaveLimit=0'); assert.equal(run('draftTask().leaves'), 0); run('cfg.leaveLimit=3'); pass('instructor can switch leave counting off');
 
   // Labots darbs pēc iesniegšanas aizstāj veco versiju.
-  const ed = await student(taskLink); ed.run("name='Ilze Liepa';studentGroup='9.b';studentIns='J. Eglis';answers.forEach(a=>Object.assign(a,{from:'02158932',to:'02318901',angle:'341',distance:'100',mark:'RC'}));subview='preview'"); await ed.run('submit()'); t2.ctx.p1 = ed.run('packetLink');
+  const ed = await student(taskLink); ed.run("name='Ilze Liepa';studentGroup='9.b';studentIns='A. Kalns';answers.forEach(a=>Object.assign(a,{from:'02158932',to:'02318901',angle:'341',distance:'100',mark:'RC'}));subview='preview'"); await ed.run('submit()'); t2.ctx.p1 = ed.run('packetLink');
   const before = t2.run('subs.length'); await t2.run('importSubmission(p1,{quiet:true})');
   ed.run("answers[0].angle='342';subview='preview'"); await ed.run('submit()'); t2.ctx.p2 = ed.run('packetLink');
   assert.equal((await t2.run('importSubmission(p2,{quiet:true})')).kind, 'update'); assert.equal(t2.run('subs.length'), before + 1); assert.equal(t2.run("subs.find(s=>s.name==='Ilze Liepa').answers[0].angle"), '342');
   assert.equal((await t2.run('importSubmission(p2,{quiet:true})')).kind, 'dup'); pass('corrected resubmission replaces the old version; identical one is a duplicate');
   // Testa skats nepublicētam uzdevumam: uzreiz rezultāts, uzdevums netiek publicēts.
-  const pv = await makeContext(url, new Map()); pv.run("refs=sampleRefs();page='student';resetStudent();tutorialDone=true;subview='preview';name='Tests Testiņš';studentGroup='T';studentIns='J. Eglis';answers=demo()"); await pv.run('submit()');
+  const pv = await makeContext(url, new Map()); pv.run("refs=sampleRefs();page='student';resetStudent();tutorialDone=true;subview='preview';name='Tests Testiņš';studentGroup='T';studentIns='A. Kalns';answers=demo()"); await pv.run('submit()');
   assert.equal(pv.run('subview'), 'testResult'); assert.equal(pv.run('publicTask'), null); pass('instructor preview shows a test result without publishing');
 
   // Koordinātu atkārtojums pamācībā (spēle).
@@ -281,7 +281,7 @@ async function student(taskLink, storage) {
 
   // Skaņas signāls apturētam darbam.
   assert.equal(run('draftTask().alarm'), 1); run('cfg.alarm=false'); assert.equal(run('draftTask().alarm'), 0); run('cfg.alarm=true;cfg.strict=false'); assert.equal(run('draftTask().alarm'), 0); run('cfg.strict=true');
-  const al = await student(taskLink); al.run("name='Anna Bērziņa';studentGroup='9.b';studentIns='J. Eglis'"); await al.run('violation("tests")'); assert.ok(al.run('lockedUntil>Date.now()')); al.run('stopAlarm()'); assert.equal(al.run('alarmTimer'), null);
+  const al = await student(taskLink); al.run("name='Anna Bērziņa';studentGroup='9.b';studentIns='A. Kalns'"); await al.run('violation("tests")'); assert.ok(al.run('lockedUntil>Date.now()')); al.run('stopAlarm()'); assert.equal(al.run('alarmTimer'), null);
   pass('alarm setting is part of the task; locking does not fail without audio');
 
   // Publicēta uzdevuma iestatījumi maināmi līdz sākumam / pirmajam darbam.
