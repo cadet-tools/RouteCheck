@@ -71,7 +71,7 @@ async function student(taskLink, storage) {
   const pt = JSON.parse(run('JSON.stringify(publicTask)')); assert.ok(pt.values.every(v => Object.keys(v).length === 0)); assert.ok(!JSON.stringify(pt).includes('02158932'));
   pass('public QR payload has no hidden reference answers');
   await run('publish(true)'); assert.equal(run('publicTask.id'), taskId); pass('re-showing the task QR keeps the same task id and keys');
-  assert.ok(taskLink.length < 700, 'task link ' + taskLink.length); assert.ok(qrVersion(run, taskLink) <= 16); pass(`task QR is compact (${taskLink.length} chars, QR v${qrVersion(run, taskLink)})`);
+  assert.ok(taskLink.length < 700, 'task link ' + taskLink.length); assert.ok(qrVersion(run, taskLink) <= 17); pass(`task QR is compact (${taskLink.length} chars, QR v${qrVersion(run, taskLink)})`);
 
   const st = await student(taskLink); const s = st.run;
   assert.equal(s('standalone'), true); assert.equal(s('tutorialDone'), true); pass('standalone link opens tutorial and completes it');

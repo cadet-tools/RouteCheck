@@ -45,7 +45,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async (e) => {
     let t = e.target, d = t.dataset;
-    if (d.answer) { touched.add(step + ':' + d.answer); showFieldError(d.answer); return; }
+    if (d.answer) { touched.add(step + ':' + d.answer); showFieldError(d.answer); if (d.answer === 'angle' && t.value.trim() && !fieldError('angle', t.value)) calcTip(); return; }
     if (d.rf) { rf[d.rf] = t.value; active = 0; render(); return; }
     if (d.tf) { tf[d.tf] = t.value; render(); return; }
     if (t.id === 'qrGroup') { group = t.value.trim().slice(0, 60); if (publicTask && !settingsLocked()) { publicTask.group = group; await publish(true); notice = group ? 'QR atjaunots grupai ' + group + '.' : 'QR atjaunots.'; noticeTone = ''; } saveWorkspace(); render(); return; }
@@ -228,7 +228,7 @@ document.addEventListener('click', async (e) => {
         }
     } catch (err) { notice = err.message || 'Darbība neizdevās.'; noticeTone = 'bad'; }
     refreshResume(); render();
-    if (['next', 'prev', 'step', 'preview', 'backForm', 'page', 'pick', 'pickGo'].includes(a) || notice) try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { }
+    if (['next', 'prev', 'step', 'preview', 'backForm', 'page', 'pick', 'pickGo'].includes(a) || /^tutorial(Next|Back|Prev|Skip|Start|Help)/.test(a) || notice) try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { }
 });
 document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && ['pick', 'pickGo'].includes(e.target.dataset?.a)) e.target.click();
