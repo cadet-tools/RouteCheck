@@ -17,7 +17,7 @@ PASS per-leg override
 PASS given fields excluded from scoring
 PASS public QR payload has no hidden reference answers
 PASS re-showing the task QR keeps the same task id and keys
-PASS task QR is compact (581 chars, QR v16)
+PASS task QR is compact (585 chars, QR v16)
 PASS standalone link opens tutorial and completes it
 PASS tutorial rejects invalid answers and requires confirmation
 PASS student draft survives reload

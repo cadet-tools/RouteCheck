@@ -1,6 +1,8 @@
 # Izmaiņu vēsture
 
 ## 5.9.1
+- Skolēnam poga „Kalkulators” ar ikonu skaidri redzama augšējā joslā (apakšējā poga noņemta).
+- Instruktora „Skolēna skatā” tukšo lauku paraugi (piem. 02318901) vairs netiek aizmigloti; attāluma laukam mērogs mazā rindā zem nosaukuma.
 - Skolēniem tikai parastais kalkulators (bez mēroga pārrēķina un bez pogas „Mērogs” pie attāluma) — attālumus jāprot izrēķināt pašiem. Mērogs pie attāluma lauka joprojām redzams kā informācija.
 - Instruktora mēroga pārrēķinā var ievadīt un saglabāt savus mērogus (piem., 1:20 000), tos izvēlēties un dzēst; saglabātie mērogi pieejami arī „Vērtēšana un laiks” → „Kartes mērogs”.
 
