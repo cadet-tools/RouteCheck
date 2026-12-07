@@ -1,5 +1,11 @@
 # Izmaiņu vēsture
 
+## 6.4 — skolēna dati obligāti pirms darba, labojami pirms iesniegšanas
+- Labots: ja skolēns nebija izvēlējies instruktoru un laiks beidzās, darbu nevarēja iesniegt (pārskatā nebija instruktora lauka). Tagad pārskatā pirms iesniegšanas vienmēr ir „Tavi dati” — vārds, grupa un instruktors —, ko var labot arī pēc laika beigām. Atbildes pēc laika beigām joprojām mainīt nevar.
+- Gaidot kopīgo sākumu, skolēns aizpilda vārdu, grupu un instruktoru (grupa jau ierakstīta, ja to norādīja instruktors).
+- Bez vārda, grupas un instruktora kartīte neatveras — arī pēc taimera sākuma redzams „Vispirms tavi dati” un poga „Sākt darbu”. Laiks tikmēr iet.
+- Iesniedzot, nepareizi vai tukši dati tiek iezīmēti ar paskaidrojumu.
+
 ## 6.3 — rezultāts skolēna telefonā
 - Rezultātos: **Rādīt rezultātu skolēnam** (darba skatā) un **Rezultāti skolēniem** (kopsavilkumā) atver pilnekrāna QR ar skolēna vārdu, pārslēgšanu pa darbiem un automātisku rādīšanu (ik pēc 6 s) projektoram.
 - Skolēns noskenē QR ar to pašu telefonu un pārlūku, kurā pildīja kartīti, un redz: %, vērtējumu, punktus un — tikai posmiem ar kļūdām — kurš lauks ir nepareizs un aptuveni par cik (intervālā, bez virziena). Posmi bez kļūdām parādīti īsā sarakstā.

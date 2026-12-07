@@ -28,6 +28,8 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
    - Laiks tiek ņemts no servera pulksteņa, nevis no telefoniem.
 2. **Rādīt pilnā ekrānā:** uz projektora redzams QR un liela laika atskaite.
 3. Skolēni noskenē QR, iziet pamācību, ieraksta vārdu un gaida. Ievades lauki pieņem tikai pareizu formātu, un pie kļūdas parādās skaidrs teksts, piemēram, "Vajag tieši 8 ciparus (tagad 7)". Sākuma brīdī visiem vienlaikus atveras kartīte.
+   - Gaidot sākumu, skolēns ieraksta vārdu, grupu un izvēlas instruktoru. Bez tiem kartīte neatveras (arī pēc sākuma — laiks tikmēr iet).
+   - Pirms iesniegšanas pārskatā šos datus var pārbaudīt un labot, arī pēc laika beigām.
    - Kas noskenē vēlāk, tam paliek mazāk laika. Pēc beigām ar šo kodu darbu sākt vairs nevar.
    - Kad laiks beidzas, atbildes vairs nevar mainīt, un skolēns iesniedz darbu.
 4. Skolēns parāda **iesnieguma QR**. **Saņemt darbus → Sākt skenēšanu**: kamera atveras pa visu ekrānu, un skolēni pēc kārtas pietuvina telefonus. Pēc katra darba ekrānā uz brīdi redzams liels zaļš apstiprinājums ar vārdu un rezultātu (sarkans — ja kods nav derīgs), atskan signāls. **Beigt** vai Esc aizver kameru. Rezultātos personu atrod meklēšanas laukā (garumzīmes nav jāraksta) un sarakstu var kārtot.

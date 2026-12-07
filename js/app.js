@@ -163,7 +163,7 @@ document.addEventListener('click', async (e) => {
             case 'preview': {
                 touched.add('name'); touched.add('studentGroup'); touched.add('studentIns');
                 const who = whoError();
-                if (timeUp()) { if (who) throw Error(who); subview = 'preview'; break; }
+                if (timeUp()) { subview = 'preview'; if (who) throw Error(who); break; }
                 const errs = cardErrors();
                 answers.forEach((_, i) => visited.add(i));
                 if (errs.length) {
@@ -175,7 +175,9 @@ document.addEventListener('click', async (e) => {
                 subview = 'preview'; break;
             }
             case 'backForm': if (timeUp()) throw Error('Laiks ir beidzies — atbildes vairs nevar mainīt.'); subview = 'form'; break;
+            case 'whoGo': touched.add('name'); touched.add('studentGroup'); touched.add('studentIns'); if (whoError()) throw Error(whoError()); saveDraft(); notice = ''; break;
             case 'submit':
+                touched.add('name'); touched.add('studentGroup'); touched.add('studentIns');
                 if (!tutorialDone || subview !== 'preview' || lockedUntil > Date.now()) throw Error('Vispirms pabeidz pamācību un pārskati kartīti.');
                 await submit(); return;
             case 'backPreview': subview = 'preview'; break;
