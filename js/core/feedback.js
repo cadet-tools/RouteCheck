@@ -43,7 +43,7 @@ async function fbKey(taskId, attemptId) {
 async function feedbackLink(s) {
     if (!publicTask?.id || !s?.id) throw Error('Rezultāta kodu var izveidot tikai publicētam uzdevumam.');
     const r = assess(s), mk = markOf(r.pct);
-    const o = { v: 1, exp: now() + FB_MINUTES * 60000, name: String(s.name || '').slice(0, 60), pct: r.pct, lv: mk.level, gr: mk.grade, pt: [r.points, r.total], c: [r.ok, r.near, r.bad], f: fields.map(([k]) => k), r: r.rows.map(row => fields.map(([k]) => fbCode(row[k], k)).join('')) };
+    const o = { v: 1, exp: now() + FB_MINUTES * 60000, name: String(s.name || '').slice(0, 60), pct: r.pct, lv: mk.level, gr: mk.grade, pt: [r.points, r.total], c: [r.ok, r.near, r.bad], f: fields.map(([k]) => k), ...(publicTask.pts ? { pp: publicTask.pts } : {}), r: r.rows.map(row => fields.map(([k]) => fbCode(row[k], k)).join('')) };
     const iv = crypto.getRandomValues(new Uint8Array(12)), key = await fbKey(publicTask.id, s.id);
     const raw = enc.encode(JSON.stringify(o)), z = await zip(raw), body = z && z.length < raw.length ? new Uint8Array([1, ...z]) : new Uint8Array([0, ...raw]);
     const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, body));
@@ -75,12 +75,12 @@ function feedbackPage() {
     const rows = o.r.map((row, i) => ({ i, items: o.f.map((k, j) => [k, +row[j]]).filter(([, c]) => c) }));
     const legs = rows.filter(x => x.items.some(([, c]) => c > 1)).map(({ i, items }) => {
         const miss = items.filter(([, c]) => c > 1), bad = miss.filter(([, c]) => c > 2).length, okN = items.length - miss.length;
-        return `<section class="card fb-leg ${bad ? 'has-bad' : ''}"><div class="fb-leg-h"><b>${E(seg(i, o.r.length))}</b>${bad ? `<span class="chip bad">${bad} ${bad === 1 ? 'kļūda' : 'kļūdas'}</span>` : '<span class="chip warn">pielaidē</span>'}</div>` +
+        return `<section class="card fb-leg ${bad ? 'has-bad' : ''}"><div class="fb-leg-h"><b>${E(seg(i, o.r.length, o.pp || null))}</b>${bad ? `<span class="chip bad">${bad} ${bad === 1 ? 'kļūda' : 'kļūdas'}</span>` : '<span class="chip warn">pielaidē</span>'}</div>` +
             miss.map(([k, c]) => `<div class="fb-row ${fbTone(c)}"><span class="fb-l">${E(lbl(k))}</span><span class="fb-s">${E(fbText(c, k))}</span></div>`).join('') +
             (okN ? `<p class="muted small fb-more">Pārējie ${okN} lauki — precīzi.</p>` : '') + `</section>`;
     }).join('');
     const clean = rows.filter(x => !x.items.some(([, c]) => c > 1));
-    const cleanHtml = clean.length ? `<section class="card"><div class="fb-leg-h"><b>Bez kļūdām</b><span class="chip ok">${clean.length} ${clean.length === 1 ? 'posms' : 'posmi'}</span></div><div class="fb-clean">${clean.map(x => `<span>${E(seg(x.i, o.r.length))}</span>`).join('')}</div></section>` : '';
+    const cleanHtml = clean.length ? `<section class="card"><div class="fb-leg-h"><b>Bez kļūdām</b><span class="chip ok">${clean.length} ${clean.length === 1 ? 'posms' : 'posmi'}</span></div><div class="fb-clean">${clean.map(x => `<span>${E(seg(x.i, o.r.length, o.pp || null))}</span>`).join('')}</div></section>` : '';
     return `<div class="student fb"><section class="card fb-top"><p class="muted">Tavs rezultāts</p><h1>${E(o.name || '—')}</h1><div class="fb-score"><span class="v">${o.pct}%</span>${o.lv ? `<span class="lvl lvl-${o.lv}">${o.lv}</span>` : ''}${o.gr !== '' && o.gr != null ? `<span class="grade">${o.gr} balles</span>` : ''}</div>` +
         `<p class="muted">${pts(o.pt[0])} no ${pts(o.pt[1])} punktiem</p><div class="tally"><span class="chip ok">${o.c[0]} precīzi</span><span class="chip warn">${o.c[1]} pielaidē</span><span class="chip bad">${o.c[2]} kļūdas</span></div>` +
         `<div class="fb-bar ${tone}"><i style="width:${o.pct}%"></i></div></section>${legs}${cleanHtml}` +

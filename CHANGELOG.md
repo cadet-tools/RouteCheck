@@ -1,5 +1,17 @@
 # Izmaiņu vēsture
 
+## 6.7 — prezentācija, sagatavotās grupas, skolēna iesniegšana
+- **Prezentācija:** „Atvērt jaunā logā” — atsevišķs logs projektoram (pārvelc uz otru ekrānu, tur „Pilnekrāns”); tas seko instruktora logam (uzdevums, grupa, laiks). Ekrāns ietilpst bez ritināšanas, krāsas seko izvēlētajam stilam, fonā — augstumlīknes, upe un ceļš kā kartē. CADET.LV logo — balts (gaišajā stilā — tumšs).
+- **Noņemt šo QR:** publicēšanu un laiku var atcelt; kartīti var labot un publicēt no jauna, saņemtie darbi paliek.
+- **Sagatavotās grupas:** kartītei iepriekš ieraksti grupas ar sagatavošanās un darba laiku; nodarbībā spied „Sākt”. Neizmantots kods tiek izmantots, citādi — jauns kods nākamajai grupai.
+- **Skolēna skats:** laika simulācija (kā īstenībā / gaidīšana / darbs notiek / laiks beidzies), lai var pārbaudīt arī pēc īstā laika beigām; „Izlaist soli” pamācībā (tikai instruktora skatā).
+- **Punktu nosaukumi:** S, KP1 … F; A, B, C …; 1, 2, 3 … vai savi (komatiem atdalīti). Redzami skolēnam, kartītē, rezultātos.
+- **Pamācība:** norāde „Pieskaries kvadrātam” ar animētu roku kartes stūrī (ne uz mērķa); objekta punkta precizitāte stingrāka (pieņem tikai tieši centrā, „Tuvu, bet ne precīzi”), pareizais punkts iezīmējas ar krustiņu.
+- **Skolēna forma:** „Sākt darbu” pa visu platumu; vārda/grupas bloks darba laikā sakļauts; noņemti „(nav obligāts)”. Kartīti var iesniegt arī nepilnu — pārskatā redzams, kas trūkst, iesniedzot jāapstiprina, pavelkot slīdni līdz galam.
+- **Pārskats:** jauns saraksta skats dizainā (tukšie un kļūdainie lauki iezīmēti, „Labot” pie posma); „Papīra kartīte” — paraugs, kā tā izskatītos, rakstot ar roku.
+- **Atbilžu aizsardzība:** aizmiglotajos laukos acs ikona; pieskaroties lauks atveras.
+- **Lietotne telefonā:** ikona un nosaukums „RouteCheck”, pievienojot sākuma ekrānam (manifest, apple-touch-icon).
+
 ## 6.6.1
 - Piemēros un paskaidrojumos vairs nav reāla instruktora vārda — tikai izdomāti piemēri („A. Kalns” = „Andris Kalns”).
 

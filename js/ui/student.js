@@ -1,7 +1,7 @@
 // Skolēna skats. Telefonam: viens posms ekrānā, distances josla augšā, pogas apakšā.
 const legDone = (a, t = task()) => fields.filter(([k]) => t.graded[k] && !t.given[k]).every(([k]) => String(a?.[k] ?? '').trim());
 function course(n) {
-    return `<div class="course-wrap"><button class="course-arrow left" data-a="courseScroll" data-v="-1" aria-label="Ritināt pa kreisi" tabindex="-1">‹</button><div class="course" role="list" aria-label="Maršruta posmi"><button class="kp start ${step === 0 ? 'active' : ''}" data-a="step" data-v="0" aria-label="Starts"><span>S</span></button>${answers.map((a, i) => { const last = i === n - 1; const miss = i !== step && visited.has(i) && legErrors(a, task()).length; return `<button class="kp ${last ? 'finish' : ''} ${i === step ? 'active' : miss ? 'miss' : legDone(a) ? 'done' : ''}" data-a="step" data-v="${i}" aria-label="${E(seg(i, n))}${legDone(a) ? ', aizpildīts' : ''}">${last ? 'F' : i + 1}</button>`; }).join('')}</div><button class="course-arrow right" data-a="courseScroll" data-v="1" aria-label="Ritināt pa labi" tabindex="-1">›</button></div>`;
+    return `<div class="course-wrap"><button class="course-arrow left" data-a="courseScroll" data-v="-1" aria-label="Ritināt pa kreisi" tabindex="-1">‹</button><div class="course" role="list" aria-label="Maršruta posmi"><button class="kp start ${step === 0 ? 'active' : ''}" data-a="step" data-v="0" aria-label="Starts: ${E(ptNames(n)[0])}"><span>${E(ptNames(n)[0])}</span></button>${answers.map((a, i) => { const last = i === n - 1; const miss = i !== step && visited.has(i) && legErrors(a, task()).length; return `<button class="kp ${last ? 'finish' : ''} ${i === step ? 'active' : miss ? 'miss' : legDone(a) ? 'done' : ''}" data-a="step" data-v="${i}" aria-label="${E(seg(i, n))}${legDone(a) ? ', aizpildīts' : ''}">${E(ptShort(ptNames(n)[i + 1]))}</button>`; }).join('')}</div><button class="course-arrow right" data-a="courseScroll" data-v="1" aria-label="Ritināt pa labi" tabindex="-1">›</button></div>`;
 }
 // Atlikušais laiks: kopīgais grupas beigu laiks (pasaules pulkstenis) vai, ja tāda nav, personīgais limits. Bloķējuma laiks tiek pieskaitīts.
 function timeLeft() {
@@ -42,10 +42,10 @@ function student() {
         return `<div class="student"><section class="card center"><h2>${E(t.title)}</h2><p class="muted mt-s">Darbs sāksies visiem vienlaikus</p><div class="timer" style="display:inline-block;font-size:44px;padding:10px 26px;margin:18px 0 6px" id="waitClock">${fmtTime((w.start - now()) / 1000)}</div><p class="muted">Sākums ${clockTime(w.start)}, beigas ${clockTime(w.end)}${clockSource === 'server' ? '' : ' (pēc ierīces pulksteņa)'}</p></section><section class="card"><h3>Kamēr gaidi, aizpildi savus datus</h3><p class="muted small">Bez vārda, grupas un instruktora darbs neatvērsies.</p><div class="mt-s">${whoBlock(t)}</div>${whoError() ? '' : '<p class="chip ok mt-s">Dati aizpildīti — gaidi sākumu</p>'}</section><div class="center">${btn('Atkārtot pamācību', 'tutorialHelp', '', 'ghost')}</div></div>`;
     // Bez vārda, grupas un instruktora kartīte neatveras (arī pēc kopīgā taimera sākuma).
     if (subview === 'form' && !timeUp() && whoError())
-        return `<div class="student"><section class="card"><h2>Vispirms tavi dati</h2><p class="muted mt-s">Ieraksti vārdu, uzvārdu, grupu un izvēlies instruktoru. Bez tiem darbu sākt nevar.${timeLeft() !== null ? ' Laiks jau iet.' : ''}</p>${timeLeft() !== null ? `<div class="mt-s">${timerChip()}</div>` : ''}<div class="mt">${whoBlock(t)}</div></section><div class="actionbar"><span></span>${btn('Sākt darbu', 'whoGo', '', 'primary lg')}</div></div>`;
+        return `<div class="student"><section class="card"><h2>Vispirms tavi dati</h2><p class="muted mt-s">Ieraksti vārdu, uzvārdu, grupu un izvēlies instruktoru. Bez tiem darbu sākt nevar.${timeLeft() !== null ? ' Laiks jau iet.' : ''}</p>${timeLeft() !== null ? `<div class="mt-s">${timerChip()}</div>` : ''}<div class="mt">${whoBlock(t)}</div></section><div class="actionbar full">${btn('Sākt darbu', 'whoGo', '', 'primary lg')}</div></div>`;
     if (subview === 'preview') {
         const up = timeUp();
-        return `<div class="student">${t.limit ? `<div class="row between">${timerChip()}</div>` : ''}<section class="card"><div class="leg-head" style="margin-top:0"><h2>Pārskati kartīti</h2><span class="chip">${count} no ${n} posmiem</span></div><p class="muted">Šeit ir tikai tavas atbildes. ${up ? 'Laiks ir beidzies, tāpēc labot vairs nevar.' : 'Ja pamani kļūdu, atgriezies un izlabo.'}</p><div class="mt prev-who"><h3>Tavi dati</h3><p class="muted small">Pārbaudi pirms iesniegšanas — tos var labot arī pēc laika beigām.</p>${whoBlock(t)}</div><div class="mt">${sheet()}</div></section><div class="actionbar">${up ? '<span></span>' : btn('Labot', 'backForm', '', 'lg')}${btn('Iesniegt darbu', 'submit', '', 'primary lg')}</div></div>`;
+        return `<div class="student">${t.limit ? `<div class="row between">${timerChip()}</div>` : ''}<section class="card"><div class="leg-head" style="margin-top:0"><h2>Pārskati kartīti</h2><span class="chip">${count} no ${n} posmiem</span></div><p class="muted">Šeit ir tikai tavas atbildes. ${up ? 'Laiks ir beidzies, tāpēc labot vairs nevar.' : 'Ja pamani kļūdu, atgriezies un izlabo.'}</p><div class="mt prev-who"><h3>Tavi dati</h3><p class="muted small">Pārbaudi pirms iesniegšanas — tos var labot arī pēc laika beigām.</p>${whoBlock(t)}</div>${issuesNote()}<div class="rv-switch mt" role="group" aria-label="Skats">${btn('Saraksts', 'paperView', '0', paperView ? '' : 'on')}${btn('Papīra kartīte', 'paperView', '1', paperView ? 'on' : '')}</div><div class="mt">${paperView ? `<p class="muted small">Tā kartīte izskatītos, aizpildot ar roku.</p>${sheet()}` : reviewList(t, up)}</div></section><div class="actionbar">${up ? '<span></span>' : btn('Labot', 'backForm', '', 'lg')}${btn('Iesniegt darbu', 'submit', '', 'primary lg')}</div>${submitAsk ? submitModal() : ''}</div>`;
     }
     if (subview === 'testResult') {
         const r = assess({ answers }), bad = r.rows.flatMap((row, i) => fields.filter(([k]) => row[k].s === 'bad').map(([k, l]) => `<li><b>${seg(i, n)}</b>, ${l.replace(' (8 cipari)', '')}: ievadīts ${E(row[k].v || '–')}, pareizi ${E(row[k].p || '–')}</li>`));
@@ -56,14 +56,14 @@ function student() {
     const ro = timeUp() ? 'readonly' : '';
     const fieldHtml = k => {
         const l = fields.find(f => f[0] === k)[1], err = touched.has(step + ':' + k) || visited.has(step) ? fieldError(k, a[k], t) : '';
-        const need = t.given[k] ? ' <span class="chip">dots</span>' : t.graded[k] ? '' : ' <span class="muted small">(nav obligāts)</span>';
+        const need = t.given[k] ? ' <span class="chip">dots</span>' : '';
         const max = TEXT_MAX[k] ? `maxlength="${TEXT_MAX[k]}"` : k === 'angle' ? 'maxlength="6"' : k === 'distance' ? 'maxlength="8"' : '';
         const lab = k === 'distance' && t.sc ? `Attālums dabā (m)<span class="lab-sub">kartes mērogs 1:${(t.sc * 1000).toLocaleString('lv-LV').replace(/\u00a0/g, ' ')}</span>` : l.replace(' (8 cipari)', '');
         const calcLink = '';
         return `<div><div class="lab-row"><label for="f-${k}">${lab}${need}</label>${calcLink}</div>${input(k, a[k], `id="f-${k}" data-answer="${k}" ${max} aria-invalid="${err ? 'true' : 'false'}" aria-describedby="err-${k}" ${t.given[k] ? 'readonly' : ro} autocomplete="off"`, k === 'from' || k === 'to' ? 'piem. 02318901' : k === 'angle' ? 'grādi, piem. 126' : k === 'distance' ? 'metri, piem. 350' : '')}<p class="field-err" id="err-${k}" role="alert">${E(err)}</p></div>`;
     };
     return `<div class="student"><div class="stu-top"><div class="stu-head"><span class="t"><b>${E(t.title)}</b></span>${t.leaves && leaveCount ? `<span class="chip warn" title="Iziešanas no darba lapas">⚠ ${leaveCount}/${t.leaves}</span>` : ''}<span class="chip" title="Aizpildītie posmi">${count}/${n}</span>${timerChip()}</div>${course(n)}</div>` +
-        `<section class="card">${whoBlock(t)}</section>` +
+        whoCard(t) +
         `<section class="card leg-card"><div class="leg-head"><h2>${seg(step, n)}</h2><span class="of">${step + 1}. posms no ${n}</span></div>` +
         `<div class="fields"><div class="pair">${fieldHtml('from')}${fieldHtml('to')}</div><div class="pair">${fieldHtml('angle')}${fieldHtml('distance')}</div>${fieldHtml('legend')}${fieldHtml('notes')}${fieldHtml('mark')}</div></section>` +
         `<div class="actionbar"><button class="lg" data-a="prev" ${step === 0 ? 'disabled' : ''}>Iepriekšējais</button>${step < n - 1 ? btn('Nākamais posms', 'next', '', 'primary lg') : btn('Pārskatīt kartīti', 'preview', '', 'primary lg')}</div>` +
@@ -104,4 +104,55 @@ function storageWarning() {
     if (!storageOk()) return `<div class="notice bad">Šis pārlūks neļauj saglabāt darbu (privātais režīms?). Neaizver lapu, vai atver saiti parastā Safari vai Chrome logā.</div>`;
     if (inAppBrowser()) return `<div class="notice warn">Saite atvērta lietotnes iebūvētajā pārlūkā — tur darbs var pazust. Atver to Safari vai Chrome: ${btn('Kopēt saiti', 'copyHere', '', 'sm')}</div>`;
     return '';
+}
+
+// Vārda/grupas bloks darba laikā: sakļauts, kad aizpildīts (aizņem mazāk vietas); atveras, ja kaut kas trūkst.
+let whoOpen = false, submitAsk = false;
+function whoCard(t = task()) {
+    const open = whoOpen || !!whoError();
+    const sum = [name.trim(), studentGroup.trim(), studentIns.trim()].filter(Boolean).map(E).join(', ') || 'Tavi dati';
+    return `<section class="card who-card ${open ? 'open' : ''}"><button type="button" class="who-sum" data-a="whoToggle" aria-expanded="${open}"><span class="who-ic">${icon('user')}</span><span class="who-txt">${sum}</span><span class="who-chev" aria-hidden="true"></span></button>${open ? `<div class="mt">${whoBlock(t)}</div>` : ''}</section>`;
+}
+// Nepilnīgas kartītes kopsavilkums pārskatā.
+function issueCount() { const e = cardErrors(); return { empty: e.filter(x => /Aizpildi/.test(x[3])).length, bad: e.filter(x => !/Aizpildi/.test(x[3])).length, legs: new Set(e.map(x => x[0])).size }; }
+function issuesNote() {
+    const c = issueCount(); if (!c.empty && !c.bad) return '';
+    return `<div class="issues mt"><b>${c.empty ? `${c.empty} ${c.empty === 1 ? 'lauks nav aizpildīts' : 'lauki nav aizpildīti'}` : ''}${c.empty && c.bad ? ', ' : ''}${c.bad ? `${c.bad} ar nepareizu formātu` : ''}</b><span>${timeUp() ? 'Laiks beidzies — vari iesniegt kā ir.' : 'Vari atgriezties un aizpildīt vai iesniegt kā ir.'}</span></div>`;
+}
+// Apstiprinājums nepilnīgai kartītei: jāpavelk slīdnis līdz galam.
+function submitModal() {
+    const c = issueCount();
+    return `<div class="modal-back" role="dialog" aria-modal="true" aria-labelledby="smT"><div class="modal"><h2 id="smT">Iesniegt nepabeigtu kartīti?</h2><p>${c.empty ? `<b>${c.empty}</b> ${c.empty === 1 ? 'lauks nav aizpildīts' : 'lauki nav aizpildīti'}` : ''}${c.empty && c.bad ? ' un ' : ''}${c.bad ? `<b>${c.bad}</b> ar nepareizu formātu` : ''} (${c.legs} ${c.legs === 1 ? 'posmā' : 'posmos'}). Pēc iesniegšanas labot nevarēs.</p>${slideConfirm('Velc līdz galam, lai iesniegtu', 'submitForce')}${timeUp() ? '' : btn('Atgriezties un aizpildīt', 'submitBack', '', 'lg ghost full')}${btn('Atcelt', 'submitCancel', '', 'lg ghost full')}</div></div>`;
+}
+function slideConfirm(label, action) {
+    return `<div class="slide" data-slide="${action}"><div class="slide-fill"></div><span class="slide-txt">${E(label)}</span><button type="button" class="slide-knob" aria-label="${E(label)} (vai spied bultiņu pa labi)">${icon('arrow')}</button><button type="button" hidden data-a="${action}"></button></div>`;
+}
+// Slīdņa vilkšana (pele, pirksts, tastatūra).
+if (typeof document !== 'undefined' && document.addEventListener) {
+    let drag = null;
+    const setX = (d, x) => { const max = d.el.clientWidth - d.knob.offsetWidth - 8; d.x = Math.max(0, Math.min(max, x)); d.knob.style.transform = `translateX(${d.x}px)`; d.el.querySelector('.slide-fill').style.width = (d.x + d.knob.offsetWidth / 2 + 4) + 'px'; d.el.classList.toggle('near', d.x > max * .6); return max; };
+    const finish = d => { const max = d.el.clientWidth - d.knob.offsetWidth - 8; if (d.x >= max * .94) { setX(d, max); d.el.classList.add('done'); try { navigator.vibrate?.(30); } catch { } setTimeout(() => d.el.querySelector('[hidden][data-a]')?.click(), 120); } else { d.knob.style.transition = 'transform .2s'; setX(d, 0); setTimeout(() => { d.knob.style.transition = ''; }, 220); } };
+    document.addEventListener('pointerdown', e => { const k = e.target.closest?.('.slide-knob'); if (!k) return; const el = k.closest('.slide'); drag = { el, knob: k, x0: e.clientX, x: 0 }; try { k.setPointerCapture(e.pointerId); } catch { } e.preventDefault(); });
+    document.addEventListener('pointermove', e => { if (drag) setX(drag, e.clientX - drag.x0); });
+    document.addEventListener('pointerup', () => { if (drag) { finish(drag); drag = null; } });
+    document.addEventListener('pointercancel', () => { if (drag) { drag.x = 0; finish(drag); drag = null; } });
+    document.addEventListener('keydown', e => { const k = e.target.closest?.('.slide-knob'); if (!k || !['ArrowRight', 'End'].includes(e.key)) return; const d = { el: k.closest('.slide'), knob: k, x: 0 }; const max = setX(d, 1e6); d.x = max; finish(d); e.preventDefault(); });
+}
+// Iesniegšana: nepilnīgai kartītei vispirms jautā (slīdnis). Atgriež true, ja iesniegts.
+async function askSubmit(force = false) {
+    if (whoError()) { whoOpen = true; throw Error(whoError()); }
+    if (cardErrors().length && !force) { submitAsk = true; return false; }
+    submitAsk = false; await submit(); return true;
+}
+
+// Pārskats dizainā (6.7): katrs posms ar laukiem; tukšie un kļūdainie iezīmēti. Pieskaroties posmam — labot.
+let paperView = false;
+function reviewList(t = task(), up = timeUp()) {
+    const n = t.n;
+    return `<div class="rv">${answers.map((a, i) => {
+        const errs = Object.fromEntries(legErrors(a, t).map(([k, , e]) => [k, e])), bad = Object.keys(errs).length;
+        if (fields.every(([k]) => !String(a[k] ?? '').trim() || t.given[k])) return `<section class="rv-leg has-issue empty-leg"><b>${E(seg(i, n))}</b><span class="chip warn">nav aizpildīts</span>${up ? '' : btn('Aizpildīt', 'editLeg', i, 'sm ghost')}</section>`;
+        const cells = fields.map(([k, l]) => { const v = String(a[k] ?? '').trim(), e = errs[k], lab = l.replace(' (8 cipari)', '').replace(' (metri)', ''); return `<div class="rv-f ${e ? (v ? 'bad' : 'empty') : ''} ${k === 'from' || k === 'to' ? 'mono' : ''}"><span>${E(lab)}</span><b>${v ? E(v) : '—'}</b>${e ? `<small>${E(v ? e : 'Nav aizpildīts')}</small>` : ''}</div>`; }).join('');
+        return `<section class="rv-leg ${bad ? 'has-issue' : ''}"><div class="rv-h"><b>${E(seg(i, n))}</b>${bad ? `<span class="chip warn">${bad} ${bad === 1 ? 'lauks jāpārbauda' : 'lauki jāpārbauda'}</span>` : '<span class="chip ok">aizpildīts</span>'}${up ? '' : btn('Labot', 'editLeg', i, 'sm ghost')}</div><div class="rv-grid">${cells}</div></section>`;
+    }).join('')}</div>`;
 }

@@ -62,3 +62,10 @@ Pārnešana uz citu ierīci: `{format:'routecheck-handover', v:1, exp, tasks, in
 
 - `routecheck-handover` papildināts ar `kind: 'device'|'results'` un `from`. `results` — tikai atzīmētie darbi, `keys: null`, bez incidentiem; saņēmējs pievieno `sub.via = from` un apvieno ar `mergeTasks`.
 - Stils: `routecheck:theme` = auto|light|dark|true|oled|custom, `routecheck:bg` = #rrggbb. `custom` uzstāda CSS mainīgos `<html>` elementam (bg, surface, line, ink, muted, accent…); semantiskās krāsas (ok/near/bad) nāk no gaišās/tumšās tēmas.
+
+## 6.7
+- `?present=1` — prezentācijas logs: ielādē darba vidi, pats neko nesaglabā (`presentWin`), pārzīmē pēc `storage` notikuma.
+- `?preview=1&sim=real|wait|run|end` — skolēna skata laika simulācija (tikai iframe kopijā).
+- Uzdevuma QR laukā `pts` (neobligāts): punktu nosaukumi, `n + 1` virknes ≤ 10 zīmes; nav — S, KP1 … F. Rezultāta kodā `pp`.
+- `cfg.ptMode` (kp|abc|num|custom), `cfg.ptCustom`, `cfg.plan = [{ g, prep, limit, used }]` (netiek ielikti QR).
+- `manifest.webmanifest`, `assets/icon-*.png`.

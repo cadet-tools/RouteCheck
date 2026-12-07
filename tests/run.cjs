@@ -172,6 +172,27 @@ async function student(taskLink, storage) {
     assert.equal(t2.run("paletteFrom('#0F1A2B').dark"), true); assert.ok(t2.run("contrast(paletteFrom('#0F1A2B').vars.accent,'#0F1A2B')") >= 4.5); assert.ok(t2.run("contrast(paletteFrom('#F3EEE2').vars.accent,'#F3EEE2')") >= 4.5); assert.equal(t2.run("paletteFrom('#F3EEE2').dark"), false);
   }
   pass('hand over selected results to another instructor (no keys); custom background palette keeps contrast');
+  {
+    const si = await student(taskLink); si.run("tutorialDone=true;subview='form';name='Nepilna Kartīte';studentGroup='T';studentIns='A. Kalns';answers[0].from='12345678'");
+    si.run("subview='preview'"); assert.match(si.run('student()'), /nav aizpildīti/);
+    assert.equal(await si.run('askSubmit()'), false); assert.equal(si.run('submitAsk'), true); assert.match(si.run('student()'), /Velc līdz galam/); assert.equal(si.run('subview'), 'preview');
+    await si.run('askSubmit(true)'); assert.equal(si.run('subview'), 'sent'); assert.ok(si.run('packetLink').length > 50);
+    assert.ok(!si.run("(subview='form', student())").includes('nav obligāts'));
+  }
+  pass('incomplete card can be submitted after slide-to-confirm; no "optional" labels');
+  {
+    const pc = await makeContext(url, new Map()); const P = pc.run;
+    P("refs=sampleRefs()"); const n = P('refs.length');
+    assert.equal(P('seg(0)'), 'S → KP1'); P("cfg.ptMode='abc'"); assert.equal(P('seg(0)'), 'A → B'); assert.equal(P('draftTask().pts.length'), n + 1);
+    P("cfg.ptMode='custom';cfg.ptCustom='Skola, Tilts, Baznīca'"); assert.equal(P('seg(1)'), 'Tilts → Baznīca'); assert.equal(P(`seg(${n - 1})`), `KP${n - 1} → F`);
+    P("cfg.ptMode='num'"); assert.equal(P('seg(0)'), '1 → 2');
+    await P('publish(true)'); const pl = P('assignmentLink'); const sp = await student(pl); assert.equal(sp.run('seg(0)'), '1 → 2'); assert.ok(sp.run("(tutorialDone=true,subview='form',name='Anna Liepa',studentGroup='T',studentIns='X',student())").includes('>2<'));
+    P("cfg.plan=[{g:'9.a',prep:2,limit:20},{g:'9.b',prep:0,limit:0}]"); await P('planStart(0)');
+    assert.equal(P('group'), '9.a'); assert.equal(P('publicTask.limit'), 20); assert.ok(P('cfg.plan[0].used') > 0); const id1 = P('workspace.activeId');
+    await P('planStart(1)'); assert.notEqual(P('workspace.activeId'), id1); assert.equal(P('group'), '9.b'); assert.ok(!P('publicTask.start'));
+    P('unpublish()'); assert.equal(P('publicTask'), null); assert.match(P('qrPage()'), /nav publicēts/);
+  }
+  pass('custom point names (S/KP, A B C, 1 2 3, own) reach the student; prepared groups start with one click; QR can be removed');
   // Telefons bez šī uzdevuma: darbi glabājas šifrēti un tiek pārsūtīti uz datoru failā / tekstā.
   const ph = await makeContext(url, new Map()); ph.ctx.packet = packet; ph.ctx.packet2 = t2.ctx.packet2;
   assert.equal((await ph.run('importSubmission(packet,{quiet:true})')).kind, 'pending'); assert.equal((await ph.run('importSubmission(packet,{quiet:true})')).kind, 'pendingDup'); await ph.run('importSubmission(packet2,{quiet:true})');

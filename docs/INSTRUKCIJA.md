@@ -97,3 +97,12 @@ Saņemšana: **Pārsūtīšana → Saņemt** → **Skenēt QR** vai **Ielādēt 
 - Kartīte nav piesaistīta grupai. Grupu ieraksti, kad rādi uzdevuma QR (**Kas pildīs — kurss vai grupa**); skolēniem tā būs jau ierakstīta.
 - Citai grupai to pašu kartīti dod ar **Nākamā grupa** — jauns kods, rezultāti atsevišķi.
 - Posmus var mainīt, kamēr neviens nav iesniedzis darbu un laiks nav sākts (QR mainās — skolēniem jānoskenē jaunais).
+
+## Prezentācija un grupas (6.7)
+- **Uzdevuma QR → Atvērt jaunā logā**: atveras atsevišķs logs. Pārvelc to uz projektora ekrānu un spied **Pilnekrāns**. Tas seko tavam logam (uzdevums, grupa, laiks); atbildes tajā netiek rādītas.
+- **Sagatavotās grupas** (Uzdevuma QR lapā): pirms nodarbības pievieno grupas un laiku. Nodarbībā spied **Sākt** pie vajadzīgās grupas.
+- **Noņemt šo QR**: atceļ publicēšanu un laiku; kartīti var labot un publicēt no jauna. Saņemtie darbi paliek.
+- **Skolēna skats → Laika simulācija**: pārbaudi gaidīšanu, darbu vai laika beigas jebkurā brīdī; īsto QR tas nemaina.
+- **Punktu nosaukumi** (Maršruta kartīte): S/KP/F, A B C, 1 2 3 vai savi.
+- Skolēns var iesniegt nepilnu kartīti — pēc apstiprinājuma ar slīdni.
+- Telefonā: Safari → Kopīgot → Pievienot sākuma ekrānam (Android: izvēlne → Instalēt lietotni). iPhone sākuma ekrāna lietotnei ir sava atmiņa, atsevišķa no Safari — datus pārnes ar **Pārsūtīšana → Uz savu citu ierīci**.
