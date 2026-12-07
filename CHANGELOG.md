@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.1.2
+- Labots: „Dati un kopija” → „Skenēt no datora” kamera aizvērās uzreiz pēc ieslēgšanas (lapa tika pārzīmēta, kas kameru aptur). Tagad kamera paliek ieslēgta, poga rāda „Apturēt kameru”, un kļūdas gadījumā parādās paziņojums.
+
 ## 6.1.1 — kamera iPhone
 - Instruktora skenēšana telefonā: kamera vairs netiek pārtraukta. Cēlonis — trauksmes skaņas sagatavošana pie pieskāriena (iPhone skaņas sesija pārtrauca kameru). Tagad skaņa tiek sagatavota tikai skolēna darbā, un pirms kameras atvēršanas jebkura skaņa tiek apklusināta.
 - Ja sistēma kameru tomēr aptur (zvans, cita lietotne), redzams paziņojums „Spied „Ieslēgt kameru” vēlreiz”, nevis klusa aizvēršanās.

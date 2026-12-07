@@ -145,12 +145,15 @@ function handCards() {
 }
 async function startHandScan() {
     if (scanStop) { stopScan(); render(); return; }
-    scanStop = await startScanner($('handBox'), async v => {
+    const box = $('handBox'); if (box) box.hidden = false;
+    try { scanStop = await startScanner(box, async v => {
         const r = takeHandPart(v); if (!r) { beep(false); return; }
         const p = $('handProg'); if (p) p.textContent = `Saņemtas ${r.got} no ${r.n} daļām — turi kameru pret datora ekrānu.`;
         if (r.done) { beep(true); stopScan(); notice = 'Visas daļas saņemtas. Ieraksti kodu no datora ekrāna.'; render(); setTimeout(() => $('handPin')?.focus(), 50); }
-    }, { continuous: true });
-    render();
+    }, { continuous: true, onEnd: () => { scanStop = null; const p = $('handProg'); if (p) p.textContent = 'Kamera tika apturēta. Spied „Skenēt no datora” vēlreiz.'; const b = document.querySelector('[data-a=handScan]'); if (b) b.innerHTML = icon('scan') + 'Skenēt no datora'; } });
+    } catch (e) { notice = e.message || 'Kamera nav pieejama.'; noticeTone = 'bad'; render(); return; }
+    // Nedrīkst izsaukt render(): tas aizver kameru. Tikai pogas teksts un skata lauks.
+    const b = document.querySelector('[data-a=handScan]'); if (b) b.innerHTML = icon('scan') + 'Apturēt kameru';
 }
 
 // Kolonnas vērtēšanas slēdzis: vērtē, ja ieslēgts un ir ievadītas pareizās atbildes.
