@@ -514,20 +514,18 @@ table.editor td.rowtools{white-space:nowrap}
 .cz-focus{fill:var(--cz-focus);stroke:var(--cz-km);stroke-width:2.4;vector-effect:non-scaling-stroke}
 .cz-cell{fill:transparent;cursor:pointer;transition:fill .15s}
 @media(hover:hover){.cz-cell:hover{fill:color-mix(in srgb,var(--cz-y) 14%,transparent)}}
-.cz-cell.wrong{fill:color-mix(in srgb,var(--cz-x) 28%,transparent);animation:czshake .35s}
-.cz-hint{fill:none;stroke:var(--cz-ok);stroke-width:2.5;stroke-dasharray:6 5;vector-effect:non-scaling-stroke;animation:czblink 1.2s infinite}
+.cz-cell.wrong{fill:color-mix(in srgb,var(--cz-x) 30%,transparent);animation:czblink .5s 2}
+.cz-hint{fill:color-mix(in srgb,var(--cz-ok) 18%,transparent);stroke:var(--cz-ok);stroke-width:2.5;vector-effect:non-scaling-stroke;animation:czblink 1.2s infinite}
 .cz-tag rect{fill:var(--cz-tag-bg)}
 .cz-tag text{fill:var(--cz-tag-ink);font-weight:700;text-anchor:middle}
 .cz-tag.sm text{font-weight:600;opacity:.75}
 .cz-tri{fill:var(--cz-obj-fill);stroke:var(--cz-obj);stroke-linejoin:round}
 .cz-dot{fill:var(--cz-obj)}
-.cz-pulse{fill:none;stroke:var(--cz-obj);stroke-width:2;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:czpulse 1.8s ease-out infinite}
+.cz-pulse{fill:none;stroke:var(--cz-obj);stroke-width:2;vector-effect:non-scaling-stroke}
 .cz-okcell{fill:color-mix(in srgb,var(--cz-ok) 22%,transparent);stroke:var(--cz-ok);stroke-width:2.4;vector-effect:non-scaling-stroke}
 .cz-lx,.cz-ly{stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .cz-lx{stroke:var(--cz-x)}.cz-ly{stroke:var(--cz-y)}
-.cz-found.anim .cz-lx,.cz-found.anim .cz-ly{stroke-dasharray:1;stroke-dashoffset:1;animation:czdraw .5s ease-out forwards}
-.cz-found.anim .cz-ly{animation-delay:.25s}
-.cz-found.anim .cz-badge,.cz-found.anim .cz-okcell{opacity:0;animation:czfade .3s .45s forwards}
+.cz-found.anim{animation:czfade .35s ease-out}
 .cz-badge circle{stroke:var(--cz-bg);stroke-width:2;vector-effect:non-scaling-stroke}
 .cz-badge.x circle{fill:var(--cz-x)}.cz-badge.y circle{fill:var(--cz-y)}
 .cz-badge text{fill:#fff;font-weight:800;text-anchor:middle}
@@ -549,7 +547,6 @@ table.editor td.rowtools{white-space:nowrap}
 .cz-symbol{color:var(--cz-tag-ink)}
 .cz-tap.ok{fill:var(--cz-ok)}.cz-tap.bad{fill:var(--cz-x)}
 .cz-hintdot{fill:none;stroke:var(--cz-ok);stroke-width:3;stroke-dasharray:4 3;animation:czblink 1.2s infinite}
-@keyframes czdraw{to{stroke-dashoffset:0}}
 @keyframes czfade{from{opacity:0}to{opacity:1}}
 @keyframes czpop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
 @keyframes czpulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}

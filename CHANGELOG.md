@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 5.3.4
+- Koordinātu spēle: iPhone pārtrauktās līnijas salabotas (Safari kļūda ar līniju zīmēšanas animāciju — animācija noņemta); līnijas tuvinājumā paliek kvadrāta robežās.
+- Objekts novietots precīzāk: tas vienmēr ir šūnas iekšpusē, apzīmējuma izmērs tuvinājumā ir šūnas daļa, un koordināšu punkts ir trīsstūra centrā.
+- Pulsējošais aplis un mājiens bez CSS transformācijām un pārtrauktām līnijām (drošāk iPhone).
+
 ## 5.3.3
 - Koordinātu spēlē cipari vairs neparādās paši: pēc pareizā pieskāriena skolēns nolasa izcelto līniju numurus un ieraksta X un Y (sajauktu secību un nepareizo daļu paskaidro).
 
