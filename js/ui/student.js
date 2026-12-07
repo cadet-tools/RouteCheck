@@ -45,7 +45,7 @@ function student() {
         return `<div class="student"><section class="card"><h2>Vispirms tavi dati</h2><p class="muted mt-s">Ieraksti vārdu, uzvārdu, grupu un izvēlies instruktoru. Bez tiem darbu sākt nevar.${timeLeft() !== null ? ' Laiks jau iet.' : ''}</p>${timeLeft() !== null ? `<div class="mt-s">${timerChip()}</div>` : ''}<div class="mt">${whoBlock(t)}</div></section><div class="actionbar full">${btn('Sākt darbu', 'whoGo', '', 'primary lg')}</div></div>`;
     if (subview === 'preview') {
         const up = timeUp();
-        return `<div class="student">${t.limit ? `<div class="row between">${timerChip()}</div>` : ''}<section class="card"><div class="leg-head" style="margin-top:0"><h2>Pārskati kartīti</h2><span class="chip">${count} no ${n} posmiem</span></div><p class="muted">Šeit ir tikai tavas atbildes. ${up ? 'Laiks ir beidzies, tāpēc labot vairs nevar.' : 'Ja pamani kļūdu, atgriezies un izlabo.'}</p><div class="mt prev-who"><h3>Tavi dati</h3><p class="muted small">Pārbaudi pirms iesniegšanas — tos var labot arī pēc laika beigām.</p>${whoBlock(t)}</div>${issuesNote()}<div class="rv-switch mt" role="group" aria-label="Skats">${btn('Saraksts', 'paperView', '0', paperView ? '' : 'on')}${btn('Papīra kartīte', 'paperView', '1', paperView ? 'on' : '')}</div><div class="mt">${paperView ? `<p class="muted small">Tā kartīte izskatītos, aizpildot ar roku.</p>${sheet()}` : reviewList(t, up)}</div></section><div class="actionbar">${up ? '<span></span>' : btn('Labot', 'backForm', '', 'lg')}${btn('Iesniegt darbu', 'submit', '', 'primary lg')}</div>${submitAsk ? submitModal() : ''}</div>`;
+        return `<div class="student">${t.limit ? `<div class="row between">${timerChip()}</div>` : ''}<section class="card"><div class="leg-head" style="margin-top:0"><h2>Pārskati kartīti</h2><span class="chip">${count} no ${n} posmiem</span></div><p class="muted">Šeit ir tikai tavas atbildes. ${up ? 'Laiks ir beidzies, tāpēc labot vairs nevar.' : 'Ja pamani kļūdu, atgriezies un izlabo.'}</p><div class="mt prev-who">${whoCard(t)}</div>${issuesNote()}<div class="rv-switch mt" role="group" aria-label="Skats">${btn('Saraksts', 'paperView', '0', paperView ? '' : 'on')}${btn('Papīra kartīte', 'paperView', '1', paperView ? 'on' : '')}</div><div class="mt">${paperView ? `<p class="muted small">Tā kartīte izskatītos, aizpildot ar roku.</p>${sheet()}` : reviewList(t, up)}</div></section><div class="actionbar">${up ? '<span></span>' : btn('Labot', 'backForm', '', 'lg')}${btn('Iesniegt darbu', 'submit', '', 'primary lg')}</div>${submitAsk ? submitModal() : ''}</div>`;
     }
     if (subview === 'testResult') {
         const r = assess({ answers }), bad = r.rows.flatMap((row, i) => fields.filter(([k]) => row[k].s === 'bad').map(([k, l]) => `<li><b>${seg(i, n)}</b>, ${l.replace(' (8 cipari)', '')}: ievadīts ${E(row[k].v || '–')}, pareizi ${E(row[k].p || '–')}</li>`));
@@ -63,11 +63,11 @@ function student() {
         return `<div><div class="lab-row"><label for="f-${k}">${lab}${need}</label>${calcLink}</div>${input(k, a[k], `id="f-${k}" data-answer="${k}" ${max} aria-invalid="${err ? 'true' : 'false'}" aria-describedby="err-${k}" ${t.given[k] ? 'readonly' : ro} autocomplete="off"`, k === 'from' || k === 'to' ? 'piem. 02318901' : k === 'angle' ? 'grādi, piem. 126' : k === 'distance' ? 'metri, piem. 350' : '')}<p class="field-err" id="err-${k}" role="alert">${E(err)}</p></div>`;
     };
     return `<div class="student"><div class="stu-top"><div class="stu-head"><span class="t"><b>${E(t.title)}</b></span>${t.leaves && leaveCount ? `<span class="chip warn" title="Iziešanas no darba lapas">⚠ ${leaveCount}/${t.leaves}</span>` : ''}<span class="chip" title="Aizpildītie posmi">${count}/${n}</span>${timerChip()}</div>${course(n)}</div>` +
-        whoCard(t) +
+        whoCard(t) + modeSwitch() + (fillMode === 'card' ? cardForm(t) :
         `<section class="card leg-card"><div class="leg-head"><h2>${seg(step, n)}</h2><span class="of">${step + 1}. posms no ${n}</span></div>` +
         `<div class="fields"><div class="pair">${fieldHtml('from')}${fieldHtml('to')}</div><div class="pair">${fieldHtml('angle')}${fieldHtml('distance')}</div>${fieldHtml('legend')}${fieldHtml('notes')}${fieldHtml('mark')}</div></section>` +
-        `<div class="actionbar"><button class="lg" data-a="prev" ${step === 0 ? 'disabled' : ''}>Iepriekšējais</button>${step < n - 1 ? btn('Nākamais posms', 'next', '', 'primary lg') : btn('Pārskatīt kartīti', 'preview', '', 'primary lg')}</div>` +
-        `<div class="stu-foot">${step < n - 1 ? btn('Pārskatīt visu kartīti', 'preview', '', 'ghost') : ''}${btn('Pamācība', 'tutorialHelp', '', 'ghost')}</div>` +
+        `<div class="actionbar"><button class="lg" data-a="prev" ${step === 0 ? 'disabled' : ''}>Iepriekšējais</button>${step < n - 1 ? btn('Nākamais posms', 'next', '', 'primary lg') : btn('Pārskatīt kartīti', 'preview', '', 'primary lg')}</div>`) +
+        `<div class="stu-foot">${fillMode === 'card' || step < n - 1 ? btn('Pārskatīt visu kartīti', 'preview', '', 'ghost') : ''}${btn('Pamācība', 'tutorialHelp', '', 'ghost')}</div>` +
         (standalone ? `<p class="saved-note">${icon('data')}<span>Atbildes saglabājas šajā telefonā pēc katra cipara. Ja lapa aizveras, atver to pašu QR vai saiti vēlreiz <b>tajā pašā pārlūkā</b> — darbs turpināsies.</span></p>` : '') +
         (!standalone ? `<section class="card quiet mt-l"><h3>Instruktora testa rīki</h3><p class="muted small">Skolēni šo daļu neredz.</p><div class="row mt-s">${btn('Aizpildīt testa atbildes', 'demo', '', 'sm')}${btn('Simulēt pārkāpumu', 'testViolation', '', 'sm danger')}${btn('Sākt no jauna', 'reset', '', 'sm ghost')}</div></section>` : '') + `</div>`;
 }
@@ -149,10 +149,88 @@ async function askSubmit(force = false) {
 let paperView = false;
 function reviewList(t = task(), up = timeUp()) {
     const n = t.n;
-    return `<div class="rv">${answers.map((a, i) => {
+    return `<p class="muted small rv-help">Velc uz sāniem, lai pārskatītu katru posmu (${n}). Vērtības aizmiglotas — pieskaries vienai, lai to redzētu.</p><div class="rv">${answers.map((a, i) => {
         const errs = Object.fromEntries(legErrors(a, t).map(([k, , e]) => [k, e])), bad = Object.keys(errs).length;
-        if (fields.every(([k]) => !String(a[k] ?? '').trim() || t.given[k])) return `<section class="rv-leg has-issue empty-leg"><b>${E(seg(i, n))}</b><span class="chip warn">nav aizpildīts</span>${up ? '' : btn('Aizpildīt', 'editLeg', i, 'sm ghost')}</section>`;
-        const cells = fields.map(([k, l]) => { const v = String(a[k] ?? '').trim(), e = errs[k], lab = l.replace(' (8 cipari)', '').replace(' (metri)', ''); return `<div class="rv-f ${e ? (v ? 'bad' : 'empty') : ''} ${k === 'from' || k === 'to' ? 'mono' : ''}"><span>${E(lab)}</span><b>${v ? E(v) : '—'}</b>${e ? `<small>${E(v ? e : 'Nav aizpildīts')}</small>` : ''}</div>`; }).join('');
-        return `<section class="rv-leg ${bad ? 'has-issue' : ''}"><div class="rv-h"><b>${E(seg(i, n))}</b>${bad ? `<span class="chip warn">${bad} ${bad === 1 ? 'lauks jāpārbauda' : 'lauki jāpārbauda'}</span>` : '<span class="chip ok">aizpildīts</span>'}${up ? '' : btn('Labot', 'editLeg', i, 'sm ghost')}</div><div class="rv-grid">${cells}</div></section>`;
+        if (fields.every(([k]) => !String(a[k] ?? '').trim() || t.given[k])) return `<section class="rv-leg has-issue empty-leg"><span class="rv-n">${i + 1}/${n}</span><b>${E(seg(i, n))}</b><span class="chip warn">nav aizpildīts</span>${up ? '' : btn('Aizpildīt', 'editLeg', i, 'sm ghost')}</section>`;
+        const cells = fields.map(([k, l]) => { const v = String(a[k] ?? '').trim(), e = errs[k], lab = l.replace(' (8 cipari)', '').replace(' (metri)', ''); return `<div class="rv-f ${e ? (v ? 'bad' : 'empty') : ''} ${k === 'from' || k === 'to' ? 'mono' : ''}"><span>${E(lab)}</span>${v ? `<b class="bl" data-peek tabindex="0" role="button" aria-label="${E(lab)}: pieskaries, lai redzētu">${E(v)}</b>` : '<b>—</b>'}${e ? `<small>${E(v ? e : 'Nav aizpildīts')}</small>` : ''}</div>`; }).join('');
+        return `<section class="rv-leg ${bad ? 'has-issue' : ''}"><div class="rv-h"><span class="rv-n">${i + 1}/${n}</span><b>${E(seg(i, n))}</b>${bad ? `<span class="chip warn">${bad} ${bad === 1 ? 'lauks jāpārbauda' : 'lauki jāpārbauda'}</span>` : '<span class="chip ok">aizpildīts</span>'}${up ? '' : btn('Labot', 'editLeg', i, 'sm ghost')}</div><div class="rv-grid">${cells}</div></section>`;
     }).join('')}</div>`;
+}
+
+// ---------- Pildīšana „Kartīte” (6.8): pa kolonnām kā papīra kartītē ----------
+// Telefonā — viena kolonna ekrānā (velk uz sāniem), datorā — visa tabula. Skolēns var pārslēgt jebkurā brīdī.
+let fillMode = 'card', colIdx = 0;
+const isWide = () => { try { return matchMedia('(min-width: 760px)').matches; } catch { return false; } };
+// Kolonnas, kas jāpilda (dotās izlaiž), papīra kartītes secībā.
+function cardCols(t = task()) { return fields.filter(([k]) => !t.given[k]); }
+const colLabel = l => l.replace(' (8 cipari)', '');
+const COL_HINT = { from: '8 cipari, piem. 02318901', to: '8 cipari, piem. 02318901', angle: 'grādi, 0–360', distance: 'metri dabā', legend: 'objekta pazīmes', notes: 'nepieciešamā informācija', mark: 'punktā atrastais kods' };
+function modeSwitch() {
+    return `<div class="fm-switch" role="group" aria-label="Pildīšanas veids">${btn(icon('table') + 'Kartīte', 'fillMode', 'card', fillMode === 'card' ? 'on' : '')}${btn(icon('list') + 'Pa posmiem', 'fillMode', 'legs', fillMode === 'legs' ? 'on' : '')}</div>`;
+}
+function cellInput(i, k, a, t) {
+    const v = a[k] ?? '', given = !!t.given[k], ro = given || timeUp() ? 'readonly' : '', err = touched.has(i + ':' + k) ? fieldError(k, v, t) : '';
+    const max = TEXT_MAX[k] ? `maxlength="${TEXT_MAX[k]}"` : k === 'angle' ? 'maxlength="6"' : k === 'distance' ? 'maxlength="8"' : '';
+    return input(k, v, `id="c-${i}-${k}" data-answer="${k}" data-leg="${i}" ${given ? 'data-given="1"' : ''} ${max} ${ro} aria-invalid="${err ? 'true' : 'false'}" aria-label="${E(seg(i, t.n) + ', ' + colLabel(fields.find(f => f[0] === k)[1]))}" autocomplete="off"`, k === 'from' || k === 'to' ? '8 cipari' : '');
+}
+function cardForm(t = task()) {
+    const cols = cardCols(t), n = t.n; colIdx = Math.min(colIdx, cols.length - 1);
+    const last = colIdx >= cols.length - 1;
+    const nav = `<div class="actionbar"><button class="lg" data-a="colStep" data-v="-1" ${colIdx === 0 ? 'disabled' : ''}>Iepriekšējā kolonna</button>${last ? btn('Pārskatīt kartīti', 'preview', '', 'primary lg') : btn('Nākamā kolonna', 'colStep', '1', 'primary lg')}</div>`;
+    const done = k => answers.filter(a => String(a[k] ?? '').trim()).length;
+    const pips = `<div class="cf-pips" role="tablist" aria-label="Kolonnas">${cols.map(([k, l], j) => `<button type="button" role="tab" class="cf-pip ${j === colIdx ? 'on' : ''} ${done(k) === n ? 'full' : ''}" data-a="col" data-v="${j}" aria-selected="${j === colIdx}" title="${E(colLabel(l))}"><span>${E(SHORT_COL[k])}</span><i>${done(k)}/${n}</i></button>`).join('')}</div>`;
+    if (isWide()) {
+        const head = fields.map(([k, l]) => { const j = cols.findIndex(c => c[0] === k); return `<th class="${j === colIdx ? 'cur' : ''} ${t.given[k] ? 'given' : ''}">${j >= 0 ? `<button type="button" data-a="col" data-v="${j}">${E(colLabel(l))}</button>` : `${E(colLabel(l))}<small>dots</small>`}</th>`; }).join('');
+        const rows = answers.map((a, i) => `<tr><th scope="row">${E(seg(i, n))}</th>${fields.map(([k]) => `<td class="${cols[colIdx]?.[0] === k ? 'cur' : ''}">${cellInput(i, k, a, t)}</td>`).join('')}</tr>`).join('');
+        return `<section class="card cf"><div class="cf-head"><h2>${E(colLabel(cols[colIdx][1]))}</h2><span class="muted">${E(COL_HINT[cols[colIdx][0]] || '')}</span></div>${pips}<div class="cf-table-wrap"><table class="cf-table"><thead><tr><th>Posms</th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="hint">Aizpildi iezīmēto kolonnu no augšas uz leju; Enter pārlec uz nākamo posmu. Aizpildītie lauki aizmiglojas — pieskaries, lai redzētu.</p></section>` + nav;
+    }
+    const slides = cols.map(([k, l], j) => `<div class="cf-slide" data-col="${j}" aria-label="${E(colLabel(l))}"><div class="cf-head"><h2>${E(colLabel(l))}</h2><span class="muted">${E(COL_HINT[k] || '')}</span></div>${answers.map((a, i) => `<div class="cf-row"><label for="c-${i}-${k}">${E(seg(i, n))}</label>${cellInput(i, k, a, t)}</div>`).join('')}</div>`).join('');
+    return `<section class="card cf cf-phone">${pips}<div class="cf-slides" id="cfSlides">${slides}</div><p class="hint">Velc uz sāniem vai spied „Nākamā kolonna”. Aizpildītie lauki aizmiglojas — pieskaries, lai redzētu.</p></section>` + nav;
+}
+const SHORT_COL = { from: 'No', to: 'Uz', angle: 'Leņķis', distance: 'Attālums', legend: 'Leģenda', notes: 'Piezīmes', mark: 'Marķ.' };
+function cellError(i, k) { const el = $('c-' + i + '-' + k); if (el?.setAttribute) el.setAttribute('aria-invalid', touched.has(i + ':' + k) && fieldError(k, answers[i]?.[k]) ? 'true' : 'false'); }
+function updateCardProgress() {
+    const t = task(), cols = cardCols(t), n = t.n;
+    document.querySelectorAll?.('.cf-pip').forEach((p, j) => { const k = cols[j]?.[0]; if (!k) return; const c = answers.filter(a => String(a[k] ?? '').trim()).length; const i = p.querySelector('i'); if (i) i.textContent = `${c}/${n}`; p.classList.toggle('full', c === n); });
+}
+// Telefonā: aizritina uz pašreizējo kolonnu; ritinot — atjauno kolonnu.
+function scrollCardCol(focus = false) {
+    const s = $('cfSlides'); if (!s || !s.scrollTo) { if (focus) setTimeout(() => $(`c-0-${cardCols()[colIdx]?.[0]}`)?.focus?.(), 30); return; }
+    s.scrollTo({ left: colIdx * s.clientWidth, behavior: 'instant' });
+    if (focus) { try { document.querySelector('.cf')?.scrollIntoView({ block: 'start', behavior: 'instant' }); } catch { } setTimeout(() => { const k = cardCols()[colIdx]?.[0], i = answers.findIndex(a => !String(a[k] ?? '').trim()); $(`c-${Math.max(0, i)}-${k}`)?.focus?.({ preventScroll: true }); }, 60); }
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+    let tm = 0;
+    document.addEventListener('scroll', e => {
+        const s = e.target; if (s?.id !== 'cfSlides') return;
+        clearTimeout(tm); tm = setTimeout(() => { const j = Math.round(s.scrollLeft / Math.max(1, s.clientWidth)); if (j !== colIdx) { colIdx = j; saveDraft(); document.querySelectorAll('.cf-pip').forEach((p, x) => { p.classList.toggle('on', x === j); p.setAttribute('aria-selected', x === j); }); const nb = document.querySelector('.actionbar [data-a="colStep"][data-v="-1"]'); if (nb) nb.disabled = j === 0; const last = j >= cardCols().length - 1, nx = document.querySelector('.actionbar > button:last-child'); if (nx) { nx.dataset.a = last ? 'preview' : 'colStep'; nx.dataset.v = last ? '' : '1'; nx.textContent = last ? 'Pārskatīt kartīti' : 'Nākamā kolonna'; } } }, 120);
+    }, true);
+    // Enter: nākamais posms tajā pašā kolonnā; pēdējā posmā — nākamā kolonna.
+    document.addEventListener('keydown', e => {
+        const t = e.target; if (e.key !== 'Enter' || t?.dataset?.leg === undefined) return;
+        e.preventDefault(); const i = +t.dataset.leg, k = t.dataset.answer, n = task().n;
+        if (i < n - 1) { $(`c-${i + 1}-${k}`)?.focus?.(); return; }
+        const cols = cardCols(); if (colIdx < cols.length - 1) { colIdx++; saveDraft(); render(); scrollCardCol(true); }
+    });
+    // Skats mainās starp telefonu un datoru — pārzīmē kartīti.
+    let wide = null; window.addEventListener?.('resize', () => { const w = isWide(); if (wide !== null && w !== wide && page === 'student' && fillMode === 'card' && subview === 'form' && !document.activeElement?.dataset?.leg) render(); wide = w; });
+}
+
+// Viens punkts — divi lauki: posma „Uz” = nākamā posma „No”. Ierakstot vienu, otrs aizpildās pats
+// (ja tas ir tukšs vai iepriekš aizpildīts automātiski). Dotos laukus nemaina.
+function linkPoints(i, k, v) {
+    const t = task(), pair = k === 'to' ? [i + 1, 'from'] : k === 'from' ? [i - 1, 'to'] : null;
+    if (!pair || pair[0] < 0 || pair[0] >= t.n || t.given[pair[1]]) return;
+    const a = answers[pair[0]], cur = String(a[pair[1]] ?? '');
+    if (cur && cur !== a['_a' + pair[1]]) return;
+    a[pair[1]] = v; a['_a' + pair[1]] = v;
+    const el = $(`c-${pair[0]}-${pair[1]}`); if (el && 'value' in el) el.value = v;
+}
+
+// Aizmiglotās vērtības: pieskaroties atveras tikai viena, uz 3 s (nav pogas „rādīt visu”).
+if (typeof document !== 'undefined' && document.addEventListener) {
+    let pt = 0;
+    const peek = el => { document.querySelectorAll('[data-peek].peek').forEach(x => x !== el && x.classList.remove('peek')); el.classList.toggle('peek'); clearTimeout(pt); pt = setTimeout(() => el.classList.remove('peek'), 3000); };
+    document.addEventListener('click', e => { const el = e.target.closest?.('[data-peek]'); if (el) peek(el); });
+    document.addEventListener('keydown', e => { const el = e.target.closest?.('[data-peek]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); peek(el); } });
 }

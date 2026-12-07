@@ -1105,3 +1105,52 @@ body.hide-ans input[data-ref]:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .slide.done button.slide-knob{background:var(--ok)}
 .rv-leg.empty-leg{display:flex;align-items:center;gap:10px;padding:10px 12px}
 .rv-leg.empty-leg b{flex:1}
+/* ===== Kartītes pildīšana (6.8) ===== */
+.fm-switch{display:flex;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;margin:0 0 12px;background:var(--surface)}
+.fm-switch button{flex:1;min-height:44px;border:0;border-radius:0;background:transparent;color:var(--muted);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.fm-switch button+button{border-left:1px solid var(--line-strong)}
+.fm-switch button.on{background:var(--accent);color:var(--accent-ink)}
+.fm-switch svg{width:18px;height:18px}
+.cf-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:10px}
+.cf-head h2{margin:0;font-size:22px}
+.cf-pips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.cf-pips::-webkit-scrollbar{display:none}
+.cf-pip{flex:0 0 auto;display:grid;gap:1px;justify-items:center;min-width:64px;min-height:44px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-weight:700;font-size:13px}
+.cf-pip i{font-style:normal;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.cf-pip.full{border-color:color-mix(in srgb,var(--ok) 60%,transparent);color:var(--ok)}
+.cf-pip.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.cf-slides{display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;gap:0}
+.cf-slides::-webkit-scrollbar{display:none}
+.cf-slide{scroll-snap-align:start;padding:0 2px}
+.cf-row{display:grid;gap:4px;margin-bottom:12px}
+.cf-row label{font-weight:700;font-size:15px}
+.cf-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.cf-table{border-collapse:collapse;min-width:900px;width:100%}
+.cf-table th,.cf-table td{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.cf-table thead th{font-size:13px;color:var(--muted);white-space:nowrap}
+.cf-table thead th button{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;min-height:36px;padding:0 6px;border-radius:8px;cursor:pointer}
+.cf-table thead th.cur button{background:var(--accent);color:var(--accent-ink)}
+.cf-table thead th small{display:block;font-weight:500}
+.cf-table tbody th{position:sticky;left:0;background:var(--surface);z-index:1;white-space:nowrap;font-size:15px;padding-right:12px}
+.cf-table td.cur{background:var(--accent-soft)}
+.cf-table input{min-width:90px}
+.cf-table td input[aria-invalid=true],.cf-row input[aria-invalid=true]{border-color:var(--bad)}
+/* Skolēna aizpildītie lauki aizmiglojas (ekrānuzņēmumam); redzams tikai rakstāmais vai pieskartais */
+body.standalone input[data-answer]:not([data-given]):not(:focus):not(:placeholder-shown),body.preview input[data-answer]:not([data-given]):not(:focus):not(:placeholder-shown){color:transparent!important;text-shadow:0 0 10px color-mix(in srgb,var(--ink) 85%,transparent);background-image:var(--eye-ico);background-repeat:no-repeat;background-position:right 10px center;background-size:18px;padding-right:34px}
+.bl{filter:blur(6px);cursor:pointer;transition:filter .15s;user-select:none;-webkit-user-select:none}
+.bl.peek{filter:none}
+.bl:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+/* Pārskats: posmi kā kartītes uz sāniem */
+.rv{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,86%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding-bottom:8px}
+@media(min-width:900px){.rv{grid-auto-columns:minmax(300px,32%)}}
+.rv-leg{scroll-snap-align:start;align-self:start}
+.rv-leg.empty-leg{flex-wrap:wrap}
+.rv-grid{grid-template-columns:1fr 1fr}
+.rv-n{font-size:12px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.rv-help{margin:0 0 8px}
+.cf{scroll-margin-top:200px}
+.rv-h{flex-wrap:wrap}
+.rv-h b{flex:1 1 auto;white-space:nowrap}
+.rv-h .chip{order:3}
+.rv-h button{order:4;margin-left:auto}
+.rv-f.mono span{font-family:inherit;letter-spacing:0}

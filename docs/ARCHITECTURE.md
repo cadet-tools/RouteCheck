@@ -69,3 +69,6 @@ Pārnešana uz citu ierīci: `{format:'routecheck-handover', v:1, exp, tasks, in
 - Uzdevuma QR laukā `pts` (neobligāts): punktu nosaukumi, `n + 1` virknes ≤ 10 zīmes; nav — S, KP1 … F. Rezultāta kodā `pp`.
 - `cfg.ptMode` (kp|abc|num|custom), `cfg.ptCustom`, `cfg.plan = [{ g, prep, limit, used }]` (netiek ielikti QR).
 - `manifest.webmanifest`, `assets/icon-*.png`.
+
+## 6.8
+- Melnrakstā `routecheck:draft:<id>` papildus `fillMode` ('card'|'legs') un `colIdx`; atbildēs var būt palīglauki `_afrom`/`_ato` (automātiski aizpildītās vērtības), tie netiek iesniegti.

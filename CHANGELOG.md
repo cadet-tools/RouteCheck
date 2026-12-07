@@ -1,5 +1,12 @@
 # Izmaiņu vēsture
 
+## 6.8 — pildīšana „Kartīte” pa kolonnām
+- Jauns pildīšanas veids **Kartīte**: kā papīra kartītē pa kolonnām — visu posmu koordinātes no, tad uz, tad direkcijas leņķi, attālumi, leģenda, piezīmes, marķējums (dotās kolonnas izlaiž). Telefonā viena kolonna ekrānā (velk uz sāniem vai „Nākamā kolonna”), datorā visa tabula ar iezīmētu kolonnu. Augšā — kolonnu pogas ar aizpildījumu (piem. „2/4”). Enter pārlec uz nākamo posmu.
+- Skolēns jebkurā brīdī pārslēdz **Kartīte / Pa posmiem**; izvēle saglabājas melnrakstā.
+- Viens punkts — divi lauki: posma „Koordinātes uz” automātiski aizpilda nākamā posma „Koordinātes no” (un otrādi), ja tas ir tukšs vai iepriekš aizpildīts automātiski. Pašrocīgi ierakstītu vērtību nemaina.
+- Skolēna aizpildītie lauki aizmiglojas (acs ikona) — redzams tikai rakstāmais lauks; pieskaroties lauks atveras.
+- Pārskats: posmi kā kartītes, ko velk uz sāniem; vērtības aizmiglotas, pieskaroties atveras tikai viena uz 3 s (nav pogas „rādīt visu”); arī papīra kartītē. Vārda bloks pārskatā sakļauts.
+
 ## 6.7 — prezentācija, sagatavotās grupas, skolēna iesniegšana
 - **Prezentācija:** „Atvērt jaunā logā” — atsevišķs logs projektoram (pārvelc uz otru ekrānu, tur „Pilnekrāns”); tas seko instruktora logam (uzdevums, grupa, laiks). Ekrāns ietilpst bez ritināšanas, krāsas seko izvēlētajam stilam, fonā — augstumlīknes, upe un ceļš kā kartē. CADET.LV logo — balts (gaišajā stilā — tumšs).
 - **Noņemt šo QR:** publicēšanu un laiku var atcelt; kartīti var labot un publicēt no jauna, saņemtie darbi paliek.

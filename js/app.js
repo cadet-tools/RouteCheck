@@ -29,9 +29,11 @@ document.addEventListener('input', e => {
     }
     if (d.answer) {
         if (timeUp()) return;
+        const li = d.leg !== undefined ? +d.leg : step;
         const clean = sanitizeField(d.answer, t.value); if (clean !== t.value) t.value = clean;
-        answers[step][d.answer] = clean; refreshResume();
-        if (touched.has(step + ':' + d.answer) || visited.has(step)) showFieldError(d.answer);
+        answers[li][d.answer] = clean; linkPoints(li, d.answer, clean); refreshResume();
+        if (d.leg !== undefined) { cellError(li, d.answer); updateCardProgress(); }
+        else if (touched.has(step + ':' + d.answer) || visited.has(step)) showFieldError(d.answer);
     }
     if (t.id === 'ptCustom') { if (!structChange()) { t.value = cfg.ptCustom || ''; render(); return; } cfg.ptCustom = t.value.slice(0, 400); saveWorkspace(); document.querySelectorAll('[data-seg]').forEach(el => { el.textContent = seg(+el.dataset.seg); }); return; }
     if (t.id === 'simSel') { previewSim = t.value; render(); return; }
@@ -52,6 +54,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async (e) => {
     let t = e.target, d = t.dataset;
+    if (d.answer && d.leg !== undefined) { touched.add(d.leg + ':' + d.answer); cellError(+d.leg, d.answer); if (d.answer === 'angle' && t.value.trim() && !fieldError('angle', t.value)) calcTip(); return; }
     if (d.answer) { touched.add(step + ':' + d.answer); showFieldError(d.answer); if (d.answer === 'angle' && t.value.trim() && !fieldError('angle', t.value)) calcTip(); return; }
     if (d.rf) { rf[d.rf] = t.value; active = -1; render(); return; }
     if (d.rs) { rs = t.value; render(); return; }
@@ -201,6 +204,9 @@ document.addEventListener('click', async (e) => {
             case 'submitBack': { submitAsk = false; if (timeUp()) break; const e = cardErrors()[0]; subview = 'form'; if (e) step = e[0]; answers.forEach((_, i) => visited.add(i)); break; }
             case 'paperView': paperView = v === '1'; break;
             case 'editLeg': if (timeUp()) throw Error('Laiks ir beidzies — atbildes vairs nevar mainīt.'); subview = 'form'; step = +v; break;
+            case 'fillMode': fillMode = v === 'legs' ? 'legs' : 'card'; saveDraft(); break;
+            case 'col': colIdx = Math.max(0, +v); saveDraft(); render(); scrollCardCol(true); return;
+            case 'colStep': { const n = cardCols().length, to = colIdx + (+v); colIdx = Math.max(0, Math.min(n - 1, to)); saveDraft(); render(); scrollCardCol(true); return; }
             case 'whoToggle': whoOpen = !whoOpen; break;
             case 'backPreview': subview = 'preview'; break;
             case 'receiveDemo': await importSubmission(packetLink); return;
