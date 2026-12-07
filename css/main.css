@@ -631,3 +631,6 @@ body.hide-ans input[data-ref]:not(:focus)::selection{background:transparent}
 body.hide-ans .sheet td,body.hide-ans .preview-table td{filter:blur(5px)}
 .ans-note{display:flex;align-items:center;gap:8px;margin:-4px 0 14px;color:var(--muted);font-size:14px}
 .ans-note svg{width:18px;height:18px;flex:none}
+
+.saved-note{display:flex;gap:8px;align-items:flex-start;margin:14px 2px 0;color:var(--muted);font-size:14px;line-height:1.4}
+.saved-note svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--ok)}
