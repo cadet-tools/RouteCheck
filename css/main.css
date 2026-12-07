@@ -1430,3 +1430,5 @@ main:has(.student.wide)>.notice{max-width:min(1160px,100%)}
 @media(max-width:900px){table.editor th.eh-tools{display:none}table.editor .eh-l small{display:inline;margin-left:4px}}
 @media(min-width:901px){table.editor tbody td input{padding-left:10px;padding-right:8px;font-size:16px!important;letter-spacing:0}}
 @media(min-width:901px){table.editor .eh-l small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}table.editor thead .gtag{padding:0 8px 0 7px}}
+/* Slīdņa slēptā darbības poga nedrīkst būt redzama (vispārējais button stils pārrakstīja [hidden]) */
+.slide button[hidden]{display:none!important}
