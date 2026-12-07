@@ -41,7 +41,7 @@ window.addEventListener('storage', async (e) => { if (standalone && page === 'st
     catch { }
 } });
 function lockKey() { return 'rc32-lock-' + task().id; }
-function persistLock() { try {
+function persistLock() { if (previewMode) return; try {
     localStorage.setItem(lockKey(), JSON.stringify({ lockedUntil, incident, incidentLink, name, studentGroup, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, publicTask: task().ek ? task() : null }));
 }
 catch { } }
@@ -56,7 +56,7 @@ function refreshResume() { if (standalone && resumedAttempt === attempt && attem
 let draftSavedAt = 0, adoptingDraft = false;
 const draftKey = () => 'routecheck:draft:' + task().id;
 function saveDraft() { if (adoptingDraft || !standalone || page !== 'student' || !attempt || !task().ek) return; try {
-    localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, studentIns, insOther, answers, step, fillMode, colIdx, events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, tut: tutorialDone ? null : { step: tutorialStep, ex: coordEx, g: game.stage, got: game.got || 0, agree: tutorialAgree }, saved: Date.now() })); draftSavedAt = Date.now();
+    localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, studentIns, insOther, answers, step, fillMode, colIdx, th: taskHash, at: Date.now(), events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, tut: tutorialDone ? null : { step: tutorialStep, ex: coordEx, g: game.stage, got: game.got || 0, agree: tutorialAgree }, saved: Date.now() })); draftSavedAt = Date.now();
 } catch { } }
 function loadDraft() { if (!standalone) return; try {
     const x = JSON.parse(localStorage.getItem(draftKey()) || 'null');
@@ -169,3 +169,33 @@ window.addEventListener('focus', () => { if (!document.hidden) $('blackout').hid
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && guarding()) infoEvent('Iziets no pilnekrāna (informatīvi)'); });
 window.addEventListener('beforeprint', () => { if (page === 'student' && task().strict) { $('blackout').hidden = false; violation('Drukāšanas mēģinājums'); } });
 window.addEventListener('afterprint', () => $('blackout').hidden = true);
+
+// ---------- Cita skolēna iesnieguma QR skolēna ierīcē (6.10) ----------
+// Ja šajā pārlūkā ir skolēna darbs (melnraksts) un nav instruktora darba vides ar atslēgām, iesnieguma saite (#submit=)
+// nozīmē, ka skolēns atvēra cita (vai sava) darba QR. Cita darbs — incidents: ierīce bloķēta, atbloķē tikai instruktora QR.
+let taskHash = '';
+function studentDrafts() {
+    const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k?.startsWith('routecheck:draft:')) continue; try { const x = JSON.parse(localStorage.getItem(k)); if (x?.th && x.attempt) out.push(x); } catch { } } } catch { }
+    return out.sort((a, b) => (b.at || 0) - (a.at || 0));
+}
+function instructorDevice() { try { const w = JSON.parse(localStorage.getItem(WS_KEY) || 'null'); return !!w && Object.values(w.tasks || {}).some(r => r?.keys); } catch { return false; } }
+async function forceIncident(kind) {
+    if (lockedUntil > Date.now()) return;
+    events.push({ time: dt(), type: kind }); violationCount = 1; lockedUntil = Date.now() + 86400000; lockStart = Date.now(); startAlarm(); unlockCode = ''; incidentLink = '';
+    incident = { kind: 'incident', incidentId: id(), id: attempt, task: task().id, name: name.trim(), group: studentGroup.trim(), type: kind, time: dt(), until: lockedUntil, pos: seg(step, task().n), view: subview };
+    if (!task().ek) { render(); return; }
+    incidentLink = await encryptPacket(incident); persistLock(); saveDraft(); render();
+}
+// Atgriež true, ja šī ir skolēna ierīce un iesniegums apstrādāts (bloķēts vai paziņots).
+async function foreignSubmission(value) {
+    if (instructorDevice()) return false;
+    const d = studentDrafts()[0]; if (!d) return false;
+    const tok = String(value).match(/submit=([A-Za-z0-9_-]+)/)?.[1] || '';
+    let t; try { t = await unpackObj(extract(d.th, 'task')); } catch { return false; }
+    publicTask = t; standalone = true; page = 'student'; taskHash = d.th;
+    try { history.replaceState(null, '', location.pathname + location.search + d.th); } catch { }
+    loadDraft(); restoreLock();
+    if (tok && String(d.packetLink || '').includes(tok)) { subview = 'sent'; notice = 'Tas ir tavs iesniegums — parādi QR instruktoram.'; return true; }
+    await forceIncident('Atvērts cita skolēna iesnieguma QR kods');
+    return true;
+}

@@ -79,7 +79,7 @@ function calcView() {
 // Instruktoram datorā kalkulators ir pārvietojams logs vai piestiprināts sānā, lai var strādāt ar kartīti vienlaikus.
 // Skolēnam un šauros ekrānos — pilns ekrāns.
 const calcFloatAllowed = () => !standalone && !previewMode && typeof innerWidth !== 'undefined' && innerWidth >= 760;
-function calcMode() { if (!calcFloatAllowed()) return 'full'; try { return localStorage.getItem('routecheck:calcmode') === 'dock' ? 'dock' : 'float'; } catch { return 'float'; } }
+function calcMode() { if (!calcFloatAllowed()) return 'full'; try { return localStorage.getItem('routecheck:calcmode') === 'float' ? 'float' : 'dock'; } catch { return 'dock'; } }
 function calcPos() { try { const p = JSON.parse(localStorage.getItem('routecheck:calcpos') || 'null'); if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) return p; } catch { } return { x: innerWidth - 400, y: 84 }; }
 function calcClamp(p, el) { const w = el?.offsetWidth || 370, h = el?.offsetHeight || 500; return { x: Math.max(8, Math.min(innerWidth - w - 8, p.x)), y: Math.max(8, Math.min(innerHeight - 60, p.y)) }; }
 function calcRender() {

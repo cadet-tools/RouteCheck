@@ -31,7 +31,12 @@ function audioUnlock() {
         if (els && !alarmPrimed) { alarmPrimed = true; Object.values(els).forEach(a => { a.muted = true; const p = a.play(); const done = () => { a.pause(); a.currentTime = 0; a.muted = false; }; p && p.then ? p.then(done).catch(() => { a.muted = false; alarmPrimed = false; }) : done(); }); }
     } catch { }
 }
-if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', audioUnlock, { capture: true, passive: true });
+// Pieskāriens bloķētā darbā: skaņu atļauj un trauksmi atjauno (piem., ja pārlūks to apklusināja, kamēr lapa bija paslēpta).
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', () => {
+    const wasRunning = alarmCtx?.state === 'running';
+    audioUnlock();
+    if (alarmLocked() && alarmOn()) { if (!alarmTimer) startAlarm(); else if (!wasRunning) alarmPlay('alarm'); }
+}, { capture: true, passive: true });
 function alarmTone(freq, dur, vol, when = 0) {
     const c = alarmCtx; if (!c || c.state !== 'running') return false;
     const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + when;
@@ -48,7 +53,8 @@ function alarmPlay(kind) {
     if (alarmCtx) alarmCtx.resume().then(() => { if (!web()) el(); }).catch(el);
     el();
 }
-const alarmOn = () => !previewMode && task().alarm !== 0 && page === 'student';
+// Arī instruktora skolēna skatā (simulācijā), lai skaņu var pārbaudīt.
+const alarmOn = () => task().alarm !== 0 && page === 'student';
 const alarmLocked = () => lockedUntil > Date.now() && page === 'student';
 function startAlarm() {
     if (!alarmOn()) return;
@@ -70,4 +76,10 @@ function stopAlarm() { if (alarmTimer) clearInterval(alarmTimer); alarmTimer = n
 if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && alarmLocked()) setTimeout(startAlarm, 250); else if (document.visibilityState === 'hidden') stopAlarm(); });
     if (typeof addEventListener === 'function') addEventListener('pageshow', () => { if (alarmLocked()) setTimeout(startAlarm, 250); });
+}
+
+// Instruktora poga „Pārbaudīt skaņas signālu” — atskaņo trauksmi šajā logā (pieskāriens jau ir).
+function alarmTest() {
+    try { if (!alarmCtx) { const A = window.AudioContext || window.webkitAudioContext; if (A) alarmCtx = new A(); } } catch { }
+    alarmPlay('alarm');
 }

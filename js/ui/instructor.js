@@ -30,7 +30,7 @@ function structChange() {
     return true;
 }
 const lockedNote = () => isLocked() ? `<div class="notice warn"><span>Ar šo kodu jau strādā skolēni${publicTask?.start ? ' (laiks sākts)' : ''}. Pareizās atbildes, pielaides un vērtēšanu vari labot — rezultāti pārrēķināsies. Lai mainītu posmu skaitu, izveido kopiju.</span>${btn('Izveidot kopiju', 'dupTask', workspace.activeId, 'sm')}</div>` : '';
-const SHORT_LABEL = { from: 'No<small>8 cipari</small>', to: 'Uz<small>8 cipari</small>', angle: 'Dir. ∢<small>grādi</small>', distance: 'Attālums<small>metri</small>', legend: 'Leģenda', notes: 'Piezīmes', mark: 'Marķējums' };
+const SHORT_LABEL = { from: 'No<small>8 cipari</small>', to: 'Uz<small>8 cipari</small>', angle: 'Dir. ∢<small>grādi</small>', distance: 'Attālums<small>metri</small>', legend: 'Leģenda<small>objekts</small>', notes: 'Piezīmes<small>orientieris</small>', mark: 'Marķējums<small>kods punktā</small>' };
 function editor() {
     const L = isLocked(), filled = refs.some(r => fields.some(([k]) => String(r[k] || '').trim()));
     const tools = L ? '' : `<div class="row mt">${`<div style="max-width:170px"><label for="legCount">Posmu skaits</label><input id="legCount" type="number" inputmode="numeric" min="1" max="30" value="${refs.length}"></div>`}<div style="max-width:230px"><label for="ptMode">Punktu nosaukumi</label><select id="ptMode">${PT_MODES.map(([k, l]) => `<option value="${k}" ${(cfg.ptMode || 'kp') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>${cfg.ptMode === 'custom' ? `<div style="flex:1;min-width:220px"><label for="ptCustom">Nosaukumi pēc kārtas (${refs.length + 1}), atdala ar komatu</label><input id="ptCustom" value="${E(cfg.ptCustom || '')}" maxlength="400" placeholder="${E(ptGen('kp', refs.length).join(', '))}" autocomplete="off"></div>` : ''}<span class="spacer"></span>${filled ? confirmBtn('Notīrīt atbildes', 'clearCard', 'x', 'Jā, notīrīt visas atbildes') : ''}${filled ? confirmBtn('Ielādēt paraugu', 'sample', 'x', 'Jā, aizstāt ar paraugu') : btn('Ielādēt paraugu', 'sample', 'x', 'sm ghost')}</div>`;
@@ -163,17 +163,28 @@ const DEVICES = { phone: { w: 390, h: 844, label: 'Telefons', note: 'iPhone, 390
 // Skolēna skata laika simulācija: īstais laiks vai simulēta sesija no šī brīža.
 let previewSim = 'run';
 const SIMS = [['real', 'Kā īstenībā (pēc QR laika)'], ['wait', 'Gaidīšana — darbs sākas pēc 1 min'], ['run', 'Darbs notiek — sākts tikko'], ['end', 'Laiks beidzies']];
+// Situāciju simulācija: ko skolēns pēkšņi redz ekrānā un kā rīkoties instruktoram.
+let previewScene = 'start';
+const SCENES = {
+    start: ['Sākums — pamācība', 'Skolēns atvēris uzdevuma saiti: īsa pamācība, tad vārds, grupa, instruktors un „Sākt darbu”.', 'Pārliecinies, ka visi atvēruši pareizo QR un izvēlējušies tevi kā instruktoru.'],
+    work: ['Darbs aizpildīšanā', 'Kartīte ar punktiem (Starts, KP…, Finišs), augšā laiks un progress.', 'Nekas nav jādara. Ja skolēns jautā par lauku — atbildes šeit ir aizmiglotas.'],
+    incident: ['Incidents — iziets no lapas', 'Sarkana izsaukuma zīme „Darbs apturēts”, incidenta QR un skaņas signāls. Darbs ir bloķēts.', 'Atver „Saņemt darbus” un noskenē skolēna incidenta QR. Izlem: atbloķēt (parādi atbloķēšanas QR) vai nē.'],
+    foreign: ['Noskenēts cita skolēna iesnieguma QR', '„Darbs apturēts” — cita skolēna iesnieguma QR atvēršana nav atļauta, ierīce bloķēta. Skan signāls.', 'Noskenē incidenta QR un noskaidro, kāpēc skolēns skenēja cita darbu. Atbloķē tikai ar savu atbloķēšanas QR.'],
+    sent: ['Darbs iesniegts', 'Iesnieguma QR kods un aicinājums to parādīt instruktoram.', 'Atver „Saņemt darbus” un noskenē skolēna QR. Darbs nonāks rezultātos.']
+};
 function devicePage() {
-    const d = DEVICES[previewDevice], src = `${location.pathname}?preview=1&d=${previewDevice}&sim=${previewSim}&t=${Date.now()}`;
+    const d = DEVICES[previewDevice], src = `${location.pathname}?preview=1&d=${previewDevice}&sim=${previewSim}&sc=${previewScene}&t=${Date.now()}`, sc = SCENES[previewScene] || SCENES.start;
     const tog = Object.entries(DEVICES).map(([k, v]) => `<button type="button" class="${previewDevice === k ? 'on' : ''}" data-a="device" data-v="${k}" aria-pressed="${previewDevice === k}">${icon(k === 'phone' ? 'phone' : 'monitor')}${v.label}</button>`).join('');
     const chrome = previewDevice === 'phone'
         ? `<div class="dev-status"><b>9:41</b><span class="dev-island"></span><span>5G ▮▮▮</span></div><div class="dev-url">🔒 ${E(location.host || 'cadet-tools.github.io')}</div>`
         : `<div class="dev-bar"><span class="dots"><i></i><i></i><i></i></span><div class="dev-url">🔒 ${E((location.host || 'cadet-tools.github.io') + location.pathname)}#task=…</div></div>`;
     return header('Skolēna skats', 'Tieši tā, kā skolēns redz uzdevumu savā ierīcē. Vari iziet pamācību, aizpildīt un iesniegt testa darbu.',
         `<div class="dev-toggle" role="group" aria-label="Ierīce">${tog}</div>` + btn(icon('refresh') + 'Sākt no jauna', 'deviceReload', '', '')) +
+        `<div class="sim-bar"><label for="sceneSel">Situācija</label><select id="sceneSel">${Object.entries(SCENES).map(([k, v]) => `<option value="${k}" ${previewScene === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select>${btn(icon('bell') + 'Pārbaudīt skaņas signālu', 'alarmTest', '', 'sm')}</div>` +
+        `<div class="sim-info"><p><b>Skolēns redz:</b> ${sc[1]}</p><p><b>Tu dari:</b> ${sc[2]}</p>${['incident', 'foreign'].includes(previewScene) ? '<p class="muted small">Simulētajā ierīcē signāls sāksies, kad tai pieskarsies (pārlūks skaņu atļauj tikai pēc pieskāriena). Īstā telefonā tas jau ir atļauts, jo skolēns ekrānam pieskārās, pildot darbu.</p>' : ''}</div>` +
         `<div class="sim-bar"><label for="simSel">Laika simulācija</label><select id="simSel">${SIMS.map(([k, l]) => `<option value="${k}" ${previewSim === k ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="muted small">${+(publicTask?.limit || cfg.limit) ? `Darba laiks ${publicTask?.limit || cfg.limit} min. Simulācija nemaina īsto QR un laiku.` : 'Šai kartītei nav darba laika.'}</span></div>` +
         `<p class="hint dev-hint">${d.note}. Testa darbs netiek saglabāts un iziešanas no lapas šeit netiek skaitītas. ${publicTask ? '' : 'Uzdevums vēl nav publicēts — skolēni to redzēs pēc QR parādīšanas.'}</p>` +
-        `<div class="dev-stage" id="devStage"><div class="device ${previewDevice}" id="devBox" style="--dw:${d.w}px;--dh:${d.h}px"><div class="dev-screen">${chrome}<div class="dev-view"><iframe id="devFrame" src="${src}" title="Skolēna skats: ${d.label}" style="width:${d.w}px;height:${d.h - (previewDevice === 'phone' ? 98 : 44)}px"></iframe></div></div></div></div>`;
+        `<div class="dev-stage" id="devStage"><div class="device ${previewDevice}" id="devBox" style="--dw:${d.w}px;--dh:${d.h}px"><div class="dev-screen">${chrome}<div class="dev-view"><iframe id="devFrame" allow="autoplay" src="${src}" title="Skolēna skats: ${d.label}" style="width:${d.w}px;height:${d.h - (previewDevice === 'phone' ? 98 : 44)}px"></iframe></div></div></div></div>`;
 }
 // Mērogo ierīci, lai tā ietilpst pieejamajā platumā un ekrāna augstumā.
 function fitDevice() {

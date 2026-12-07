@@ -16,7 +16,7 @@ async function makeContext(href = url, storage = new Map()) {
   const loc = new URL(href);
   const sandbox = { console, crypto: webcrypto, TextEncoder, TextDecoder, Uint8Array, btoa, atob, URL, Blob, Response, CompressionStream, DecompressionStream,
     location: loc, navigator: {}, history: { replaceState() {} },
-    localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) },
+    localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k), get length() { return storage.size; }, key: i => [...storage.keys()][i] ?? null },
     document: { body: fake(), getElementById(id) { if (id === 'qrcanvas') return null; if (!nodes.has(id)) nodes.set(id, fake()); return nodes.get(id); }, addEventListener() {}, createTextNode: x => x, querySelector: () => null, querySelectorAll: () => [], documentElement: { dataset: {} } },
     window: { addEventListener() {} }, requestAnimationFrame() {}, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {} };
   const ctx = vm.createContext(sandbox);
@@ -204,7 +204,7 @@ async function student(taskLink, storage) {
     assert.match(html, /par KP1/);
     C("fillMode='legs'"); assert.match(C('student()'), /leg-card/); C("colIdx=99;fillMode='card'"); C('student()'); assert.equal(C('colIdx'), C('cardCols().length-1'));
     C("linkPoints(2,'to','33334444')"); assert.equal(C('answers[3].from'), '33334444');
-    C("subview='preview'"); const rv = C('student()'); assert.match(rv, /data-peek/); assert.match(rv, /class="rt"/); assert.match(rv, /tukšs/);
+    C("subview='preview'"); const rv = C('student()'); assert.match(rv, /data-peek/); assert.match(rv, /class="rvt"/); assert.match(rv, /tukšs/);
   }
   pass('"Kartīte" fill mode by points (start, KP…, finish) like the paper card; review is a real card table with blurred values and visible empty cells');
   {
@@ -333,6 +333,17 @@ async function student(taskLink, storage) {
   assert.equal(ps.run('settingsLocked()'), false); ps.run('cfg.alarm=false;cfg.leaveLimit=5;syncPublic()'); assert.equal(ps.run('publicTask.alarm'), 0); assert.equal(ps.run('publicTask.leaves'), 5);
   ps.run('publicTask.start=Date.now()'); assert.equal(ps.run('settingsLocked()'), true); ps.run('cfg.alarm=true;syncPublic()'); assert.equal(ps.run('publicTask.alarm'), 0);
   pass('published task settings can change until the time starts or the first work arrives');
+  // 6.10: cita skolēna iesnieguma QR skolēna ierīcē — incidents; savs iesniegums — nē.
+  const fs1 = await student(taskLink); fs1.run("name='Anna Bērziņa';studentGroup='9.b';studentIns='A. Kalns';tutorialDone=true;subview='form';saveDraft()");
+  assert.ok(fs1.run('studentDrafts().length') > 0, 'draft remembers the task'); fs1.run('packetLink=' + JSON.stringify(packet) + ';saveDraft()');
+  assert.equal(await fs1.run('foreignSubmission(' + JSON.stringify(packet) + ')'), true); assert.equal(fs1.run('lockedUntil>Date.now()'), false); assert.equal(fs1.run('subview'), 'sent');
+  fs1.run("packetLink='';subview='form';saveDraft()"); assert.equal(await fs1.run('foreignSubmission(' + JSON.stringify(packet) + ')'), true); assert.ok(fs1.run('lockedUntil>Date.now()'));
+  assert.match(fs1.run('incident.type'), /cita skolēna/); assert.match(fs1.run('student()'), /nav atļauta/); fs1.run('stopAlarm()');
+  pass('opening another student\'s submission QR on a student device locks it as an incident; own QR does not');
+  assert.equal(run('instructorDevice()'), true); pass('instructor device opens submission QR as transfer, not as incident');
+  assert.match(run('calcMode.toString()'), /=== 'float' \? 'float' : 'dock'/); pass('calculator opens as a side panel by default');
+  assert.ok(fs1.run('studentTheme()')); assert.equal(run('studentTheme()'), false); pass('student pages get only system/light/OLED styles');
+  assert.ok(Object.keys(run('SCENES')).length >= 5 && run("(previewScene='foreign', devicePage())").includes('Tu dari')); run("previewScene='start'"); pass('preview has a situation menu with what the student sees and what to do');
   for (const data of [taskLink, incidentLink, run("link('unlock',unlockToken)"), packet]) assert.ok(qrVersion(run, data) > 0); pass('QR matrix generation for all four packet types');
   const invalid = await makeContext(url + '#task=invalid'); assert.equal(invalid.run('standalone'), true); assert.equal(invalid.run('page'), 'unlockError'); pass('malformed public link fails closed');
   const old = await makeContext(url + '#task=' + Buffer.from(JSON.stringify({ id: 'x', n: 3, key: { kty: 'RSA' } })).toString('base64url')); assert.match(old.run('notice'), /3\.4/); pass('old 3.4 task link gives a clear message');

@@ -1184,21 +1184,53 @@ body.standalone input[data-cell]:not(:focus):not(:placeholder-shown),body.previe
 .cf-table tbody th{font-weight:700}
 /* Pārskata tabula — kā kartīte */
 .rt-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
-.rt{border-collapse:collapse;min-width:820px;width:100%;font-size:15px}
-.rt th,.rt td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
-.rt thead th{background:var(--surface-2);font-size:13px;color:var(--muted);white-space:nowrap}
-.rt tbody th{position:sticky;left:0;background:var(--surface);z-index:1;white-space:nowrap;display:flex;align-items:center;gap:6px}
-.rt td{min-width:96px}
-.rt td.mono .bl,.rt td.mono .rt-empty{font-family:var(--mono,ui-monospace,monospace)}
+.rvt{border-collapse:collapse;min-width:820px;width:100%;font-size:15px}
+.rvt th,.rvt td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.rvt thead th{background:var(--surface-2);font-size:13px;color:var(--muted);white-space:nowrap}
+.rvt tbody th{position:sticky;left:0;background:var(--surface);z-index:1;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.rvt td{min-width:96px}
+.rvt td.mono .bl,.rvt td.mono .rt-empty{font-family:var(--mono,ui-monospace,monospace)}
 .rt-pt{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px}
 .rt-empty{color:var(--muted)}
-.rt td.empty{background:color-mix(in srgb,var(--near) 12%,transparent)}
-.rt td.empty .rt-empty{color:var(--near);font-weight:700;font-size:13px}
-.rt td.bad{background:color-mix(in srgb,var(--bad) 10%,transparent)}
-.rt td small{display:block;color:var(--bad);font-size:12px;font-weight:600}
+.rvt td.empty{background:color-mix(in srgb,var(--near) 12%,transparent)}
+.rvt td.empty .rt-empty{color:var(--near);font-weight:700;font-size:13px}
+.rvt td.bad{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.rvt td small{display:block;color:var(--bad);font-size:12px;font-weight:600}
 .rt-edit{width:36px;height:36px;min-height:36px;padding:0;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink)}
 .rt-edit svg{width:16px;height:16px}
-.rt tbody th{display:table-cell;vertical-align:middle}
+.rvt tbody th{display:table-cell;vertical-align:middle}
 .rt-n{display:flex;align-items:center;gap:6px}
-.rt td.mono .rt-empty,.rt .rt-empty{font-family:inherit;white-space:nowrap}
-.rt td{vertical-align:middle}
+.rvt td.mono .rt-empty,.rvt .rt-empty{font-family:inherit;white-space:nowrap}
+.rvt td{vertical-align:middle}
+/* 6.10: kartītes navigācija paliek ekrānā */
+.cf-nav{position:sticky;bottom:0;z-index:20;margin-top:12px;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.cf-nav button.ghost{background:var(--surface);border:1px solid var(--line-strong)}
+
+/* 6.10: kalkulatora logs nesašaurinās, kad parādās vēsture; mazākiem ekrāniem pielāgojas */
+.calc.float{width:min(370px,calc(100vw - 16px))}
+.calc.float .calc-sheet,.calc.dock .calc-sheet{margin:0;width:100%;box-sizing:border-box;scrollbar-gutter:stable}
+.calc.dock{width:min(380px,42vw)}
+body.calc-docked #layout,body.calc-docked .foot{margin-right:min(380px,42vw)}
+.calc-add input{min-width:0}
+/* 6.10: prezentācijas teksts nesaplūst ar kontūrlīnijām — fona krāsas oreols un gaišāks sekundārais teksts */
+.pv::before{opacity:.32}
+.pv-info{text-shadow:0 0 4px var(--bg),0 0 10px var(--bg),0 0 18px var(--bg)}
+.pv-group,.pv-steps span,.pv-brand{color:color-mix(in srgb,var(--ink) 78%,var(--bg))}
+.pv-kicker{color:color-mix(in srgb,var(--accent) 80%,var(--ink))}
+.pv-steps li::before{text-shadow:none}
+
+.sim-info{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:10px 14px;margin:6px 0 10px;max-width:760px}
+.sim-info p{margin:2px 0}
+/* 6.10: laika bloks — sākums/beigas līdzināti tabulā; prezentācijā lieli un salasāmi */
+.session-times{grid-template-columns:auto auto;column-gap:12px;align-items:baseline}
+.session-times div{display:contents}
+.session-times span{text-align:left}
+.pv-session .session{display:inline-flex;justify-content:flex-start;align-items:center;gap:clamp(24px,4vw,72px);padding:clamp(14px,2vh,24px) clamp(18px,2vw,32px)}
+.pv-session .session>div:first-child>.muted{font-size:clamp(16px,min(1.6vw,2.6vh),26px);font-weight:600}
+.pv-session .session-times{row-gap:clamp(4px,1vh,12px);column-gap:clamp(12px,1.2vw,20px);padding-left:clamp(18px,2vw,36px);border-left:1px solid var(--line)}
+.pv-session .session-times span{font-size:clamp(16px,min(1.6vw,2.6vh),26px)}
+.pv-session .session-times b{font-size:clamp(28px,min(3.4vw,5.6vh),60px);line-height:1.05}
+/* Pogas augšā labajā stūrī vairs nepārklāj QR */
+.pv{padding-top:max(68px,4vh)}
+.pv-qr canvas{width:min(calc(100dvh - 160px),44vw)!important}
+@media(max-aspect-ratio:1/1),(max-width:900px){.pv-qr canvas{width:min(56vh,86vw)!important}}
