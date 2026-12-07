@@ -7,8 +7,8 @@
 // kx, ky — objekta kvadrāta vieta 5×5 km kartē; sx, sy — šī kvadrāta līniju numuri; cx/cy — 100 m; fx/fy — 10 m.
 function newCoordEx() { const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1)); return { sx: r(12, 86), sy: r(12, 86), kx: r(1, 3), ky: r(1, 3), cx: r(1, 8), cy: r(1, 8), fx: r(1, 8), fy: r(1, 8), q: r(0, 8), seed: r(1, 9999) }; }
 let coordEx = newCoordEx(), coordTries = 0, coordShow = false;
-let game = { stage: 1, miss: 0, wrong: null, msg: '', pt: null, ptTries: 0, busy: false };
-function resetGame() { game = { stage: 1, miss: 0, wrong: null, msg: '', pt: null, ptTries: 0, busy: false }; }
+let game = { stage: 1, miss: 0, wrong: null, msg: '', pt: null, ptTries: 0, busy: false, found: false, inX: '', inY: '' };
+function resetGame() { game = { stage: 1, miss: 0, wrong: null, msg: '', pt: null, ptTries: 0, busy: false, found: false, inX: '', inY: '' }; }
 function coordAnswer(k, e = coordEx) { return k === 'c4' ? `${e.sx}${e.sy}` : k === 'c6' ? `${e.sx}${e.cx}${e.sy}${e.cy}` : `${e.sx}${e.cx}${e.fx}${e.sy}${e.cy}${e.fy}`; }
 function coordFeedback(k, v) {
     const want = coordAnswer(k), half = want.length / 2;
@@ -98,8 +98,8 @@ function czLines(level, e = coordEx, anim = false) {
     const [x0, y0, , step] = czFocus(level, e), V = czView(level, e), u = V[2] / 340, w = czWant(level, e), Y = y => CZ - y;
     const lx = x0 + w[0] * step, ly = y0 + w[1] * step, top = V[1], bottom = V[1] + V[3], left = V[0], right = V[0] + V[2];
     const xd = level === 0 ? e.sx : level === 1 ? e.cx : e.fx, yd = level === 0 ? e.sy : level === 1 ? e.cy : e.fy;
-    return `<g class="cz-found${anim ? ' anim' : ''}" pointer-events="none"><rect x="${lx}" y="${Y(ly + step)}" width="${step}" height="${step}" class="cz-okcell"/><line x1="${lx}" y1="${bottom}" x2="${lx}" y2="${top}" class="cz-lx" pathLength="1"/><line x1="${left}" y1="${Y(ly)}" x2="${right}" y2="${Y(ly)}" class="cz-ly" pathLength="1"/>` +
-        `<g class="cz-badge x"><circle cx="${lx}" cy="${bottom - 34 * u}" r="${13 * u}"/><text x="${lx}" y="${bottom - 29 * u}" font-size="${15 * u}">${xd}</text></g><g class="cz-badge y"><circle cx="${left + 46 * u}" cy="${Y(ly)}" r="${13 * u}"/><text x="${left + 46 * u}" y="${Y(ly) + 5 * u}" font-size="${15 * u}">${yd}</text></g></g>`;
+    return `<g class="cz-found${anim ? ' anim' : ''}" pointer-events="none"><rect x="${lx}" y="${Y(ly + step)}" width="${step}" height="${step}" class="cz-okcell"/><line x1="${lx}" y1="${bottom - 25 * u}" x2="${lx}" y2="${top}" class="cz-lx" pathLength="1"/><line x1="${left + (level === 0 ? 34 : 38) * u}" y1="${Y(ly)}" x2="${right}" y2="${Y(ly)}" class="cz-ly" pathLength="1"/>` +
+        '</g>';
 }
 function czObject(level, e = coordEx) {
     const o = objM(e), u = czView(level, e)[2] / 340, k = level === 2 ? 1.5 : 1, x = o.x, y = CZ - o.y;
@@ -107,13 +107,13 @@ function czObject(level, e = coordEx) {
 }
 const czWant = (level, e = coordEx) => level === 0 ? [czE(e).kx, czE(e).ky] : level === 1 ? [e.cx, e.cy] : [e.fx, e.fy];
 function czSvg(level = czLevel(), e = coordEx) {
-    const V = czView(level, e), done = game.stage > level + 1 || game.busy;
-    return `<svg class="cz-map" id="czMap" viewBox="${V.map(n => +n.toFixed(2)).join(' ')}" role="img" aria-label="Karte ar koordinātu tīklu; pieskaries šūnai, kurā ir objekts" data-level="${level}" font-family="Barlow,system-ui,sans-serif"><rect x="-2000" y="-2000" width="${CZ + 4000}" height="${CZ + 4000}" class="cz-bg"/>${czTerrain(e)}${czOverlay(level, e)}${done ? czLines(level, e, game.busy) : ''}${czObject(level, e)}</svg>`;
+    const V = czView(level, e), done = game.stage > level + 1 || game.busy || game.found;
+    return `<svg class="cz-map" id="czMap" viewBox="${V.map(n => +n.toFixed(2)).join(' ')}" role="img" aria-label="Karte ar koordinātu tīklu; pieskaries šūnai, kurā ir objekts" data-level="${level}" font-family="Barlow,system-ui,sans-serif"><rect x="-2000" y="-2000" width="${CZ + 4000}" height="${CZ + 4000}" class="cz-bg"/>${czTerrain(e)}${czOverlay(level, e)}${done ? czLines(level, e, game.found && !game.busy) : ''}${czObject(level, e)}</svg>`;
 }
 
 // ---------- Cipari ----------
 function czDigits(e = coordEx) {
-    const st = game.stage, d = (v, on, cls) => `<span class="cz-d ${on ? 'on ' + cls : ''}">${on ? v : ''}</span>`;
+    const st = 1 + (game.stage > 3 ? 3 : game.got || 0), d = (v, on, cls) => `<span class="cz-d ${on ? 'on ' + cls : ''}">${on ? v : ''}</span>`;
     const x = [d(String(e.sx)[0], st > 1, 'x'), d(String(e.sx)[1], st > 1, 'x'), d(e.cx, st > 2, 'x'), d(e.fx, st > 3, 'x')].join('');
     const y = [d(String(e.sy)[0], st > 1, 'y'), d(String(e.sy)[1], st > 1, 'y'), d(e.cy, st > 2, 'y'), d(e.fy, st > 3, 'y')].join('');
     return `<div class="cz-digits" aria-live="polite"><div class="cz-grp"><span class="cz-ax x">X → pa labi</span><div>${x}</div></div><div class="cz-grp"><span class="cz-ax y">Y ↑ uz augšu</span><div>${y}</div></div></div>`;
@@ -121,23 +121,24 @@ function czDigits(e = coordEx) {
 
 // ---------- Solis ----------
 const CZ_TEXT = [
-    ['Kilometra kvadrāts', 'Pieskaries kvadrātam, kurā ir objekts △. Tā kreisā un apakšējā līnija dod pirmos 2 + 2 ciparus.'],
-    ['100 m daļa', 'Kvadrāts sadalīts 10 daļās. Pieskaries daļai, kurā ir objekts.'],
-    ['10 m daļa', 'Vēl 10 iedaļas — kā koordināšu noteicējā. Pieskaries daļai ar objekta punktu.'],
+    ['Kilometra kvadrāts', 'Pieskaries kvadrātam, kurā ir objekts △.', 'Nolasi malā sarkanās līnijas numuru (X) un zilās līnijas numuru (Y).'],
+    ['100 m daļa', 'Kvadrāts sadalīts 10 daļās. Pieskaries daļai, kurā ir objekts.', 'Nolasi iedaļu numurus: sarkanā līnija (X) apakšā, zilā (Y) kreisajā malā.'],
+    ['10 m daļa', 'Vēl 10 iedaļas — kā koordināšu noteicējā. Pieskaries daļai ar objekta punktu.', 'Nolasi iedaļu numurus: sarkanā līnija (X) un zilā (Y).'],
 ];
 function gameStep() {
     const st = game.stage, steps = [1, 2, 3].map(n => `<span class="cz-pip ${n < st ? 'done' : n === st ? 'now' : ''}"></span>`).join('');
     if (st <= 3) {
-        const [t, lead] = CZ_TEXT[st - 1];
-        return `<div class="cz"><div class="cz-head"><div class="cz-pips">${steps}</div><h2>${t}</h2><p>${lead}</p></div><div class="cz-stage">${czSvg()}</div>${czDigits()}${game.msg ? `<div class="cz-msg" role="alert">${E(game.msg)}</div>` : ''}</div>`;
+        const [t, lead, read] = CZ_TEXT[st - 1], n = st === 1 ? 2 : 1;
+        const form = game.found && !game.busy ? `<div class="cz-read"><label class="x" for="czX">X<input id="czX" class="mono" inputmode="numeric" maxlength="${n}" autocomplete="off" placeholder="${'·'.repeat(n)}" value="${E(game.inX)}"></label><label class="y" for="czY">Y<input id="czY" class="mono" inputmode="numeric" maxlength="${n}" autocomplete="off" placeholder="${'·'.repeat(n)}" value="${E(game.inY)}"></label>${btn('Pārbaudīt', 'czCheck', '', 'primary')}</div>` : '';
+        return `<div class="cz"><div class="cz-head"><div class="cz-pips">${steps}</div><h2>${t}</h2><p>${game.found ? read : lead}</p></div><div class="cz-stage">${czSvg()}</div>${form}${czDigits()}${game.msg ? `<div class="cz-msg" role="alert">${E(game.msg)}</div>` : ''}</div>`;
     }
     return `<div class="cz"><div class="cz-head"><div class="cz-pips">${steps}</div><h2>8 ciparu koordinātes</h2><p>Tā tās raksta maršruta kartītē: 8 cipari bez atstarpēm — vispirms X, tad Y.</p></div><div class="cz-stage">${czSvg(2)}</div>${czDigits()}<label for="tCoord" class="mt">Ieraksti koordinātes</label><input id="tCoord" class="mono cz-in" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="8 cipari" value="${E(tutorialCoord)}"></div>`;
 }
 // Pieskāriens šūnai (i, j) pašreizējā līmenī. Atgriež true, ja pareizi.
 function gameTap(i, j) {
-    if (game.stage > 3 || game.busy) return false;
+    if (game.stage > 3 || game.busy || game.found) return false;
     const level = czLevel(), w = czWant(level);
-    if (i === w[0] && j === w[1]) { game.msg = ''; game.wrong = null; game.miss = 0; return true; }
+    if (i === w[0] && j === w[1]) { game.msg = ''; game.wrong = null; game.miss = 0; game.found = true; game.inX = ''; game.inY = ''; return true; }
     game.miss++; game.wrong = [i, j];
     const dx = i - w[0], dy = j - w[1];
     game.msg = `Objekts nav šeit — tas ir ${dx > 0 ? 'vairāk pa kreisi' : dx < 0 ? 'vairāk pa labi' : ''}${dx && dy ? ' un ' : ''}${dy > 0 ? 'zemāk' : dy < 0 ? 'augstāk' : ''}.${game.miss >= 2 ? ' Pareizā šūna iezīmēta.' : ''}`;
@@ -152,13 +153,22 @@ function czZoom(from, to, done) {
         const x = from[0] + (to[0] - from[0]) * r, y = from[1] + (to[1] - from[1]) * r; svg.setAttribute('viewBox', `${x} ${y} ${sz} ${sz}`); t < 1 ? requestAnimationFrame(step) : done(); };
     requestAnimationFrame(step);
 }
+// Skolēna nolasīto ciparu pārbaude pēc atrastās šūnas.
+function czCheck() {
+    const st = game.stage, e = coordEx, wx = String(st === 1 ? e.sx : st === 2 ? e.cx : e.fx), wy = String(st === 1 ? e.sy : st === 2 ? e.cy : e.fy), x = game.inX.trim(), y = game.inY.trim();
+    if (!x || !y) { game.msg = 'Ieraksti abus: X un Y.'; return false; }
+    if (x === wx && y === wy) { game.msg = ''; return true; }
+    if (x === wy && y === wx) game.msg = 'Sajaukta secība: X ir sarkanā līnija (pa labi), Y — zilā (uz augšu).';
+    else if (x !== wx && y !== wy) game.msg = 'Abi nav pareizi. Skaties uz izceltajām līnijām un to numuriem malā.';
+    else if (x !== wx) game.msg = `X nav pareizs. Sarkanā līnija ir pa kreisi no objekta — nolasi tās numuru ${st === 1 ? 'apakšējā malā' : 'uz apakšējās skalas'}.`;
+    else game.msg = `Y nav pareizs. Zilā līnija ir zem objekta — nolasi tās numuru ${st === 1 ? 'kreisajā malā' : 'uz kreisās skalas'}.`;
+    return false;
+}
 function czAdvance() {
     const level = czLevel();
-    game.busy = true; render(); try { navigator.vibrate?.(25); } catch { }
-    setTimeout(() => {
-        if (level === 2) { game.busy = false; game.stage = 4; render(); setTimeout(() => $('tCoord')?.focus?.(), 60); return; }
-        czZoom(czView(level), czView(level + 1), () => { game.busy = false; game.stage++; render(); });
-    }, 900);
+    game.got = level + 1; game.found = false; game.busy = true; game.inX = ''; game.inY = ''; render(); try { navigator.vibrate?.(25); } catch { }
+    if (level === 2) { game.busy = false; game.stage = 4; render(); setTimeout(() => $('tCoord')?.focus?.(), 60); return; }
+    setTimeout(() => czZoom(czView(level), czView(level + 1), () => { game.busy = false; game.stage++; render(); }), 450);
 }
 
 // ---------- Objekta noteikšanas punkts ----------
@@ -201,7 +211,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
         const cell = t.closest('[data-cell]'); if (!cell || game.busy || game.stage > 3) return;
         ev.preventDefault();
         const [i, j] = cell.dataset.cell.split(',').map(Number);
-        if (gameTap(i, j)) czAdvance();
+        if (gameTap(i, j)) { try { navigator.vibrate?.(20); } catch { } render(); setTimeout(() => $('czX')?.focus?.(), 80); }
         else { try { navigator.vibrate?.([30, 40, 30]); } catch { } render(); }
     });
 }
@@ -214,4 +224,4 @@ function coordCheck(k) {
     return '';
 }
 // Atrisina pašreizējo soli (testiem).
-function gameSolve(k) { if (k === 'game') { game.stage = 4; tutorialCoord = coordAnswer('c8'); } if (k === 'point') game.pt = SYMBOLS[POINT_Q[coordEx.q][2]].p.slice(); }
+function gameSolve(k) { if (k === 'game') { game.stage = 4; game.got = 3; tutorialCoord = coordAnswer('c8'); } if (k === 'point') game.pt = SYMBOLS[POINT_Q[coordEx.q][2]].p.slice(); }
