@@ -63,6 +63,7 @@ function student() {
         `<div class="fields"><div class="pair">${fieldHtml('from')}${fieldHtml('to')}</div><div class="pair">${fieldHtml('angle')}${fieldHtml('distance')}</div>${fieldHtml('legend')}${fieldHtml('notes')}${fieldHtml('mark')}</div></section>` +
         `<div class="actionbar"><button class="lg" data-a="prev" ${step === 0 ? 'disabled' : ''}>Iepriekšējais</button>${step < n - 1 ? btn('Nākamais posms', 'next', '', 'primary lg') : btn('Pārskatīt kartīti', 'preview', '', 'primary lg')}</div>` +
         `<div class="stu-foot">${step < n - 1 ? btn('Pārskatīt visu kartīti', 'preview', '', 'ghost') : ''}${btn('Pamācība', 'tutorialHelp', '', 'ghost')}</div>` +
+        (standalone ? `<p class="saved-note">${icon('data')}<span>Atbildes saglabājas šajā telefonā pēc katra cipara. Ja lapa aizveras, atver to pašu QR vai saiti vēlreiz <b>tajā pašā pārlūkā</b> — darbs turpināsies.</span></p>` : '') +
         (!standalone ? `<section class="card quiet mt-l"><h3>Instruktora testa rīki</h3><p class="muted small">Skolēni šo daļu neredz.</p><div class="row mt-s">${btn('Aizpildīt testa atbildes', 'demo', '', 'sm')}${btn('Simulēt pārkāpumu', 'testViolation', '', 'sm danger')}${btn('Sākt no jauna', 'reset', '', 'sm ghost')}</div></section>` : '') + `</div>`;
 }
 
@@ -88,4 +89,12 @@ function insField(t = task()) {
     if (!list.length) return `<div class="who-ins">${text()}${err}</div>`;
     const sel = insOther ? '__other' : list.includes(studentIns) ? studentIns : '';
     return `<div class="who-ins"><label for="studentInsSel">Instruktors</label><select id="studentInsSel" aria-invalid="${bad && !insOther ? 'true' : 'false'}"><option value="" ${sel ? '' : 'selected'} disabled>Izvēlies instruktoru</option>${list.map(n => `<option ${sel === n ? 'selected' : ''}>${E(n)}</option>`).join('')}<option value="__other" ${sel === '__other' ? 'selected' : ''}>Cits — ierakstīt</option></select>${insOther ? `<div class="mt-s">${text(false)}</div>` : ''}${err}</div>`;
+}
+
+// Brīdinājums, ja šajā pārlūkā darbs var pazust (nav saglabāšanas vai iebūvēts lietotnes pārlūks).
+function storageWarning() {
+    if (!standalone) return '';
+    if (!storageOk()) return `<div class="notice bad">Šis pārlūks neļauj saglabāt darbu (privātais režīms?). Neaizver lapu, vai atver saiti parastā Safari vai Chrome logā.</div>`;
+    if (inAppBrowser()) return `<div class="notice warn">Saite atvērta lietotnes iebūvētajā pārlūkā — tur darbs var pazust. Atver to Safari vai Chrome: ${btn('Kopēt saiti', 'copyHere', '', 'sm')}</div>`;
+    return '';
 }

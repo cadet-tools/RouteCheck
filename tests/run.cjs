@@ -67,6 +67,9 @@ async function student(taskLink, storage) {
 
   s('name="Testa skolēns";studentGroup="TEST";studentIns="J. Eglis";answers[0].from="02178934";step=1;saveDraft()');
   const again = await makeContext(taskLink, st.storage); assert.equal(again.run('answers[0].from'), '02178934'); assert.equal(again.run('name'), 'Testa skolēns'); assert.equal(again.run('tutorialDone'), true); assert.equal(again.run('attempt'), s('attempt')); pass('student draft survives reload');
+  const tu = await makeContext(taskLink, new Map()); tu.run('tutorialSolve();tutorialNext();tutorialSolve();tutorialNext();game.stage=2;game.got=1;saveDraft()'); const ex = tu.run('coordEx.sx');
+  const tu2 = await makeContext(taskLink, tu.storage); assert.equal(tu2.run('tutorialStep'), 2); assert.equal(tu2.run('tutorialDone'), false); assert.equal(tu2.run('coordEx.sx'), ex); assert.equal(tu2.run('game.stage'), 2); assert.match(tu2.run('notice'), /atjaunots/);
+  pass('reopening mid-tutorial continues at the same step and coordinate exercise');
 
   await s('violation("Testa ielīmēšanas mēģinājums")'); assert.ok(s('lockedUntil>Date.now()')); const incidentLink = s('incidentLink'); assert.ok(incidentLink.includes('#submit=')); pass('first incident immediately locks and encrypts report');
   const reopened = await makeContext(taskLink, st.storage); const r = reopened.run; assert.ok(r('lockedUntil>Date.now()')); assert.equal(r('answers[0].from'), '02178934'); pass('lock and answers restored after reload');

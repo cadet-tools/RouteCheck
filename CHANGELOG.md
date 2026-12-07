@@ -1,5 +1,12 @@
 # Izmaiņu vēsture
 
+## 5.6.1 — skolēna darbs nepazūd
+- Atbildes saglabājas skolēna telefonā pēc katra cipara (kā līdz šim); atverot to pašu QR vai saiti vēlreiz tajā pašā pārlūkā, darbs turpinās ar paziņojumu „Tavs darbs atjaunots”.
+- Jauns: saglabājas arī pamācības vieta un koordinātu uzdevums — pēc izmešanas nav jāsāk pamācība no sākuma.
+- Ja QR noskenēts vēlreiz un darbs atvērts divās cilnēs, cilnes sinhronizējas, un vecā cilne vairs nevar pārrakstīt jaunākās atbildes.
+- Pārlūkam tiek lūgta pastāvīga krātuve; brīdinājums, ja pārlūks neļauj saglabāt (privātais režīms) vai saite atvērta lietotnes iebūvētajā pārlūkā (ar pogu „Kopēt saiti”).
+- Skolēna formā skaidrojums, kā atgriezties pie darba.
+
 ## 5.6 — projektoram drošāk un skaistāk
 - Pilnekrāna QR pārveidots projektoram: kreisajā pusē uzdevuma nosaukums, grupa, laiks līdz sākumam / beigām un trīs soļi skolēniem, labajā — liels QR baltā kartē; fonā kartes tīkls; cadet.lv logo; poga „Aizvērt” stūrī. Vertikālā ekrānā QR augšā.
 - Pareizās atbildes redaktorā pēc noklusējuma aizmiglotas (ekrāns var būt dublēts uz projektora): redzams tikai lauks, kuru rediģē. Poga „Rādīt atbildes” tās atklāj uz 2 minūtēm vai līdz aiziešanai no lapas. Aizmiglots arī instruktora „Skolēna skats” (tajā ir testa atbildes).

@@ -53,17 +53,34 @@ catch { } }
 function refreshResume() { if (standalone && resumedAttempt === attempt && attempt && lockedUntil === 0 && subview !== 'sent')
     persistResume(); saveDraft(); }
 // Skolēna melnraksts: atbildes pārdzīvo lapas pārlādi vai nejaušu aizvēršanu.
+let draftSavedAt = 0, adoptingDraft = false;
 const draftKey = () => 'routecheck:draft:' + task().id;
-function saveDraft() { if (!standalone || page !== 'student' || !attempt || !task().ek) return; try {
-    localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, studentIns, insOther, answers, step, events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, saved: Date.now() }));
+function saveDraft() { if (adoptingDraft || !standalone || page !== 'student' || !attempt || !task().ek) return; try {
+    localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, studentIns, insOther, answers, step, events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, tut: tutorialDone ? null : { step: tutorialStep, ex: coordEx, g: game.stage, got: game.got || 0, agree: tutorialAgree }, saved: Date.now() })); draftSavedAt = Date.now();
 } catch { } }
 function loadDraft() { if (!standalone) return; try {
     const x = JSON.parse(localStorage.getItem(draftKey()) || 'null');
     if (!x || !Array.isArray(x.answers) || x.answers.length !== task().n || typeof x.attempt !== 'string') return;
     ({ attempt, name, studentGroup, answers, step } = x); studentIns = String(x.studentIns || ''); insOther = !!x.insOther; startedAt = +x.startedAt || 0; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || 0; hiddenAt = +x.hiddenAt || 0; events = Array.isArray(x.events) ? x.events : []; packetLink = x.packetLink || '';
     if (x.tutorialDone) { tutorialDone = true; tutorialHelp = false; subview = x.subview === 'sent' && packetLink ? 'sent' : x.subview === 'preview' ? 'preview' : 'form'; if (subview !== 'sent') events.push({ time: dt(), type: 'Darbs atvērts no jauna; atbildes atjaunotas no ierīces' }); }
+    // Pamācības vieta: skolēnam nav jāsāk no sākuma.
+    if (!tutorialDone && x.tut && Number.isInteger(x.tut.step)) { tutorialStep = Math.max(0, Math.min(tutorialSteps().length - 1, x.tut.step)); if (x.tut.ex && Number.isFinite(x.tut.ex.sx)) coordEx = x.tut.ex; resetGame(); if (x.tut.g >= 1 && x.tut.g <= 4) { game.stage = x.tut.g; game.got = +x.tut.got || 0; } tutorialAgree = !!x.tut.agree; }
+    const filled = name || answers.some(a => Object.values(a).some(v => String(v || '').trim()));
+    if (subview !== 'sent' && (filled || tutorialStep > 0)) { notice = 'Tavs darbs atjaunots šajā telefonā — turpini, kur paliki.'; noticeTone = ''; }
     if (hiddenAt && tutorialDone && subview !== 'sent') { const away = Date.now() - hiddenAt; hiddenAt = 0; setTimeout(() => countLeave(away), 0); }
 } catch { } }
+// Ja tas pats darbs atvērts vairākās cilnēs (piem., QR noskenēts vēlreiz), cilnes sinhronizējas,
+// lai vecā cilne nepārraksta jaunākās atbildes.
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('storage', e => {
+    if (!standalone || page !== 'student' || e.key !== draftKey() || !e.newValue) return;
+    try { const x = JSON.parse(e.newValue); if (x.attempt !== attempt || subview === 'sent' || !Array.isArray(x.answers) || x.answers.length !== task().n) return;
+        ({ name, studentGroup, answers, step } = x); studentIns = String(x.studentIns || ''); insOther = !!x.insOther; if (x.tutorialDone && !tutorialDone) { tutorialDone = true; subview = 'form'; } adoptingDraft = true; try { render(); } finally { adoptingDraft = false; } } catch { }
+});
+// Vai šis pārlūks ļauj saglabāt (privātais režīms vai iebūvēts lietotnes pārlūks var neļaut vai dzēst).
+let storageOkCache;
+function storageOk() { if (storageOkCache !== undefined) return storageOkCache; try { localStorage.setItem('rc-test', '1'); localStorage.removeItem('rc-test'); storageOkCache = true; } catch { storageOkCache = false; } return storageOkCache; }
+const inAppBrowser = () => /FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|Telegram|MicroMessenger|; wv\)/i.test(navigator.userAgent || '');
+function askPersist() { try { navigator.storage?.persist?.().catch(() => { }); } catch { } }
 function clearDraft() { try { localStorage.removeItem(draftKey()); } catch { } }
 function restoreLock() { try {
     const raw = localStorage.getItem(lockKey());
