@@ -1,5 +1,6 @@
 document.addEventListener('input', e => {
     let t = e.target, d = t.dataset;
+    if (t.id === 'czX' || t.id === 'czY') { t.value = t.value.replace(/\D/g, '').slice(0, +t.maxLength || 2); game[t.id === 'czX' ? 'inX' : 'inY'] = t.value; if (t.id === 'czX' && t.value.length >= (+t.maxLength || 2)) $('czY')?.focus(); }
     if (t.id === 'tCoord') { t.value = t.value.replace(/\D/g, '').slice(0, 8); tutorialCoord = t.value; }
     if (t.id === 'tAngle') tutorialAngle = t.value;
     if (t.id === 'tDistance') tutorialDistance = t.value;
@@ -80,6 +81,7 @@ document.addEventListener('click', async (e) => {
                 try { if (presentMode) await document.documentElement.requestFullscreen?.(); else if (document.fullscreenElement) await document.exitFullscreen(); } catch { }
                 break;
             case 'pickGo': active = +v; page = 'review'; break;
+            case 'czCheck': if (czCheck()) czAdvance(); else render(); break;
             case 'testUnlock': if (standalone) break; stopAlarm(); lockedUntil = 0; incident = null; incidentLink = ''; lockStart = 0; try { localStorage.removeItem(lockKey()); } catch { } notice = 'Tests atbloķēts.'; break;
             case 'retryIncident': if (incident && !incidentLink) { incidentLink = await encryptPacket(incident); persistLock(); saveDraft(); } break;
             case 'startSession': await startSession(); page = 'qr'; notice = 'Laiks sākts. Darbs sāksies ' + clockTime(publicTask.start) + '.'; break;
@@ -193,6 +195,7 @@ document.addEventListener('click', async (e) => {
 });
 document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && ['pick', 'pickGo'].includes(e.target.dataset?.a)) e.target.click();
+    if (e.key === 'Enter' && ['czX', 'czY'].includes(e.target.id)) { e.preventDefault(); if (czCheck()) czAdvance(); else { render(); setTimeout(() => $(e.target.id)?.focus(), 30); } return; }
     if (e.key === 'Escape' && presentMode) { presentMode = false; render(); }
     // Telefona tastatūras „Tālāk” pārvieto uz nākamo lauku.
     if (e.key === 'Enter' && e.target.matches?.('.student input')) { e.preventDefault(); const all = [...document.querySelectorAll('.student input:not([readonly])')], i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus(); else e.target.blur(); }

@@ -161,8 +161,11 @@ async function student(taskLink, storage) {
   pass('coordinate answers follow "mājā iekšā, pa trepēm augšā"; feedback names the wrong part');
   R("coordEx.kx=1;coordEx.ky=2;tutorialStep=3;resetGame();tutorialNext()"); assert.equal(R('tutorialKey()'), 'game'); assert.match(R('tutorialError'), /trīs tuvinājumos/);
   assert.equal(R('gameTap(2,2)'), false); assert.match(R('game.msg'), /pa kreisi/); assert.equal(R('gameTap(1,1)'), false); assert.match(R('game.msg'), /augstāk.*iezīmēta/);
-  assert.equal(R('gameTap(1,2)'), true); R('game.stage=2'); assert.equal(R('gameTap(5,5)'), false); assert.equal(R('gameTap(4,5)'), true); R('game.stage=3'); assert.equal(R('gameTap(2,7)'), true); R('game.stage=4');
-  R("tutorialCoord='47423757';tutorialNext()"); assert.equal(R('tutorialKey()'), 'point'); pass('game: tap the right cell at km, 100 m and 10 m zoom, then type 8 digits');
+  assert.equal(R('gameTap(1,2)'), true); assert.equal(R('game.found'), true); assert.ok(!R('czDigits()').includes('>4<'), 'digits are not revealed by tapping');
+  R("game.inX='37';game.inY='47'"); assert.equal(R('czCheck()'), false); assert.match(R('game.msg'), /secība/i); R("game.inX='47';game.inY='38'"); assert.equal(R('czCheck()'), false); assert.match(R('game.msg'), /Y nav pareizs/); R("game.inX='47';game.inY='37'"); assert.equal(R('czCheck()'), true);
+  R('game.found=false;game.got=1;game.stage=2'); assert.equal(R('gameTap(5,5)'), false); assert.equal(R('gameTap(4,5)'), true); R("game.inX='4';game.inY='5'"); assert.equal(R('czCheck()'), true);
+  R('game.found=false;game.got=2;game.stage=3'); assert.equal(R('gameTap(2,7)'), true); R("game.inX='2';game.inY='7'"); assert.equal(R('czCheck()'), true); R('game.found=false;game.got=3;game.stage=4');
+  R("tutorialCoord='47423757';tutorialNext()"); assert.equal(R('tutorialKey()'), 'point'); pass('game: tap the right cell, read and type X/Y yourself at km, 100 m and 10 m, then type 8 digits');
   R('game.pt=[20,20];tutorialNext()'); assert.equal(R('tutorialKey()'), 'point'); R('game.pt=SYMBOLS.tree.p.slice();tutorialNext()'); assert.equal(R('tutorialKey()'), 'rules'); pass('symbol point must be tapped at the right place');
   assert.ok(R("[1,2,3].every(n=>(game.stage=n, gameStep().includes('data-cell'))) && czSvg(2).includes('czMap') && pointStep().includes('svg')")); pass('game drawings render at every zoom level');
   run('cfg.coordReview=false'); assert.equal(run('draftTask().rev'), 0); run('cfg.coordReview=true'); pass('instructor can hide the coordinate review');

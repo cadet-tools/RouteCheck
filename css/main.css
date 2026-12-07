@@ -557,3 +557,10 @@ table.editor td.rowtools{white-space:nowrap}
 @keyframes czshake{25%{transform:translateX(-1%)}75%{transform:translateX(1%)}}
 @media(prefers-reduced-motion:reduce){.cz *{animation:none!important}.cz-found.anim .cz-lx,.cz-found.anim .cz-ly{stroke-dashoffset:0}.cz-found.anim .cz-badge,.cz-found.anim .cz-okcell{opacity:1}}
 .cz-symbol .cz-red{color:var(--cz-x)}
+.cz-read{display:flex;gap:10px;align-items:flex-end;justify-content:center;margin:14px auto 0;max-width:440px;animation:czfade .25s}
+.cz-read label{display:flex;flex-direction:column;gap:4px;margin:0;font-weight:800;font-size:13px}
+.cz-read label.x{color:var(--cz-x)}.cz-read label.y{color:var(--cz-y)}
+.cz-read input{width:84px;height:52px;text-align:center;font-size:26px!important;letter-spacing:3px;border-width:2px}
+.cz-read label.x input{border-color:color-mix(in srgb,var(--cz-x) 60%,transparent)}
+.cz-read label.y input{border-color:color-mix(in srgb,var(--cz-y) 60%,transparent)}
+.cz-read button{height:52px;min-height:52px}
