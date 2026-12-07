@@ -123,6 +123,16 @@ async function student(taskLink, storage) {
   }
   pass('student result code: only own device opens it, shows deviation bands, no correct answers, expires');
   {
+    const fx = await student(taskLink); const R = fx.run;
+    assert.equal(R("fbCode({s:'bad',v:'12349999',p:'12345678'},'from')"), 11); assert.equal(R("fbCode({s:'bad',v:'99995678',p:'12345678'},'to')"), 10);
+    assert.equal(R("fbCode({s:'bad',v:'99999999',p:'12345678'},'from')"), 12); assert.equal(R("fbCode({s:'bad',v:'56781234',p:'12345678'},'from')"), 13);
+    assert.match(R('fbText(13,"from")'), /sajaukti/); assert.match(R('fbText(4,"from")'), /8 cipariem/);
+    R("fbView={v:1,exp:now()+60000,name:'Vecais',pct:50,lv:'DA',gr:'',pt:[1,2],c:[1,0,1],f:['from','angle'],r:['51','11']}"); assert.match(R('feedbackPage()'), /nobīde līdz 100 m/);
+    R("fbView={v:2,exp:now()+60000,name:'Jaunais',pct:50,lv:'DA',gr:'',pt:[1,2],c:[1,1,1,1],nc:50,f:['from','angle'],r:['a2','13']}"); const h = R('feedbackPage()');
+    assert.match(h, /X \(pirmie 4 cipari\) nepareizs/); assert.match(h, /Pielaidē/); assert.match(h, /50 % no punktiem/); assert.match(h, /fbx-ring/); assert.match(h, /Pa lauku veidiem/);
+  }
+  pass('result code v2: coordinates say which part (X/Y/both/swapped) is wrong; explains "pielaidē"; old v1 codes still open');
+  {
     const sw = await student(taskLink);
     sw.run("tutorialDone=true;subview='form';name='';studentGroup='';studentIns=''");
     assert.ok(sw.run('student()').includes('Vispirms tavi dati') && !sw.run('student()').match(/leg-card|card cf/));
@@ -350,6 +360,7 @@ async function student(taskLink, storage) {
   assert.equal(run('instructorDevice()'), true); pass('instructor device opens submission QR as transfer, not as incident');
   assert.match(run('calcMode.toString()'), /=== 'float' \? 'float' : 'dock'/); pass('calculator opens as a side panel by default');
   assert.ok(fs1.run('studentTheme()')); assert.equal(run('studentTheme()'), false); pass('student pages get only system/light/OLED styles');
+  fs1.run("lockedUntil=0;foreignWarn=false;fillMode='card';colIdx=0;subview='form'"); assert.match(fs1.run('student()'), /cf-nav one/); pass('first column: one full-width navigation button');
   assert.ok(Object.keys(run('SCENES')).length >= 5 && run("(previewScene='foreignAfter', devicePage())").includes('Tu dari') && run('devicePage()').includes('Kad notiek')); run("previewScene='start'"); pass('preview has a situation menu with what the student sees and what to do');
   assert.ok(run('!!SCENES.feedback') && run("feedbackData({id:'a1',name:'Anna',answers:demo()}).r.length") === run('refs.length')); pass('simulation includes the student result screen (same data as the result QR, no correct answers)');
   for (const data of [taskLink, incidentLink, run("link('unlock',unlockToken)"), packet]) assert.ok(qrVersion(run, data) > 0); pass('QR matrix generation for all four packet types');

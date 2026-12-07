@@ -1,5 +1,16 @@
 # Izmaiņu vēsture
 
+## 6.12 — skolēna rezultāts, taimeris, redaktora tabula, simulācija
+- **Skolēna rezultāts** (pēc rezultāta koda) pārveidots: centrēts aplis ar procentu un punktiem, atzīme, četri vienādi lodziņi (precīzi / pielaidē / kļūdas / tukši), sadalījums **pa lauku veidiem**, „Kur jāpārbauda” pa posmiem, „Bez kļūdām” un skaidrojums **„Ko nozīmē”** (arī, kas ir „pielaidē” un cik punktu par to). Ja zināms — darba ilgums.
+- **Koordinātes** rezultātā vairs nerāda „nobīdi metros”: rīks salīdzina ciparus, tāpēc norādīts, kura daļa nepareiza — X (pirmie 4 cipari), Y (pēdējie 4), abi vai sajaukti vietām; vai „jābūt 8 cipariem”. Leņķim un attālumam — aptuvena novirze (lai neatklātu atbildi).
+- **Gaidīšanas taimeris** vienā dizainā ar pārējo: „Līdz sākumam”, liels laiks, zem tā līdzināti „Sākums / Beigas”.
+- Kartītē pirmajā kolonnā poga „Nākamā kolonna” — visā platumā; pēc laika beigām „Iesniegt darbu” — visā platumā.
+- „Laiks beidzies” paziņojums un josla — centrēti, visā platumā.
+- Apturēta darba „!” pulsē (izslēgts, ja ierīcē samazināta kustība); brīdinājuma „!” — maigāk.
+- Skolēna lapā kājene uzreiz aiz satura.
+- **Redaktora tabula** datorā: virsraksti vienā līmenī (nosaukums, mērvienība, „vērtē”), lauki visā kolonnas platumā, kolonnas proporcionālas, rindas pogas vienāda izmēra ar kolonnu „Rinda”.
+- **Simulācija:** telefona režīmā sānu paneļi telefona augstumā; **datora režīmā ekrāns ir galvenais** — situācijas rindā virs tā, paskaidrojums zem tā.
+
 ## 6.11 — cita skolēna QR bloķē tikai darba laikā, sakārtota simulācija
 - **Cita skolēna iesnieguma QR** bloķē ierīci tikai **darba laikā**: skolēna darbs sākts, vēl nav iesniegts un laiks nav beidzies (kartītei bez laika — 3 h no sākuma). Pēc iesniegšanas, pēc laika beigām vai citā dienā — tikai dzeltens brīdinājums „Šis ir cita skolēna iesniegums — to var atvērt tikai instruktors”, ierīce netiek bloķēta.
 - **Skolēna skats** pārkārtots: pa kreisi situācijas grupās „Pirms darba / Darba laikā / Pēc darba” (laiks iestatās pats), vidū ierīce, pa labi „Kad notiek / Skolēns redz / Tu dari” un skaņas pārbaude. Atsevišķā laika izvēlne noņemta. Telefonā situācijas — pogas rindās.

@@ -71,6 +71,7 @@ Pārnešana uz citu ierīci: `{format:'routecheck-handover', v:1, exp, tasks, in
 - `manifest.webmanifest`, `assets/icon-*.png`.
 
 ## 6.8
+- 6.12: rezultāta kods `v: 2` — kodi rindā base36 (`r`), koordinātēm 10 X, 11 Y, 12 X un Y, 13 sajaukti vietām (v1 kodi 5–8 = nobīdes intervāls, joprojām nolasāmi); `c` = [precīzi, pielaidē, kļūdas, tukši], `nc` = pielaides punktu % , `dur` = darba ilgums s (ja zināms).
 - 6.11: `#submit=` skolēna ierīcē bloķē tikai, ja `draftActive(d, t)` — nav `packetLink`/`sent` un `now < end + timeExtra` (bez laika — 3 h no `startedAt`/`at`); citādi `foreignWarn` (brīdinājums). Simulācija: `?preview=1&sim=<wait|run|end>&sc=<situācija>`.
 - 6.10: melnrakstā arī `th` (uzdevuma saites #task=… daļa) un `at` (laiks). Pēc tiem `#submit=` saite skolēna ierīcē (ir melnraksts, nav darba vides ar atslēgām) atjauno pēdējo uzdevumu un izveido incidentu (`forceIncident`); vecie melnraksti bez `th` tiek ignorēti. Instruktora simulācija (`?preview=1`) bloķējumu nesaglabā.
 - Melnrakstā `routecheck:draft:<id>` papildus `fillMode` ('card'|'legs') un `colIdx`; atbildēs var būt palīglauki `_afrom`/`_ato` (automātiski aizpildītās vērtības), tie netiek iesniegti.
