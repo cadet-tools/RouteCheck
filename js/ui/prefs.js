@@ -5,12 +5,12 @@ function prefsPage() {
     const p = profile(), tp = themePref(), sug = profileSuggest && !profileName();
     return header('Iestatījumi', 'Profils pāriet uz citu ierīci ar „Pārsūtīšana” → „Uz savu citu ierīci”; stils ir tikai šai ierīcei') +
         `<section class="card"><h2>Profils</h2>${sug ? `<div class="notice warn mt-s">Uzdevums saņemts no ${E(profileSuggest)}. Ja šis ir tavs telefons — spied „Tas esmu es”. Ja šo ierīci lietos cits instruktors, ieraksti viņa vārdu.</div>` : ''}` +
-        `<div class="prof mt">${avatar('lg')}<div class="prof-f"><label for="profName">Vārds, uzvārds</label><input id="profName" value="${E(p.name || '')}" maxlength="60" autocomplete="name" autocapitalize="words" placeholder="piem., Jānis Eglis"></div></div>` +
+        `<div class="prof mt">${avatar('lg')}<div class="prof-f"><label for="profName">Vārds, uzvārds</label><input id="profName" value="${E(p.name || '')}" maxlength="60" autocomplete="name" autocapitalize="words" placeholder="piem., Andris Kalns"></div></div>` +
         `${sug ? `<div class="row mt-s">${btn('Tas esmu es: ' + E(profileSuggest), 'profMe', '', 'primary')}</div>` : ''}` +
-        `<label class="check mt"><input type="checkbox" id="profCheck" ${p.check !== false ? 'checked' : ''}><span><b>Pārbaudīt skolēna izvēlēto instruktoru</b><br><span class="muted small">Ja skolēns izvēlējies citu instruktoru, darbs netiek saglabāts, kamēr tu neizlem — pieņemt vai atcelt. Salīdzina bez garumzīmēm; „J. Eglis” atbilst „Jānis Eglis”.</span></span></label></section>` +
+        `<label class="check mt"><input type="checkbox" id="profCheck" ${p.check !== false ? 'checked' : ''}><span><b>Pārbaudīt skolēna izvēlēto instruktoru</b><br><span class="muted small">Ja skolēns izvēlējies citu instruktoru, darbs netiek saglabāts, kamēr tu neizlem — pieņemt vai atcelt. Salīdzina bez garumzīmēm; „A. Kalns” atbilst „Andris Kalns”.</span></span></label></section>` +
         `<section class="card"><h2>Izskats</h2>${styleChooser()}</section><section class="card"><h2>Skaņa</h2>` +
         `<label class="check"><input type="checkbox" id="profSound" ${p.sound !== false ? 'checked' : ''}><span><b>Skaņas signāls, skenējot darbus</b><br><span class="muted small">Izslēdzot telefons tikai vibrē (ja var).</span></span></label></section>` +
-        `<section class="card"><h2>Jaunām kartītēm</h2><label for="insDef">Instruktoru saraksts skolēnu izvēlnei (katrs savā rindā)</label><textarea id="insDef" rows="3" class="mt-s" placeholder="${E(p.name || 'Jānis Eglis')}">${E((workspace.insDefault || []).join('\n'))}</textarea><p class="hint">Atsevišķai kartītei sarakstu var mainīt sadaļā „Vērtēšana un laiks”.</p></section>`;
+        `<section class="card"><h2>Jaunām kartītēm</h2><label for="insDef">Instruktoru saraksts skolēnu izvēlnei (katrs savā rindā)</label><textarea id="insDef" rows="3" class="mt-s" placeholder="${E(p.name || 'Andris Kalns')}">${E((workspace.insDefault || []).join('\n'))}</textarea><p class="hint">Atsevišķai kartītei sarakstu var mainīt sadaļā „Vērtēšana un laiks”.</p></section>`;
 }
 // Koplietošanas kartes sadaļā „Dati un kopija”.
 function shareCards() {
