@@ -102,6 +102,8 @@ function calcKey(v) {
     else if (v === 'back') calc.expr = calc.expr.slice(0, -1);
     else if (v === '=') {
         if (!calc.expr) return;
+        // Tikai skaitlis (piem., atkārtots „=” pēc rezultāta) — nav darbības, vēsturē neliek.
+        if (/^-?[\d.]+%?$/.test(calc.expr.replace(/\s/g, '')) && !/%/.test(calc.expr)) return;
         try { const r = calcEval(calc.expr); calcPush(calcShow(calc.expr), r); calc.last = r; calc.expr = String(r); } catch (e) { calc.err = e.message; }
     } else {
         if (calc.expr.length >= 80) return;
