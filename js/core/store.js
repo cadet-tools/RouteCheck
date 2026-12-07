@@ -13,7 +13,7 @@ function captureActive() {
     Object.assign(r, { title, group, refs: cp(refs), cfg: cp(cfg), given: cp(given), graded: cp(graded), published: publicTask ? cp(publicTask) : null, keys: activeKeys, subs: cp(subs), incidents: cp(incidents) });
 }
 function saveWorkspace() {
-    if (standalone || previewMode || !workspace.activeId) return;
+    if (standalone || previewMode || presentWin || !workspace.activeId) return;
     captureActive(); workspace.base = base;
     const s = JSON.stringify(workspace);
     if (s === lastSaved) return;

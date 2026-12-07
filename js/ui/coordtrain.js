@@ -141,7 +141,7 @@ function gameStep() {
     if (st <= 3) {
         const [t, lead, read] = CZ_TEXT[st - 1], n = st === 1 ? 2 : 1;
         const form = game.found && !game.busy ? `<div class="cz-read"><label class="x" for="czX">X<input id="czX" class="mono" inputmode="numeric" maxlength="${n}" autocomplete="off" placeholder="${'·'.repeat(n)}" value="${E(game.inX)}"></label><label class="y" for="czY">Y<input id="czY" class="mono" inputmode="numeric" maxlength="${n}" autocomplete="off" placeholder="${'·'.repeat(n)}" value="${E(game.inY)}"></label>${btn('Pārbaudīt', 'czCheck', '', 'primary')}</div>` : '';
-        return `<div class="cz"><div class="cz-head"><div class="cz-pips">${steps}</div><h2>${t}</h2><p>${game.found ? read : lead}</p></div><div class="cz-stage">${czSvg()}</div>${form}${czDigits()}${game.msg ? `<div class="cz-msg" role="alert">${E(game.msg)}</div>` : ''}</div>`;
+        return `<div class="cz"><div class="cz-head"><div class="cz-pips">${steps}</div><h2>${t}</h2><p>${game.found ? read : lead}</p></div><div class="cz-stage">${czSvg()}${game.found || game.busy ? '' : tapHint(st === 1 ? 'Pieskaries kvadrātam ar objektu' : 'Pieskaries daļai ar objektu')}</div>${form}${czDigits()}${game.msg ? `<div class="cz-msg" role="alert">${E(game.msg)}</div>` : ''}</div>`;
     }
     return `<div class="cz"><div class="cz-head"><div class="cz-pips">${steps}</div><h2>8 ciparu koordinātes</h2><p>Tā tās raksta maršruta kartītē: 8 cipari bez atstarpēm — vispirms X, tad Y.</p></div><div class="cz-stage">${czSvg(2)}</div>${czDigits()}<label for="tCoord" class="mt">Ieraksti koordinātes</label><input id="tCoord" class="mono cz-in" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="8 cipari" value="${E(tutorialCoord)}"></div>`;
 }
@@ -204,12 +204,17 @@ const SYMBOLS = {
     tower: { p: [100, 150], d: `<circle cx="100" cy="150" r="19" ${SK} stroke-width="8"/><path d="M100 36 86 132h28Z" ${SK} stroke-width="7"/>` },
     trafo: { p: [100, 148], d: '<circle cx="100" cy="148" r="24" fill="currentColor"/><path d="M100 124V100h14V82h-8V66" fill="none" stroke="currentColor" stroke-width="7"/>' },
 };
-const pointOk = () => { const S = SYMBOLS[POINT_Q[coordEx.q][2]]; return !!game.pt && Math.hypot(game.pt[0] - S.p[0], game.pt[1] - S.p[1]) <= 22; };
+// Precizitāte: pieskārienam jābūt ne tālāk par 12 vienībām (~6 % no simbola lauka) no īstā punkta.
+const PT_TOL = 12, PT_NEAR = 26;
+const ptDist = () => { const S = SYMBOLS[POINT_Q[coordEx.q][2]]; return game.pt ? Math.hypot(game.pt[0] - S.p[0], game.pt[1] - S.p[1]) : Infinity; };
+const pointOk = () => ptDist() <= PT_TOL;
+// Norāde, kur var pieskarties: ārpus mērķa, kartes stūrī — roka un teksts.
+const tapHint = t => `<div class="cz-taphint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.9-2.6L4.3 15a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg><span>${t}</span></div>`;
 function pointStep() {
     const [what, where, key] = POINT_Q[coordEx.q], S = SYMBOLS[key], hit = game.pt, ok = pointOk();
     return `<div class="cz"><div class="cz-head"><div class="cz-pips"><span class="cz-pip ${ok ? 'done' : 'now'}"></span></div><h2>Noteikšanas punkts</h2><p>Koordinātes nosaka vienam konkrētam apzīmējuma punktam. Pieskaries punktam, no kura nosaka koordinātes <b>${E(what)}</b>.</p></div>` +
-        `<div class="cz-stage cz-sym"><svg viewBox="0 0 200 200" class="cz-map" data-cg="symbol" role="img" aria-label="Topogrāfiskais apzīmējums"><rect width="200" height="200" class="cz-bg"/><g class="cz-symbol" pointer-events="none">${S.d}</g>${hit && !ok && game.ptTries >= 2 ? `<circle cx="${S.p[0]}" cy="${S.p[1]}" r="13" class="cz-hintdot" pointer-events="none"/>` : ''}${hit ? `<circle cx="${hit[0]}" cy="${hit[1]}" r="9" class="cz-tap ${ok ? 'ok' : 'bad'}" pointer-events="none"/>` : ''}</svg></div>` +
-        (ok ? `<div class="cz-msg ok" role="status">Pareizi — ${E(what)} koordinātes nosaka ${E(where)}.</div>` : hit ? `<div class="cz-msg" role="alert">${game.ptTries >= 2 ? 'Pareizā vieta iezīmēta — ' + E(where) + '. Pieskaries tai.' : 'Nav pareizi. Padomā par apzīmējuma formu un mēģini vēlreiz.'}</div>` : '') + '</div>';
+        `<div class="cz-stage cz-sym"><svg viewBox="0 0 200 200" class="cz-map" data-cg="symbol" role="img" aria-label="Topogrāfiskais apzīmējums"><rect width="200" height="200" class="cz-bg"/><g class="cz-symbol" pointer-events="none">${S.d}</g>${hit && !ok && game.ptTries >= 2 ? `<circle cx="${S.p[0]}" cy="${S.p[1]}" r="${PT_TOL}" class="cz-hintdot" pointer-events="none"/>` : ''}${hit ? (ok ? `<g class="cz-snap" pointer-events="none"><path d="M${S.p[0] - 16} ${S.p[1]}h32M${S.p[0]} ${S.p[1] - 16}v32"/><circle cx="${S.p[0]}" cy="${S.p[1]}" r="6" class="cz-tap ok"/></g>` : `<circle cx="${hit[0]}" cy="${hit[1]}" r="7" class="cz-tap bad" pointer-events="none"/>`) : ''}</svg>${hit ? '' : tapHint('Pieskaries apzīmējuma punktam')}</div>` +
+        (ok ? `<div class="cz-msg ok" role="status">Pareizi — ${E(what)} koordinātes nosaka ${E(where)}.</div>` : hit ? `<div class="cz-msg" role="alert">${game.ptTries >= 2 ? 'Pareizā vieta iezīmēta — ' + E(where) + '. Pieskaries tieši tai.' : ptDist() <= PT_NEAR ? 'Tuvu, bet ne precīzi. Koordinātes nosaka vienam punktam — pieskaries tieši tam.' : 'Nav pareizi. Padomā par apzīmējuma formu un mēģini vēlreiz.'}</div>` : '') + '</div>';
 }
 
 // ---------- Notikumi ----------

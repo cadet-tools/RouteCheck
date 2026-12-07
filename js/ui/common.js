@@ -3,6 +3,9 @@ const ICONS = {
     home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5',
     route: 'M5 19a2 2 0 1 0 0-.01M19 5a2 2 0 1 0 0-.01M7 18c6 0 4-6 8-7s4-4 4-4',
     sliders: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4',
+    arrow: 'M5 12h14M13 6l6 6-6 6',
+    play: 'M8 5l11 7-11 7z',
+    present: 'M3 5h18v11H3zM8 20h8M12 16v4',
     qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2M14 18h2v2h4',
     user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0',
     share: 'M18 8a3 3 0 1 0-3-3M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
@@ -37,7 +40,7 @@ function btn(s, a, v = '', c = '') { return `<button class="${c}" data-a="${a}" 
 function input(k, v, attr = '', ph = '') { const c = k === 'from' || k === 'to'; return `<input class="${c ? 'mono' : ''}" value="${E(v)}" placeholder="${E(ph)}" ${c ? 'maxlength="8" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next"' : k === 'angle' || k === 'distance' ? 'inputmode="decimal" enterkeyhint="next"' : 'enterkeyhint="next"'} autocapitalize="off" autocorrect="off" spellcheck="false" ${attr}>`; }
 // Lapas virsraksts ar apakšvirsrakstu un darbībām labajā pusē.
 function header(t, s = '', action = '') { return `<div class="page-head"><div><h1>${t}</h1>${s ? `<p class="sub">${s}</p>` : ''}</div>${action ? `<div class="actions">${action}</div>` : ''}</div>`; }
-function sheet() { const n = task().n; return `<div class="sheet-wrap"><div class="sheet"><h2>Maršruta kartīņa</h2><div class="who-line">Vārds, uzvārds, kurss, grupa: ${E(name)}, ${E(studentGroup)}${studentIns.trim() ? `<br>Instruktors: ${E(studentIns)}` : ''}</div><table><colgroup><col style="width:5%"><col style="width:15%"><col style="width:15%"><col style="width:11%"><col style="width:11%"><col style="width:15%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th>N.<br>P.<br>K.</th>${fields.map(([k, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${answers.map((a, i) => `<tr><td>${i + 1}.</td>${fields.map(([k]) => `<td>${k === 'from' ? `<span class="tiny">${i || 'S'}</span>` : k === 'to' ? `<span class="tiny">${i === n - 1 ? 'F' : i + 1}</span>` : ''}${E(a[k])}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="watermark"><span>${E(name)} · ${E(attempt.slice(0, 6))} · PRIEKŠSKATĪJUMS</span></div></div></div>`; }
+function sheet() { const n = task().n; return `<div class="sheet-wrap"><div class="sheet"><h2>Maršruta kartīņa</h2><div class="who-line">Vārds, uzvārds, kurss, grupa: ${E(name)}, ${E(studentGroup)}${studentIns.trim() ? `<br>Instruktors: ${E(studentIns)}` : ''}</div><table><colgroup><col style="width:5%"><col style="width:15%"><col style="width:15%"><col style="width:11%"><col style="width:11%"><col style="width:15%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th>N.<br>P.<br>K.</th>${fields.map(([k, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${answers.map((a, i) => `<tr><td>${i + 1}.</td>${fields.map(([k]) => `<td>${k === 'from' ? `<span class="tiny">${E(ptShort(ptNames(n)[i]))}</span>` : k === 'to' ? `<span class="tiny">${E(ptShort(ptNames(n)[i + 1]))}</span>` : ''}<span class="hw">${E(a[k])}</span></td>`).join('')}</tr>`).join('')}</tbody></table><div class="watermark"><span>${E(name)} · ${E(attempt.slice(0, 6))} · PRIEKŠSKATĪJUMS</span></div></div></div>`; }
 const fmtTime = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 
 // Tēma un stils: js/core/theme.js.

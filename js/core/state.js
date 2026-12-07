@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id), E = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), cp = x => JSON.parse(JSON.stringify(x));
-const VERSION = '6.6.1';
+const VERSION = '6.7';
 // Rīka un izstrādātāja informācija (rāda kājenē un sadaļā „Par rīku”).
 const APP = { name: 'RouteCheck', developer: 'cadet.lv', url: 'https://cadet.lv' };
 // Atzīmju skala: minimālais procents atzīmei 1…10 (instruktors var mainīt).
@@ -22,6 +22,8 @@ let tutorialStep = 0, tutorialDone = false, tutorialHelp = false, tutorialReturn
 let violationCount = 0, incident = null, incidentLink = "", incidents = [], signPrivate = null, unlockToken = "", selectedIncident = null, resumedAttempt = '', unlockScanOpen = false, unlockCamera = null, unlockScanSession = 0;
 // Instruktora „Skolēna skata” ierīces simulācija (iframe ar ?preview=1): skolēna izskats, instruktora testa loģika, nekas netiek saglabāts.
 const previewMode = typeof location !== 'undefined' && /[?&]preview=1(&|$)/.test(location.search || '');
+// Prezentācijas logs (projektoram): tikai QR un laiks; seko instruktora logam caur localStorage, pats neko nesaglabā.
+const presentWin = typeof location !== 'undefined' && /[?&]present=1(&|$)/.test(location.search || '');
 let page = 'home', subview = 'form', notice = '', step = 0, name = '', studentGroup = '', studentIns = '', insOther = false, attempt = '', lockedUntil = 0, events = [], unlockCode = '', rowIndex = 0, active = 0, answers = [], subs = [], publicTask = null, encPrivate = null, packetLink = '', assignmentLink = '', transfer = '', standalone = false, qrText = '', qrRender = false, qrLabel = '', importText = '', base = location.protocol === 'http:' || location.protocol === 'https:' ? location.href.split('#')[0].split('?')[0] : '', camera = null, confirmAction = '';
 // Laika limits skolēnam: sākuma laiks, papildlaiks (bloķējuma ilgums), bloķējuma sākums.
 let startedAt = 0, timeExtra = 0, lockStart = 0, timeUpLogged = false, presentMode = false;
@@ -31,6 +33,21 @@ let leaveCount = 0, hiddenAt = 0;
 let noticeTone = '';
 // 72 bitu nejaušs identifikators (12 simboli) — īsāki QR kodi nekā ar UUID.
 const id = () => { const b = crypto.getRandomValues(new Uint8Array(9)); let x = ''; for (const c of b) x += String.fromCharCode(c); return btoa(x).replace(/\+/g, '-').replace(/\//g, '_'); };
-const seg = (i, n = refs.length) => (i ? 'KP' + i : 'S') + ' → ' + (i === n - 1 ? 'F' : 'KP' + (i + 1));
+// Punktu nosaukumi (6.7): noklusējums S, KP1 … F; instruktors var izvēlēties A, B, C…, 1, 2, 3… vai savus.
+const PT_MODES = [['kp', 'S, KP1, KP2 … F'], ['abc', 'A, B, C …'], ['num', '1, 2, 3 …'], ['custom', 'Savi nosaukumi']];
+function ptGen(mode, n, custom = '') {
+    const m = n + 1, def = j => j === 0 ? 'S' : j === n ? 'F' : 'KP' + j;
+    if (mode === 'abc') return Array.from({ length: m }, (_, j) => j < 26 ? String.fromCharCode(65 + j) : 'A' + String.fromCharCode(65 + j - 26));
+    if (mode === 'num') return Array.from({ length: m }, (_, j) => String(j + 1));
+    if (mode === 'custom') { const c = String(custom).split(/[,;\n]+/).map(x => x.trim().slice(0, 10)); return Array.from({ length: m }, (_, j) => c[j] || def(j)); }
+    return Array.from({ length: m }, (_, j) => def(j));
+}
+// Pašreizējie nosaukumi: skolēnam — no uzdevuma QR; instruktoram — no kartītes iestatījumiem.
+function ptNames(n, pts) {
+    if (!Array.isArray(pts)) { try { pts = (standalone || previewMode) ? task().pts : (cfg.ptMode && cfg.ptMode !== 'kp' ? ptGen(cfg.ptMode, n, cfg.ptCustom) : null); } catch { pts = null; } }
+    const d = ptGen('kp', n); return Array.isArray(pts) ? d.map((x, j) => String(pts[j] ?? '').trim().slice(0, 10) || x) : d;
+}
+const ptShort = p => String(p).replace(/^KP(?=\d)/, '');
+const seg = (i, n = refs.length, pts) => { const p = ptNames(n, pts); return p[i] + ' → ' + p[i + 1]; };
 const signed = n => n > 0 ? '+' + n : String(n);
 const dt = () => new Date().toLocaleString('lv-LV');

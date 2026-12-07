@@ -587,8 +587,7 @@ table.editor td.rowtools{white-space:nowrap}
 .hand-pin b{font:600 34px 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:4px}
 
 /* Izstrādātāja logo (CADET.LV) — krāsa no tēmas, forma no attēla maskas */
-:root,[data-theme=light]{--brand-logo:#530B0B}
-[data-theme=dark]{--brand-logo:#E2A7A1}
+:root{--brand-logo:var(--ink)}
 .cadet-mark{display:inline-block;width:132px;height:31px;background:var(--brand-logo);-webkit-mask:url(../assets/cadet-lv.png) center/contain no-repeat;mask:url(../assets/cadet-lv.png) center/contain no-repeat;vertical-align:middle}
 .cadet-mark.lg{width:min(320px,80%);height:76px}
 .about-logo{display:block;margin:4px 0 14px}
@@ -1005,3 +1004,104 @@ section[id^=mv]{scroll-margin-top:80px}
 .warn-t{color:var(--near);font-weight:600}
 .pp-main .chip{justify-self:start}
 @media(max-width:620px){.mv-tiles{grid-template-columns:1fr 1fr;gap:8px}.mv-tile{padding:10px}.mv-tile span{font-size:13px}.mv-tile b{font-size:15px}}
+
+/* ===== Prezentācija (6.7): ietilpst ekrānā, seko stilam, kartes fons ===== */
+:root{--contour-ink:color-mix(in srgb,var(--accent) 40%,var(--muted))}
+body.present{overflow:hidden}
+body.present main{height:100dvh;min-height:0;overflow:hidden}
+.pv{height:100dvh;min-height:0;overflow:hidden;isolation:isolate;
+ background:radial-gradient(ellipse at 12% 18%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 50%),
+ repeating-linear-gradient(0deg,color-mix(in srgb,var(--line) 70%,transparent) 0 1px,transparent 1px 72px),
+ repeating-linear-gradient(90deg,color-mix(in srgb,var(--line) 70%,transparent) 0 1px,transparent 1px 72px),var(--bg);
+ padding:clamp(18px,4vh,56px) clamp(24px,5vw,88px)}
+.pv::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;background:var(--contour-ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M120 640c60-90 210-120 300-60s110 170 30 220-250 40-310-20-80-80-20-140z'/%3E%3Cpath d='M160 650c50-60 160-80 230-40s80 120 20 155-180 30-225-10-60-60-25-105z'/%3E%3Cpath d='M205 660c35-35 105-45 150-20s50 75 12 98-115 18-145-8-40-40-17-70z'/%3E%3Cpath d='M250 668c20-18 58-22 82-8s26 40 6 52-62 10-78-4-20-22-10-40z'/%3E%3Cpath d='M980 120c90-70 260-60 340 20s60 210-40 250-280 20-330-60-60-150 30-210z'/%3E%3Cpath d='M1020 150c70-45 190-38 250 18s42 150-30 178-200 14-238-42-40-110 18-154z'/%3E%3Cpath d='M1065 182c45-28 125-22 162 12s27 95-20 113-128 8-152-27-25-70 10-98z'/%3E%3Cpath d='M1108 212c22-13 60-10 78 6s13 46-10 55-62 4-74-13-12-34 6-48z'/%3E%3Cpath d='M1420 760c40-60 140-70 180-20'/%3E%3Cpath d='M1380 800c50-80 200-90 250-20'/%3E%3C/g%3E%3Cpath d='M-20 400c180-40 300 40 430 10s210-140 380-120 260 120 420 110 260-90 420-60' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M-20 820c300-40 520-120 760-110s420 40 880-60' fill='none' stroke='%23000' stroke-width='3' stroke-dasharray='18 12'/%3E%3C/svg%3E") center/cover no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M120 640c60-90 210-120 300-60s110 170 30 220-250 40-310-20-80-80-20-140z'/%3E%3Cpath d='M160 650c50-60 160-80 230-40s80 120 20 155-180 30-225-10-60-60-25-105z'/%3E%3Cpath d='M205 660c35-35 105-45 150-20s50 75 12 98-115 18-145-8-40-40-17-70z'/%3E%3Cpath d='M250 668c20-18 58-22 82-8s26 40 6 52-62 10-78-4-20-22-10-40z'/%3E%3Cpath d='M980 120c90-70 260-60 340 20s60 210-40 250-280 20-330-60-60-150 30-210z'/%3E%3Cpath d='M1020 150c70-45 190-38 250 18s42 150-30 178-200 14-238-42-40-110 18-154z'/%3E%3Cpath d='M1065 182c45-28 125-22 162 12s27 95-20 113-128 8-152-27-25-70 10-98z'/%3E%3Cpath d='M1108 212c22-13 60-10 78 6s13 46-10 55-62 4-74-13-12-34 6-48z'/%3E%3Cpath d='M1420 760c40-60 140-70 180-20'/%3E%3Cpath d='M1380 800c50-80 200-90 250-20'/%3E%3C/g%3E%3Cpath d='M-20 400c180-40 300 40 430 10s210-140 380-120 260 120 420 110 260-90 420-60' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M-20 820c300-40 520-120 760-110s420 40 880-60' fill='none' stroke='%23000' stroke-width='3' stroke-dasharray='18 12'/%3E%3C/svg%3E") center/cover no-repeat}
+.pv-tools{position:absolute;top:14px;right:14px;display:flex;gap:8px;z-index:2}
+.pv-tools .pv-close{position:static}
+.pv-info{min-height:0;max-height:100%;overflow:hidden}
+.pv-info h1{font-size:clamp(28px,min(5vw,8.5vh),84px)}
+.pv-group{font-size:clamp(18px,min(2.4vw,4vh),34px)}
+.pv-session .session-clock{font-size:clamp(40px,min(7vw,11vh),104px)}
+.pv-steps{gap:min(14px,1.6vh);margin-top:clamp(14px,3vh,44px)}
+.pv-steps li{font-size:clamp(16px,min(1.9vw,3.2vh),28px)}
+.pv-brand{margin-top:clamp(14px,3.5vh,56px)}
+.pv-qr canvas{width:min(calc(100dvh - 120px),44vw)!important}
+@media(max-aspect-ratio:1/1),(max-width:900px){.pv{overflow:auto;height:auto;min-height:100dvh}body.present main{height:auto;overflow:visible}body.present{overflow:auto}.pv-qr canvas{width:min(56vh,86vw)!important}}
+/* Sagatavotās grupas */
+.plan-list{display:grid;gap:10px}
+.plan-row{display:grid;grid-template-columns:minmax(140px,1.4fr) minmax(110px,1fr) minmax(110px,1fr) auto;gap:10px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.plan-row.used{opacity:.85}
+.plan-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.plan-act svg{width:16px;height:16px}
+@media(max-width:720px){.plan-row{grid-template-columns:1fr 1fr}.plan-g{grid-column:1/-1}.plan-act{grid-column:1/-1;justify-content:stretch}.plan-act .btn,.plan-act button{flex:1}}
+/* Pieskāriena norāde kartes stūrī (6.7): roka „piesit”, teksts paskaidro; nav uz mērķa */
+.cz-stage{position:relative}
+.cz-taphint{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:6px;padding:6px 11px 6px 8px;border-radius:999px;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:700;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.cz-taphint svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 80%;animation:czTapHand 1.6s ease-in-out infinite}
+@keyframes czTapHand{0%,60%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(3px) scale(.9)}}
+.cz-snap path{stroke:var(--ok);stroke-width:2.5;stroke-linecap:round}
+@media(prefers-reduced-motion:reduce){.cz-taphint svg{animation:none}}
+/* ===== Skolēna forma (6.7) ===== */
+.actionbar.full{grid-template-columns:1fr}
+.tutorial .tutorial-nav.is-last>button:last-child{flex:1}
+.tutorial .tutorial-nav.is-last>button:only-child{width:100%}
+.sim-skip{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line-strong)}
+.who-card{padding:0;overflow:hidden}
+.who-card.open{padding-bottom:16px}
+.who-card .mt{padding:0 16px}
+.who-sum{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 16px;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.who-ic svg{width:20px;height:20px;color:var(--accent)}
+.who-txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who-chev{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 4px 0;transition:transform .15s}
+.who-card.open .who-chev{transform:rotate(-135deg);margin-top:4px}
+.issues{display:grid;gap:4px;padding:12px 14px;border-radius:12px;background:var(--near-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--near) 45%,transparent)}
+.issues span{color:var(--muted);font-size:15px}
+/* Modālais logs un slīdnis apstiprināšanai */
+.modal-back{position:fixed;inset:0;z-index:250;display:grid;place-items:center;padding:18px;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal{width:min(460px,100%);display:grid;gap:12px;padding:22px 18px 16px;border-radius:20px;background:var(--surface);border:1px solid var(--line-strong);box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center}
+.modal h2{margin:0;font-size:24px}
+.modal p{margin:0;color:var(--muted)}
+.modal .full{width:100%}
+.slide{position:relative;height:60px;border-radius:14px;background:var(--surface-2);border:2px solid color-mix(in srgb,var(--near) 70%,transparent);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;margin-top:6px}
+.slide-fill{position:absolute;left:0;top:0;bottom:0;width:60px;background:color-mix(in srgb,var(--near) 30%,transparent)}
+.slide-txt{position:absolute;inset:0;display:grid;place-items:center;padding-left:56px;font-weight:800;letter-spacing:.04em;color:var(--muted);font-size:15px;pointer-events:none}
+.slide.near .slide-txt{color:var(--ink)}
+.slide-knob{position:absolute;left:4px;top:4px;bottom:4px;width:62px;min-height:0;padding:0;border:0;border-radius:10px;background:var(--near);color:var(--bg);display:grid;place-items:center;cursor:grab;touch-action:none}
+.slide-knob:active{cursor:grabbing}
+.slide-knob svg{width:26px;height:26px;stroke-width:2.6}
+.slide.done{border-color:var(--ok)}.slide.done .slide-knob{background:var(--ok)}.slide.done .slide-fill{background:color-mix(in srgb,var(--ok) 30%,transparent);width:100%!important}
+/* Pārskats dizainā un papīra paraugs (6.7) */
+.rv-switch{display:inline-flex;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden}
+.rv-switch button{min-height:44px;border:0;border-radius:0;background:var(--surface);color:var(--muted);font-weight:700;padding:0 16px}
+.rv-switch button+button{border-left:1px solid var(--line-strong)}
+.rv-switch button.on{background:var(--accent);color:var(--accent-ink)}
+.rv{display:grid;gap:10px}
+.rv-leg{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface-2)}
+.rv-leg.has-issue{border-color:color-mix(in srgb,var(--near) 55%,var(--line))}
+.rv-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.rv-h b{flex:1;font-size:17px}
+.rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.rv-f{display:grid;gap:2px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.rv-f span{font-size:12px;color:var(--muted);font-weight:600}
+.rv-f b{font-size:16px;overflow-wrap:anywhere}
+.rv-f.mono b{font-family:var(--mono,ui-monospace,monospace);letter-spacing:.04em}
+.rv-f small{font-size:12px;font-weight:600}
+.rv-f.empty{border-style:dashed;border-color:color-mix(in srgb,var(--near) 60%,transparent)}
+.rv-f.empty b,.rv-f.empty small{color:var(--near)}
+.rv-f.bad{border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
+.rv-f.bad small{color:var(--bad)}
+.sheet td .hw{font-family:"Segoe Print","Bradley Hand","Noteworthy","Chalkboard SE","Comic Sans MS",cursive;color:var(--ink-pen,#1B3A8F);font-size:15px}
+:root{--ink-pen:#1B3A8F}
+/* Aizmiglotā lauka norāde: acs ikona; atveras, pieskaroties (fokuss) */
+:root,[data-theme=light]{--eye-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6B62' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+[data-theme=dark]{--eye-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A9B8AF' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+body.hide-ans input[data-ref]:not(:focus):not(:placeholder-shown){background-image:var(--eye-ico);background-repeat:no-repeat;background-position:right 8px center;background-size:18px;cursor:pointer;padding-right:30px}
+body.hide-ans input[data-ref]:focus{box-shadow:0 0 0 3px var(--accent-soft)}
+.sim-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 6px}
+.sim-bar label{margin:0}
+.sim-bar select{width:auto;min-width:260px;flex:0 1 auto}
+.sim-bar .muted{flex-basis:100%}
+.cz-taphint{opacity:.92}
+.slide button.slide-knob{position:absolute;left:4px;top:4px;bottom:4px;height:auto;width:62px;min-width:0;min-height:0;padding:0;margin:0;border:0;border-radius:10px;background:var(--near);color:var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.slide.done button.slide-knob{background:var(--ok)}
+.rv-leg.empty-leg{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.rv-leg.empty-leg b{flex:1}

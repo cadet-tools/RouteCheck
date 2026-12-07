@@ -48,6 +48,25 @@ async function startSession() {
     Object.assign(publicTask, { limit: lim, start, end: start + lim * 60000 });
     assignmentLink = link('task', await packObj(publicTask)); saveWorkspace();
 }
+// Noņem QR (publicēšanu un laiku): kartīti var labot un publicēt no jauna. Saņemtie darbi paliek.
+function unpublish() {
+    if (!publicTask) return;
+    publicTask = null; assignmentLink = ''; qrText = ''; qrRender = false; presentMode = false;
+    saveWorkspace();
+}
+// Sagatavotās grupas palaišana: neizmantots kods → šis pats; citādi → nākamā grupa (jauns kods).
+async function planStart(i) {
+    const p = (cfg.plan || [])[i]; if (!p) return;
+    const fresh = !publicTask || (!subs.length && !publicTask.start);
+    cfg.prep = Math.max(0, Math.min(60, Math.round(+p.prep || 0))); cfg.limit = Math.max(0, Math.min(600, Math.round(+p.limit || 0)));
+    p.used = Date.now(); saveWorkspace();
+    if (fresh) {
+        group = String(p.g || '').trim().slice(0, 60);
+        if (publicTask && publicTask.group !== group) { publicTask = null; }
+        if (cfg.limit > 0) await startSession(); else await publish(true);
+        page = 'qr'; notice = 'Grupa' + (group ? ' ' + group : '') + (publicTask.start ? ': darbs sāksies ' + clockTime(publicTask.start) + '.' : ': QR gatavs.');
+    } else await nextGroup(p.g);
+}
 // Nākamā grupa: tas pats uzdevums ar jaunu kodu, jaunu laiku un atsevišķiem rezultātiem.
 async function nextGroup(groupName) {
     const cur = workspace.activeId, gname = String(groupName || '').trim().slice(0, 60);
