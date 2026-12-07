@@ -17,7 +17,8 @@ function renderTop() {
     if (!standalone) mid = `<select class="taskswitch" id="taskSwitch" aria-label="Aktīvais uzdevums">${sortedTasks().map(r => `<option value="${E(r.id)}" ${r.id === workspace.activeId ? 'selected' : ''}>${E(r.title)}${r.group ? ' (' + E(r.group) + ')' : ''}</option>`).join('')}</select>`;
     $('top').innerHTML = `<div class="brand">${LOGO}<b>Route<span>Check</span><small>${standalone ? 'maršruta kartīte' : 'instruktora darba vide'}</small></b></div><div class="spacer"></div>${mid}${themeBtn}`;
 }
-function renderFoot() { $('foot').innerHTML = `<span>RouteCheck ${VERSION}</span><span>Izstrādāja <a href="${APP.url}" target="_blank" rel="noopener">${APP.developer}</a></span><span>Dati paliek tavā ierīcē</span>`; }
+// Kājene ar izstrādātāja logo (arī skolēna skatā).
+function renderFoot() { const f = $('foot'); f.classList?.toggle('stu', page === 'student'); f.innerHTML = `<a class="dev-logo" href="${APP.url}" target="_blank" rel="noopener" aria-label="Izstrādātājs: ${APP.developer}"><span>Izstrādātājs: ${APP.developer}</span><i class="cadet-mark" role="img" aria-hidden="true"></i></a><span class="foot-meta"><span>RouteCheck ${VERSION}</span><span>Dati paliek tavā ierīcē</span></span>`; }
 // Ūdenszīme: skolēna vārds, darba kods un laiks pāri visam darbam — ekrānuzņēmumu var izsekot līdz konkrētam darbam.
 function renderWatermark() {
     const el = $('wm'); if (!el) return;

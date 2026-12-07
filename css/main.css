@@ -589,3 +589,16 @@ table.editor td.rowtools{white-space:nowrap}
 .relay-prog span{display:block;height:100%;background:var(--accent);transition:width .3s}
 .hand-pin{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin:14px auto 4px;padding:10px 22px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
 .hand-pin b{font:600 34px 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:4px}
+
+/* Izstrādātāja logo (CADET.LV) — krāsa no tēmas, forma no attēla maskas */
+:root,[data-theme=light]{--brand-logo:#530B0B}
+[data-theme=dark]{--brand-logo:#E2A7A1}
+.cadet-mark{display:inline-block;width:132px;height:31px;background:var(--brand-logo);-webkit-mask:url(../assets/cadet-lv.png) center/contain no-repeat;mask:url(../assets/cadet-lv.png) center/contain no-repeat;vertical-align:middle}
+.cadet-mark.lg{width:min(320px,80%);height:76px}
+.about-logo{display:block;margin:4px 0 14px}
+.foot{align-items:center;justify-content:space-between}
+.dev-logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--muted)}
+.dev-logo:hover .cadet-mark{opacity:.85}
+.foot-meta{display:flex;gap:6px 18px;flex-wrap:wrap}
+.foot.stu{flex-direction:column;justify-content:center;gap:6px;padding:22px 16px 28px;text-align:center}
+.foot.stu .foot-meta{justify-content:center;font-size:13px}

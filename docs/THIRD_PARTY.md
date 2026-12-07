@@ -4,3 +4,5 @@
 - `js/vendor/jsQR.js` — jsQR 1.4.0 (npm `jsqr`, `dist/jsQR.js`, nemainīts), Apache License 2.0. Licence: `js/vendor/jsQR.LICENSE`. Ielādējas tikai tad, ja pārlūkam nav BarcodeDetector.
 - `assets/fonts/barlow-*.woff2` — Barlow (Jeremy Tribby), SIL Open Font License 1.1, no npm `@fontsource/barlow` 5.3.1. Licence: `assets/fonts/Barlow-OFL.txt`.
 - `assets/fonts/ibm-plex-mono-*.woff2` — IBM Plex Mono, SIL Open Font License 1.1, no npm `@fontsource/ibm-plex-mono` 5.3.2. Licence: `assets/fonts/IBMPlexMono-OFL.txt`.
+
+- `assets/cadet-lv.png` — cadet.lv logotips (izstrādātāja zīmols, nav atvērtas licences; izmantot tikai RouteCheck).

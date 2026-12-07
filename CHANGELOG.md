@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 5.5.2
+- Kājenē (arī skolēna skatā) izstrādātāja logo un uzraksts „Izstrādātājs: cadet.lv” ar saiti; logo krāsa pielāgojas gaišajai un tumšajai tēmai. Logo arī sadaļā „Par rīku”.
+
 ## 5.5.1
 - Kartītes redaktorā katras kolonnas virsrakstā slēdzis „vērtē” / „nevērtē”: kolonnu var izslēgt arī tad, ja tajā ievadītas atbildes (piem., leģenda kā palīgs). Ieslēgta kolonna vērtē tikai aizpildītās šūnas. Tas pats slēdzis „Vērtēšana un laiks” → „Lauki”. Pēc darba sākuma mainīt nevar.
 
