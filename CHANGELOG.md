@@ -3,7 +3,7 @@
 ## 6.11 — cita skolēna QR bloķē tikai darba laikā, sakārtota simulācija
 - **Cita skolēna iesnieguma QR** bloķē ierīci tikai **darba laikā**: skolēna darbs sākts, vēl nav iesniegts un laiks nav beidzies (kartītei bez laika — 3 h no sākuma). Pēc iesniegšanas, pēc laika beigām vai citā dienā — tikai dzeltens brīdinājums „Šis ir cita skolēna iesniegums — to var atvērt tikai instruktors”, ierīce netiek bloķēta.
 - **Skolēna skats** pārkārtots: pa kreisi situācijas grupās „Pirms darba / Darba laikā / Pēc darba” (laiks iestatās pats), vidū ierīce, pa labi „Kad notiek / Skolēns redz / Tu dari” un skaņas pārbaude. Atsevišķā laika izvēlne noņemta. Telefonā situācijas — pogas rindās.
-- Jaunas situācijas: „Atver cita skolēna QR → bloķēts” un „… → tikai brīdinājums”.
+- Jaunas situācijas: „Cita skolēna QR → bloķē” / „… → brīdina” un **„Rezultāta kods”** — skolēna rezultāta skats, ko viņš redz pēc tava rezultāta QR (bez pareizajām atbildēm).
 - **Testa rezultāts** (instruktora skatā): kopsavilkums ar precīzi / pielaidē / kļūdas / tukši un tabula pa posmiem — kļūdas sarkanas un pārsvītrotas, zem tām pareizā atbilde; vairs ne garš saraksts.
 - **Kalkulators** tagad tiešām atveras sānā arī tiem, kam iepriekš bija saglabāts „logs” (vecais noklusējums); logu var atdalīt ar pogu.
 - **Datorā** kartīte, pārskats un testa rezultāts izmanto ekrāna platumu (līdz ~1160 px), nevis šauru joslu vidū.

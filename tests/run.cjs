@@ -351,6 +351,7 @@ async function student(taskLink, storage) {
   assert.match(run('calcMode.toString()'), /=== 'float' \? 'float' : 'dock'/); pass('calculator opens as a side panel by default');
   assert.ok(fs1.run('studentTheme()')); assert.equal(run('studentTheme()'), false); pass('student pages get only system/light/OLED styles');
   assert.ok(Object.keys(run('SCENES')).length >= 5 && run("(previewScene='foreignAfter', devicePage())").includes('Tu dari') && run('devicePage()').includes('Kad notiek')); run("previewScene='start'"); pass('preview has a situation menu with what the student sees and what to do');
+  assert.ok(run('!!SCENES.feedback') && run("feedbackData({id:'a1',name:'Anna',answers:demo()}).r.length") === run('refs.length')); pass('simulation includes the student result screen (same data as the result QR, no correct answers)');
   for (const data of [taskLink, incidentLink, run("link('unlock',unlockToken)"), packet]) assert.ok(qrVersion(run, data) > 0); pass('QR matrix generation for all four packet types');
   const invalid = await makeContext(url + '#task=invalid'); assert.equal(invalid.run('standalone'), true); assert.equal(invalid.run('page'), 'unlockError'); pass('malformed public link fails closed');
   const old = await makeContext(url + '#task=' + Buffer.from(JSON.stringify({ id: 'x', n: 3, key: { kty: 'RSA' } })).toString('base64url')); assert.match(old.run('notice'), /3\.4/); pass('old 3.4 task link gives a clear message');
