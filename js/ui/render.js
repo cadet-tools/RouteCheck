@@ -53,7 +53,7 @@ function render() {
         let data = relay.on && (page === 'transfer' || page === 'move') ? relayLink() : page === 'incidents' ? link('unlock', unlockToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : packetLink) : assignmentLink;
         if (data) { try { drawQR(data, $('qrcanvas')); } catch (err) { $('qrcanvas').replaceWith(document.createTextNode('QR kodu neizdevās izveidot. Izmanto saites kopēšanu.')); } }
     }
-    renderWatermark(); tickTimer(); fitCourse(); fitDevice();
+    renderWatermark(); tickTimer(); fitCourse(); fitDevice(); if (page === 'student' && fillMode === 'card' && subview === 'form') scrollCardCol();
     { const sl = document.querySelector?.('.rs-list .pp.sel'), L = sl?.parentElement; if (L && 'scrollTop' in L && (sl.offsetTop < L.scrollTop || sl.offsetTop + sl.offsetHeight > L.scrollTop + L.clientHeight)) L.scrollTop = sl.offsetTop - 8; }
     if (isStudent) { keepAwake(); armBackGuard(); if (standalone && !render.persisted) { render.persisted = true; askPersist(); } }
     saveWorkspace(); saveDraft();

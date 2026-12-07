@@ -125,8 +125,8 @@ async function student(taskLink, storage) {
   {
     const sw = await student(taskLink);
     sw.run("tutorialDone=true;subview='form';name='';studentGroup='';studentIns=''");
-    assert.ok(sw.run('student()').includes('Vispirms tavi dati') && !sw.run('student()').includes('leg-card'));
-    sw.run("name='Mārtiņš Bērziņš';studentGroup='9.a';studentIns='A. Kalns'"); assert.ok(sw.run('student()').includes('leg-card'));
+    assert.ok(sw.run('student()').includes('Vispirms tavi dati') && !sw.run('student()').match(/leg-card|card cf/));
+    sw.run("name='Mārtiņš Bērziņš';studentGroup='9.a';studentIns='A. Kalns'"); assert.ok(sw.run('student()').match(/leg-card|card cf/));
     sw.run("studentIns='';publicTask.limit=1;startedAt=Date.now()-120000;subview='preview'");
     const pv = sw.run('student()'); assert.ok(/id="studentIns(Sel)?"/.test(pv) && pv.includes('Iesniegt darbu'), 'instructor can be chosen after time is up');
     await assert.rejects(sw.run('submit()'), /instruktor/i);
@@ -193,6 +193,26 @@ async function student(taskLink, storage) {
     P('unpublish()'); assert.equal(P('publicTask'), null); assert.match(P('qrPage()'), /nav publicēts/);
   }
   pass('custom point names (S/KP, A B C, 1 2 3, own) reach the student; prepared groups start with one click; QR can be removed');
+  {
+    const cm = await student(taskLink); const C = cm.run;
+    C("tutorialDone=true;subview='form';name='Kolonnu Skolēns';studentGroup='T';studentIns='A. Kalns'");
+    assert.equal(C('fillMode'), 'card'); const html = C('student()'); assert.match(html, /cf-slide|cf-table/); assert.match(html, /data-leg="1"/);
+    assert.equal(C('cardCols().length'), C('fields.filter(([k])=>!task().given[k]).length'));
+    C("linkPoints(0,'to','11112222')"); assert.equal(C('answers[1].from'), '11112222'); C("linkPoints(0,'to','33334444')"); assert.equal(C('answers[1].from'), '33334444');
+    C("answers[2].from='55556666'"); C("linkPoints(1,'to','77778888')"); assert.equal(C('answers[2].from'), '55556666', 'manually typed value is not overwritten');
+    C("fillMode='legs'"); assert.match(C('student()'), /leg-card/); C("colIdx=99;fillMode='card'"); C('student()'); assert.equal(C('colIdx'), C('cardCols().length-1'));
+    C("subview='preview'"); assert.match(C('student()'), /data-peek/);
+  }
+  pass('column-wise "Kartīte" fill mode, switchable; point "to" fills next "from"; review values blurred with one-at-a-time peek');
+  {
+    const ie = await makeContext(url, new Map()); const I = ie.run;
+    I("refs=sampleRefs();cfg.instructors=['A. Kalns','B. Liepa']"); const h = I("insEditor('card')");
+    assert.match(h, /data-ins="card:0"/); assert.match(h, /data-ins="card:1"/); assert.match(h, /insAdd/); assert.match(h, /insDel/); assert.match(h, /Dzēst visus/);
+    I("insArr('card').splice(0,1);insChanged('card')"); assert.deepEqual(JSON.parse(I('JSON.stringify(insList())')), ['B. Liepa']);
+    I("insArr('card').push('');insChanged('card')"); assert.equal(I('insList().length'), 1, 'empty box is not offered to students');
+    I("insArr('def').push('C. Ozola')"); assert.match(I("insEditor('def')"), /C\. Ozola/);
+  }
+  pass('instructor list: one box per instructor, add, delete one, delete all');
   // Telefons bez šī uzdevuma: darbi glabājas šifrēti un tiek pārsūtīti uz datoru failā / tekstā.
   const ph = await makeContext(url, new Map()); ph.ctx.packet = packet; ph.ctx.packet2 = t2.ctx.packet2;
   assert.equal((await ph.run('importSubmission(packet,{quiet:true})')).kind, 'pending'); assert.equal((await ph.run('importSubmission(packet,{quiet:true})')).kind, 'pendingDup'); await ph.run('importSubmission(packet2,{quiet:true})');

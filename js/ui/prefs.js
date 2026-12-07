@@ -10,7 +10,7 @@ function prefsPage() {
         `<label class="check mt"><input type="checkbox" id="profCheck" ${p.check !== false ? 'checked' : ''}><span><b>Pārbaudīt skolēna izvēlēto instruktoru</b><br><span class="muted small">Ja skolēns izvēlējies citu instruktoru, darbs netiek saglabāts, kamēr tu neizlem — pieņemt vai atcelt. Salīdzina bez garumzīmēm; „A. Kalns” atbilst „Andris Kalns”.</span></span></label></section>` +
         `<section class="card"><h2>Izskats</h2>${styleChooser()}</section><section class="card"><h2>Skaņa</h2>` +
         `<label class="check"><input type="checkbox" id="profSound" ${p.sound !== false ? 'checked' : ''}><span><b>Skaņas signāls, skenējot darbus</b><br><span class="muted small">Izslēdzot telefons tikai vibrē (ja var).</span></span></label></section>` +
-        `<section class="card"><h2>Jaunām kartītēm</h2><label for="insDef">Instruktoru saraksts skolēnu izvēlnei (katrs savā rindā)</label><textarea id="insDef" rows="3" class="mt-s" placeholder="${E(p.name || 'Andris Kalns')}">${E((workspace.insDefault || []).join('\n'))}</textarea><p class="hint">Atsevišķai kartītei sarakstu var mainīt sadaļā „Vērtēšana un laiks”.</p></section>`;
+        `<section class="card">${insEditor('def')}</section>`;
 }
 // Koplietošanas kartes sadaļā „Dati un kopija”.
 function shareCards() {

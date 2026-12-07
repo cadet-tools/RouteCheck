@@ -106,3 +106,9 @@ Saņemšana: **Pārsūtīšana → Saņemt** → **Skenēt QR** vai **Ielādēt 
 - **Punktu nosaukumi** (Maršruta kartīte): S/KP/F, A B C, 1 2 3 vai savi.
 - Skolēns var iesniegt nepilnu kartīti — pēc apstiprinājuma ar slīdni.
 - Telefonā: Safari → Kopīgot → Pievienot sākuma ekrānam (Android: izvēlne → Instalēt lietotni). iPhone sākuma ekrāna lietotnei ir sava atmiņa, atsevišķa no Safari — datus pārnes ar **Pārsūtīšana → Uz savu citu ierīci**.
+
+## Skolēna pildīšanas veidi (6.8)
+- **Kartīte** (noklusējums): pa kolonnām kā papīra kartītē — vispirms visas koordinātes, tad leņķi, attālumi utt. Telefonā viena kolonna ekrānā, datorā tabula.
+- **Pa posmiem**: viens posms ar visiem laukiem. Skolēns pārslēdz jebkurā brīdī.
+- „Koordinātes uz” automātiski aizpilda nākamā posma „Koordinātes no”.
+- Aizpildītie lauki un pārskata vērtības ir aizmiglotas; pieskaroties atveras viena. Ekrānuzņēmumu pilnībā aizliegt nevar, bet visu vienā attēlā vairs neiegūst.
