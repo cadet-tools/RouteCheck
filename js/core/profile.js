@@ -1,0 +1,66 @@
+// Instruktora profils (6.5): vārds šajā ierīcē, iestatījumi un kartītes koplietošana ar citu instruktoru.
+// Profils glabājas darba vidē (routecheck:v4:workspace → profile) un pāriet uz telefonu kopā ar „Pārnest uz telefonu”.
+let profileSuggest = '';
+const profile = () => (workspace.profile ||= { name: '', check: true, sound: true });
+const profileName = () => String(profile().name || '').trim();
+function initials(n) { return (String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => [...w.replace(/[^\p{L}]/gu, '')][0] || '').join('') || '').toLocaleUpperCase('lv'); }
+// Vārdu salīdzināšana bez garumzīmēm, punktiem un reģistra. „J. Eglis” atbilst „Jānis Eglis” (sakrīt uzvārds un vārda sākumburts).
+const foldName = t => [...String(t || '')].map(c => c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase() || c).join('').replace(/[.,]/g, ' ').split(/\s+/).filter(Boolean);
+function sameInstructor(a, b) {
+    const x = foldName(a), y = foldName(b); if (!x.length || !y.length) return false;
+    if (x.join(' ') === y.join(' ')) return true;
+    const [xs, ys] = [x.at(-1), y.at(-1)], [xf, yf] = [x[0], y[0]];
+    if (x.length > 1 && y.length > 1 && xs === ys && (xf.length === 1 || yf.length === 1) && xf[0] === yf[0]) return true;
+    // Tikai viens vārds (piem., „Eglis”): sakrīt ar uzvārdu vai vārdu.
+    if ((x.length === 1 && y.includes(x[0])) || (y.length === 1 && x.includes(y[0]))) return true;
+    // Uzvārds pirmais: „Eglis J.” / „Eglis Jānis”.
+    if (x.length > 1 && y.length > 1 && x[0] === y.at(-1) && y[0] === x.at(-1)) return true;
+    return false;
+}
+// Vai darbs jāpārbauda: profila vārds ir, pārbaude ieslēgta, skolēns izvēlējies kādu citu.
+const wrongInstructor = ins => !!(profile().check !== false && profileName() && String(ins || '').trim() && !sameInstructor(ins, profileName()));
+
+// Darbi, kas izvēlējušies citu instruktoru un gaida lēmumu (ielīmēti vai no faila).
+let otherQueue = [];
+function queueOther(value, s) { const t = String(value).match(/submit=([A-Za-z0-9_-]+)/)?.[1] || String(value); if (!otherQueue.some(x => x.t === t)) otherQueue.push({ t, name: String(s.name || '—'), ins: String(s.ins || ''), task: workspace.activeId }); }
+async function decideOther(t, accept) {
+    const i = otherQueue.findIndex(x => x.t === t); if (i < 0) return; const x = otherQueue[i]; otherQueue.splice(i, 1);
+    if (!accept) { notice = `${x.name} darbs nav pieņemts — lai skolēns to parāda instruktoram „${x.ins}”.`; return; }
+    await importSubmission('submit=' + t, { quiet: true, acceptOther: true }); notice = `${x.name} darbs pieņemts ar atzīmi „cits instruktors”.`;
+}
+
+// ---------- Koplietošana ar citu instruktoru ----------
+// mode 'card' — tikai kartīte (atbildes un vērtēšana); saņēmējs to publicē pats ar savu QR un rezultātiem.
+// mode 'session' — kopīga nodarbība: tas pats uzdevums ar atslēgām (tas pats skolēnu QR), bez saņemtajiem darbiem.
+// Šifrēts ar paroli (PBKDF2 + AES-GCM); bez paroles saturu nevar atvērt arī rīkā.
+const SHARE_MIN = 6;
+async function makeShare(mode, password) {
+    password = String(password || ''); if (password.length < SHARE_MIN) throw Error(`Parolei jābūt vismaz ${SHARE_MIN} rakstzīmēm.`);
+    captureActive(); const r = activeRecord(); if (!r) throw Error('Nav atvērta uzdevuma.');
+    if (mode === 'session' && !r.keys) throw Error('Kopīgai nodarbībai kartīte vispirms jāpublicē (Uzdevuma QR).');
+    const rec = mode === 'session' ? { ...cp(r), subs: [], incidents: [] } : { title: r.title, refs: cp(r.refs), cfg: cp(r.cfg), given: cp(r.given), graded: cp(r.graded) };
+    const sealed = await sealWithPin({ format: 'routecheck-share', v: 1, mode, from: profileName(), made: Date.now(), record: rec }, password);
+    return { sealed, link: link('share', sealed), title: r.title };
+}
+function shareFile(s) { return JSON.stringify({ format: 'routecheck-share-file', v: 1, share: s.sealed }); }
+// Atrod koplietošanas datus tekstā: saitē (#share=), failā vai tīrā tekstā.
+function shareToken(text) {
+    const s = String(text || '').trim(); if (!s) throw Error('Ielīmē saiti vai izvēlies failu.');
+    try { const x = JSON.parse(s); if (x?.format === 'routecheck-share-file' && x.share) return String(x.share); } catch { }
+    if (s.includes('share=')) return extract(s, 'share');
+    if (/^[A-Za-z0-9_-]{60,}$/.test(s)) return s;
+    throw Error('Tā nav koplietota RouteCheck kartīte.');
+}
+async function openShare(token, password) {
+    let x; try { x = await openWithPin(token, String(password || '')); } catch (e) { throw Error(/bojāti/.test(e.message) ? 'Koplietošanas dati ir bojāti.' : 'Nepareiza parole.'); }
+    if (x?.format !== 'routecheck-share' || !x.record || !Array.isArray(x.record.refs)) throw Error('Tā nav koplietota RouteCheck kartīte.');
+    if (x.mode === 'session') {
+        if (typeof x.record.id !== 'string') throw Error('Bojāti kopīgās nodarbības dati.');
+        const res = await mergeTasks({ [x.record.id]: x.record }); await activate(x.record.id);
+        return `Kopīga nodarbība „${x.record.title}” atvērta${x.from ? ' (no ' + x.from + ')' : ''}${res.merged ? ' un apvienota ar esošo' : ''}. Skolēni izmanto to pašu QR; darbus saņem katrs instruktors pats.`;
+    }
+    const r = newRecord();
+    Object.assign(r, { title: String(x.record.title || 'Kartīte'), refs: cp(x.record.refs), cfg: { ...defaultCfg(), ...cp(x.record.cfg || {}) }, given: { ...defaultGiven(), ...(x.record.given || {}) }, graded: { ...defaultGraded(), ...(x.record.graded || {}) } });
+    workspace.tasks[r.id] = r; await activate(r.id);
+    return `Kartīte „${r.title}” pievienota${x.from ? ' (no ' + x.from + ')' : ''}. Pārbaudi to un publicē ar savu QR.`;
+}

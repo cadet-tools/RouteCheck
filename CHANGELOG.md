@@ -1,5 +1,11 @@
 # Izmaiņu vēsture
 
+## 6.5 — instruktora profils, pārbaude un kartītes koplietošana
+- Jauna sadaļa **Iestatījumi** (arī ikona ar iniciāļiem augšā): instruktora vārds, uzvārds; pārbaude, kuru instruktoru izvēlējies skolēns; tēma; skaņas signāls skenējot; noklusējuma instruktoru saraksts jaunām kartītēm. Profils pāriet uz telefonu ar „Pārnest uz telefonu” — saņemot piedāvā „Tas esmu es” vai ļauj ierakstīt cita instruktora vārdu.
+- Ja skolēns izvēlējies citu instruktoru, darbs netiek saglabāts, līdz instruktors izlemj: skenerī — jautājums „Pieņemt tomēr / Atcelt”, ielīmējot vai no faila — saraksts sadaļā „Saņemt darbus”. Salīdzina bez garumzīmēm un punktiem („J. Eglis” = „Jānis Eglis” = „Eglis”).
+- Pieņemtie darbi rezultātos ar atzīmi „cits instr.”, filtrā „Pieņemti no cita instruktora skolēniem” un CSV kolonnā.
+- **Koplietot kartīti ar instruktoru** („Dati un kopija”): šifrēts ar paroli (PBKDF2 + AES-GCM), saite vai fails. Divi veidi: „Tikai kartīte” (kolēģis publicē ar savu QR un rezultātiem) vai „Kopīga nodarbība” (tas pats skolēnu QR, bez saņemtajiem darbiem). Atvērt var tikai RouteCheck ar paroli; nepareiza parole — skaidrs paziņojums.
+
 ## 6.4 — skolēna dati obligāti pirms darba, labojami pirms iesniegšanas
 - Labots: ja skolēns nebija izvēlējies instruktoru un laiks beidzās, darbu nevarēja iesniegt (pārskatā nebija instruktora lauka). Tagad pārskatā pirms iesniegšanas vienmēr ir „Tavi dati” — vārds, grupa un instruktors —, ko var labot arī pēc laika beigām. Atbildes pēc laika beigām joprojām mainīt nevar.
 - Gaidot kopīgo sākumu, skolēns aizpilda vārdu, grupu un instruktoru (grupa jau ierakstīta, ja to norādīja instruktors).

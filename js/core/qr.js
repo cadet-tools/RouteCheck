@@ -81,6 +81,7 @@ async function decodeImageFile(file) {
     const v = await detect(bm); if (!v) throw Error('Attēlā QR kods nav atrasts.'); return v;
 }
 function beep(ok = true) {
+    if (typeof workspace !== 'undefined' && workspace.profile?.sound === false && page !== 'student') { try { navigator.vibrate?.(ok ? 60 : [60, 60, 60]); } catch { } return; }
     try { navigator.vibrate?.(ok ? 60 : [60, 60, 60]); } catch { }
     try {
         const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
@@ -113,7 +114,7 @@ async function scanUnlockCamera() {
 }
 
 // Pilnekrāna skeneris (ārpus #app — render() to neaizver).
-let scanStop = null, scanLog = [], scanSeen = new Set(), scanOv = null;
+let scanStop = null, scanLog = [], scanSeen = new Set(), scanDeclined = new Set(), scanOv = null;
 function stopScan() { try { scanStop?.(); } catch { } scanStop = null; }
 const SC_ICON = { ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', bad: '<path d="M6 6l12 12M18 6L6 18"/>', warn: '<path d="M12 5v9M12 18.5v.5"/>', info: '<path d="M12 11v7M12 6.5V7"/>' };
 function scanState(tone, text) { const el = $('scState'); if (!el) return; el.className = 'sc-state ' + (tone || ''); $('scStateTxt').textContent = text; }
@@ -125,6 +126,20 @@ function scanFlash(tone, head, sub = '') {
     st.dataset.hit = tone; clearTimeout(scanOv.ft);
     scanOv.ft = setTimeout(() => { if (!scanOv) return; f.classList.remove('on'); delete st.dataset.hit; }, tone === 'ok' ? 1600 : 2400);
     const l = $('scList'); if (l) { l.insertAdjacentHTML('afterbegin', `<div class="sc-item ${tone}"><i></i><b>${E(head)}</b><span>${E(sub)}</span></div>`); while (l.children.length > 20) l.lastChild.remove(); }
+}
+// Jautājums skenera vidū (skenēšana gaida atbildi). Atgriež true/false.
+function scanAsk(tone, head, sub, yes, no) {
+    return new Promise(res => {
+        if (!scanOv) return res(false);
+        clearTimeout(scanOv.ft); $('scFlash').classList.remove('on');
+        const st = scanOv.el.querySelector('.sc-stage'), box = document.createElement('div');
+        box.className = 'sc-ask'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-live', 'assertive');
+        box.innerHTML = `<div class="sc-badge ${tone}"><svg viewBox="0 0 24 24" aria-hidden="true">${SC_ICON[tone] || SC_ICON.info}</svg></div><b>${E(head)}</b><span>${E(sub)}</span><div class="sc-ask-btns"><button type="button" class="sc-tool" data-ask="0">${E(no)}</button><button type="button" class="sc-tool sc-yes" data-ask="1">${E(yes)}</button></div>`;
+        st.dataset.hit = tone; st.append(box); box.querySelector('[data-ask="0"]').focus();
+        const done = v => { box.remove(); delete st.dataset.hit; scanOv && (scanOv.ask = null); res(v); };
+        box.addEventListener('click', e => { const a = e.target.closest('[data-ask]')?.dataset.ask; if (a) done(a === '1'); });
+        scanOv.ask = done;
+    });
 }
 function scanCount(n) { const c = $('scCount'); if (c) { c.hidden = !n; c.textContent = `Saņemti: ${n}`; } }
 function scanProgress(got, n) { const p = $('scProg'); if (!p) return; p.hidden = !n; p.firstChild.style.width = (n ? Math.round(got / n * 100) : 0) + '%'; }
@@ -160,7 +175,7 @@ async function openScanOverlay({ title, hint, onCode, onClose }) {
 }
 function closeScanOverlay(rerender = true) {
     if (!scanOv) return;
-    const o = scanOv; scanOv = null; stopScan(); clearTimeout(o.ft);
+    const o = scanOv; try { o.ask?.(false); } catch { } scanOv = null; stopScan(); clearTimeout(o.ft);
     try { o.wake?.release(); } catch { }
     o.el.remove(); document.body.classList.remove('scan-open');
     o.onClose?.();
@@ -184,8 +199,16 @@ async function startBatchScan() {
         }
         if (!value.includes('submit=')) { beep(false); scanFlash('bad', 'Nav iesnieguma QR', 'Skenē skolēna iesnieguma vai incidenta QR.'); logScan('Tas nav iesnieguma vai incidenta QR.', false); return; }
         if (scanSeen.has(value)) { scanFlash('info', 'Jau noskenēts', 'Šis darbs jau ir saņemts — rādi nākamo.'); return; }
+        if (scanDeclined.has(value)) { scanFlash('warn', 'Nav pieņemts', 'Šis darbs jānodod citam instruktoram.'); return; }
         try {
-            const r = await importSubmission(value, { quiet: true }); scanSeen.add(value);
+            let r = await importSubmission(value, { quiet: true });
+            if (r.kind === 'otherIns') {
+                beep(false);
+                const ok = await scanAsk('warn', r.name, `Izvēlējās instruktoru „${r.ins}”, nevis tevi (${profileName()}).`, 'Pieņemt tomēr', 'Atcelt');
+                if (!ok) { scanDeclined.add(value); logScan(`✗ ${r.name}: nav pieņemts — izvēlējās „${r.ins}”`, false); scanFlash('info', 'Atcelts', `Lai ${r.name} parāda QR instruktoram „${r.ins}”.`); return; }
+                r = await importSubmission(value, { quiet: true, acceptOther: true });
+            }
+            scanSeen.add(value);
             if (r.kind === 'dup') { scanFlash('info', r.name, 'Jau saņemts agrāk'); logScan(`${r.name}: jau saņemts`, true); return; }
             if (r.kind === 'pendingDup') { scanFlash('info', 'Jau saglabāts', 'Darbs citam uzdevumam'); return; }
             beep(true); n++; scanCount(n);

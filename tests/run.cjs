@@ -133,6 +133,34 @@ async function student(taskLink, storage) {
     sw.run("studentIns='J. Eglis'"); await sw.run('submit()'); assert.equal(sw.run('subview'), 'sent');
   }
   pass('work does not open without name, group and instructor; after time is up they can still be fixed and submitted');
+  {
+    assert.equal(t2.run("sameInstructor('J. Eglis','Jānis Eglis')"), true); assert.equal(t2.run("sameInstructor('eglis','Jānis Eglis')"), true); assert.equal(t2.run("sameInstructor('Eglis Jānis','jānis eglis')"), true);
+    assert.equal(t2.run("sameInstructor('A. Bērziņa','Jānis Eglis')"), false); assert.equal(t2.run("sameInstructor('K. Eglis','Jānis Eglis')"), false);
+    const so = await student(taskLink); so.run("tutorialDone=true;name='Cits Skolēns';studentGroup='T';studentIns='A. Ozola';answers=answers.map(()=>Object.fromEntries(fields.map(([k])=>[k,'1'])));subview='preview'");
+    await so.run('submit()'); t2.ctx.po = so.run('packetLink'); const n0 = t2.run('subs.length');
+    t2.run("profile().name='Jānis Eglis'");
+    const r1 = await t2.run('importSubmission(po,{quiet:true})'); assert.equal(r1.kind, 'otherIns'); assert.equal(t2.run('subs.length'), n0);
+    await t2.run('importMany(po)'); assert.equal(t2.run('otherQueue.length'), 1); assert.match(t2.run('transferPage()'), /Pieņemt tomēr/);
+    await t2.run('decideOther(otherQueue[0].t,false)'); assert.equal(t2.run('subs.length'), n0); assert.equal(t2.run('otherQueue.length'), 0);
+    const r2 = await t2.run('importSubmission(po,{quiet:true,acceptOther:true})'); assert.equal(r2.kind, 'submission'); assert.equal(t2.run('subs.at(-1).otherIns'), 'Jānis Eglis');
+    assert.equal((await t2.run('importSubmission(po,{quiet:true})')).kind, 'dup'); assert.ok(t2.run("resultsCSV('summary')").includes('jā (Jānis Eglis)'));
+    t2.run("rf={g:'',i:OTHER_LBL,l:'',q:''}"); assert.equal(t2.run('shownIdx().length'), 1); t2.run("rf={g:'',i:'',l:'',q:''};subs.pop();profile().check=false");
+    assert.equal((await t2.run('importSubmission(po,{quiet:true})')).kind, 'submission'); t2.run("subs.pop();profile().check=true;profile().name='';saveWorkspace()");
+  }
+  pass('instructor profile: work for another instructor waits for a decision (accept with mark or cancel)');
+  {
+    const sh = await t2.run("makeShare('card','kompass-24')"); assert.ok(sh.link.includes('#share=') || sh.link.includes('share='));
+    assert.ok(!JSON.stringify(sh).includes(t2.run('refs[0].from')), 'share is encrypted');
+    await assert.rejects(t2.run("makeShare('card','123')"), /vismaz 6/);
+    const other = await makeContext(url, new Map()); other.ctx.sl = sh.link;
+    await assert.rejects(other.run("openShare(shareToken(sl),'nepareiza')"), /Nepareiza parole/);
+    const before = other.run('Object.keys(workspace.tasks).length'); await other.run("openShare(shareToken(sl),'kompass-24')");
+    assert.equal(other.run('Object.keys(workspace.tasks).length'), before + 1); assert.equal(other.run('refs[0].from'), t2.run('refs[0].from')); assert.equal(other.run('publicTask'), null);
+    other.ctx.sf = t2.run("shareFile({sealed:'" + sh.sealed + "'})"); await other.run("openShare(shareToken(sf),'kompass-24')"); assert.equal(other.run('Object.keys(workspace.tasks).length'), before + 2);
+    const ss = await t2.run("makeShare('session','kompass-24')"); other.ctx.ss = ss.link; await other.run("openShare(shareToken(ss),'kompass-24')");
+    assert.equal(other.run('publicTask.id'), taskId); assert.equal(other.run('subs.length'), 0);
+  }
+  pass('share card with another instructor: password-encrypted link or file; card copy or shared session');
   // Telefons bez šī uzdevuma: darbi glabājas šifrēti un tiek pārsūtīti uz datoru failā / tekstā.
   const ph = await makeContext(url, new Map()); ph.ctx.packet = packet; ph.ctx.packet2 = t2.ctx.packet2;
   assert.equal((await ph.run('importSubmission(packet,{quiet:true})')).kind, 'pending'); assert.equal((await ph.run('importSubmission(packet,{quiet:true})')).kind, 'pendingDup'); await ph.run('importSubmission(packet2,{quiet:true})');

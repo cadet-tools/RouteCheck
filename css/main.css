@@ -945,3 +945,30 @@ body.scan-open{overflow:hidden}
 .fb-clean{display:flex;flex-wrap:wrap;gap:6px}
 .fb-clean span{padding:6px 10px;border-radius:8px;background:var(--ok-soft);color:var(--ok);font-weight:700;font-size:15px}
 @media(max-width:420px){.fbs-top b{font-size:16px}.fbs-btn{padding:0 12px}}
+
+/* ===== Profils, iestatījumi, koplietošana (6.5) ===== */
+.av{width:36px;height:36px;border-radius:50%;display:inline-grid;place-items:center;flex:none;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:14px;letter-spacing:.02em}
+.av.empty{background:var(--surface-2);color:var(--muted);border:1px dashed var(--line-strong)}
+.av svg{width:20px;height:20px}
+.av.lg{width:64px;height:64px;font-size:24px}.av.lg svg{width:32px;height:32px}
+.profbtn{min-width:44px;min-height:44px;padding:0;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.profbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.prof{display:flex;gap:16px;align-items:center}
+.prof-f{flex:1;min-width:0}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden}
+.seg button{min-height:44px;padding:0 16px;border:0;border-radius:0;background:var(--surface);color:var(--ink);font-weight:600}
+.seg button+button{border-left:1px solid var(--line-strong)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+fieldset{border:0;padding:0;margin-inline:0}
+fieldset legend{font-weight:700;margin-bottom:8px;padding:0}
+.share-out{padding:14px;border-radius:12px;background:var(--accent-soft)}
+.other-card{border-color:color-mix(in srgb,var(--near) 55%,var(--line));background:color-mix(in srgb,var(--near-soft) 55%,var(--surface))}
+.other-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.other-row>div:first-child{display:grid;gap:2px}
+.sc-ask{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,440px);display:grid;justify-items:center;gap:6px;padding:22px 18px 18px;border-radius:24px;background:var(--sc-glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--sc-line);text-align:center;z-index:3}
+.sc-ask b{font-size:clamp(22px,6vw,28px);overflow-wrap:anywhere}
+.sc-ask>span{color:var(--sc-ink);font-size:17px}
+.sc-ask-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:12px}
+.sc-yes{background:var(--sc-warn);color:var(--sc-bg);border-color:transparent}
+.check.mt{margin-top:16px}
+@media(max-width:760px){body:not(.standalone):not(.preview) .top .iconbtn[data-a=theme]{display:none}}
