@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id), E = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), cp = x => JSON.parse(JSON.stringify(x));
-const VERSION = '5.5.1';
+const VERSION = '5.5.2';
 // Rīka un izstrādātāja informācija (rāda kājenē un sadaļā „Par rīku”).
-const APP = { name: 'RouteCheck', developer: 'CADET.LV', url: 'https://cadet.lv' };
+const APP = { name: 'RouteCheck', developer: 'cadet.lv', url: 'https://cadet.lv' };
 // Atzīmju skala: minimālais procents atzīmei 1…10 (instruktors var mainīt).
 const defaultGrades = () => [0, 10, 20, 33, 45, 55, 65, 75, 85, 95];
 const fields = [['from', 'Koordinātes no (8 cipari)'], ['to', 'Koordinātes uz (8 cipari)'], ['angle', 'Direkcijas leņķis'], ['distance', 'Attālums (metri)'], ['legend', 'Leģenda'], ['notes', 'Piezīmes'], ['mark', 'Marķējums punktā']];
