@@ -53,6 +53,9 @@ async function student(taskLink, storage) {
   for (const v of ['339', '340', '341', '342', '343']) assert.equal(grade('341', v, 'angle'), 1); assert.equal(grade('341', '344', 'angle'), 0); pass('angle ±2°');
   assert.equal(grade('359', '1', 'angle'), 1); assert.equal(grade('1', '359', 'angle'), 1); assert.equal(grade('359', '2', 'angle'), 0); pass('angle wraps around 360°');
   assert.equal(run('distTol(cfg)'), 25); assert.equal(run('distTol({...cfg,scale:50000})'), 50); assert.equal(run('distTol({...cfg,dmode:"meters",meters:7})'), 7); pass('map scale and direct distance tolerance');
+  assert.equal(run("scaleText(25000)"), '1 cm kartē = 250 m dabā · 1 mm kartē = 25 m dabā'); assert.equal(run('distTol({...cfg,scale:25000,mm:0.5})'), 12.5);
+  { const c = run('migrateDist({scale:25000,mm:1,dmode:"meters",meters:50})'); assert.equal(c.mm, 2); assert.equal(c.dmode, 'scale'); }
+  assert.equal(run('draftTask().sc * 1000'), run('cfg.scale')); pass('distance tolerance is mm on the map × scale; old metre setting migrates; students see the map scale');
   assert.equal(grade('100', '125', 'distance'), 1); assert.equal(grade('100', '126', 'distance'), 0); assert.equal(grade('100', '0x64', 'distance'), 0); pass('distance tolerance and numeric format');
   assert.equal(run("evaluate({from:'02158932',over:{x:1}},{from:'02178932'},'from').score"), 0); pass('per-leg override');
   run('given.from=true'); assert.equal(grade('02158932', '02158932'), null); run('given.from=false'); pass('given fields excluded from scoring');

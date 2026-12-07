@@ -33,7 +33,8 @@ document.addEventListener('input', e => {
         let v = Math.max(0, +t.value || 0);
         if (['leaveLimit', 'limit', 'prep'].includes(d.cfg) && settingsLocked()) return;
         cfg[d.cfg] = ['x', 'y', 'limit', 'leaveLimit'].includes(d.cfg) ? Math.floor(v) : d.cfg === 'nearCredit' ? Math.min(100, v) : v;
-        if ($('dTol')) $('dTol').textContent = '±' + distTol(cfg) + ' m';
+        if ($('dTol')) $('dTol').textContent = `±${fmtNum(cfg.mm)} mm kartē = ±${fmtNum(distTol(cfg))} m dabā`;
+        if ($('scaleTxt')) $('scaleTxt').textContent = scaleText(cfg.scale);
         if (['leaveLimit', 'limit'].includes(d.cfg)) syncPublic();
     }
     if (d.level) { cfg.levels = { ...(cfg.levels || { ap: 80, da: 50 }), [d.level]: Math.min(100, Math.max(0, +t.value || 0)) }; }
@@ -48,6 +49,7 @@ document.addEventListener('change', async (e) => {
     if (d.rf) { rf[d.rf] = t.value; active = 0; render(); return; }
     if (d.tf) { tf[d.tf] = t.value; render(); return; }
     if (t.id === 'qrGroup') { group = t.value.trim().slice(0, 60); if (publicTask && !settingsLocked()) { publicTask.group = group; await publish(true); notice = group ? 'QR atjaunots grupai ' + group + '.' : 'QR atjaunots.'; noticeTone = ''; } saveWorkspace(); render(); return; }
+    if (t.id === 'scaleSel') { cfg.scale = t.value ? +t.value : 20000; cfg.dmode = 'scale'; syncPublic(); render(); return; }
     if (t.id === 'studentInsSel') { touched.add('studentIns'); insOther = t.value === '__other'; studentIns = insOther ? '' : t.value; saveDraft(); render(); if (insOther) setTimeout(() => $('studentIns')?.focus(), 30); return; }
     if (t.id === 'name' || t.id === 'studentGroup' || t.id === 'studentIns') { touched.add(t.id); const m = t.id === 'name' ? nameError() : t.id === 'studentGroup' ? groupError() : insError(), el = $('err-' + t.id); if (el && 'textContent' in el) el.textContent = m; t.setAttribute?.('aria-invalid', m ? 'true' : 'false'); return; }
     if (t.id === 'taskSwitch') { await activate(t.value); notice = 'Atvērts: ' + title; if (['student', 'qr'].includes(page)) page = 'home'; }

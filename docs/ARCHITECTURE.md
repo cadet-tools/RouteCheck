@@ -25,7 +25,7 @@
 ## Datu plūsma
 
 1. Instruktors publicē uzdevumu: rīks ģenerē ECDH un ECDSA atslēgu pārus, kas tiek saglabāti uzdevuma ierakstā.
-2. `#task=` = `z` + base64url(deflate-raw(JSON)): `{v,id,title,group,n,values,graded,given,strict,rev,alarm,leaves,limit,ins,start,end,ek,vk}` (`ins` — instruktoru saraksts skolēna izvēlnei, var nebūt; iesniegumā lauks `ins` — skolēna norādītais instruktors, vecos iesniegumos nav) (`start`/`end` — grupas kopīgā laika logs ms, pēc servera pulksteņa; nav, ja laiks nav ierobežots). `ek`/`vk` ir 65 baitu publiskās atslēgas. Slepenās atbildes tajā netiek ievietotas.
+2. `#task=` = `z` + base64url(deflate-raw(JSON)): `{v,id,title,group,n,values,graded,given,strict,rev,alarm,leaves,limit,ins,sc,start,end,ek,vk}` (`sc` — kartes mērogs tūkstošos, piem. 25 = 1:25 000; `ins` — instruktoru saraksts skolēna izvēlnei, var nebūt; iesniegumā lauks `ins` — skolēna norādītais instruktors, vecos iesniegumos nav) (`start`/`end` — grupas kopīgā laika logs ms, pēc servera pulksteņa; nav, ja laiks nav ierobežots). `ek`/`vk` ir 65 baitu publiskās atslēgas. Slepenās atbildes tajā netiek ievietotas.
 3. `#submit=` = base64url(`[2][flags][skolēna vienreizējā ECDH atslēga 65 B][iv 12 B][AES-GCM šifrteksts]`). Atslēga = HKDF-SHA-256(ECDH, salt=vienreizējā atslēga, info=`routecheck-v4-submit`). `flags&1` = saspiests saturs. Saturs ir darbs vai incidents.
 4. Importējot rīks mēģina atšifrēt ar katra šīs ierīces uzdevuma atslēgu (vispirms ar aktīvā uzdevuma) un pārslēdzas uz uzdevumu, kuram kods pieder.
 5. `#unlock=` = base64url(JSON) + `.` + ECDSA P-256 paraksts. Saturs: uzdevums, mēģinājums, incidents, derīguma termiņš (15 min).
