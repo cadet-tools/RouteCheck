@@ -1,5 +1,12 @@
 # Izmaiņu vēsture
 
+## 6.6 — skaidra pārsūtīšana, rezultāti kolēģim, stili
+- Jauna sadaļa **Pārsūtīšana** ar četrām skaidri atdalītām iespējām: „Uz savu citu ierīci” (viss uzdevums, abos virzienos dators ⇄ telefons), „Rezultātus citam instruktoram”, „Kartīti kolēģim (ar paroli)”, „Saņemt”. „Dati un kopija” paliek rezerves kopijai.
+- **Rezultātus citam instruktoram:** atzīmē personas (ātri — „Atzīmēt pēc izvēlētā instruktora”), nodod ar QR + kodu vai failu. Kolēģis saņem tikai šos darbus, bez atslēgām; pēc nodošanas tos var dzēst pie sevis. Rezultātu darbā — poga „Nodot kolēģim”.
+- Rezultātos „cits instr.” tagad redzams visiem darbiem, kur skolēna izvēlētais instruktors nesakrīt ar tavu profilu — arī agrāk saņemtajiem. Ja profila vārda nav, rezultātos ir norāde.
+- Labots: koplietošanas izvēles pogas (radio) izskatījās salauztas.
+- **Stili** (Iestatījumi → Izskats): pēc ierīces, kartes papīrs, grafīts, neitrāli tumšs, OLED melns un pielāgots — izvēlies fona krāsu, un virsmas, teksts un akcenti pielāgojas paši ar kontrastu ≥ 4,5. Augšējā poga pārslēdz stilus pēc kārtas; stils tiek ielādēts pirms lapas, bez mirgošanas.
+
 ## 6.5 — instruktora profils, pārbaude un kartītes koplietošana
 - Jauna sadaļa **Iestatījumi** (arī ikona ar iniciāļiem augšā): instruktora vārds, uzvārds; pārbaude, kuru instruktoru izvēlējies skolēns; tēma; skaņas signāls skenējot; noklusējuma instruktoru saraksts jaunām kartītēm. Profils pāriet uz telefonu ar „Pārnest uz telefonu” — saņemot piedāvā „Tas esmu es” vai ļauj ierakstīt cita instruktora vārdu.
 - Ja skolēns izvēlējies citu instruktoru, darbs netiek saglabāts, līdz instruktors izlemj: skenerī — jautājums „Pieņemt tomēr / Atcelt”, ielīmējot vai no faila — saraksts sadaļā „Saņemt darbus”. Salīdzina bez garumzīmēm un punktiem („J. Eglis” = „Jānis Eglis” = „Eglis”).

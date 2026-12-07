@@ -194,7 +194,7 @@ async function startBatchScan() {
         if (value.startsWith('RCH1:')) {
             const h = takeHandPart(value); if (!h) return;
             scanProgress(h.got, h.n); scanState('live', `Pārnese no datora: ${h.got} no ${h.n} daļām`);
-            if (h.done) { beep(true); page = 'data'; notice = 'Visas daļas saņemtas. Ieraksti kodu no datora ekrāna.'; closeScanOverlay(); }
+            if (h.done) { beep(true); page = 'move'; notice = 'Visas daļas saņemtas. Ieraksti kodu no datora ekrāna.'; closeScanOverlay(); }
             return;
         }
         if (!value.includes('submit=')) { beep(false); scanFlash('bad', 'Nav iesnieguma QR', 'Skenē skolēna iesnieguma vai incidenta QR.'); logScan('Tas nav iesnieguma vai incidenta QR.', false); return; }

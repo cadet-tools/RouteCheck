@@ -161,6 +161,17 @@ async function student(taskLink, storage) {
     assert.equal(other.run('publicTask.id'), taskId); assert.equal(other.run('subs.length'), 0);
   }
   pass('share card with another instructor: password-encrypted link or file; card copy or shared session');
+  {
+    const id0 = t2.run('subs[0].id'), n = t2.run('subs.length'); assert.ok(n >= 1);
+    const h = await t2.run(`makeHandover({ids:[${JSON.stringify(id0)}]})`); assert.equal(h.kind, 'results'); assert.equal(h.count, 1);
+    const col = await makeContext(url, new Map()); col.ctx.hs = h.sealed; col.ctx.hp = h.pin;
+    const msg = await col.run('openHandover(hs,hp)'); assert.match(msg, /Saņemti 1 darbi/);
+    assert.equal(col.run('subs.length'), 1); assert.equal(col.run('activeKeys'), null); assert.equal(col.run('subs[0].id'), id0);
+    const d = await t2.run('makeHandover()'); assert.equal(d.kind, 'device'); assert.equal(d.count, n);
+    t2.run("profile().name='Jānis Eglis'"); assert.equal(t2.run("isOtherIns({ins:'A. Ozola'})"), true); assert.equal(t2.run("isOtherIns({ins:'J. Eglis'})"), false); t2.run("profile().name=''");
+    assert.equal(t2.run("paletteFrom('#0F1A2B').dark"), true); assert.ok(t2.run("contrast(paletteFrom('#0F1A2B').vars.accent,'#0F1A2B')") >= 4.5); assert.ok(t2.run("contrast(paletteFrom('#F3EEE2').vars.accent,'#F3EEE2')") >= 4.5); assert.equal(t2.run("paletteFrom('#F3EEE2').dark"), false);
+  }
+  pass('hand over selected results to another instructor (no keys); custom background palette keeps contrast');
   // Telefons bez šī uzdevuma: darbi glabājas šifrēti un tiek pārsūtīti uz datoru failā / tekstā.
   const ph = await makeContext(url, new Map()); ph.ctx.packet = packet; ph.ctx.packet2 = t2.ctx.packet2;
   assert.equal((await ph.run('importSubmission(packet,{quiet:true})')).kind, 'pending'); assert.equal((await ph.run('importSubmission(packet,{quiet:true})')).kind, 'pendingDup'); await ph.run('importSubmission(packet2,{quiet:true})');

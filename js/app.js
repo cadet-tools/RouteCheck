@@ -16,6 +16,7 @@ document.addEventListener('input', e => {
     if (t.id === 'base') base = t.value.trim().split('#')[0];
     if (t.id === 'importText') importText = t.value;
     if (t.id === 'shareText') shareIn = t.value;
+    if (t.id === 'bgPick') { setStyle('custom', t.value); return; }
     if (t.id === 'profName') { profile().name = t.value.slice(0, 60); profileSuggest = ''; saveWorkspace(); const b = document.querySelector('.profbtn'); if (b) b.innerHTML = avatar(); const a = document.querySelector('.prof .av'); if (a) a.outerHTML = avatar('lg'); return; }
     if (t.id === 'insDef') { workspace.insDefault = t.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 30); saveWorkspace(); return; }
     if (d.ref !== undefined) {
@@ -65,6 +66,8 @@ document.addEventListener('change', async (e) => {
     else if (d.cfg && t.tagName === 'SELECT') cfg[d.cfg] = t.value;
     else if (d.given) { if (!structChange()) { render(); return; } given[d.given] = t.checked; autoGraded(); }
     else if (t.id === 'handFileIn') { const f = t.files?.[0]; t.value = ''; if (!f) return; try { const x = JSON.parse(await f.text()); if (x?.format !== 'routecheck-handover-file' || !x.sealed) throw Error('Tas nav RouteCheck pārneses fails.'); handIn = { sid: 'file', n: 1, parts: [x.sealed], pin: '', sealed: x.sealed }; } catch (err) { notice = err.message.includes('JSON') ? 'Tas nav RouteCheck pārneses fails.' : err.message; noticeTone = 'bad'; } render(); return; }
+    else if (d.mv !== undefined) { if (t.checked) mvSel.add(d.mv); else mvSel.delete(d.mv); const c = $('mvCount'); if (c) c.textContent = 'Atzīmēti: ' + mvSel.size; return; }
+    else if (t.id === 'bgPick') { setStyle('custom', t.value); render(); return; }
     else if (t.id === 'profCheck' || t.id === 'profSound') { profile()[t.id === 'profCheck' ? 'check' : 'sound'] = t.checked; saveWorkspace(); return; }
     else if (t.id === 'shareFileIn') { const f = t.files?.[0]; t.value = ''; if (!f) return; shareIn = await f.text(); notice = 'Fails izvēlēts — ievadi paroli un spied „Atvērt”.'; noticeTone = ''; render(); setTimeout(() => $('shareOpenPw')?.focus(), 30); return; }
     else if (t.id === 'packFile') { const f = t.files?.[0]; t.value = ''; if (!f) return; try { await importMany(await f.text()); } catch (err) { notice = err.message; noticeTone = 'bad'; render(); } return; }
@@ -197,8 +200,8 @@ document.addEventListener('click', async (e) => {
             case 'relayStep': relay.paused = true; relay.i = (relay.i + (+v) + relayItems().length) % relayItems().length; render(); relayTick(); return;
             case 'relaySpeed': relay.ms = Math.max(700, Math.min(4000, relay.ms + (+v) * 400)); relayTick(); notice = 'Katrs kods: ' + (relay.ms / 1000).toLocaleString('lv-LV') + ' s'; render(); return;
             case 'pendShare': await pendShare(); return;
-            case 'handStart': stopScan(); await makeHandover(); relay.kind = 'hand'; relay.on = true; relay.paused = false; relay.i = 0; relay.ms = Math.max(relay.ms, 1200); render(); relayTick(); return;
-            case 'handFile': { const h = handOut && handOut.exp > Date.now() ? handOut : await makeHandover(); downloadFile(`RouteCheck parnese ${fileSafe(h.title)}.json`, JSON.stringify({ format: 'routecheck-handover-file', v: 1, sealed: h.sealed }), 'application/json'); notice = `Fails lejupielādēts. Nosūti to uz telefonu (AirDrop, e-pasts) un tur ievadi kodu ${h.pin.slice(0, 3)} ${h.pin.slice(3)}.`; relay.kind = 'hand'; relay.on = true; relay.paused = true; render(); return; }
+            case 'handStart': stopScan(); await makeHandover(); page = 'move'; relay.kind = 'hand'; relay.on = true; relay.paused = false; relay.i = 0; relay.ms = Math.max(relay.ms, 1200); render(); relayTick(); return;
+            case 'handFile': { const h = handOut && handOut.exp > Date.now() && (handOut.kind === 'device' || relay.on) ? handOut : await makeHandover(); downloadFile(`RouteCheck parnese ${fileSafe(h.title)}.json`, JSON.stringify({ format: 'routecheck-handover-file', v: 1, sealed: h.sealed }), 'application/json'); notice = `Fails lejupielādēts. Nosūti to uz telefonu (AirDrop, e-pasts) un tur ievadi kodu ${h.pin.slice(0, 3)} ${h.pin.slice(3)}.`; relay.kind = 'hand'; relay.on = true; relay.paused = true; render(); return; }
             case 'handScan': await startHandScan(); return;
             case 'handLoad': $('handFileIn').click(); return;
             case 'handOpen': notice = await openHandover(handIn.sealed || handIn.parts.join(''), $('handPin')?.value || ''); page = profileSuggest ? 'prefs' : 'home'; break;
@@ -219,7 +222,8 @@ document.addEventListener('click', async (e) => {
             case 'csv': downloadCSV(v); return;
             case 'fbShow': { const l = shownIdx(); await openFeedbackShow(l, v === 'all' ? 0 : Math.max(0, l.indexOf(active))); return; }
             case 'profMe': profile().name = profileSuggest; profileSuggest = ''; saveWorkspace(); notice = 'Profils saglabāts.'; break;
-            case 'setTheme': try { localStorage.setItem('routecheck:theme', v); } catch { } applyTheme(); break;
+            case 'setTheme': if (v === 'custom' && !customBg()) setStyle('custom', '#0F1A2B'); else setStyle(v); break;
+            case 'pickBg': setStyle('custom', v); break;
             case 'shareMake': { const m = document.querySelector('input[name=shareMode]:checked')?.value || 'card'; shareOut = { ...(await makeShare(m, $('sharePw')?.value)), mode: m }; break; }
             case 'shareCopy': if (shareOut) await copyText(shareOut.link); return;
             case 'shareFile': if (shareOut) downloadFile(fileSafe(shareOut.title) + ' kartite.routecheck.json', shareFile(shareOut), 'application/json'); return;
@@ -229,6 +233,14 @@ document.addEventListener('click', async (e) => {
             case 'shareOpen': { const tok = shareToken(shareIn || $('shareText')?.value); notice = await openShare(tok, $('shareOpenPw')?.value); shareIn = ''; page = profileName() ? 'editor' : 'prefs'; if (!profileName()) notice += ' Ieraksti savu vārdu — pēc tā pārbauda, kuru instruktoru izvēlējies skolēns.'; break; }
             case 'otherYes': await decideOther(v, true); break;
             case 'otherNo': await decideOther(v, false); break;
+            case 'mvGo': $(v)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return;
+            case 'mvSelIns': subs.filter(s => subIns(s) === v).forEach(s => mvSel.add(s.id)); break;
+            case 'mvSelNone': mvSel.clear(); break;
+            case 'mvStart': stopScan(); await makeHandover({ ids: [...mvSel] }); relay.kind = 'hand'; relay.on = true; relay.paused = false; relay.i = 0; relay.ms = Math.max(relay.ms, 1200); render(); relayTick(); try { window.scrollTo(0, 0); } catch { } return;
+            case 'mvFile': { const h = await makeHandover({ ids: [...mvSel] }); downloadFile(`RouteCheck rezultati ${fileSafe(h.title)}.json`, JSON.stringify({ format: 'routecheck-handover-file', v: 1, sealed: h.sealed }), 'application/json'); notice = `Fails ar ${h.count} darbiem lejupielādēts. Nosūti to kolēģim un pasaki kodu ${h.pin.slice(0, 3)} ${h.pin.slice(3)} (derīgs 30 min).`; break; }
+            case 'mvDelGiven': { const ids = handOut?.ids || []; const n0 = subs.length; subs = subs.filter(s => !ids.includes(s.id)); mvSel.clear(); notice = `Dzēsti ${n0 - subs.length} nodotie darbi.`; handOut = null; active = Math.max(0, subs.length - 1); confirmAction = ''; break; }
+            case 'mvOne': mvSel = new Set([v]); page = 'move'; setTimeout(() => $('mvRes')?.scrollIntoView({ block: 'start' }), 50); break;
+            case 'mvKeep': handOut = null; break;
             case 'delSub': subs = subs.filter(s => s.id !== v); active = Math.max(0, Math.min(active, subs.length - 1)); confirmAction = ''; notice = 'Darbs dzēsts.'; break;
             case 'newTask': await createTask(); page = 'editor'; notice = 'Jauna kartīte izveidota. Ievadi nosaukumu un pareizās atbildes.'; noticeTone = ''; break;
             case 'showQr': if (!publicTask) await publish(true); page = 'qr'; await publish(true); break;
