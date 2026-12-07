@@ -122,6 +122,17 @@ async function student(taskLink, storage) {
     t2.run('subs.pop();saveWorkspace()');
   }
   pass('student result code: only own device opens it, shows deviation bands, no correct answers, expires');
+  {
+    const sw = await student(taskLink);
+    sw.run("tutorialDone=true;subview='form';name='';studentGroup='';studentIns=''");
+    assert.ok(sw.run('student()').includes('Vispirms tavi dati') && !sw.run('student()').includes('leg-card'));
+    sw.run("name='Jānis Bērziņš';studentGroup='9.a';studentIns='J. Eglis'"); assert.ok(sw.run('student()').includes('leg-card'));
+    sw.run("studentIns='';publicTask.limit=1;startedAt=Date.now()-120000;subview='preview'");
+    const pv = sw.run('student()'); assert.ok(/id="studentIns(Sel)?"/.test(pv) && pv.includes('Iesniegt darbu'), 'instructor can be chosen after time is up');
+    await assert.rejects(sw.run('submit()'), /instruktor/i);
+    sw.run("studentIns='J. Eglis'"); await sw.run('submit()'); assert.equal(sw.run('subview'), 'sent');
+  }
+  pass('work does not open without name, group and instructor; after time is up they can still be fixed and submitted');
   // Telefons bez šī uzdevuma: darbi glabājas šifrēti un tiek pārsūtīti uz datoru failā / tekstā.
   const ph = await makeContext(url, new Map()); ph.ctx.packet = packet; ph.ctx.packet2 = t2.ctx.packet2;
   assert.equal((await ph.run('importSubmission(packet,{quiet:true})')).kind, 'pending'); assert.equal((await ph.run('importSubmission(packet,{quiet:true})')).kind, 'pendingDup'); await ph.run('importSubmission(packet2,{quiet:true})');
