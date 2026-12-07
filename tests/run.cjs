@@ -305,6 +305,7 @@ async function student(taskLink, storage) {
   // Testa skats nepublicētam uzdevumam: uzreiz rezultāts, uzdevums netiek publicēts.
   const pv = await makeContext(url, new Map()); pv.run("refs=sampleRefs();page='student';resetStudent();tutorialDone=true;subview='preview';name='Tests Testiņš';studentGroup='T';studentIns='A. Kalns';answers=demo()"); await pv.run('submit()');
   assert.equal(pv.run('subview'), 'testResult'); assert.equal(pv.run('publicTask'), null); pass('instructor preview shows a test result without publishing');
+  assert.ok(/class="rvt trt"/.test(pv.run('student()')) && /tr-tile/.test(pv.run('student()')) && /student wide/.test(pv.run('student()'))); pass('test result is a per-leg table with summary tiles and uses the full width');
 
   // Koordinātu atkārtojums pamācībā (spēle).
   const cr = await makeContext(taskLink); const R = cr.run;
