@@ -65,7 +65,7 @@ function pendingCard() {
 function relayLink() { const l = relayItems(); return l.length ? l[relay.i % l.length] : ''; }
 function relayView() {
     const n = relayItems().length, hand = relay.kind === 'hand';
-    const head = hand ? `<h1 class="present-title">Pārnest uz telefonu</h1><p class="lead" style="margin:6px auto 0">Telefonā: RouteCheck → „Dati un kopija” → „Skenēt no datora”. Pēc tam ieraksti kodu.</p><div class="hand-pin" aria-label="Vienreizējais kods"><span class="muted">Kods telefonam</span><b>${handOut.pin.slice(0, 3)} ${handOut.pin.slice(3)}</b><span class="muted">Derīgs 30 min. Nerādi šo ekrānu skolēniem.</span></div>` : `<h1 class="present-title">Darbi datoram</h1><p class="lead" style="margin:6px auto 0">Datorā: „Saņemt darbus” → „Ieslēgt kameru”. Turi telefonu 20–40 cm no kameras.</p>`;
+    const head = hand ? `<h1 class="present-title">${handOut.kind === 'results' ? `Nodot ${handOut.count} darbus kolēģim` : 'Pārnest uz citu ierīci'}</h1><p class="lead" style="margin:6px auto 0">Otrā ierīcē: RouteCheck → „Pārsūtīšana” → „Saņemt” → „Skenēt QR”. Pēc tam ieraksti kodu.</p><div class="hand-pin" aria-label="Vienreizējais kods"><span class="muted">Kods otrai ierīcei</span><b>${handOut.pin.slice(0, 3)} ${handOut.pin.slice(3)}</b><span class="muted">Derīgs 30 min. Nerādi šo ekrānu skolēniem.</span></div>` : `<h1 class="present-title">Darbi datoram</h1><p class="lead" style="margin:6px auto 0">Datorā: „Saņemt darbus” → „Ieslēgt kameru”. Turi telefonu 20–40 cm no kameras.</p>`;
     return `<div class="center relay">${head}${qrCanvas()}<div class="relay-bar"><span class="chip"><b id="relayPos">${relay.i % n + 1}</b> / ${n}</span><div class="relay-prog"><span id="relayProg" style="width:${((relay.i % n + 1) / n * 100).toFixed(1)}%"></span></div></div>` +
         `<div class="row" style="justify-content:center">${btn('Iepriekšējais', 'relayStep', '-1', '')}${btn(relay.paused ? 'Turpināt' : 'Pauze', 'relayPause', '', 'primary')}${btn('Nākamais', 'relayStep', '1', '')}</div><div class="row mt" style="justify-content:center">${btn('Lēnāk', 'relaySpeed', '1', 'sm ghost')}${btn('Ātrāk', 'relaySpeed', '-1', 'sm ghost')}${btn('Beigt', 'relayStop', '', 'sm')}</div><p class="hint">${hand ? `${n} QR daļas tiek rādītas pēc kārtas atkal un atkal; telefons savāc visas. Ja telefonam nav kameras piekļuves — „Lejupielādēt failu” un ievadi to pašu kodu.` : 'Katrs kods tiek rādīts pēc kārtas atkal un atkal; dators atkārtotus kodus izlaiž.'}</p></div>`;
 }
@@ -78,7 +78,7 @@ function relayDraw() {
 function relayTick() {
     clearInterval(relay.timer); relay.timer = null;
     if (!relay.on || relay.paused) return;
-    relay.timer = setInterval(() => { if (page !== (relay.kind === 'hand' ? 'data' : 'transfer') || !relay.on) { clearInterval(relay.timer); relay.timer = null; return; } relay.i = (relay.i + 1) % Math.max(1, relayItems().length); relayDraw(); }, relay.ms);
+    relay.timer = setInterval(() => { if (page !== (relay.kind === 'hand' ? 'move' : 'transfer') || !relay.on) { clearInterval(relay.timer); relay.timer = null; return; } relay.i = (relay.i + 1) % Math.max(1, relayItems().length); relayDraw(); }, relay.ms);
 }
 async function pendShare() {
     const text = pendingFile(), nameF = `RouteCheck darbi ${today()}.json`;

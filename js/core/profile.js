@@ -1,5 +1,5 @@
 // Instruktora profils (6.5): vārds šajā ierīcē, iestatījumi un kartītes koplietošana ar citu instruktoru.
-// Profils glabājas darba vidē (routecheck:v4:workspace → profile) un pāriet uz telefonu kopā ar „Pārnest uz telefonu”.
+// Profils glabājas darba vidē (routecheck:v4:workspace → profile) un pāriet uz citu ierīci ar „Pārsūtīšana” → „Uz savu citu ierīci”.
 let profileSuggest = '';
 const profile = () => (workspace.profile ||= { name: '', check: true, sound: true });
 const profileName = () => String(profile().name || '').trim();

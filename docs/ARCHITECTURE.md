@@ -11,6 +11,8 @@
 | `js/core/tasks.js` | Uzdevuma modelis, tukšas kartītes, testa atbildes |
 | `js/core/crypto.js` | ECDH P-256 + HKDF + AES-GCM, ECDSA, deflate-raw saspiešana, kodējums |
 | `js/core/qr.js` | QR zīmēšana, skeneris (BarcodeDetector/jsQR), sērijveida skenēšana |
+| `js/core/theme.js` | Stili (ielādējas `<head>`): `routecheck:theme`, `routecheck:bg`, palete no fona krāsas |
+| `js/ui/move.js` | Pārsūtīšanas lapa: sava ierīce, rezultāti kolēģim, saņemšana |
 | `js/core/profile.js` | Instruktora profils, skolēna izvēlētā instruktora pārbaude, kartītes koplietošana ar paroli |
 | `js/ui/prefs.js` | Iestatījumi, koplietošanas un „cits instruktors” kartes |
 | `js/core/feedback.js` | Rezultāta kods skolēnam (`#result=`): šifrēts kopsavilkums ar novirzes intervāliem, instruktora rādīšanas skats |
@@ -55,3 +57,8 @@ Pārnešana uz citu ierīci: `{format:'routecheck-handover', v:1, exp, tasks, in
 - `workspace.profile = { name, check, sound }` (atpakaļsaderīgi: ja nav — tukšs). Pārneses (`routecheck-handover`) datos `from` = sūtītāja vārds.
 - Iesniegumam, kas pieņemts no cita instruktora skolēna, `sub.otherIns = <profila vārds>`.
 - Koplietošana: `#share=<sealWithPin(obj, parole)>` vai fails `{format:'routecheck-share-file', v:1, share}`. `obj = {format:'routecheck-share', v:1, mode:'card'|'session', from, made, record}`. `card` — tikai `title, refs, cfg, given, graded` (saņēmējs veido jaunu uzdevumu); `session` — viss uzdevums ar atslēgām, bez `subs` un `incidents` (apvieno ar `mergeTasks`).
+
+## Pārsūtīšana un stili (6.6)
+
+- `routecheck-handover` papildināts ar `kind: 'device'|'results'` un `from`. `results` — tikai atzīmētie darbi, `keys: null`, bez incidentiem; saņēmējs pievieno `sub.via = from` un apvieno ar `mergeTasks`.
+- Stils: `routecheck:theme` = auto|light|dark|true|oled|custom, `routecheck:bg` = #rrggbb. `custom` uzstāda CSS mainīgos `<html>` elementam (bg, surface, line, ink, muted, accent…); semantiskās krāsas (ok/near/bad) nāk no gaišās/tumšās tēmas.

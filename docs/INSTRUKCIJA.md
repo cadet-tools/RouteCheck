@@ -59,18 +59,13 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 - Dati ir tikai šajā pārlūkā. Ja izdzēsīsi pārlūka datus vai izmantosi citu datoru, tos neredzēsi. Pārnešanai lieto rezerves kopiju.
 - Rezerves kopijas fails satur atslēgas un skolēnu rezultātus. Glabā to drošā vietā.
 - Kopīgā datorā beigās izvēlies **Dati un kopija → Dzēst visus datus**.
-- Tēmu (gaiša, tumša vai pēc ierīces) maina poga augšējā labajā stūrī.
+- Stilu maina **Iestatījumi → Izskats**: pēc ierīces, kartes papīrs, grafīts, neitrāli tumšs, OLED melns vai pielāgota fona krāsa (akcenti pielāgojas paši). Poga augšā pārslēdz stilus pēc kārtas.
 
 ## Profils un pārbaude
 
 - **Iestatījumi** (aplis ar iniciāļiem augšā): ieraksti savu vārdu un uzvārdu. Ja skolēns izvēlējies citu instruktoru, darbs netiek saglabāts, kamēr neizlem — **Pieņemt tomēr** (darbam atzīme „cits instr.”) vai **Atcelt** (skolēns lai iet pie sava instruktora).
-- Profils pāriet uz telefonu kopā ar „Pārnest uz telefonu”. Ja uzdevumu nodod kolēģim, viņš telefonā ieraksta savu vārdu.
-
-## Koplietot kartīti ar kolēģi
-
-1. **Dati un kopija → Koplietot kartīti ar instruktoru.** Izvēlies **Tikai kartīti** (kolēģis publicē ar savu QR un rezultātiem) vai **Kopīgu nodarbību** (tas pats skolēnu QR; katrs saņem savus darbus).
-2. Ieraksti paroli un spied **Izveidot**. Nosūti saiti vai failu, bet **paroli pasaki atsevišķi**.
-3. Kolēģis atver saiti (vai **Atvērt kolēģa kartīti** un fails), ievada paroli. Bez paroles kartīti neatver neviens — arī skolēns ar RouteCheck.
+- Profils pāriet uz citu ierīci ar **Pārsūtīšana → Uz savu citu ierīci**. Ja uzdevumu nodod kolēģim, viņš ieraksta savu vārdu.
+- Rezultātos darbi, kur skolēns izvēlējies citu instruktoru, ir atzīmēti „cits instr.” (arī agrāk saņemtie) un atlasāmi filtrā „Instruktors”.
 
 ## Instruktors un filtri
 - Kartītes redaktorā laukā **Instruktori skolēna izvēlnei** ieraksti instruktorus, katru savā rindā. Skolēns tad izvēlas instruktoru no izvēlnes vai ieraksta citu. Ja saraksts ir tukšs, skolēns ieraksta vārdu pats.
@@ -86,11 +81,17 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
    - vai **Kopēt visus** → datorā ielīmē laukā **Ielīmēt saiti vai kodu**.
 4. Kad dators darbus saņēmis, telefonā spied **Notīrīt pārsūtītos**.
 
-## Pārnest uzdevumu no datora uz telefonu
-1. Datorā: **Dati un kopija** → **Rādīt QR telefonam**. Parādās 6 ciparu kods un mainīgs QR. Dari to, kad skolēni neredz ekrānu.
-2. Telefonā: **Vairāk** → **Dati un kopija** → **Skenēt no datora** un turi kameru pret datora ekrānu, līdz visas daļas saņemtas.
-3. Ieraksti kodu un spied **Atvērt**. Uzdevums ar atbildēm, atslēgām un saņemtajiem darbiem tagad ir arī telefonā.
-Bez kameras: datorā **Lejupielādēt failu**, nosūti to uz telefonu un tur **Ielādēt failu** + kods.
+## Pārsūtīšana — kas, kam un kā
+Visas iespējas ir vienā vietā: **Pārsūtīšana** (sānu izvēlnē; telefonā **Vairāk**).
+
+| Ko vajag | Ko izvēlēties | Kas tiek nosūtīts |
+|---|---|---|
+| Strādāt ar to pašu uzdevumu citā savā ierīcē (dators → telefons vai telefons → dators) | **Uz savu citu ierīci** | Viss uzdevums: atbildes, atslēgas, visi darbi. Darbi tiek apvienoti, nekas netiek dzēsts. |
+| Nodot kolēģim tos skolēnus, kas izvēlējās viņu | **Rezultātus citam instruktoram** → „Atzīmēt pēc izvēlētā instruktora” | Tikai atzīmēto personu darbi, bez atslēgām. Pēc nodošanas vari tos dzēst pie sevis. |
+| Iedot kolēģim kartīti viņa nodarbībai | **Kartīti kolēģim (ar paroli)** → „Tikai kartīti” | Atbildes un vērtēšana; kolēģis publicē ar savu QR. |
+| Vadīt nodarbību kopā ar kolēģi | **Kartīti kolēģim (ar paroli)** → „Kopīgu nodarbību” | Uzdevums ar atslēgām, bez darbiem; viens QR skolēniem. |
+
+Saņemšana: **Pārsūtīšana → Saņemt** → **Skenēt QR** vai **Ielādēt failu**, tad 6 ciparu kods no otras ierīces ekrāna (derīgs 30 min). Kartīti ar paroli atver ar saiti vai **Atvērt kolēģa kartīti**. QR ar atbildēm nerādi, kad skolēni redz ekrānu.
 
 ## Kartīte un grupas
 - Kartīte nav piesaistīta grupai. Grupu ieraksti, kad rādi uzdevuma QR (**Kas pildīs — kurss vai grupa**); skolēniem tā būs jau ierakstīta.

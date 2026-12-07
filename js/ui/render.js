@@ -2,7 +2,7 @@
 const NAV = () => [
     ['Nodarbība', [['home', 'home', 'Pārskats'], ['qr', 'qr', 'Uzdevuma QR'], ['transfer', 'scan', 'Saņemt darbus'], ['review', 'results', 'Rezultāti', subs.length], ['incidents', 'flag', 'Pārkāpumi', incidents.length, incidents.length > 0]]],
     ['Uzdevums', [['editor', 'route', 'Maršruta kartīte'], ['settings', 'sliders', 'Vērtēšana un laiks'], ['student', 'phone', 'Skolēna skats']]],
-    ['Vispārīgi', [['tasks', 'list', 'Visi uzdevumi', Object.keys(workspace.tasks).length], ['data', 'data', 'Dati un kopija'], ['prefs', 'user', 'Iestatījumi'], ['help', 'book', 'Instrukcija'], ['about', 'info', 'Par rīku']]],
+    ['Vispārīgi', [['tasks', 'list', 'Visi uzdevumi', Object.keys(workspace.tasks).length], ['move', 'share', 'Pārsūtīšana'], ['data', 'data', 'Dati un kopija'], ['prefs', 'user', 'Iestatījumi'], ['help', 'book', 'Instrukcija'], ['about', 'info', 'Par rīku']]],
 ];
 const TABS = [['home', 'home', 'Pārskats'], ['editor', 'route', 'Kartīte'], ['transfer', 'scan', 'Saņemt'], ['review', 'results', 'Rezultāti'], ['menu', 'menu', 'Vairāk']];
 function navButton([p, ic, l, count, alert]) { return `<button class="nav-item ${page === p ? 'active' : ''}" data-a="page" data-v="${p}" ${page === p ? 'aria-current="page"' : ''}>${icon(ic)}<span>${l}</span>${count !== undefined ? `<span class="count ${alert ? 'alert' : ''}">${count}</span>` : ''}</button>`; }
@@ -12,7 +12,7 @@ function renderNav() {
 }
 function renderTop() {
     const tp = themePref();
-    const themeBtn = `<button class="iconbtn ghost" data-a="theme" title="Tēma: ${{ auto: 'pēc ierīces', light: 'gaiša', dark: 'tumša' }[tp]}" aria-label="Mainīt tēmu">${icon(tp === 'auto' ? 'auto' : tp === 'light' ? 'sun' : 'moon')}</button>`;
+    const themeBtn = `<button class="iconbtn ghost" data-a="theme" title="Stils: ${E(STYLES.find(x => x[0] === tp)?.[1] || '')}" aria-label="Mainīt stilu">${icon(tp === 'auto' ? 'auto' : document.documentElement.dataset.theme === 'light' ? 'sun' : 'moon')}</button>`;
     let mid = '';
     if (!(standalone || previewMode)) mid = `<select class="taskswitch" id="taskSwitch" aria-label="Aktīvais uzdevums">${sortedTasks().map(r => `<option value="${E(r.id)}" ${r.id === workspace.activeId ? 'selected' : ''}>${E(r.title)}${r.group ? ' (' + E(r.group) + ')' : ''}</option>`).join('')}</select>`;
     const newBtn = (standalone || previewMode) ? '' : `<button class="newcard" data-a="newTask" title="Izveidot jaunu maršruta kartīti">${icon('plus')}<span>Jauna kartīte</span></button>`;
@@ -48,9 +48,9 @@ function render() {
     $('main').classList.toggle('protected', isStudent && task().strict);
     renderTop(); renderNav(); renderFoot();
     const warn = !standalone && storageError ? `<div class="notice bad">${E(storageError)}</div>` : '';
-    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(notice)}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, transfer: transferPage, incidents: incidentsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, menu: menuPage, unlockError: unlockErrorPage, result: feedbackPage, prefs: prefsPage, shareOpen: shareOpenPage }[page] || home)();
+    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(notice)}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, transfer: transferPage, incidents: incidentsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, menu: menuPage, unlockError: unlockErrorPage, result: feedbackPage, prefs: prefsPage, shareOpen: shareOpenPage, move: movePage }[page] || home)();
     if ($('qrcanvas')) {
-        let data = relay.on && (page === 'transfer' || page === 'data') ? relayLink() : page === 'incidents' ? link('unlock', unlockToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : packetLink) : assignmentLink;
+        let data = relay.on && (page === 'transfer' || page === 'move') ? relayLink() : page === 'incidents' ? link('unlock', unlockToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : packetLink) : assignmentLink;
         if (data) { try { drawQR(data, $('qrcanvas')); } catch (err) { $('qrcanvas').replaceWith(document.createTextNode('QR kodu neizdevās izveidot. Izmanto saites kopēšanu.')); } }
     }
     renderWatermark(); tickTimer(); fitCourse(); fitDevice();

@@ -40,11 +40,4 @@ function header(t, s = '', action = '') { return `<div class="page-head"><div><h
 function sheet() { const n = task().n; return `<div class="sheet-wrap"><div class="sheet"><h2>Maršruta kartīņa</h2><div class="who-line">Vārds, uzvārds, kurss, grupa: ${E(name)}, ${E(studentGroup)}${studentIns.trim() ? `<br>Instruktors: ${E(studentIns)}` : ''}</div><table><colgroup><col style="width:5%"><col style="width:15%"><col style="width:15%"><col style="width:11%"><col style="width:11%"><col style="width:15%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th>N.<br>P.<br>K.</th>${fields.map(([k, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${answers.map((a, i) => `<tr><td>${i + 1}.</td>${fields.map(([k]) => `<td>${k === 'from' ? `<span class="tiny">${i || 'S'}</span>` : k === 'to' ? `<span class="tiny">${i === n - 1 ? 'F' : i + 1}</span>` : ''}${E(a[k])}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="watermark"><span>${E(name)} · ${E(attempt.slice(0, 6))} · PRIEKŠSKATĪJUMS</span></div></div></div>`; }
 const fmtTime = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 
-// Tēma: auto (pēc ierīces) / gaiša / tumša.
-function themePref() { try { return localStorage.getItem('routecheck:theme') || 'auto'; } catch { return 'auto'; } }
-function applyTheme() {
-    const p = themePref(), dark = p === 'dark' || (p === 'auto' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0F1513' : '#F5F7F3';
-}
-function cycleTheme() { const order = ['auto', 'light', 'dark'], n = order[(order.indexOf(themePref()) + 1) % 3]; try { localStorage.setItem('routecheck:theme', n); } catch { } applyTheme(); notice = { auto: 'Tēma: pēc ierīces iestatījuma', light: 'Tēma: gaiša', dark: 'Tēma: tumša' }[n]; }
+// Tēma un stils: js/core/theme.js.

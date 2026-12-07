@@ -116,13 +116,16 @@ function storageSize() { try { return Math.round((localStorage.getItem(WS_KEY) |
 // Šifrētais teksts tiek sadalīts QR daļās „RCH1:<sesija>:<nr>:<kopā>:<dati>”, ko telefons noskenē; kodu ieraksta ar roku.
 const HAND_CHUNK = 650, HAND_TTL = 30 * 60000;
 let handOut = null, handIn = { sid: '', n: 0, parts: [], pin: '' };
-async function makeHandover() {
+// ids — tikai šo personu darbi citam instruktoram (bez atslēgām un incidentiem); bez ids — viss uzdevums savai citai ierīcei.
+async function makeHandover({ ids = null } = {}) {
     captureActive();
-    const r = activeRecord(); if (!r) throw Error('Nav atvērta uzdevuma.');
+    const r0 = activeRecord(); if (!r0) throw Error('Nav atvērta uzdevuma.');
+    const r = cp(r0), kind = ids ? 'results' : 'device';
+    if (ids) { r.subs = (r.subs || []).filter(s => ids.includes(s.id)); if (!r.subs.length) throw Error('Atzīmē vismaz vienu personu.'); r.keys = null; r.incidents = []; }
     const pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
-    const sealed = await sealWithPin({ format: 'routecheck-handover', v: 1, exp: Date.now() + HAND_TTL, tasks: { [r.id]: cp(r) }, insDefault: workspace.insDefault || [], from: profileName() }, pin);
+    const sealed = await sealWithPin({ format: 'routecheck-handover', v: 1, exp: Date.now() + HAND_TTL, tasks: { [r.id]: r }, insDefault: ids ? [] : workspace.insDefault || [], from: profileName(), kind }, pin);
     const sid = id().slice(0, 6), n = Math.ceil(sealed.length / HAND_CHUNK);
-    handOut = { pin, sealed, title: r.title, frames: Array.from({ length: n }, (_, i) => `RCH1:${sid}:${i + 1}:${n}:${sealed.slice(i * HAND_CHUNK, (i + 1) * HAND_CHUNK)}`), exp: Date.now() + HAND_TTL };
+    handOut = { pin, sealed, kind, ids, count: r.subs?.length || 0, title: r.title, frames: Array.from({ length: n }, (_, i) => `RCH1:${sid}:${i + 1}:${n}:${sealed.slice(i * HAND_CHUNK, (i + 1) * HAND_CHUNK)}`), exp: Date.now() + HAND_TTL };
     return handOut;
 }
 // Telefons: viena QR daļa. Atgriež {got, n, done}.
@@ -140,6 +143,14 @@ async function openHandover(sealed, pin) {
     if (x?.format !== 'routecheck-handover' || !x.tasks) throw Error('Tie nav RouteCheck pārneses dati.');
     if (Date.now() > x.exp) throw Error('Pārneses kods ir novecojis (derīgs 30 minūtes). Datorā izveido jaunu.');
     if (Array.isArray(x.insDefault) && !workspace.insDefault?.length) workspace.insDefault = x.insDefault;
+    if (x.kind === 'results') {
+        const r = Object.values(x.tasks)[0], had = workspace.tasks[r?.id], before = had ? had.subs.length : 0;
+        (r.subs || []).forEach(s => { s.via = String(x.from || '').slice(0, 60); });
+        await mergeTasks(x.tasks); if (r?.id && workspace.tasks[r.id]) await activate(r.id);
+        handIn = { sid: '', n: 0, parts: [], pin: '' };
+        const got = (workspace.tasks[r.id]?.subs.length || 0) - before;
+        return `Saņemti ${got} darbi${x.from ? ' no ' + x.from : ''} uzdevumam „${r.title}”${got < (r.subs || []).length ? ` (${(r.subs || []).length - got} jau bija)` : ''}.${had?.keys ? '' : ' Šajā ierīcē uzdevumam nav atslēgu — jaunus darbus te saņemt nevar, bet rezultātus var skatīt.'}`;
+    }
     // Profils: ja šajā ierīcē vārds vēl nav norādīts, piedāvā sūtītāja vārdu (savam telefonam), bet ļauj ierakstīt citu.
     if (!profileName()) profileSuggest = String(x.from || '').slice(0, 60);
     const r = Object.values(x.tasks)[0], res = await mergeTasks(x.tasks);
