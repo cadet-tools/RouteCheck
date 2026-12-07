@@ -9,7 +9,7 @@
 - Apturēta darba „!” pulsē (izslēgts, ja ierīcē samazināta kustība); brīdinājuma „!” — maigāk.
 - Skolēna lapā kājene uzreiz aiz satura.
 - **Redaktora tabula** datorā: virsraksti vienā līmenī (nosaukums, mērvienība, „vērtē”), lauki visā kolonnas platumā, kolonnas proporcionālas, rindas pogas vienāda izmēra ar kolonnu „Rinda”.
-- **Simulācija:** telefona režīmā sānu paneļi telefona augstumā; **datora režīmā ekrāns ir galvenais** — situācijas rindā virs tā, paskaidrojums zem tā.
+- **Simulācija:** telefona režīmā sānu paneļi telefona augstumā. **Datora režīmā** platā ekrānā (no ~1700 px) paneļi paliek sānos un ekrāns vidū aizņem visu atlikušo; mazākā — situācijas augšā, ekrāns pa visu platumu, paskaidrojums apakšā.
 
 ## 6.11 — cita skolēna QR bloķē tikai darba laikā, sakārtota simulācija
 - **Cita skolēna iesnieguma QR** bloķē ierīci tikai **darba laikā**: skolēna darbs sākts, vēl nav iesniegts un laiks nav beidzies (kartītei bez laika — 3 h no sākuma). Pēc iesniegšanas, pēc laika beigām vai citā dienā — tikai dzeltens brīdinājums „Šis ir cita skolēna iesniegums — to var atvērt tikai instruktors”, ierīce netiek bloķēta.

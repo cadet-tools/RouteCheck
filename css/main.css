@@ -1386,17 +1386,30 @@ main:has(.student.wide)>.notice{max-width:min(1160px,100%)}
 .sim:not(.desk) .sim-side{position:static;display:flex;flex-direction:column}
 .sim:not(.desk) .sim-side .sim-info{flex:1;display:flex;flex-direction:column}
 .sim-info .sim-note{margin-top:auto}
-.sim.desk{grid-template-columns:minmax(0,1fr);grid-template-areas:"list" "dev" "side"}
-.sim.desk .sim-panel{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:10px 20px;padding:12px 14px}
-.sim.desk .sim-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.sim.desk .sim-group h3{flex-basis:100%}
-.sim.desk .sim-opt{width:auto;height:40px;min-height:40px}
-.sim.desk .sim-side{position:static}
-.sim.desk .sim-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
-.sim.desk .sim-info h3,.sim.desk .sim-info .sim-note,.sim.desk .sim-info>p,.sim.desk .sim-info>button{grid-column:1/-1}
-.sim.desk .sim-info dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
-.sim.desk .sim-info dl dt{grid-row:1}
-.sim.desk .sim-info dl dd{grid-row:2}
+/* Datora režīms: platā ekrānā paneļi sānos (kā telefonam), ekrāns vidū aizņem visu atlikušo platumu;
+   mazākā ekrānā — situācijas augšā rindā, ekrāns pa visu platumu, paskaidrojums apakšā */
+@media(min-width:1700px){
+ main:has(.sim.desk){max-width:none}
+ .sim.desk{grid-template-columns:220px minmax(0,1fr) 270px;grid-template-areas:"list dev side";align-items:stretch}
+ .sim.desk .sim-panel{position:static;max-height:none;align-content:start}
+ .sim.desk .sim-side{position:static;display:flex;flex-direction:column}
+ .sim.desk .sim-side .sim-info{flex:1;display:flex;flex-direction:column}
+ .sim.desk .sim-info>button{align-self:flex-start}
+}
+@media(max-width:1699px){
+ .sim.desk{grid-template-columns:minmax(0,1fr);grid-template-areas:"list" "dev" "side"}
+ .sim.desk .sim-panel{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:10px 20px;padding:12px 14px}
+ .sim.desk .sim-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+ .sim.desk .sim-group h3{flex-basis:100%}
+ .sim.desk .sim-opt{width:auto;height:40px;min-height:40px}
+ .sim.desk .sim-side{position:static}
+ .sim.desk .sim-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
+ .sim.desk .sim-info h3,.sim.desk .sim-info .sim-note,.sim.desk .sim-info>p,.sim.desk .sim-info>button{grid-column:1/-1}
+ .sim.desk .sim-info>button{justify-self:start}
+ .sim.desk .sim-info dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 20px}
+ .sim.desk .sim-info dl dt{grid-row:1}
+ .sim.desk .sim-info dl dd{grid-row:2}
+}
 @media(max-width:900px){.sim.desk .sim-info,.sim.desk .sim-info dl{grid-template-columns:1fr}.sim.desk .sim-info dl dt,.sim.desk .sim-info dl dd{grid-row:auto}}
 .sim:not(.desk) .sim-info>button{align-self:flex-start}
 /* Redaktora tabula (6.12): kolonnu virsraksti vienā līmenī, lauki visā kolonnas platumā, rindas pogas vienādas */
