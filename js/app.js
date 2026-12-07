@@ -18,7 +18,8 @@ document.addEventListener('input', e => {
     if (d.ref !== undefined) {
         if (['from', 'to'].includes(d.k)) t.value = t.value.replace(/\D/g, '').slice(0, 8);
         refs[+d.ref][d.k] = t.value;
-        if (autoGraded()) { syncPublic(); const mp = $('maxPts'); if (mp) mp.textContent = maxPoints(); document.querySelectorAll('[data-gcol]').forEach(el => el.classList.toggle('on', !!graded[el.dataset.gcol])); }
+        { const g = document.querySelector?.(`[data-gcol="${d.k}"]`); if (g && 'outerHTML' in g) g.outerHTML = gtag(d.k); }
+        if (autoGraded()) { syncPublic(); const mp = $('maxPts'); if (mp) mp.textContent = maxPoints();  }
         // Nākamā posma sākums = šī posma beigas (ja nākamais vēl nav aizpildīts vai sakrita ar iepriekšējo vērtību).
         if (d.k === 'to' && refs[+d.ref + 1]) { const nx = refs[+d.ref + 1]; if (!nx.from || nx.from === nx._autoFrom) { nx.from = t.value; nx._autoFrom = t.value; const el = document.querySelector(`[data-ref="${+d.ref + 1}"][data-k="from"]`); if (el) el.value = t.value; } }
     }
@@ -91,6 +92,7 @@ document.addEventListener('click', async (e) => {
                 break;
             case 'pickGo': active = +v; page = 'review'; break;
             case 'tfClear': tf = { g: '', i: '', q: '' }; break;
+            case 'gradeToggle': if (settingsLocked()) throw Error('Darbs jau sākts — vērtējamās kolonnas mainīt nevar.'); cfg.gradeOff = { ...(cfg.gradeOff || {}), [v]: !cfg.gradeOff?.[v] }; autoGraded(); syncPublic(); break;
             case 'rfClear': rf = { g: '', i: '', l: '', q: '' }; break;
             case 'czCheck': if (czCheck()) czAdvance(); else render(); break;
             case 'testUnlock': if (standalone) break; stopAlarm(); lockedUntil = 0; incident = null; incidentLink = ''; lockStart = 0; try { localStorage.removeItem(lockKey()); } catch { } notice = 'Tests atbloķēts.'; break;

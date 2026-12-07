@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 5.5.1
+- Kartītes redaktorā katras kolonnas virsrakstā slēdzis „vērtē” / „nevērtē”: kolonnu var izslēgt arī tad, ja tajā ievadītas atbildes (piem., leģenda kā palīgs). Ieslēgta kolonna vērtē tikai aizpildītās šūnas. Tas pats slēdzis „Vērtēšana un laiks” → „Lauki”. Pēc darba sākuma mainīt nevar.
+
 ## 5.5 — darbu vākšana ar telefonu, rezultāti datorā
 - Telefons var vākt darbus uzdevumam, kas izveidots datorā: ja uzdevuma šajā ierīcē nav, darbs netiek noraidīts, bet saglabāts šifrēts sadaļā „Pārsūtīt uz datoru”. Telefons darbu saturu neredz — atslēgas paliek datorā.
 - Pārsūtīšana uz datoru trīs veidos: „Rādīt QR datoram” (telefons pēc kārtas rāda visu darbu QR; datorā „Ieslēgt kameru” tos uzņem, atkārtojumus izlaiž), „Sūtīt failu” (AirDrop, e-pasts, mākonis → datorā „Ielādēt failu”) un „Kopēt visus” (ielīmē datorā).
