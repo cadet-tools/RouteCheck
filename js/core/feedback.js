@@ -39,11 +39,15 @@ async function fbKey(taskId, attemptId) {
     const h = await crypto.subtle.digest('SHA-256', enc.encode(FB_INFO + taskId + '|' + attemptId));
     return crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['encrypt', 'decrypt']);
 }
+// Rezultāta saturs (bez pareizajām atbildēm). Izmanto arī instruktora simulācija.
+function feedbackData(s, pp = publicTask?.pts) {
+    const r = assess(s), mk = markOf(r.pct);
+    return { v: 1, exp: now() + FB_MINUTES * 60000, name: String(s.name || '').slice(0, 60), pct: r.pct, lv: mk.level, gr: mk.grade, pt: [r.points, r.total], c: [r.ok, r.near, r.bad], f: fields.map(([k]) => k), ...(pp ? { pp } : {}), r: r.rows.map(row => fields.map(([k]) => fbCode(row[k], k)).join('')) };
+}
 // Instruktora pusē: rezultāta saite konkrētam iesniegumam.
 async function feedbackLink(s) {
     if (!publicTask?.id || !s?.id) throw Error('Rezultāta kodu var izveidot tikai publicētam uzdevumam.');
-    const r = assess(s), mk = markOf(r.pct);
-    const o = { v: 1, exp: now() + FB_MINUTES * 60000, name: String(s.name || '').slice(0, 60), pct: r.pct, lv: mk.level, gr: mk.grade, pt: [r.points, r.total], c: [r.ok, r.near, r.bad], f: fields.map(([k]) => k), ...(publicTask.pts ? { pp: publicTask.pts } : {}), r: r.rows.map(row => fields.map(([k]) => fbCode(row[k], k)).join('')) };
+    const o = feedbackData(s);
     const iv = crypto.getRandomValues(new Uint8Array(12)), key = await fbKey(publicTask.id, s.id);
     const raw = enc.encode(JSON.stringify(o)), z = await zip(raw), body = z && z.length < raw.length ? new Uint8Array([1, ...z]) : new Uint8Array([0, ...raw]);
     const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, body));

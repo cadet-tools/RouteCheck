@@ -351,6 +351,11 @@ async function simulateScene() {
     if (m === 'incident') await forceIncident('Iziets no uzdevuma lapas (simulācija)');
     else if (m === 'foreign') await forceIncident('Atvērts cita skolēna iesnieguma QR kods');
     else if (m === 'sent') { try { await submit(); } catch { } }
+    else if (m === 'feedback') {
+        // Kā pēc „Rādīt rezultāta kodu”: daļa atbilžu ar kļūdām, lai redzams, kā izskatās novirzes.
+        answers = demo(); if (answers[1]) { answers[1].angle = String((+answers[1].angle + 40) % 360); answers[1].distance = ''; } if (answers[2]) answers[2].to = String(answers[2].to || '').replace(/\d{2}$/, d => String((+d + 9) % 100).padStart(2, '0'));
+        fbView = feedbackData({ id: attempt, name, answers }, task().pts); standalone = false; page = 'result';
+    }
     else if (m === 'foreignAfter') { try { await submit(); } catch { } foreignWarn = true; }
 }
 // Skolēna skata (iframe ?preview=1&sim=…) laika simulācija. Maina tikai šī loga kopiju; nekas netiek saglabāts.
