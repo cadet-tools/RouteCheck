@@ -698,3 +698,14 @@ body.calc-open{overflow:hidden}
 .calc-mini{display:inline-flex;align-items:center;gap:4px;height:28px;min-height:0;padding:0 8px;margin-bottom:6px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 .calc-mini svg{width:14px;height:14px}
 @media(max-width:760px){.calc-main{grid-template-columns:1fr}.calc-side{max-height:none}.calc-head{padding-bottom:10px}.calc-tab{padding:0 12px}}
+
+.calc-mine{display:flex;flex-wrap:wrap;gap:6px}
+.calc-chip{display:inline-flex;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);overflow:hidden}
+.calc-chip button{min-height:0;height:38px;border:0;background:transparent;color:var(--ink);font-weight:700;padding:0 12px;cursor:pointer}
+.calc-chip .x{padding:0 10px;color:var(--muted);border-left:1px solid var(--line);font-size:18px}
+.calc-chip.on{background:var(--accent);border-color:transparent}.calc-chip.on button{color:var(--accent-ink)}
+.calc-add{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.calc-add span{font-weight:700;color:var(--muted)}
+.calc-add input{height:44px;font:600 18px 'IBM Plex Mono',ui-monospace,monospace!important}
+.calc-add button{height:44px;min-height:0;padding:0 14px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer;white-space:nowrap}
+.calc-title{margin:0;font-size:22px}

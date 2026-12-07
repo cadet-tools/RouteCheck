@@ -56,7 +56,7 @@ function student() {
         const need = t.given[k] ? ' <span class="chip">dots</span>' : t.graded[k] ? '' : ' <span class="muted small">(nav obligāts)</span>';
         const max = TEXT_MAX[k] ? `maxlength="${TEXT_MAX[k]}"` : k === 'angle' ? 'maxlength="6"' : k === 'distance' ? 'maxlength="8"' : '';
         const lab = k === 'distance' && t.sc ? `Attālums dabā (m) <span class="muted small">karte 1:${(t.sc * 1000).toLocaleString('lv-LV')}</span>` : l.replace(' (8 cipari)', '');
-        const calcLink = k === 'distance' ? `<button type="button" class="calc-mini" data-a="calcOpen" data-v="scale">${icon('calc')}Mērogs</button>` : '';
+        const calcLink = '';
         return `<div><div class="lab-row"><label for="f-${k}">${lab}${need}</label>${calcLink}</div>${input(k, a[k], `id="f-${k}" data-answer="${k}" ${max} aria-invalid="${err ? 'true' : 'false'}" aria-describedby="err-${k}" ${t.given[k] ? 'readonly' : ro} autocomplete="off"`, k === 'from' || k === 'to' ? 'piem. 02318901' : k === 'angle' ? 'grādi, piem. 126' : k === 'distance' ? 'metri, piem. 350' : '')}<p class="field-err" id="err-${k}" role="alert">${E(err)}</p></div>`;
     };
     return `<div class="student"><div class="stu-top"><div class="stu-head"><span class="t"><b>${E(t.title)}</b></span>${t.leaves && leaveCount ? `<span class="chip warn" title="Iziešanas no darba lapas">⚠ ${leaveCount}/${t.leaves}</span>` : ''}<span class="chip" title="Aizpildītie posmi">${count}/${n}</span>${timerChip()}</div>${course(n)}</div>` +
