@@ -46,7 +46,8 @@ document.addEventListener('input', e => {
 document.addEventListener('change', async (e) => {
     let t = e.target, d = t.dataset;
     if (d.answer) { touched.add(step + ':' + d.answer); showFieldError(d.answer); if (d.answer === 'angle' && t.value.trim() && !fieldError('angle', t.value)) calcTip(); return; }
-    if (d.rf) { rf[d.rf] = t.value; active = 0; render(); return; }
+    if (d.rf) { rf[d.rf] = t.value; active = -1; render(); return; }
+    if (d.rs) { rs = t.value; render(); return; }
     if (d.tf) { tf[d.tf] = t.value; render(); return; }
     if (t.id === 'qrGroup') { group = t.value.trim().slice(0, 60); if (publicTask && !settingsLocked()) { publicTask.group = group; await publish(true); notice = group ? 'QR atjaunots grupai ' + group + '.' : 'QR atjaunots.'; noticeTone = ''; } saveWorkspace(); render(); return; }
     if (t.id === 'scaleSel') { cfg.scale = t.value ? +t.value : 20000; cfg.dmode = 'scale'; syncPublic(); render(); return; }
@@ -180,7 +181,7 @@ document.addEventListener('click', async (e) => {
             case 'backPreview': subview = 'preview'; break;
             case 'receiveDemo': await importSubmission(packetLink); return;
             case 'import': { const many = (importText.match(/submit=/g) || []).length > 1; if (many) await importMany(importText); else await importSubmission(importText); importText = ''; return; }
-            case 'scan': await startBatchScan(); if (!scanStop) render(); else { el.innerHTML = icon('scan') + 'Apturēt kameru'; } return;
+            case 'scan': await startBatchScan(); return;
             case 'image': $('qrImage').click(); return;
             case 'packFile': $('packFile').click(); return;
             case 'relayStart': stopScan(); relay.kind = 'pend'; relay.on = true; relay.paused = false; relay.i = 0; render(); relayTick(); return;
@@ -228,11 +229,13 @@ document.addEventListener('click', async (e) => {
         }
     } catch (err) { notice = err.message || 'Darbība neizdevās.'; noticeTone = 'bad'; }
     refreshResume(); render();
-    if (['next', 'prev', 'step', 'preview', 'backForm', 'page', 'pick', 'pickGo'].includes(a) || /^tutorial(Next|Back|Prev|Skip|Start|Help)/.test(a) || notice) try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { }
+    if (a === 'pick') { const d = $('subDetail'); if (d) try { if (matchMedia('(max-width: 999px)').matches || d.getBoundingClientRect().top < 0) d.scrollIntoView({ block: 'start', behavior: 'instant' }); } catch { } }
+    else if (['next', 'prev', 'step', 'preview', 'backForm', 'page', 'pickGo'].includes(a) || /^tutorial(Next|Back|Prev|Skip|Start|Help)/.test(a) || notice) try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { }
 });
 document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && ['pick', 'pickGo'].includes(e.target.dataset?.a)) e.target.click();
     if (e.key === 'Enter' && ['czX', 'czY'].includes(e.target.id)) { e.preventDefault(); if (czCheck()) czAdvance(); else { render(); setTimeout(() => $(e.target.id)?.focus(), 30); } return; }
+    if (e.key === 'Escape' && scanOv) { closeScanOverlay(); return; }
     if (e.key === 'Escape' && presentMode) { presentMode = false; render(); }
     // Telefona tastatūras „Tālāk” pārvieto uz nākamo lauku.
     if (e.key === 'Enter' && e.target.matches?.('.student input')) { e.preventDefault(); const all = [...document.querySelectorAll('.student input:not([readonly])')], i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus(); else e.target.blur(); }

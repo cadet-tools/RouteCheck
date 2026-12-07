@@ -136,7 +136,7 @@ function menuPage() { return header('Izvēlne') + NAV().map(([g, items]) => `<se
 function handCards() {
     const got = handIn.parts.filter(Boolean).length, ready = handIn.n && got === handIn.n;
     const recv = ready ? `<div class="hand-open mt"><label for="handPin">Kods no datora ekrāna (6 cipari)</label><div class="row"><input id="handPin" class="mono" inputmode="numeric" maxlength="7" autocomplete="one-time-code" placeholder="000 000" style="max-width:180px;font-size:22px;letter-spacing:3px">${btn('Atvērt', 'handOpen', '', 'primary')}${btn('Atcelt', 'handReset', '', 'ghost')}</div></div>`
-        : `<div class="row mt">${btn(icon('scan') + (scanStop ? 'Apturēt kameru' : 'Skenēt no datora'), 'handScan', '', 'primary')}${btn('Ielādēt failu', 'handLoad', '', '')}</div><input id="handFileIn" type="file" accept=".json,application/json" hidden><div id="handBox" class="scan-view mt" hidden></div><p class="hint" id="handProg">${handIn.n ? `Saņemtas ${got} no ${handIn.n} daļām — turi kameru pret datora ekrānu.` : 'Datorā: „Dati un kopija” → „Rādīt QR telefonam”.'}</p>`;
+        : `<div class="row mt">${btn(icon('scan') + 'Skenēt no datora', 'handScan', '', 'primary')}${btn('Ielādēt failu', 'handLoad', '', '')}</div><input id="handFileIn" type="file" accept=".json,application/json" hidden><p class="hint" id="handProg">${handIn.n ? `Saņemtas ${got} no ${handIn.n} daļām — turi kameru pret datora ekrānu.` : 'Datorā: „Dati un kopija” → „Rādīt QR telefonam”.'}</p>`;
     const send = `<section class="card"><h2>Pārnest uz telefonu</h2><p class="muted">Pārnes atvērto uzdevumu „${E(title)}” ar atslēgām, pareizajām atbildēm un saņemtajiem darbiem uz telefonu vai citu ierīci — lai tur varētu turpināt darbu (saņemt, vērtēt, atbloķēt). Dati ir šifrēti ar vienreizēju kodu.</p><div class="row mt">${btn(icon('qr') + 'Rādīt QR telefonam', 'handStart', '', 'primary')}${btn('Lejupielādēt failu', 'handFile', '', '')}</div><p class="hint">Dari to, kad skolēni neredz ekrānu: QR kopā ar kodu ļauj atvērt pareizās atbildes.</p></section>`;
     const get = `<section class="card"><h2>Saņemt no datora</h2><p class="muted">Šajā ierīcē saņem uzdevumu no datora. Esošie dati netiek dzēsti — tas pats uzdevums tiek apvienots.</p>${recv}</section>`;
     // Telefonā vispirms saņemšana, datorā — sūtīšana.
@@ -144,16 +144,11 @@ function handCards() {
     return phone || handIn.n ? get + send : send + get;
 }
 async function startHandScan() {
-    if (scanStop) { stopScan(); render(); return; }
-    const box = $('handBox'); if (box) box.hidden = false;
-    try { scanStop = await startScanner(box, async v => {
-        const r = takeHandPart(v); if (!r) { beep(false); return; }
-        const p = $('handProg'); if (p) p.textContent = `Saņemtas ${r.got} no ${r.n} daļām — turi kameru pret datora ekrānu.`;
-        if (r.done) { beep(true); stopScan(); notice = 'Visas daļas saņemtas. Ieraksti kodu no datora ekrāna.'; render(); setTimeout(() => $('handPin')?.focus(), 50); }
-    }, { continuous: true, onEnd: () => { scanStop = null; const p = $('handProg'); if (p) p.textContent = 'Kamera tika apturēta. Spied „Skenēt no datora” vēlreiz.'; const b = document.querySelector('[data-a=handScan]'); if (b) b.innerHTML = icon('scan') + 'Skenēt no datora'; } });
-    } catch (e) { notice = e.message || 'Kamera nav pieejama.'; noticeTone = 'bad'; render(); return; }
-    // Nedrīkst izsaukt render(): tas aizver kameru. Tikai pogas teksts un skata lauks.
-    const b = document.querySelector('[data-a=handScan]'); if (b) b.innerHTML = icon('scan') + 'Apturēt kameru';
+    await openScanOverlay({ title: 'Saņemt no datora', hint: 'Turi kameru pret datora ekrāna QR', onCode: async v => {
+        const r = takeHandPart(v); if (!r) { beep(false); scanFlash('bad', 'Nav pārneses QR', 'Datorā atver „Dati un kopija” → „Rādīt QR telefonam”.'); return; }
+        scanProgress(r.got, r.n); scanState('live', `Saņemtas ${r.got} no ${r.n} daļām`);
+        if (r.done) { beep(true); notice = 'Visas daļas saņemtas. Ieraksti kodu no datora ekrāna.'; closeScanOverlay(); setTimeout(() => $('handPin')?.focus(), 50); }
+    } });
 }
 
 // Kolonnas vērtēšanas slēdzis: vērtē, ja ieslēgts un ir ievadītas pareizās atbildes.

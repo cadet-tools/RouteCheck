@@ -1,5 +1,13 @@
 # Izmaiņu vēsture
 
+## 6.2 — jauns skeneris un pārskatāmāki rezultāti
+- Skenēšana („Saņemt darbus” un „Saņemt no datora”) atveras pa visu ekrānu: liels kameras skats ar mērķa rāmi, skaidrs statuss („Notēmē skolēna QR rāmī”), saņemto darbu skaitītājs un pēdējo ierakstu saraksts. Poga „Beigt” vai Esc aizver kameru.
+- Skaidrs signāls: pēc katra darba ekrāna vidū uz brīdi parādās liela zaļa atzīme ar vārdu, procentiem un vērtējumu; nederīgs kods — sarkans krusts ar paskaidrojumu; jau saņemts darbs — zila zīme. Rāmis iekrāsojas tajā pašā krāsā, skan signāls.
+- Skeneris vairs neiesalst: kadru apstrādā pārmaiņus centra izgriezumā (≤640 px) un pazeminātā izšķirtspējā (≤960 px), nākamais kadrs tikai pēc iepriekšējā, un pauze pielāgojas ierīces ātrumam. Skenēšanas laikā ekrāns neaptumšojas. Ja ierīce atbalsta, ir poga „Lukturis”; ja sistēma kameru aptur, poga „Atsākt”.
+- Pārzīmējot lapu, skeneris vairs netiek aizvērts (tas atrodas ārpus lapas satura).
+- Rezultāti: liels lauks „Atrast personu” — meklē bez garumzīmēm („berzins” atrod „Bērziņš”) un iezīmē atrasto; kārtošana (vārds, jaunākie, augstākais/zemākais rezultāts, pārkāpumi).
+- Rezultāti: kopsavilkums ar sadalījuma joslu (AP/DA/NA) un darbu sarakstu ar iniciāļiem, rezultāta joslu, vērtējumu un pārkāpumu atzīmēm. Datorā saraksts un darbs ir blakus, telefonā izvēlētais darbs atveras zem saraksta. Filtri telefonā ir sakļaujami. Drukājot paliek tabula.
+
 ## 6.1.2
 - Labots: „Dati un kopija” → „Skenēt no datora” kamera aizvērās uzreiz pēc ieslēgšanas (lapa tika pārzīmēta, kas kameru aptur). Tagad kamera paliek ieslēgta, poga rāda „Apturēt kameru”, un kļūdas gadījumā parādās paziņojums.
 

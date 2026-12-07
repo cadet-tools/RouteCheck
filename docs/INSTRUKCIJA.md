@@ -30,7 +30,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 3. Skolēni noskenē QR, iziet pamācību, ieraksta vārdu un gaida. Ievades lauki pieņem tikai pareizu formātu, un pie kļūdas parādās skaidrs teksts, piemēram, "Vajag tieši 8 ciparus (tagad 7)". Sākuma brīdī visiem vienlaikus atveras kartīte.
    - Kas noskenē vēlāk, tam paliek mazāk laika. Pēc beigām ar šo kodu darbu sākt vairs nevar.
    - Kad laiks beidzas, atbildes vairs nevar mainīt, un skolēns iesniedz darbu.
-4. Skolēns parāda **iesnieguma QR**. **Saņemt darbus → Ieslēgt kameru**, un skolēni pēc kārtas pietuvina telefonus. Katrs darbs uzreiz parādās sarakstā ar rezultātu.
+4. Skolēns parāda **iesnieguma QR**. **Saņemt darbus → Sākt skenēšanu**: kamera atveras pa visu ekrānu, un skolēni pēc kārtas pietuvina telefonus. Pēc katra darba ekrānā uz brīdi redzams liels zaļš apstiprinājums ar vārdu un rezultātu (sarkans — ja kods nav derīgs), atskan signāls. **Beigt** vai Esc aizver kameru. Rezultātos personu atrod meklēšanas laukā (garumzīmes nav jāraksta) un sarakstu var kārtot.
 5. **Nākamā grupa:** Uzdevuma QR lapā ieraksti grupas nosaukumu un nospied **Izveidot kodu nākamajai grupai**. Tiek izveidots jauns kods ar jaunu laiku, un rezultāti katrai grupai glabājas atsevišķi. Grupu pārslēdz augšējā joslā.
 
 ## Godīga izpilde
@@ -62,9 +62,9 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 
 ## Sagatavo datorā, vāc ar telefonu
 1. Datorā izveido un publicē uzdevumu, parādi QR skolēniem.
-2. Telefonā atver RouteCheck → **Saņemt** → **Ieslēgt kameru** un noskenē skolēnu darbus. Tā kā uzdevums ir datorā, telefons darbus saglabā šifrētus sadaļā **Pārsūtīt uz datoru** (saturu redzēt nevar).
+2. Telefonā atver RouteCheck → **Saņemt** → **Sākt skenēšanu** un noskenē skolēnu darbus. Tā kā uzdevums ir datorā, telefons darbus saglabā šifrētus sadaļā **Pārsūtīt uz datoru** (saturu redzēt nevar).
 3. Pārsūti uz datoru:
-   - **Rādīt QR datoram** — datorā atver **Saņemt darbus** → **Ieslēgt kameru** un pavērs telefonu pret datora kameru; kodi mainās paši;
+   - **Rādīt QR datoram** — datorā atver **Saņemt darbus** → **Sākt skenēšanu** un pavērs telefonu pret datora kameru; kodi mainās paši;
    - vai **Sūtīt failu** (AirDrop, e-pasts) → datorā **Ielādēt failu**;
    - vai **Kopēt visus** → datorā ielīmē laukā **Ielīmēt saiti vai kodu**.
 4. Kad dators darbus saņēmis, telefonā spied **Notīrīt pārsūtītos**.

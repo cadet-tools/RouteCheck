@@ -146,7 +146,12 @@ async function student(taskLink, storage) {
   assert.equal(t2.run('subs[0].ins'), 'J. Eglis'); t2.run("subs.push({...cp(subs[0]),id:'x2',name:'Zane Ozola',group:'9.a',ins:'A. Bērziņa'})");
   t2.run("rf={g:'9.a',i:'',l:'',q:''}"); assert.equal(t2.run('shownIdx().length'), 1); assert.equal(t2.run('shownIdx()[0]'), 2); assert.ok(t2.run("resultsCSV('summary')").includes('Zane Ozola') && !t2.run("resultsCSV('summary')").includes(t2.run('subs[0].name')));
   t2.run("rf={g:'',i:'A. Bērziņa',l:'',q:''}"); assert.equal(t2.run('shownIdx()[0]'), 2); t2.run("rf={g:'',i:'',l:'',q:'zane'}"); assert.equal(t2.run('shownIdx().length'), 1); assert.ok(t2.run('review()').includes('Rāda 1 no 3'));
-  t2.run("rf={g:'',i:'',l:'',q:''};subs.pop()"); pass('submission keeps instructor; results filter by group, instructor, level and name (table and CSV)');
+  t2.run("rf={g:'',i:'',l:'',q:''};"); pass('submission keeps instructor; results filter by group, instructor, level and name (table and CSV)');
+  t2.run("rf={g:'',i:'',l:'',q:'ozo'}"); assert.ok(t2.run('review()').includes('<mark>Ozo</mark>'));
+  t2.run("subs[subs.length-1].name='Žanis Bērziņš';rf={g:'',i:'',l:'',q:'berzins'}"); assert.equal(t2.run('shownIdx().length'), 1);
+  t2.run("rf={g:'',i:'',l:'',q:''};rs='name'"); const nm = JSON.parse(t2.run('JSON.stringify(shownIdx().map(i=>subs[i].name))')); assert.deepEqual(nm, [...nm].sort((x, y) => x.localeCompare(y, 'lv')));
+  t2.run("rs='new'"); assert.equal(t2.run('shownIdx()[0]'), t2.run('subs.length-1')); t2.run("rs='name'");
+  t2.run("subs.pop()"); pass('person search ignores diacritics and highlights the match; results can be sorted');
   const csv2 = t2.run("cfg.gradeMode='abi';resultsCSV('summary')"); assert.ok(csv2.split('\r\n')[0].includes('Apguves līmenis;Balles')); pass('CSV includes chosen grading');
 
   // Kopīgais laiks grupai (pasaules pulkstenis).
