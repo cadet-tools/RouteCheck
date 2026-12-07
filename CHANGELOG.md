@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 6.1 — instruktora kalkulators blakus darbam
+- Instruktoram datorā kalkulators atveras kā pārvietojams logs (velk aiz virsraksta joslas; vieta tiek atcerēta) vai, ar pogu virsrakstā, piestiprināts lapas labajā sānā. Kartīti var aizpildīt, kalkulatoru neaizverot; režīms tiek atcerēts.
+- Cipari no tastatūras iet kalkulatorā tikai tad, ja fokuss ir kalkulatorā — kartītes lauki darbojas kā parasti; Esc aizver logu tikai no kalkulatora.
+- Skolēnam un telefonā kalkulators paliek pa visu ekrānu.
+
 ## 6.0.1
 - Pēc pamācības (un katrā pamācības solī) lapa sākas no augšas — darba forma vairs nav daļēji paslēpta zem augšējās joslas.
 - Kad skolēns pirmo reizi aizpilda direkcijas leņķi, kalkulatora poga augšā mirgo un parādās paziņojums „Attālumam vari lietot kalkulatoru” ar pogu „Atvērt” (vienu reizi uzdevumā, pazūd pēc 9 s).

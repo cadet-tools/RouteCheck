@@ -74,9 +74,24 @@ function calcView() {
         body = `<div class="calc-display" aria-live="polite"><div class="calc-expr">${E(calcShow(calc.expr)) || '<span class="muted">0</span>'}</div><div class="calc-prev ${calc.err ? 'err' : ''}">${calc.err ? E(calc.err) : calcPreview() ? '= ' + E(calcPreview()) : '&nbsp;'}</div></div>` +
             `<div class="calc-keys">${keys.map(([l, v, c = '']) => `<button type="button" class="calc-key ${c}" data-calc="key" data-v="${E(v)}" aria-label="${E(l)}">${l}</button>`).join('')}<button type="button" class="calc-key eq" data-calc="key" data-v="=" aria-label="Vienāds">=</button></div>`;
     }
-    return `<div class="calc-sheet" role="dialog" aria-modal="true" aria-label="Kalkulators"><div class="calc-head">${calcScaleAllowed() ? `<div class="calc-tabs">${tabs}</div>` : '<h2 class="calc-title">Kalkulators</h2>'}<button type="button" class="calc-close" data-calc="close">${icon('x')}Iziet</button></div><div class="calc-main"><div class="calc-pad">${body}</div><aside class="calc-side"><h3>Vēsture</h3>${hist}</aside></div></div>`;
+    return `<div class="calc-sheet" role="dialog" aria-modal="${calcMode() === 'full'}" aria-label="Kalkulators"><div class="calc-head" ${calcMode() === 'float' ? 'title="Velc, lai pārvietotu"' : ''}>${calcMode() === 'float' ? `<span class="calc-grip" aria-hidden="true">${icon('grip')}</span>` : ''}${calcMode() !== 'full' ? '<b class="calc-wintitle">Kalkulators</b>' : calcScaleAllowed() ? `<div class="calc-tabs">${tabs}</div>` : '<h2 class="calc-title">Kalkulators</h2>'}${calcFloatAllowed() ? `<button type="button" class="calc-mode" data-calc="mode" data-v="${calcMode() === 'dock' ? 'float' : 'dock'}" title="${calcMode() === 'dock' ? 'Atdalīt kā logu' : 'Piestiprināt sānā'}" aria-label="${calcMode() === 'dock' ? 'Atdalīt kā logu' : 'Piestiprināt sānā'}">${icon(calcMode() === 'dock' ? 'undock' : 'dock')}</button>` : ''}<button type="button" class="calc-close" data-calc="close">${icon('x')}<span>${calcMode() === 'full' ? 'Iziet' : 'Aizvērt'}</span></button></div>${calcMode() !== 'full' && calcScaleAllowed() ? `<div class="calc-tabs calc-tabs-row">${tabs}</div>` : ''}<div class="calc-main"><div class="calc-pad">${body}</div><aside class="calc-side"><h3>Vēsture</h3>${hist}</aside></div></div>`;
 }
-function calcRender() { const el = document.getElementById('calc'); if (!el) return; el.hidden = !calc.open; el.innerHTML = calc.open ? calcView() : ''; document.body.classList.toggle('calc-open', calc.open); }
+// Instruktoram datorā kalkulators ir pārvietojams logs vai piestiprināts sānā, lai var strādāt ar kartīti vienlaikus.
+// Skolēnam un šauros ekrānos — pilns ekrāns.
+const calcFloatAllowed = () => !standalone && !previewMode && typeof innerWidth !== 'undefined' && innerWidth >= 760;
+function calcMode() { if (!calcFloatAllowed()) return 'full'; try { return localStorage.getItem('routecheck:calcmode') === 'dock' ? 'dock' : 'float'; } catch { return 'float'; } }
+function calcPos() { try { const p = JSON.parse(localStorage.getItem('routecheck:calcpos') || 'null'); if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) return p; } catch { } return { x: innerWidth - 400, y: 84 }; }
+function calcClamp(p, el) { const w = el?.offsetWidth || 370, h = el?.offsetHeight || 500; return { x: Math.max(8, Math.min(innerWidth - w - 8, p.x)), y: Math.max(8, Math.min(innerHeight - 60, p.y)) }; }
+function calcRender() {
+    const el = document.getElementById('calc'); if (!el) return;
+    const mode = calcMode();
+    el.hidden = !calc.open; el.innerHTML = calc.open ? calcView() : '';
+    el.classList.toggle('float', calc.open && mode === 'float'); el.classList.toggle('dock', calc.open && mode === 'dock');
+    document.body.classList.toggle('calc-open', calc.open && mode === 'full');
+    document.body.classList.toggle('calc-docked', calc.open && mode === 'dock');
+    if (calc.open && mode === 'float') { const p = calcClamp(calcPos(), el); el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } else { el.style.left = el.style.top = ''; }
+    if (typeof fitDevice === 'function') fitDevice();
+}
 function openCalc(tab) { calc.open = true; if (tab) calc.tab = tab; calc.err = ''; calcRender(); }
 function closeCalc() { calc.open = false; calcRender(); }
 function calcKey(v) {
@@ -99,6 +114,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
         const b = e.target.closest?.('[data-calc]'); if (!b) return;
         const a = b.dataset.calc, v = b.dataset.v;
         if (a === 'close') closeCalc();
+        else if (a === 'mode') { try { localStorage.setItem('routecheck:calcmode', v === 'dock' ? 'dock' : 'float'); } catch { } calcRender(); }
         else if (a === 'tab') { calc.tab = v; calcRender(); }
         else if (a === 'key') calcKey(v);
         else if (a === 'hist') { const x = calcHistory()[+v]; if (x) { calc.tab = 'calc'; calc.expr = (calc.expr && /[+\-*/(]$/.test(calc.expr) ? calc.expr : '') + String(x.value); calc.last = null; calcRender(); } }
@@ -119,7 +135,9 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     // Tastatūra datorā: cipari, + − * /, Enter, Backspace, Esc.
     document.addEventListener('keydown', e => {
         if (!calc.open) return;
-        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCalc(); return; }
+        if (e.key === 'Escape') { if (calcMode() !== 'full' && !e.target.closest?.('#calc')) return; e.preventDefault(); e.stopPropagation(); closeCalc(); return; }
+        // Logā vai sānā cipari iet kalkulatorā tikai tad, ja fokuss ir kalkulatorā (citādi tie ir kartītes laukiem).
+        if (calcMode() !== 'full' && !e.target.closest?.('#calc') && e.target !== document.body) return;
         if (e.key === 'Enter' && e.target.id === 'calcCustom') { e.preventDefault(); document.querySelector('[data-calc=addScale]')?.click(); return; }
         if (calc.tab !== 'calc' || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
         const k = e.key, map = { Enter: '=', '=': '=', Backspace: 'back', Delete: 'clear', ',': '.', x: '*', X: '*' };
@@ -141,3 +159,14 @@ function calcTip() {
     el.querySelector('.calc-tip-x').onclick = hide; el.querySelector('.calc-tip-go').addEventListener('click', hide);
     clearTimeout(calcTip.t); calcTip.t = setTimeout(hide, 9000);
 }
+
+// Loga pārvietošana aiz virsraksta joslas.
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', e => {
+    const head = e.target.closest?.('#calc.float .calc-head'); if (!head || e.target.closest('button')) return;
+    const el = document.getElementById('calc'), r = el.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    e.preventDefault(); el.classList.add('dragging');
+    const move = ev => { const p = calcClamp({ x: ev.clientX - dx, y: ev.clientY - dy }, el); el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; };
+    const up = () => { el.classList.remove('dragging'); removeEventListener('pointermove', move); removeEventListener('pointerup', up); try { localStorage.setItem('routecheck:calcpos', JSON.stringify({ x: parseFloat(el.style.left), y: parseFloat(el.style.top) })); } catch { } };
+    addEventListener('pointermove', move); addEventListener('pointerup', up);
+});
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (calc.open) calcRender(); });
