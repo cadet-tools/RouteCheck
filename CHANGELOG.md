@@ -8,6 +8,7 @@
 - „Laiks beidzies” paziņojums un josla — centrēti, visā platumā.
 - Apturēta darba „!” pulsē (izslēgts, ja ierīcē samazināta kustība); brīdinājuma „!” — maigāk.
 - Skolēna lapā kājene uzreiz aiz satura.
+- Iesniegšanas slīdnī vairs nav pelēkā kvadrāta vidū (redzama bija slēptā darbības poga).
 - **Redaktora tabula** datorā: virsraksti vienā līmenī (nosaukums, mērvienība, „vērtē”), lauki visā kolonnas platumā, kolonnas proporcionālas, rindas pogas vienāda izmēra ar kolonnu „Rinda”.
 - **Simulācija:** telefona režīmā sānu paneļi telefona augstumā. **Datora režīmā** platā ekrānā (no ~1700 px) paneļi paliek sānos un ekrāns vidū aizņem visu atlikušo; mazākā — situācijas augšā, ekrāns pa visu platumu, paskaidrojums apakšā.
 
