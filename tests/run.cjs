@@ -40,6 +40,7 @@ async function student(taskLink, storage) {
   assert.equal(run("evaluate(refs[1],{mark:'x'},'mark').score"), null); pass('only fields with an entered answer are graded (per cell)');
   run("cfg.gradeOff={mark:true};autoGraded()"); assert.equal(run('graded.mark'), false); assert.equal(run('maxPoints()'), 0); assert.ok(run("gtag('mark')").includes('nevērtē')); run("cfg.gradeOff={};autoGraded()"); assert.equal(run('graded.mark'), true);
   pass('instructor can switch a column off even when answers are entered');
+  run('audioUnlock()'); assert.equal(run('alarmPrimed'), false); pass('instructor side never primes alarm audio (it can interrupt the camera on iPhone)');
   { const h = run("previewDevice='desktop'; devicePage()"); assert.ok(h.includes('preview=1') && h.includes('1280px') && h.includes('<iframe')); run("previewDevice='phone'"); assert.ok(run('devicePage()').includes('390px'));
     pass('student view is a simulated phone or computer with the real student page inside'); }
   { const ed = await makeContext(url, new Map()); ed.run('refs=sampleRefs()'); await ed.run('publish(true)'); assert.ok(ed.run('!!publicTask'));

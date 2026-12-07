@@ -19,6 +19,8 @@ function alarmElements() {
     return alarmEls;
 }
 function audioUnlock() {
+    // Tikai skolēna darbā (signāls vajadzīgs tikai tur). Instruktoram tas nav vajadzīgs un iPhone var traucēt kamerai.
+    if (!(standalone || previewMode) || page !== 'student' || scanStop || unlockScanOpen) return;
     try {
         // iPhone (Safari 16.4+): „atskaņošanas” sesija skan arī ar klusuma slēdzi.
         if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
