@@ -35,13 +35,17 @@ async function makeDetector() {
     };
 }
 // Atver kameru elementā box. onCode izsauc katram jaunam kodam. Atgriež apturēšanas funkciju.
-async function startScanner(box, onCode, { continuous = false } = {}) {
+async function startScanner(box, onCode, { continuous = false, onEnd = null } = {}) {
+    // iPhone: skaņa (trauksme, sagatavotie skaņas elementi) var pārtraukt kameru — pirms kameras to apklusina.
+    try { stopAlarm(); if (typeof alarmEls !== 'undefined' && alarmEls) Object.values(alarmEls).forEach(a => { try { a.pause(); } catch { } }); if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch { }
     if (!navigator.mediaDevices?.getUserMedia) throw Error('Kamera nav pieejama. Lapai jābūt atvērtai caur HTTPS, un pārlūkam jāatļauj kamera.');
     const detect = await makeDetector();
     const video = document.createElement('video'); video.playsInline = true; video.muted = true; video.autoplay = true; video.setAttribute('playsinline', '');
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
     let stopped = false, last = '', lastAt = 0;
     const stop = () => { if (stopped) return; stopped = true; stream.getTracks().forEach(t => t.stop()); video.remove(); };
+    // Ja sistēma kameru pārtrauc (zvans, cita lietotne, skaņa), paziņo, nevis klusi aizver.
+    stream.getVideoTracks().forEach(t => t.addEventListener('ended', () => { if (!stopped) { stop(); onEnd?.(); } }));
     if (!box.isConnected) { stop(); return stop; }
     box.hidden = false; box.prepend(video); video.srcObject = stream;
     await video.play().catch(() => { });
@@ -77,7 +81,7 @@ function beep(ok = true) {
 
 // Skolēna atbloķēšanas skenēšana.
 let unlockStop = null;
-function stopUnlockCamera() { unlockScanSession++; try { unlockStop?.(); } catch { } unlockStop = null; unlockScanOpen = false; const box = $('unlockVideo'); if (box) { box.hidden = true; box.replaceChildren(); } }
+function stopUnlockCamera() { unlockScanSession++; try { unlockStop?.(); } catch { } unlockStop = null; unlockScanOpen = false; const box = $('unlockVideo'); if (box) { box.hidden = true; box.replaceChildren(); } if (typeof alarmLocked === 'function' && alarmLocked()) setTimeout(() => { if (!unlockScanOpen && alarmLocked()) startAlarm(); }, 400); }
 async function scanUnlockCamera() {
     if (unlockScanOpen) { stopUnlockCamera(); render(); return; }
     const box = $('unlockVideo'), session = ++unlockScanSession;
@@ -123,5 +127,5 @@ async function startBatchScan() {
             logScan(r.kind === 'incident' ? `⚑ Incidents: ${r.name} — atver sadaļu "Pārkāpumi"` : `✓ ${r.name}: ${r.pct}% · ${title}`, r.kind !== 'incident');
             const c = $('subCount'); if (c) c.textContent = subs.length; renderNav();
         } catch (e) { beep(false); logScan(e.message, false); }
-    }, { continuous: true });
+    }, { continuous: true, onEnd: () => { scanStop = null; logScan('Kamera tika apturēta (iespējams, cita lietotne vai skaņa). Spied „Ieslēgt kameru” vēlreiz.', false); const b = document.querySelector('[data-a=scan]'); if (b) b.innerHTML = icon('scan') + 'Ieslēgt kameru'; } });
 }

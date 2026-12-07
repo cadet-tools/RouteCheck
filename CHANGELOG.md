@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 6.1.1 — kamera iPhone
+- Instruktora skenēšana telefonā: kamera vairs netiek pārtraukta. Cēlonis — trauksmes skaņas sagatavošana pie pieskāriena (iPhone skaņas sesija pārtrauca kameru). Tagad skaņa tiek sagatavota tikai skolēna darbā, un pirms kameras atvēršanas jebkura skaņa tiek apklusināta.
+- Ja sistēma kameru tomēr aptur (zvans, cita lietotne), redzams paziņojums „Spied „Ieslēgt kameru” vēlreiz”, nevis klusa aizvēršanās.
+- Skolēnam: atbloķēšanas QR skenēšanas laikā trauksme apklust (lai kamera strādā); ja kameru aizver, neatbloķējot, signāls atsākas.
+
 ## 6.1 — instruktora kalkulators blakus darbam
 - Instruktoram datorā kalkulators atveras kā pārvietojams logs (velk aiz virsraksta joslas; vieta tiek atcerēta) vai, ar pogu virsrakstā, piestiprināts lapas labajā sānā. Kartīti var aizpildīt, kalkulatoru neaizverot; režīms tiek atcerēts.
 - Cipari no tastatūras iet kalkulatorā tikai tad, ja fokuss ir kalkulatorā — kartītes lauki darbojas kā parasti; Esc aizver logu tikai no kalkulatora.
