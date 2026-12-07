@@ -626,7 +626,7 @@ body.present main{max-width:none;margin:0;padding:0;border:0;min-height:100vh}
 @media(max-aspect-ratio:1/1),(max-width:900px){.pv{grid-template-columns:1fr;justify-items:center;text-align:center;padding-top:76px}.pv-info{display:flex;flex-direction:column;align-items:center}.pv-steps{text-align:left}.pv-qr{order:-1}.pv-qr canvas{width:min(62vh,86vw)!important}.pv-brand{justify-content:center}}
 
 /* Aizmiglotas pareizās atbildes redaktorā */
-body.hide-ans input[data-ref]:not(:focus),body.hide-ans input[data-answer]:not(:focus){color:transparent!important;text-shadow:0 0 11px color-mix(in srgb,var(--ink) 85%,transparent);caret-color:transparent}
+body.hide-ans input[data-ref]:not(:focus):not(:placeholder-shown),body.hide-ans input[data-answer]:not(:focus):not(:placeholder-shown){color:transparent!important;text-shadow:0 0 11px color-mix(in srgb,var(--ink) 85%,transparent);caret-color:transparent}
 body.hide-ans input[data-ref]:not(:focus)::selection{background:transparent}
 body.hide-ans .sheet td,body.hide-ans .preview-table td{filter:blur(5px)}
 .ans-note{display:flex;align-items:center;gap:8px;margin:-4px 0 14px;color:var(--muted);font-size:14px}
@@ -698,3 +698,20 @@ body.calc-open{overflow:hidden}
 .calc-mini{display:inline-flex;align-items:center;gap:4px;height:28px;min-height:0;padding:0 8px;margin-bottom:6px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 .calc-mini svg{width:14px;height:14px}
 @media(max-width:760px){.calc-main{grid-template-columns:1fr}.calc-side{max-height:none}.calc-head{padding-bottom:10px}.calc-tab{padding:0 12px}}
+
+.calc-mine{display:flex;flex-wrap:wrap;gap:6px}
+.calc-chip{display:inline-flex;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);overflow:hidden}
+.calc-chip button{min-height:0;height:38px;border:0;background:transparent;color:var(--ink);font-weight:700;padding:0 12px;cursor:pointer}
+.calc-chip .x{padding:0 10px;color:var(--muted);border-left:1px solid var(--line);font-size:18px}
+.calc-chip.on{background:var(--accent);border-color:transparent}.calc-chip.on button{color:var(--accent-ink)}
+.calc-add{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.calc-add span{font-weight:700;color:var(--muted)}
+.calc-add input{height:44px;font:600 18px 'IBM Plex Mono',ui-monospace,monospace!important}
+.calc-add button{height:44px;min-height:0;padding:0 14px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer;white-space:nowrap}
+.calc-title{margin:0;font-size:22px}
+
+.lab-sub{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:1px}
+.calc-top{display:inline-flex;align-items:center;gap:7px;height:42px;min-height:0;padding:0 14px;margin-right:8px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent);font-weight:700;cursor:pointer;white-space:nowrap}
+.calc-top svg{width:20px;height:20px}
+.calc-top:hover{background:color-mix(in srgb,var(--accent) 22%,var(--surface));color:var(--accent)}
+@media(max-width:360px){.calc-top span{display:none}.calc-top{padding:0 10px}}

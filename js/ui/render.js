@@ -16,7 +16,8 @@ function renderTop() {
     let mid = '';
     if (!standalone) mid = `<select class="taskswitch" id="taskSwitch" aria-label="Aktīvais uzdevums">${sortedTasks().map(r => `<option value="${E(r.id)}" ${r.id === workspace.activeId ? 'selected' : ''}>${E(r.title)}${r.group ? ' (' + E(r.group) + ')' : ''}</option>`).join('')}</select>`;
     const newBtn = standalone ? '' : `<button class="newcard" data-a="newTask" title="Izveidot jaunu maršruta kartīti">${icon('plus')}<span>Jauna kartīte</span></button>`;
-    const calcBtn = `<button class="iconbtn ghost calc-open-btn" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`;
+    // Skolēnam kalkulators skaidri redzams augšā ar uzrakstu; instruktoram — ikona.
+    const calcBtn = standalone && page === 'student' ? `<button class="calc-top" data-calc-open="1" aria-label="Atvērt kalkulatoru">${icon('calc')}<span>Kalkulators</span></button>` : `<button class="iconbtn ghost calc-open-btn" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`;
     $('top').innerHTML = `<div class="brand">${LOGO}<b>Route<span>Check</span><small>${standalone ? 'maršruta kartīte' : 'instruktora darba vide'}</small></b></div><div class="spacer"></div>${newBtn}${mid}${calcBtn}${themeBtn}`;
 }
 // Kājene ar izstrādātāja logo (arī skolēna skatā).

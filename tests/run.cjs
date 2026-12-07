@@ -59,6 +59,7 @@ async function student(taskLink, storage) {
   assert.equal(run('calcEval("2+3×4")'), 14); assert.equal(run('calcEval("(1,5+2)*2")'), 7); assert.equal(run('calcEval("12*25000/1000")'), 300); assert.equal(run('calcEval("-3+10%")'), -2.9);
   assert.throws(() => run('calcEval("5/0")'), /nulli/); assert.throws(() => run('calcEval("(2+3")'), /iekavas/);
   run("calc.scale=25000;calc.unit='cm';calc.mm='1,2';calc.m='500'"); { const r = run('scaleResult()'); assert.equal(r.toM, 300); assert.equal(r.toMm, 20); }
+  run("calc.custom='20000'"); run("setSavedScales([...savedScales(),20000])"); assert.deepEqual([...run('savedScales()')], [20000]); assert.ok(run("calcScaleAllowed()"));
   run("calcPush('2+2',4)"); assert.equal(run('calcHistory()[0].value'), 4); pass('calculator: + − × ÷ %, brackets, decimal comma; scale conversion; history is kept');
   assert.equal(grade('100', '125', 'distance'), 1); assert.equal(grade('100', '126', 'distance'), 0); assert.equal(grade('100', '0x64', 'distance'), 0); pass('distance tolerance and numeric format');
   assert.equal(run("evaluate({from:'02158932',over:{x:1}},{from:'02178932'},'from').score"), 0); pass('per-leg override');
@@ -165,7 +166,7 @@ async function student(taskLink, storage) {
   assert.equal(sv("fieldError('from','0231890')"), 'Vajag tieši 8 ciparus (tagad 7)'); assert.equal(sv("fieldError('from','')"), 'Aizpildi šo lauku'); assert.equal(sv("fieldError('angle','361')"), 'Ievadi grādus no 0 līdz 360, bez °');
   assert.equal(sv("fieldError('distance','0')"), 'Ievadi metrus (skaitlis lielāks par 0), bez m'); assert.equal(sv("fieldError('notes','')"), ''); assert.equal(sv("fieldError('angle','126,5')"), '');
   pass('field errors say exactly what is wrong; optional fields may stay empty');
-  sv("name='A';studentGroup=''"); assert.ok(sv('nameError()')); assert.ok(sv('groupError()')); sv("name='Anna Bērziņa';studentGroup='9.b';studentIns='J. Eglis'"); assert.equal(sv('nameError()+groupError()'), ''); sv("studentIns=''"); assert.match(sv('whoError()'), /instruktor/); sv("studentIns='J. Eglis'");
+  sv("name='A';studentGroup=''"); assert.ok(sv('nameError()')); assert.ok(sv('groupError()')); sv("name='Anna Bērziņa';studentGroup='9.b';studentIns='J. Eglis'"); assert.equal(sv('nameError()+groupError()'), ''); sv("studentIns=''"); assert.match(sv('whoError()'), /instruktor/); assert.ok(!sv('calcView()').includes('Mērogs') && !sv('calcScaleAllowed()'), 'students get only the plain calculator'); sv("studentIns='J. Eglis'");
   assert.equal(sv('cardErrors().length'), 11 * 6); sv("answers.forEach((a,i)=>Object.assign(a,{from:'02158932',to:'02318901',angle:'341',distance:'100',mark:'RC',legend:'Koks'}));answers[3].to='123'"); assert.equal(sv('cardErrors().length'), 1); assert.equal(sv('cardErrors()[0][0]'), 3);
   pass('whole card is checked before review and points to the first error');
 

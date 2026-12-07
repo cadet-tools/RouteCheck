@@ -1,5 +1,11 @@
 # Izmaiņu vēsture
 
+## 5.9.1
+- Skolēnam poga „Kalkulators” ar ikonu skaidri redzama augšējā joslā (apakšējā poga noņemta).
+- Instruktora „Skolēna skatā” tukšo lauku paraugi (piem. 02318901) vairs netiek aizmigloti; attāluma laukam mērogs mazā rindā zem nosaukuma.
+- Skolēniem tikai parastais kalkulators (bez mēroga pārrēķina un bez pogas „Mērogs” pie attāluma) — attālumus jāprot izrēķināt pašiem. Mērogs pie attāluma lauka joprojām redzams kā informācija.
+- Instruktora mēroga pārrēķinā var ievadīt un saglabāt savus mērogus (piem., 1:20 000), tos izvēlēties un dzēst; saglabātie mērogi pieejami arī „Vērtēšana un laiks” → „Kartes mērogs”.
+
 ## 5.9 — kalkulators
 - Iebūvēts kalkulators visā ekrānā skolēnam un instruktoram (poga augšējā joslā; skolēnam arī „Kalkulators” formas apakšā un „Mērogs” pie attāluma lauka). Lapa netiek pamesta, tāpēc tas nav incidents.
 - Cilne „Kalkulators”: + − × ÷ %, iekavas, decimālkomats, ⌫, C; datorā strādā tastatūra (Enter, Esc). Aprēķins bez eval.

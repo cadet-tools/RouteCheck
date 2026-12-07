@@ -1,7 +1,13 @@
 // Kalkulators visā ekrānā — skolēnam un instruktoram, lai nav jāiziet no lapas (iziešana skolēnam būtu incidents).
 // Divas cilnes: parastais kalkulators un mēroga pārrēķins (mm/cm kartē ↔ m dabā). Vēsture saglabājas šajā ierīcē.
 const CALC_KEY = 'routecheck:calc';
-let calc = { open: false, tab: 'calc', expr: '', last: null, err: '', mm: '', m: '', unit: 'mm', scale: 0 };
+let calc = { open: false, tab: 'calc', expr: '', last: null, err: '', mm: '', m: '', unit: 'mm', scale: 0, custom: '' };
+// Mēroga pārrēķins ir tikai instruktoram — skolēniem attālumi jāprot izrēķināt pašiem.
+const calcScaleAllowed = () => !standalone;
+const SCALE_KEY = 'routecheck:scales', BASE_SCALES = [10000, 25000, 50000, 100000];
+function savedScales() { try { const a = JSON.parse(localStorage.getItem(SCALE_KEY) || '[]'); return Array.isArray(a) ? a.map(Number).filter(n => n > 0 && !BASE_SCALES.includes(n)) : []; } catch { return []; } }
+function setSavedScales(a) { try { localStorage.setItem(SCALE_KEY, JSON.stringify([...new Set(a)].sort((x, y) => x - y).slice(0, 20))); } catch { } }
+const scaleLabel = v => '1:' + (+v).toLocaleString('lv-LV').replace(/\u00a0/g, ' ');
 function calcHistory() { try { const h = JSON.parse(localStorage.getItem(CALC_KEY) || '[]'); return Array.isArray(h) ? h : []; } catch { return []; } }
 function calcSaveHistory(h) { try { localStorage.setItem(CALC_KEY, JSON.stringify(h.slice(0, 50))); } catch { } }
 function calcPush(line, value) { const h = calcHistory(); if (h[0]?.line === line) return; h.unshift({ line, value, at: Date.now() }); calcSaveHistory(h); }
@@ -40,7 +46,7 @@ const calcShow = s => String(s).replace(/\*/g, '×').replace(/\//g, '÷').replac
 function calcPreview() { if (!calc.expr || /^-?[0-9.]+$/.test(calc.expr)) return ''; try { return calcFmt(calcEval(calc.expr)); } catch { return ''; } }
 
 // ---------- Mērogs ----------
-function calcScale() { return +calc.scale || (typeof task === 'function' && standalone ? (+task().sc || 0) * 1000 : +cfg?.scale) || 25000; }
+function calcScale() { return +calc.scale || +cfg?.scale || 25000; }
 function scaleResult() {
     const sc = calcScale(), mm = +String(calc.mm).replace(',', '.'), m = +String(calc.m).replace(',', '.');
     const toM = calc.mm !== '' && Number.isFinite(mm) ? (calc.unit === 'cm' ? mm * 10 : mm) * sc / 1000 : null;
@@ -50,12 +56,16 @@ function scaleResult() {
 
 // ---------- Skats ----------
 function calcView() {
-    const h = calcHistory(), tabs = [['calc', 'Kalkulators'], ['scale', 'Mērogs']].map(([k, l]) => `<button type="button" class="calc-tab ${calc.tab === k ? 'on' : ''}" data-calc="tab" data-v="${k}" aria-pressed="${calc.tab === k}">${l}</button>`).join('');
+    if (!calcScaleAllowed()) calc.tab = 'calc';
+    const h = calcHistory(), tabs = (calcScaleAllowed() ? [['calc', 'Kalkulators'], ['scale', 'Mērogs']] : [['calc', 'Kalkulators']]).map(([k, l]) => `<button type="button" class="calc-tab ${calc.tab === k ? 'on' : ''}" data-calc="tab" data-v="${k}" aria-pressed="${calc.tab === k}">${l}</button>`).join('');
     const hist = `<div class="calc-hist" aria-label="Vēsture">${h.length ? h.map((x, i) => `<button type="button" class="calc-hrow" data-calc="hist" data-v="${i}" title="Ielikt rezultātu"><span>${E(x.line)}</span><b>${E(calcFmt(x.value))}</b></button>`).join('') : '<p class="muted calc-empty">Šeit parādīsies aprēķini. Pieskaries rindai, lai izmantotu rezultātu vēlreiz.</p>'}</div>${h.length ? `<div class="calc-hfoot"><button type="button" class="calc-link" data-calc="clearHist">Notīrīt vēsturi</button></div>` : ''}`;
     let body;
     if (calc.tab === 'scale') {
-        const r = scaleResult(), opts = [10000, 25000, 50000, 100000];
-        body = `<div class="calc-scale"><label>Kartes mērogs</label><div class="calc-scalesel">${opts.map(v => `<button type="button" class="${r.sc === v ? 'on' : ''}" data-calc="scale" data-v="${v}">1:${(v / 1000)} 000</button>`).join('')}</div><p class="calc-note">${scaleText(r.sc)}</p>` +
+        const r = scaleResult(), mine = savedScales();
+        body = `<div class="calc-scale"><label>Kartes mērogs</label><div class="calc-scalesel">${BASE_SCALES.map(v => `<button type="button" class="${r.sc === v ? 'on' : ''}" data-calc="scale" data-v="${v}">${scaleLabel(v)}</button>`).join('')}</div>` +
+            (mine.length ? `<div class="calc-mine">${mine.map(v => `<span class="calc-chip ${r.sc === v ? 'on' : ''}"><button type="button" data-calc="scale" data-v="${v}">${scaleLabel(v)}</button><button type="button" class="x" data-calc="delScale" data-v="${v}" aria-label="Dzēst mērogu ${scaleLabel(v)}">×</button></span>`).join('')}</div>` : '') +
+            `<div class="calc-add"><span>1 :</span><input id="calcCustom" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="piem. 20000" value="${E(calc.custom)}"><button type="button" data-calc="addScale">Saglabāt mērogu</button></div>` +
+            `<p class="calc-note">${scaleLabel(r.sc)}: ${scaleText(r.sc)}</p>` +
             `<div class="calc-conv"><label for="calcMm">Kartē <span class="calc-unit">${['mm', 'cm'].map(u => `<button type="button" class="${calc.unit === u ? 'on' : ''}" data-calc="unit" data-v="${u}">${u}</button>`).join('')}</span></label><input id="calcMm" inputmode="decimal" autocomplete="off" value="${E(calc.mm)}" placeholder="piem., 12,5"><div class="calc-out">${r.toM != null ? `= <b>${calcFmt(r.toM)} m</b> dabā` : 'm dabā'}</div></div>` +
             `<div class="calc-conv"><label for="calcM">Dabā (m)</label><input id="calcM" inputmode="decimal" autocomplete="off" value="${E(calc.m)}" placeholder="piem., 300"><div class="calc-out">${r.toMm != null ? `= <b>${calcFmt(r.toMm)} mm</b> kartē (${calcFmt(r.toMm / 10)} cm)` : 'mm kartē'}</div></div>` +
             `<button type="button" class="calc-save" data-calc="saveScale">Saglabāt vēsturē</button></div>`;
@@ -64,7 +74,7 @@ function calcView() {
         body = `<div class="calc-display" aria-live="polite"><div class="calc-expr">${E(calcShow(calc.expr)) || '<span class="muted">0</span>'}</div><div class="calc-prev ${calc.err ? 'err' : ''}">${calc.err ? E(calc.err) : calcPreview() ? '= ' + E(calcPreview()) : '&nbsp;'}</div></div>` +
             `<div class="calc-keys">${keys.map(([l, v, c = '']) => `<button type="button" class="calc-key ${c}" data-calc="key" data-v="${E(v)}" aria-label="${E(l)}">${l}</button>`).join('')}<button type="button" class="calc-key eq" data-calc="key" data-v="=" aria-label="Vienāds">=</button></div>`;
     }
-    return `<div class="calc-sheet" role="dialog" aria-modal="true" aria-label="Kalkulators"><div class="calc-head"><div class="calc-tabs">${tabs}</div><button type="button" class="calc-close" data-calc="close">${icon('x')}Iziet</button></div><div class="calc-main"><div class="calc-pad">${body}</div><aside class="calc-side"><h3>Vēsture</h3>${hist}</aside></div></div>`;
+    return `<div class="calc-sheet" role="dialog" aria-modal="true" aria-label="Kalkulators"><div class="calc-head">${calcScaleAllowed() ? `<div class="calc-tabs">${tabs}</div>` : '<h2 class="calc-title">Kalkulators</h2>'}<button type="button" class="calc-close" data-calc="close">${icon('x')}Iziet</button></div><div class="calc-main"><div class="calc-pad">${body}</div><aside class="calc-side"><h3>Vēsture</h3>${hist}</aside></div></div>`;
 }
 function calcRender() { const el = document.getElementById('calc'); if (!el) return; el.hidden = !calc.open; el.innerHTML = calc.open ? calcView() : ''; document.body.classList.toggle('calc-open', calc.open); }
 function openCalc(tab) { calc.open = true; if (tab) calc.tab = tab; calc.err = ''; calcRender(); }
@@ -94,11 +104,14 @@ if (typeof document !== 'undefined' && document.addEventListener) {
         else if (a === 'hist') { const x = calcHistory()[+v]; if (x) { calc.tab = 'calc'; calc.expr = (calc.expr && /[+\-*/(]$/.test(calc.expr) ? calc.expr : '') + String(x.value); calc.last = null; calcRender(); } }
         else if (a === 'clearHist') { calcSaveHistory([]); calcRender(); }
         else if (a === 'scale') { calc.scale = +v; calcRender(); }
+        else if (a === 'addScale') { const v2 = Math.round(+String(calc.custom).replace(/\D/g, '')); if (v2 >= 100 && v2 <= 10000000) { if (!BASE_SCALES.includes(v2)) setSavedScales([...savedScales(), v2]); calc.scale = v2; calc.custom = ''; } calcRender(); }
+        else if (a === 'delScale') { setSavedScales(savedScales().filter(x => x !== +v)); if (calc.scale === +v) calc.scale = 0; calcRender(); }
         else if (a === 'unit') { calc.unit = v; calcRender(); }
         else if (a === 'saveScale') { const r = scaleResult(), s = `1:${r.sc.toLocaleString('lv-LV')}`; if (r.toM != null) calcPush(`${calcShow(calc.mm)} ${calc.unit} kartē (${s}) → m`, r.toM); if (r.toMm != null) calcPush(`${calcShow(calc.m)} m dabā (${s}) → mm`, r.toMm); calcRender(); }
     });
     document.addEventListener('input', e => {
-        const t = e.target; if (t.id !== 'calcMm' && t.id !== 'calcM') return;
+        const t = e.target; if (t.id === 'calcCustom') { t.value = t.value.replace(/\D/g, '').slice(0, 8); calc.custom = t.value; return; }
+        if (t.id !== 'calcMm' && t.id !== 'calcM') return;
         t.value = t.value.replace(/[^0-9.,]/g, '').slice(0, 12); calc[t.id === 'calcMm' ? 'mm' : 'm'] = t.value;
         const r = scaleResult(), box = t.parentElement?.querySelector('.calc-out');
         if (box) box.innerHTML = t.id === 'calcMm' ? (r.toM != null ? `= <b>${calcFmt(r.toM)} m</b> dabā` : 'm dabā') : (r.toMm != null ? `= <b>${calcFmt(r.toMm)} mm</b> kartē (${calcFmt(r.toMm / 10)} cm)` : 'mm kartē');
@@ -107,6 +120,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('keydown', e => {
         if (!calc.open) return;
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCalc(); return; }
+        if (e.key === 'Enter' && e.target.id === 'calcCustom') { e.preventDefault(); document.querySelector('[data-calc=addScale]')?.click(); return; }
         if (calc.tab !== 'calc' || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
         const k = e.key, map = { Enter: '=', '=': '=', Backspace: 'back', Delete: 'clear', ',': '.', x: '*', X: '*' };
         const v = map[k] ?? (/^[0-9.+\-*/()%]$/.test(k) ? k : null);
