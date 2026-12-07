@@ -1,5 +1,11 @@
 # Izmaiņu vēsture
 
+## 6.3 — rezultāts skolēna telefonā
+- Rezultātos: **Rādīt rezultātu skolēnam** (darba skatā) un **Rezultāti skolēniem** (kopsavilkumā) atver pilnekrāna QR ar skolēna vārdu, pārslēgšanu pa darbiem un automātisku rādīšanu (ik pēc 6 s) projektoram.
+- Skolēns noskenē QR ar to pašu telefonu un pārlūku, kurā pildīja kartīti, un redz: %, vērtējumu, punktus un — tikai posmiem ar kļūdām — kurš lauks ir nepareizs un aptuveni par cik (intervālā, bez virziena). Posmi bez kļūdām parādīti īsā sarakstā.
+- Pareizās atbildes un skolēna paša ievadītās vērtības netiek rādītas, tāpēc skatu nevar izmantot kā atbilžu lapu nākamajai reizei.
+- Kods ir šifrēts ar skolēna mēģinājuma atslēgu — cita skolēna telefons to neatver. Derīgs 20 minūtes, skolēna ierīcē netiek saglabāts, saite tiek noņemta no adreses joslas.
+
 ## 6.2 — jauns skeneris un pārskatāmāki rezultāti
 - Skenēšana („Saņemt darbus” un „Saņemt no datora”) atveras pa visu ekrānu: liels kameras skats ar mērķa rāmi, skaidrs statuss („Notēmē skolēna QR rāmī”), saņemto darbu skaitītājs un pēdējo ierakstu saraksts. Poga „Beigt” vai Esc aizver kameru.
 - Skaidrs signāls: pēc katra darba ekrāna vidū uz brīdi parādās liela zaļa atzīme ar vārdu, procentiem un vērtējumu; nederīgs kods — sarkans krusts ar paskaidrojumu; jau saņemts darbs — zila zīme. Rāmis iekrāsojas tajā pašā krāsā, skan signāls.

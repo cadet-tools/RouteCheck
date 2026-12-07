@@ -45,6 +45,10 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 ## Pēc nodarbības
 
 - **Rezultāti:** tabulā ir punkti, procenti, vērtējums (AP/DA/NA vai balles), darba laiks un pārkāpumi. Nospiežot uz rindas, redzama katra lauka pārbaude.
+- **Rezultāts skolēnam:** darba skatā **Rādīt rezultātu skolēnam** vai kopsavilkumā **Rezultāti skolēniem** atver lielu QR ar skolēna vārdu. Skolēns to noskenē ar to pašu telefonu un pārlūku, kurā pildīja kartīti, un redz savu rezultātu un kurā posmā un laukā ir kļūda ar aptuvenu novirzi (piemēram, „novirze 10–30°”, „nobīde 300 m – 1 km”).
+  - Pareizās atbildes un paša ievadītās vērtības netiek rādītas, tāpēc ekrānuzņēmums nekļūst par atbilžu lapu.
+  - Kodu var atvērt tikai attiecīgā skolēna telefons — to droši var rādīt uz projektora visiem pēc kārtas (**Automātiski** pārslēdz ik pēc 6 s).
+  - Kods derīgs 20 minūtes, skolēna telefonā nekas netiek saglabāts. Ekrānuzņēmumu tīmekļa lapa aizliegt nevar, tāpēc konsultācijā labāk dot citu kartīti vai citus posmus.
 - **Lejupielādēt CSV** atveras Excel. **CSV pa laukiem** satur katru atbildi. Ir arī poga **Drukāt**.
 - **Dati un kopija → Lejupielādēt kopiju** dari pēc katras nodarbības.
 
