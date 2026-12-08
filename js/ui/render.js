@@ -132,7 +132,6 @@ function browserLabel() {
 // Kājene ar izstrādātāja logo (arī izglītojamā skatā).
 function renderFoot() {
     const f = $('foot');
-    f.classList?.toggle('stu', page === 'student');
     const credit = uiText`<span>Izstrādātājs: ${APP.developer}</span><i class="cadet-mark" role="img" aria-hidden="true"></i>`;
     const brand = standalone || previewMode
         ? `<span class="dev-logo">${credit}</span>`

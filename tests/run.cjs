@@ -407,12 +407,13 @@ async function student(taskLink, storage) {
     assert.match(html, /par KP1/);
     C("fillMode='legs'"); assert.match(C('student()'), /leg-card/); C("colIdx=99;fillMode='card'"); C('student()'); assert.equal(C('colIdx'), C('cardCols().length-1'));
     C("linkPoints(2,'to','33334444')"); assert.equal(C('answers[3].from'), '33334444');
-    cm.ctx.matchMedia = query => ({ matches: query === '(min-width: 760px)' });
+    cm.ctx.innerWidth = 1280;
     C('colIdx=0');
     const desktop = C('cardForm()');
     assert.match(desktop, /Koordinātes no[^]*Koordinātes uz/);
     assert.match(desktop, /data-cell="from:0"[^]*data-cell="to:0"/);
     assert.doesNotMatch(desktop, /data-cell="pt:/);
+    assert.doesNotMatch(desktop, /cf-pips|cf-nav|data-a="col(?:Step)?"/);
     assert.equal((desktop.match(/<th scope="row">/g) || []).length, n);
     C("cellSet('to',0,'11112223')");
     assert.equal(C('answers[1].from'), '11112223', 'an existing mobile point stays linked on desktop');
@@ -420,7 +421,7 @@ async function student(taskLink, storage) {
     assert.equal(C('answers[1].from'), '87654321', 'a different manually entered value is preserved');
     C("answers[1].from=''; cellSet('to',0,'11112225'); cellSet('to',0,'11112226')");
     assert.equal(C('answers[1].from'), '11112226', 'an auto-filled value follows subsequent edits');
-    cm.ctx.matchMedia = () => ({ matches: false });
+    cm.ctx.innerWidth = 390;
     C("subview='preview'"); const rv = C('student()'); assert.match(rv, /data-peek/); assert.match(rv, /class="rvt"/); assert.match(rv, /tukšs/);
   }
   pass('"Kartīte" fill mode by points (start, KP…, finish) like the paper card; review is a real card table with blurred values and visible empty cells');
@@ -981,6 +982,12 @@ async function student(taskLink, storage) {
     assert.equal(qr.ek, undefined);
     const phone = await makeContext(phoneLink);
     const P = phone.run;
+    phone.ctx.innerWidth = 1280;
+    assert.match(P('cardForm()'), /class="cf-table"/);
+    phone.ctx.innerWidth = 844;
+    phone.ctx.window.matchMedia = () => ({ matches: true });
+    assert.match(P('cardForm()'), /class="cf-pips"/);
+    assert.match(P('cardForm()'), /data-cell="pt:0"/);
     assert.equal(P('task().title'), 'Simulācijas aktīvā kartīte');
     assert.equal(P('task().school'), 'Testa skola');
     assert.match(P('tutorial()'), /Izlaist visu pamācību/);

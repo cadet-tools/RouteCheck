@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.16.1 — RouteWrite datora un telefona skati
+- Simulācijas saite izmanto tās ierīces izkārtojumu, kurā to atver. Datorā kājene ir izkārtota kā nodarbību vadītāja panelī.
+- Datora kartītē ir vieni tabulas kolonnu virsraksti. Telefonā pogas „Pārskatīt kartīti” un „Pamācība” ir kompaktākas.
+
 ## 6.16.0 — darba vides valoda, privātums un kājene
 - RouteWrite atver privātuma politiku virs aktīvā darba. RouteCheck to rāda ar ierasto navigāciju, galveni un kājeni.
 - Pievienota angļu saskarne un angļu privātuma politika. Latviskajā vidē lietoti apzīmējumi „nodarbību vadītājs” un „izglītojamais”.

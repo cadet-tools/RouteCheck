@@ -83,13 +83,8 @@ const calcFloatAllowed = () => !standalone && !previewMode && calcWide();
 // 6.11: jauna atslēga — iepriekš saglabātā „logs” izvēle (vecais noklusējums) vairs neietekmē; noklusējums ir sānu panelis.
 try { localStorage.removeItem('routecheck:calcmode'); } catch { }
 function calcMode() {
+    if (standalone || previewMode) return learnerDesktopLayout() ? 'dock' : 'full';
     if (!calcWide()) return 'full';
-    if (!calcFloatAllowed()) {
-        const phone = previewMode
-            ? document.documentElement.classList?.contains('preview-phone')
-            : window.matchMedia?.('(hover:none) and (pointer:coarse)')?.matches;
-        return phone ? 'full' : 'dock';
-    }
     try { return localStorage.getItem('routecheck:calcmode2') === 'float' ? 'float' : 'dock'; }
     catch { return 'dock'; }
 }
