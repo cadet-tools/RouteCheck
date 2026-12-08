@@ -155,6 +155,7 @@ document.addEventListener('change', async (e) => {
 });
 document.addEventListener('click', async (e) => {
     let el = e.target.closest('[data-a]'); if (!el) return;
+    if (el.dataset.a === 'toggleDesktopNav') { toggleDesktopNav(el); return; }
     let a = el.dataset.a, v = el.dataset.v; notice = ''; noticeTone = '';
     if (page === 'student' && lockedUntil > Date.now() && !['page', 'scanUnlock', 'demoUnlock', 'receiveIncident', 'testUnlock', 'retryIncident', 'theme'].includes(a)) return;
     if (!['ask', 'delTask', 'delSub', 'delScanned', 'delIncident', 'wipe', 'newAttempt', 'clearCard', 'sample', 'wipeCard'].includes(a)) confirmAction = '';

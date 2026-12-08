@@ -110,7 +110,8 @@ label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bot
 .spacer{flex:1}
 .taskswitch{max-width:340px;min-height:40px;padding:6px 10px;font-weight:600;background:var(--surface-2)}
 .iconbtn{min-height:40px;width:40px;padding:0;border-radius:10px}
-#layout{flex:1;display:grid;grid-template-columns:240px minmax(0,1fr)}
+#layout{--nav-width:240px;flex:1;display:grid;grid-template-columns:var(--nav-width) minmax(0,1fr)}
+.nav-toggle{display:none}
 #nav{border-right:1px solid var(--line);padding:18px 12px 30px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto}
 .nav-title{font-size:13px;color:var(--muted);font-weight:600;margin:18px 12px 6px}
 .nav-title:first-child{margin-top:0}
@@ -437,8 +438,18 @@ table.editor td.rowtools button{min-height:36px;width:36px;padding:0}
 @media(max-width:900px){.stu-top{top:64px;margin:0 -4px 10px}}
 /* Dators: sānjoslas līnija visā augstumā */
 #nav{border-right:none}
-#layout{background-image:linear-gradient(var(--line),var(--line));background-size:1px 100%;background-position:240px 0;background-repeat:no-repeat}
+#layout{background-image:linear-gradient(var(--line),var(--line));background-size:1px 100%;background-position:var(--nav-width) 0;background-repeat:no-repeat}
 @media(max-width:900px){#layout{background:none}}
+@media screen and (min-width:901px){
+ .nav-toggle{display:inline-flex;flex-shrink:0}
+ #layout.nav-collapsed{--nav-width:0px}
+ #nav{width:240px}
+ .nav-collapsed #nav{transform:translateX(-100%)}
+}
+@media screen and (min-width:901px) and (prefers-reduced-motion:no-preference){
+ #layout{transition:grid-template-columns .24s ease,background-position .24s ease}
+ #nav{transition:transform .24s ease}
+}
 /* Vērtēšanas bloku galva: viena augstuma, teksts var lauzties */
 .scale .band .band-head{white-space:normal;min-height:40px;line-height:1.2}
 .scale{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
@@ -943,7 +954,7 @@ body.scan-open{overflow:hidden}
 .rs-result-show{width:100%;justify-content:center}
 .rs-detail-delete{justify-content:center}
 @media screen{
- main:has(.rs-grid){max-width:none;container-type:inline-size}
+ main:has(.rs-grid){max-width:1600px;container-type:inline-size}
 }
 @media screen and (min-width:901px), screen and (min-width:680px) and (hover:hover) and (pointer:fine){
  .rs-grid{display:grid;grid-template-columns:clamp(190px,20cqi,320px) minmax(0,1fr);gap:16px;align-items:start}

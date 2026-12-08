@@ -1,6 +1,8 @@
 # Izmaiņu vēsture
 
 ## 6.15.7 — rezultātu skats datorā
+- Plašā logā rezultātu skats ir centrēts ar atstarpēm gar malām.
+- Datorā sānu navigāciju var sakļaut un atvērt ar pogu blakus logotipam.
 - Datorā dalībnieku saraksts paliek blakus rezultātu tabulai arī šaurākā logā. Fokusētā tabulā ar kreiso un labo bultiņu var piekļūt pārējām kolonnām.
 - Atjaunots kājenes izkārtojums datorā un saglabāts centrējums telefonā.
 

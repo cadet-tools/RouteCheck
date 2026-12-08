@@ -17,7 +17,7 @@ async function makeContext(href = url, storage = new Map()) {
   const sandbox = { console, crypto: webcrypto, TextEncoder, TextDecoder, Uint8Array, btoa, atob, URL, Blob, Response, CompressionStream, DecompressionStream,
     location: loc, navigator: {}, history: { replaceState() {} },
     localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k), get length() { return storage.size; }, key: i => [...storage.keys()][i] ?? null },
-    document: { body: fake(), getElementById(id) { if (id === 'qrcanvas') return null; if (!nodes.has(id)) nodes.set(id, fake()); return nodes.get(id); }, addEventListener(type, handler) { documentListeners.set(type, handler); }, createTextNode: x => x, querySelector: () => null, querySelectorAll: () => [], documentElement: { dataset: {} } },
+    document: { body: fake(), getElementById(id) { if (id === 'qrcanvas') return null; if (!nodes.has(id)) nodes.set(id, fake()); return nodes.get(id); }, addEventListener(type, handler) { documentListeners.set(type, [...(documentListeners.get(type) || []), handler]); }, createTextNode: x => x, querySelector: () => null, querySelectorAll: () => [], documentElement: { dataset: {} } },
     window: { addEventListener() {} }, requestAnimationFrame() {}, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {} };
   const ctx = vm.createContext(sandbox);
   for (const f of scripts) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
@@ -660,7 +660,7 @@ async function student(taskLink, storage) {
     pass('share and unknown QR links keep instructor navigation hidden and active student work is restored');
   }
   {
-    const keydown = t.documentListeners.get('keydown');
+    const keydown = t.documentListeners.get('keydown').at(-1);
     const scroll = { scrollWidth: 960, clientWidth: 600, scrollLeft: 130 };
     let prevented = false;
     const event = { target: { closest: selector => selector === '.rs-scroll' ? scroll : null }, preventDefault() { prevented = true; } };
@@ -677,6 +677,21 @@ async function student(taskLink, storage) {
     assert.equal(prevented, false);
     assert.equal(scroll.scrollLeft, 130);
     pass('result table arrows scroll within the table and preserve shortcuts and page keys');
+  }
+  {
+    const attrs = new Map(), button = { dataset: { a: 'toggleDesktopNav' }, setAttribute: (name, value) => attrs.set(name, value) };
+    const clickToggle = async () => {
+      const event = { target: { closest: selector => selector === '[data-a]' ? button : null } };
+      for (const listener of t.documentListeners.get('click')) await listener(event);
+    };
+    await clickToggle();
+    assert.equal(attrs.get('aria-expanded'), 'false');
+    assert.equal(run("$('nav').inert"), true);
+    assert.match(run("renderTop(); $('top').innerHTML"), /aria-controls="nav" aria-expanded="false"/);
+    await clickToggle();
+    assert.equal(attrs.get('aria-expanded'), 'true');
+    assert.equal(run("$('nav').inert"), false);
+    pass('desktop navigation keeps its collapsed state across rendering and can reopen');
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

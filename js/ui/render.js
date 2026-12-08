@@ -5,6 +5,16 @@ const NAV = () => [
     ['Vispārīgi', [['tasks', 'list', 'Visi uzdevumi', Object.keys(workspace.tasks).length], ['move', 'share', 'Pārsūtīšana'], ['data', 'data', 'Dati un kopija'], ['prefs', 'user', 'Iestatījumi'], ['help', 'book', 'Instrukcija'], ['about', 'info', 'Par rīku']]],
 ];
 const TABS = [['home', 'home', 'Pārskats'], ['editor', 'route', 'Kartīte'], ['transfer', 'scan', 'Saņemt'], ['review', 'results', 'Rezultāti'], ['menu', 'menu', 'Vairāk']];
+let navCollapsed = false;
+const navToggleLabel = () => navCollapsed ? 'Atvērt sānu navigāciju' : 'Sakļaut sānu navigāciju';
+function toggleDesktopNav(button) {
+    navCollapsed = !navCollapsed;
+    $('layout').classList.toggle('nav-collapsed', navCollapsed);
+    $('nav').inert = navCollapsed;
+    button.setAttribute('aria-expanded', String(!navCollapsed));
+    button.setAttribute('aria-label', navToggleLabel());
+    button.title = navToggleLabel();
+}
 function navButton([p, ic, l, count, alert]) { return `<button class="nav-item ${page === p ? 'active' : ''}" data-a="page" data-v="${p}" ${page === p ? 'aria-current="page"' : ''}>${icon(ic)}<span>${l}</span>${count !== undefined ? `<span class="count ${alert ? 'alert' : ''}">${count}</span>` : ''}</button>`; }
 function renderNav() {
     $('nav').innerHTML = standalone || previewMode ? '' : NAV().map(([g, items]) => `<div class="nav-title">${g}</div>` + items.map(navButton).join('')).join('');
@@ -40,7 +50,9 @@ function renderTop() {
     const brandControl = standalone || previewMode || presentWin
         ? `<div class="brand">${brand}</div>`
         : `<button type="button" class="brand brand-reload" data-a="reloadInstructor" aria-label="Pārlādēt RouteCheck">${brand}</button>`;
-    $('top').innerHTML = `${brandControl}<div class="spacer"></div>${newBtn}${mid}${calcBtn}${themeBtn}${(standalone || previewMode) ? '' : `<button class="profbtn" data-a="page" data-v="prefs" title="${profileName() ? E(profileName()) + ' — iestatījumi' : 'Iestatījumi: norādi savu vārdu'}" aria-label="Iestatījumi">${avatar()}</button>`}`;
+    const navToggle = standalone || previewMode || presentWin ? '' :
+        `<button type="button" class="iconbtn ghost nav-toggle" data-a="toggleDesktopNav" aria-controls="nav" aria-expanded="${!navCollapsed}" aria-label="${navToggleLabel()}" title="${navToggleLabel()}">${icon('sidebar')}</button>`;
+    $('top').innerHTML = `${navToggle}${brandControl}<div class="spacer"></div>${newBtn}${mid}${calcBtn}${themeBtn}${(standalone || previewMode) ? '' : `<button class="profbtn" data-a="page" data-v="prefs" title="${profileName() ? E(profileName()) + ' — iestatījumi' : 'Iestatījumi: norādi savu vārdu'}" aria-label="Iestatījumi">${avatar()}</button>`}`;
 }
 function installedApp() {
     return navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches === true;
