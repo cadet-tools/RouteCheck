@@ -41,9 +41,10 @@ function renderTop() {
     if (!(standalone || previewMode)) mid = taskSwitcher();
     const newBtn = (standalone || previewMode) ? '' : `<button class="newcard" data-a="newTask" title="Izveidot jaunu maršruta kartīti">${icon('plus')}<span>Jauna kartīte</span></button>`;
     const calcBtn = (standalone || previewMode) && page === 'student'
-        ? `<button class="calc-top${tutorialNeedsCalc() ? ` calc-prompt${tutorialError ? ' missed' : ''}` : ''}" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`
+        ? `<button class="calc-top${tutorialNeedsCalc() ? ` calc-prompt${tutorialError ? ' missed' : ''}` : calcNudgeTimer && canNudgeCalc() ? ' calc-nudge' : ''}" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`
         : `<button class="iconbtn ghost calc-open-btn" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`;
-    const studentBrand = (standalone || previewMode) && ['student', 'result'].includes(page);
+    const studentBrand = (standalone || previewMode) && ['student', 'result', 'studentStart'].includes(page);
+    const infoBtn = studentBrand && page !== 'studentStart' ? `<button type="button" class="iconbtn ghost student-info" data-a="studentAbout" aria-label="Par rīku" aria-haspopup="dialog" aria-controls="studentAbout" title="Par rīku">${icon('info')}</button>` : '';
     const brand = `${LOGO}${studentBrand
         ? '<b>Route<span>Write</span></b>'
         : `<b>Route<span>Check</span>${standalone || previewMode ? '' : '<small>instruktora darba vide</small>'}</b>`}`;
@@ -52,7 +53,17 @@ function renderTop() {
         : `<button type="button" class="brand brand-reload" data-a="reloadInstructor" aria-label="Pārlādēt RouteCheck">${brand}</button>`;
     const navToggle = standalone || previewMode || presentWin ? '' :
         `<button type="button" class="iconbtn ghost nav-toggle" data-a="toggleDesktopNav" aria-controls="nav" aria-expanded="${!navCollapsed}" aria-label="${navToggleLabel()}" title="${navToggleLabel()}">${icon('sidebar')}</button>`;
-    $('top').innerHTML = `${navToggle}${brandControl}<div class="spacer"></div>${newBtn}${mid}${calcBtn}${themeBtn}${(standalone || previewMode) ? '' : `<button class="profbtn" data-a="page" data-v="prefs" title="${profileName() ? E(profileName()) + ' — iestatījumi' : 'Iestatījumi: norādi savu vārdu'}" aria-label="Iestatījumi">${avatar()}</button>`}`;
+    $('top').innerHTML = `${navToggle}${brandControl}<div class="spacer"></div>${newBtn}${mid}${calcBtn}${infoBtn}${themeBtn}${(standalone || previewMode) ? '' : `<button class="profbtn" data-a="page" data-v="prefs" title="${profileName() ? E(profileName()) + ' — iestatījumi' : 'Iestatījumi: norādi savu vārdu'}" aria-label="Iestatījumi">${avatar()}</button>`}`;
+}
+function showStudentAbout() {
+    if (!(standalone || previewMode) || !['student', 'result'].includes(page)) return;
+    const dialog = $('studentAbout');
+    if (dialog.open) return;
+    dialog.innerHTML = `<div class="section-title"><h2 id="studentAboutTitle">Par rīku</h2><form method="dialog"><button class="iconbtn ghost" aria-label="Aizvērt" autofocus>${icon('x')}</button></form></div>
+        <p><b>RouteWrite</b> ir RouteCheck skolēna darba vide. Tajā aizpildi maršruta kartīti un parādi instruktoram iesnieguma QR kodu.</p>
+        <h3>Interneta savienojums</h3><p>${connectionHelp}</p>
+        <p class="muted">RouteCheck ${VERSION} · Izstrādātājs ${E(APP.developer)}</p>`;
+    dialog.showModal();
 }
 function installedApp() {
     return navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches === true;
@@ -103,7 +114,7 @@ function render() {
     renderTop(); renderNav(); renderFoot();
     const warn = !standalone && storageError ? `<div class="notice bad">${E(storageError)}</div>` : '';
     const editorScroll = page === 'editor' && editorTable ? document.querySelector('.editor-scroll')?.scrollLeft : 0;
-    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(notice)}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, retake: retakeSetupPage, transfer: transferPage, incidents: incidentsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, menu: menuPage, unlockError: unlockErrorPage, invalidLink: () => header('Šo QR nevar atvērt', 'Palūdz instruktoram uzdevuma vai sava rezultāta QR.'), result: feedbackPage, feedbackPresent: feedbackPresentationPage, prefs: prefsPage, shareOpen: shareOpenPage, move: movePage }[page] || home)();
+    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(notice)}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, retake: retakeSetupPage, transfer: transferPage, incidents: incidentsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, menu: menuPage, unlockError: unlockErrorPage, invalidLink: () => header('Šo QR nevar atvērt', 'Palūdz instruktoram uzdevuma vai sava rezultāta QR.'), studentStart: studentStartPage, result: feedbackPage, feedbackPresent: feedbackPresentationPage, prefs: prefsPage, shareOpen: shareOpenPage, move: movePage }[page] || home)();
     if (editorScroll) document.querySelector('.editor-scroll').scrollLeft = editorScroll;
     enhanceSelectMenus();
     if (menuFocus) $(menuFocus)?.focus({ preventScroll: true });

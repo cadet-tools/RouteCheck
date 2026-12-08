@@ -28,16 +28,12 @@
  ::-webkit-scrollbar-thumb{background:var(--muted);border:2px solid var(--surface-2);border-radius:8px}
  ::-webkit-scrollbar-track{background:var(--surface-2)}
 }
-@supports selector(::-webkit-scrollbar){
- @media(hover:none) and (pointer:coarse){
-  *{scrollbar-width:auto;scrollbar-color:auto}
-  ::-webkit-scrollbar{width:3px;height:3px}
-  ::-webkit-scrollbar-thumb{background:var(--muted);border:0;border-radius:8px}
- }
- :where(html.preview-phone),:where(html.preview-phone) *{scrollbar-width:auto;scrollbar-color:auto}
- html.preview-phone::-webkit-scrollbar,html.preview-phone *::-webkit-scrollbar{width:3px;height:3px}
- html.preview-phone::-webkit-scrollbar-thumb,html.preview-phone *::-webkit-scrollbar-thumb{background:var(--muted);border:0;border-radius:8px}
+@media(hover:none) and (pointer:coarse){
+ *{scrollbar-width:none}
+ ::-webkit-scrollbar{display:none}
 }
+html.preview-phone,html.preview-phone *{scrollbar-width:none}
+html.preview-phone::-webkit-scrollbar,html.preview-phone *::-webkit-scrollbar{display:none}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Barlow,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
 body.starting{overflow:hidden}
@@ -52,7 +48,8 @@ body.starting>:not(.startup):not(noscript){visibility:hidden}
 .startup-powered-brand{color:var(--ink)}
 .startup-powered-brand span{color:var(--accent)}
 .startup-content .cadet-mark{position:absolute;inset-inline:0;bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px));margin-inline:auto;width:76px;height:18px;background:var(--muted);opacity:.72}
-.startup-connection{padding:0 20px;max-width:38ch;color:var(--muted)}
+.startup-connection{max-width:min(38ch,calc(100vw - 32px));padding:10px 16px;border:1px solid var(--bad);border-radius:12px;background:var(--bad-soft);color:var(--bad)}
+.startup-connection span{display:block}
 .connection-note{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 h1,h2,h3,p{margin:0}
 h1{font-size:31px;line-height:1.15;font-weight:700;letter-spacing:-.4px}
@@ -141,6 +138,12 @@ label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bot
 .spacer{flex:1}
 .taskswitch{max-width:340px;min-height:40px;padding:6px 10px;font-weight:600;background:var(--surface-2)}
 .iconbtn{min-height:40px;width:40px;padding:0;border-radius:10px}
+.student-info,.student-about .iconbtn{width:44px;min-width:44px;min-height:44px}
+@media(max-width:360px){.top:has(.student-info){column-gap:5px}}
+.student-about{width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:16px 20px 20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.student-about::backdrop{background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(4px)}
+.student-about .section-title{margin:0 0 10px}
+.student-about h3,.student-about p+p{margin-top:12px}
 #layout{--nav-width:240px;flex:1;display:grid;grid-template-columns:var(--nav-width) minmax(0,1fr)}
 .nav-toggle{display:none}
 #nav{border-right:1px solid var(--line);padding:18px 12px 30px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto}
@@ -405,7 +408,15 @@ button.lg svg{width:22px;height:22px}
 .iconbtn svg{width:22px;height:22px}
 .stu-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .stu-head .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
-.stu-foot{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.stu-foot{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stu-foot button{flex:1 1 168px}
+.distance-calc-hint{display:block;margin-top:3px;font-size:12px;line-height:1.3}
+.student-start{min-height:calc(100dvh - 240px);display:grid;place-content:center;justify-items:center;gap:24px}
+.student-start .brand b{font-size:clamp(28px,6vw,42px)}
+.student-start .brand svg{width:54px;height:54px}
+.student-transition{text-align:center}
+.student-transition p,.student-transition .slide,.student-transition form{margin-top:12px}
+.student-transition form button{width:100%}
 @media(max-width:520px){.course .kp{width:34px;height:34px;font-size:13px}.course .kp+.kp{margin-left:12px}.course .kp+.kp::before{width:14px}.course .kp.start{width:34px}.timer{font-size:15px;padding:3px 10px}}
 .stu-head .t{flex:1}
 /* Ievades kļūdas */
@@ -822,17 +833,11 @@ body.standalone #layout{display:block}
 body.standalone #nav{display:none}
 
 /* Kalkulatora norādes skolēnam */
-.calc-top.calc-prompt{--calc-ring:var(--near);background:var(--near-soft);border-color:var(--near);color:var(--near);animation:calcAttention 1.4s ease-out infinite}
+.calc-top:is(.calc-prompt,.calc-nudge){--calc-ring:var(--near);background:var(--near-soft);border-color:var(--near);color:var(--near);animation:calcAttention 1.4s ease-out infinite}
 .calc-top.calc-prompt.missed{--calc-ring:var(--bad);background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
 @keyframes calcAttention{0%,100%{box-shadow:0 0 0 0 var(--calc-ring)}70%{box-shadow:0 0 0 6px transparent}}
-.calc-tip{position:fixed;z-index:150;top:72px;right:12px;left:12px;max-width:420px;margin-left:auto;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-radius:16px;background:var(--bad-soft);border:1px solid var(--bad);opacity:0;transform:translateY(-10px);transition:opacity .25s,transform .25s}
-.calc-tip.show{opacity:1;transform:none}
-.calc-tip b{display:block;color:var(--bad);font-size:15px}
-.calc-tip span{display:block;color:var(--ink);font-size:13px;margin-top:2px}
-.calc-tip-x{width:44px;height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){
- .calc-top.calc-prompt{animation:none;outline:2px solid var(--calc-ring)}
- .calc-tip{transition:none}
+ .calc-top:is(.calc-prompt,.calc-nudge){animation:none;outline:2px solid var(--calc-ring)}
 }
 
 /* Kalkulators kā logs (instruktors) vai piestiprināts sānā */

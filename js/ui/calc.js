@@ -95,10 +95,11 @@ function calcRender() {
     if (typeof fitDevice === 'function') fitDevice();
 }
 function openCalc(tab) {
-    calcTip.hide?.();
+    clearCalcNudge();
     if (tutorialNeedsCalc()) {
         tutorialCalcOpened = true;
         tutorialError = '';
+        saveDraft();
         render();
     }
     calc.open = true; if (tab) calc.tab = tab; calc.err = ''; calcRender();
@@ -158,23 +159,25 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     }, true);
 }
 
-// Vienreizējs padoms skolēnam pēc pirmā aizpildītā direkcijas leņķa.
-function calcTip() {
-    if (!(standalone || previewMode) || page !== 'student' || calc.open) return;
-    const key = 'rc-calctip-' + (task().id || ''); try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { }
-    let el = document.getElementById('calcTip');
-    if (!el) { el = document.createElement('div'); el.id = 'calcTip'; el.className = 'calc-tip'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-    el.innerHTML = `<div><b>Attālumam vari lietot kalkulatoru</b><span>Pieskaries kalkulatora ikonai augšā.</span></div><button type="button" class="calc-tip-x" aria-label="Aizvērt">×</button>`;
-    el.hidden = false; requestAnimationFrame(() => { if (!el.hidden) el.classList.add('show'); });
-    calcTip.hide = () => {
-        clearTimeout(calcTip.t);
-        el.classList.remove('show'); el.hidden = true;
-        calcTip.hide = null;
-    };
-    el.querySelector('.calc-tip-x').onclick = calcTip.hide;
-    calcTip.t = setTimeout(calcTip.hide, 9000);
-
+// Īsi izceļ kalkulatoru, kamēr skolēns strādā ar leņķi vai attālumu.
+let calcNudgeTimer = null;
+const canNudgeCalc = () => (standalone || previewMode) && page === 'student' && subview === 'form' &&
+    lockedUntil <= Date.now() && !timeUp() && !calc.open;
+function clearCalcNudge() {
+    clearTimeout(calcNudgeTimer);
+    calcNudgeTimer = null;
+    document.querySelector('.calc-top.calc-nudge')?.classList.remove('calc-nudge');
 }
+function nudgeCalculator() {
+    if (!canNudgeCalc()) return;
+    document.querySelector('.calc-top')?.classList.add('calc-nudge');
+    clearTimeout(calcNudgeTimer);
+    calcNudgeTimer = setTimeout(clearCalcNudge, 2800);
+}
+document.addEventListener('focusin', e => {
+    const t = e.target, d = t.dataset;
+    if (!t.readOnly && (d?.answer === 'distance' || d?.cell?.startsWith('distance:'))) nudgeCalculator();
+});
 
 // Loga pārvietošana aiz virsraksta joslas.
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', e => {

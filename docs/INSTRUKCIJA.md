@@ -40,6 +40,8 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
    - Pirms iesniegšanas pārskatā šos datus var pārbaudīt un labot, arī pēc laika beigām.
    - Kas noskenē vēlāk, tam paliek mazāk laika. Pēc beigām ar šo kodu darbu sākt vairs nevar.
    - Kad laiks beidzas, atbildes vairs nevar mainīt, un skolēns iesniedz darbu.
+   - Datora kartītē koordinātes ievada kolonnās **Koordinātes no** un **Koordinātes uz**. Nākamā posma sākuma koordinātes tiek aizpildītas automātiski. Telefonā koordinātes ievada vienu reizi katram punktam.
+   - Darba laikā poga **Pamācība** atver noteikumu un kalkulatora atgādni. Zem attāluma lauka ir norāde izmantot rīka kalkulatoru.
 4. Skolēns parāda **iesnieguma QR**. **Saņemt darbus → Sākt skenēšanu**: kamera atveras pa visu ekrānu, un skolēni pēc kārtas pietuvina telefonus. Pēc katra darba ekrānā uz brīdi redzams liels zaļš apstiprinājums ar vārdu un rezultātu (sarkans — ja kods nav derīgs), atskan signāls. **Beigt** vai Esc aizver kameru. Rezultātos personu atrod meklēšanas laukā (garumzīmes nav jāraksta) un sarakstu var kārtot.
 5. **Nākamā grupa:** Uzdevuma QR lapā ieraksti grupas nosaukumu un nospied **Izveidot kodu nākamajai grupai**. Tiek izveidots jauns kods ar jaunu laiku, un rezultāti katrai grupai glabājas atsevišķi. Grupu pārslēdz augšējā joslā.
 
@@ -55,6 +57,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 ## Pēc nodarbības
 
 - **Rezultāti:** tabulā ir punkti, procenti, vērtējums (AP/DA/NA vai balles), darba laiks un pārkāpumi. Nospiežot uz rindas, redzama katra lauka pārbaude.
+- Skolēns apstiprina ar slīdni, ja no iesnieguma QR atgriežas kartītes pārskatā vai sāk jaunu uzdevumu. Uzsākot citu uzdevumu, sākuma skatā izvēlas **Skenēt QR**. Ja skolēns aizver lapu pirms cita uzdevuma noskenēšanas, atkārtoti atverot RouteWrite tajā pašā pārlūkā, atkal redzams iesnieguma QR.
 - **Rezultāts skolēnam:** darba skatā **Rādīt rezultātu skolēnam** vai kopsavilkumā **Rezultāti skolēniem** atver lielu QR ar skolēna vārdu. Skolēns to noskenē ar to pašu telefonu un pārlūku, kurā pildīja kartīti, un redz savu rezultātu un kurā posmā un laukā ir kļūda — koordinātēm, kura daļa nepareiza (X, Y, abi vai sajaukti vietām), leņķim un attālumam aptuvena novirze (piem., „novirze 10–30°”). Skolēns redz arī sadalījumu pa lauku veidiem un skaidrojumu, ko nozīmē „pielaidē”.
   - Pareizās atbildes un paša ievadītās vērtības netiek rādītas, tāpēc ekrānuzņēmums nekļūst par atbilžu lapu.
   - Kodu var atvērt tikai attiecīgā skolēna telefons — to droši var rādīt uz projektora visiem pēc kārtas (**Automātiski** pārslēdz ik pēc 6 s).

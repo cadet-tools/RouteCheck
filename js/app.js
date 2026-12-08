@@ -5,6 +5,7 @@ document.addEventListener('input', e => {
     if (t.id === 'tAngle') tutorialAngle = t.value;
     if (t.id === 'tDistance') tutorialDistance = t.value;
     if (t.id === 'tAgree') tutorialAgree = t.checked;
+    if (['czX', 'czY', 'tCoord', 'tAngle', 'tDistance', 'tAgree'].includes(t.id)) saveDraft();
     if (t.id === 'title') { title = t.value; if (publicTask) publicTask.title = title; }
     if (['qrGroup', 'qrSchool'].includes(t.id) && !settingsLocked()) {
         if (t.id === 'qrGroup') group = t.value.trim().slice(0, 60);
@@ -35,13 +36,15 @@ document.addEventListener('input', e => {
         if (timeUp()) return;
         const [k, j] = d.cell.split(':'), f = k === 'pt' ? 'from' : k, clean = sanitizeField(f, t.value);
         if (clean !== t.value) t.value = clean;
+        if (['angle', 'distance'].includes(k) && clean.trim() && !t.readOnly) nudgeCalculator();
         cellSet(k, +j, clean); refreshResume(); cellError(k, +j); updateCardProgress(); saveDraft(); return;
     }
     if (d.answer) {
         if (timeUp()) return;
         const li = d.leg !== undefined ? +d.leg : step;
         const clean = sanitizeField(d.answer, t.value); if (clean !== t.value) t.value = clean;
-        answers[li][d.answer] = clean; linkPoints(li, d.answer, clean); refreshResume();
+        if (['angle', 'distance'].includes(d.answer) && clean.trim() && !t.readOnly) nudgeCalculator();
+        cellSet(d.answer, li, clean); refreshResume();
         if (d.leg !== undefined) { cellError(li, d.answer); updateCardProgress(); }
         else if (touched.has(step + ':' + d.answer) || visited.has(step)) showFieldError(d.answer);
     }
@@ -95,9 +98,9 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
         document.querySelectorAll('[data-qr-display]').forEach(el => { el.value = qrDisplay; syncSelectMenu(el); });
         return;
     }
-    if (d.cell) { const [k, j] = d.cell.split(':'); touched.add('c:' + k + ':' + j); cellError(k, +j); if (k === 'angle' && t.value.trim() && !fieldError('angle', t.value)) calcTip(); return; }
-    if (d.answer && d.leg !== undefined) { touched.add(d.leg + ':' + d.answer); cellError(+d.leg, d.answer); if (d.answer === 'angle' && t.value.trim() && !fieldError('angle', t.value)) calcTip(); return; }
-    if (d.answer) { touched.add(step + ':' + d.answer); showFieldError(d.answer); if (d.answer === 'angle' && t.value.trim() && !fieldError('angle', t.value)) calcTip(); return; }
+    if (d.cell) { const [k, j] = d.cell.split(':'); touched.add('c:' + k + ':' + j); cellError(k, +j); return; }
+    if (d.answer && d.leg !== undefined) { touched.add(d.leg + ':' + d.answer); cellError(+d.leg, d.answer); return; }
+    if (d.answer) { touched.add(step + ':' + d.answer); showFieldError(d.answer); return; }
     if (d.rf) { rf[d.rf] = t.value; active = -1; render(); return; }
     if (d.rs) { rs = t.value; render(); return; }
     if (d.tf) { tf[d.tf] = t.value; render(); return; }
@@ -157,9 +160,10 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
     let el = e.target.closest('[data-a]'); if (!el) return;
     if (el.dataset.a === 'toggleDesktopNav') { toggleDesktopNav(el); return; }
     if (el.dataset.a === 'deviceInternet') { togglePreviewConnection(el); return; }
+    if (el.dataset.a === 'studentAbout') { showStudentAbout(); return; }
     let a = el.dataset.a, v = el.dataset.v; notice = ''; noticeTone = '';
     if (page === 'student' && lockedUntil > Date.now() && !['page', 'scanUnlock', 'demoUnlock', 'receiveIncident', 'testUnlock', 'retryIncident', 'theme'].includes(a)) return;
-    if (!['ask', 'delTask', 'delSub', 'delScanned', 'delIncident', 'wipe', 'newAttempt', 'clearCard', 'sample', 'wipeCard'].includes(a)) confirmAction = '';
+    if (!['ask', 'delTask', 'delSub', 'delScanned', 'delIncident', 'wipe', 'clearCard', 'sample', 'wipeCard'].includes(a)) confirmAction = '';
     try {
         switch (a) {
             case 'tutorialNext': tutorialNext(); break;
@@ -168,7 +172,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'tutorialChoice': tutorialChoice = v; tutorialError = ''; break;
             case 'coordShow': coordShow = !coordShow; break;
             case 'courseScroll': { const c = document.querySelector('.course'); if (c) c.scrollBy({ left: +v * c.clientWidth * 0.7, behavior: 'smooth' }); return; }
-            case 'tutorialHelp': if (tutorialDone) startTutorial(true); break;
+            case 'tutorialHelp': if (page === 'student' && tutorialDone) showStudentReminder(); return;
             case 'tutorialClose': if (tutorialHelp) { subview = tutorialReturn; tutorialHelp = false; tutorialError = ''; } break;
             case 'noop': return;
             case 'theme': cycleTheme(); break;
@@ -263,9 +267,9 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 if (lockedUntil > Date.now()) throw Error('Darbs ir bloķēts.');
                 if (resumedAttempt === attempt) { try { localStorage.removeItem(lockKey()); } catch { } }
                 resetStudent(); break;
-            case 'newAttempt':
-                if (confirmAction !== 'newAttempt:x') { confirmAction = 'newAttempt:x'; break; }
-                confirmAction = ''; clearDraft(); packetLink = ''; attempt = ''; resetStudent(); break;
+            case 'studentTransitionAsk': showStudentTransition(v); return;
+            case 'studentTransitionConfirm': confirmStudentTransition(); return;
+            case 'scanStudentTask': if (page === 'studentStart') await scanStudentTask(); return;
             case 'step': visited.add(step); step = +v; break;
             case 'prev': visited.add(step); step = Math.max(0, step - 1); break;
             case 'next': visited.add(step); step = Math.min(task().n - 1, step + 1); break;
@@ -302,7 +306,6 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'insDel': { const [sc, i] = v.split(':'); if (sc === 'card' && settingsLocked()) break; insArr(sc).splice(+i, 1); insChanged(sc); break; }
             case 'insClear': { if (v === 'card' && settingsLocked()) break; insArr(v).length = 0; insChanged(v); confirmAction = ''; notice = 'Instruktoru saraksts notīrīts.'; break; }
             case 'whoToggle': whoOpen = !whoOpen; break;
-            case 'backPreview': subview = 'preview'; break;
             case 'receiveDemo': await importSubmission(packetLink); return;
             case 'import': { const many = (importText.match(/submit=/g) || []).length > 1; if (many) await importMany(importText); else await importSubmission(importText); importText = ''; return; }
             case 'scan': await startBatchScan(); return;
@@ -506,6 +509,37 @@ async function readTaskLink(hash) {
 function replaceRoute(hash) {
     try { history.replaceState(null, '', location.pathname + location.search + hash); } catch { }
 }
+function openStudentStart() {
+    standalone = true;
+    page = 'studentStart';
+    fbView = null;
+    replaceRoute('#scan-task');
+}
+async function scanStudentTask() {
+    await openScanOverlay({
+        mode: 'task',
+        title: 'Skenēt uzdevuma QR',
+        hint: 'Ietver instruktora uzdevuma QR rāmī',
+        cameraHelp: 'Vari noskenēt uzdevuma QR arī ar telefona kameru.',
+        onCode: async value => {
+            const overlay = scanOv;
+            let hash, assignment;
+            try {
+                hash = '#task=' + extract(value, 'task');
+                assignment = await readTaskLink(hash);
+            } catch {
+                if (scanOv === overlay) scanFlash('bad', 'Uzdevumu nevar atvērt', 'Noskenē instruktora uzdevuma QR kodu.');
+                return;
+            }
+            if (scanOv !== overlay || page !== 'studentStart') return;
+            closeScanOverlay(false);
+            await openStudentTask(hash, assignment);
+            replaceRoute(hash);
+            render();
+            window.scrollTo(0, 0);
+        }
+    });
+}
 async function openStudentTask(hash, t) {
     t ??= await readTaskLink(hash);
     if (standalone && page === 'student' && attempt && publicTask?.id === t.id) {
@@ -526,14 +560,17 @@ async function openStudentTask(hash, t) {
     publicTask = t; standalone = true; page = 'student'; taskHash = hash;
     showStartup(true);
     await syncClock(); resetStudent();
+    saveDraft();
+    rememberStudentTask();
 }
-async function restoreStudentRoute(includeFinished = false) {
+async function restoreStudentRoute({ includeFinished = false, includeSavedWork = false } = {}) {
     if (instructorDevice()) return false;
-    const draft = studentDrafts()[0];
+    const draft = latestStudentDraft();
     if (!draft) return false;
     let t;
     try { t = await readTaskLink(draft.th); } catch { return false; }
-    if (!includeFinished && !draftActive(draft, t)) {
+    const savedWork = includeSavedWork && ((draft.subview === 'sent' && draft.packetLink) || (draft.tutorialDone && draft.startedAt));
+    if (!includeFinished && !savedWork && !draftActive(draft, t)) {
         let lock;
         try { lock = JSON.parse(localStorage.getItem('rc32-lock-' + t.id) || 'null'); } catch { }
         if (!lock?.incident || lock.lockedUntil <= Date.now()) return false;
@@ -543,8 +580,14 @@ async function restoreStudentRoute(includeFinished = false) {
     return true;
 }
 async function openQRRoute(hash) {
+    $('studentTransition')?.close?.();
+    $('studentReminder')?.close?.();
     notice = ''; noticeTone = '';
     if (hash.startsWith('#task=')) await openStudentTask(hash);
+    else if (hash === '#scan-task') {
+        if (standalone && page === 'student' && subview !== 'sent') replaceRoute(taskHash);
+        else if (page !== 'home' || !await restoreStudentRoute({ includeSavedWork: true })) openStudentStart();
+    }
     else if (hash.startsWith('#unlock=')) await openUnlockLink();
     else if (hash.startsWith('#submit=')) {
         if (!(await foreignSubmission(location.href))) { standalone = true; page = 'transfer'; transfer = location.href; }
@@ -559,7 +602,7 @@ async function openQRRoute(hash) {
         } else {
             standalone = true; shareIn = location.href; page = 'shareOpen';
         }
-    } else if ((standalone && page === 'student') || await restoreStudentRoute(hash === '#student')) {
+    } else if ((standalone && page === 'student') || await restoreStudentRoute({ includeFinished: hash === '#student' })) {
         replaceRoute(taskHash);
         if (hash !== '#student') notice = 'Šis QR neatver skolēna uzdevumu vai rezultātu.';
     } else {
@@ -579,7 +622,7 @@ const appReady = (async () => {
         if (feedbackPresent && !location.hash) { standalone = true; page = 'feedbackPresent'; initFeedbackPresentation(); }
         else if (location.hash) await openQRRoute(location.hash);
         else if (presentWin && !instructorDevice()) { standalone = true; page = 'invalidLink'; }
-        else if (previewMode || !await restoreStudentRoute()) {
+        else if (previewMode || !await restoreStudentRoute({ includeSavedWork: true })) {
             showStartup(previewMode);
             await loadWorkspace();
             if (previewMode) { page = 'student'; simulateTime(); resetStudent(); await simulateScene(); }
@@ -588,7 +631,7 @@ const appReady = (async () => {
         }
     } catch (err) { qrRouteError(err); }
     render();
-    finishStartup(page === 'student' && (standalone || previewMode) || ['result', 'unlockError'].includes(page));
+    finishStartup(page === 'student' && (standalone || previewMode) || ['studentStart', 'result', 'unlockError'].includes(page));
     startBackgroundUpdates();
 })();
 

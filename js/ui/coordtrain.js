@@ -228,6 +228,7 @@ function czAdvance() {
     const finish = () => {
         if (game !== current || current.stage !== level + 1) return;
         current.busy = false; current.stage++;
+        saveDraft();
         if (subview === 'tutorial' && tutorialKey() === 'game') render();
     };
     if (level === 2 || czReduceMotion()) {
@@ -236,6 +237,7 @@ function czAdvance() {
         return;
     }
     current.busy = true;
+    saveDraft();
     render();
     setTimeout(() => {
         if (game !== current || current.stage !== level + 1) return;
@@ -283,13 +285,14 @@ function pointStep() {
 function czPoint(svg, ev) { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
 if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('pointerdown', ev => {
+        if (page !== 'student' || subview !== 'tutorial') return;
         const t = ev.target; if (!t?.closest) return;
         const sym = t.closest('svg[data-cg="symbol"]');
-        if (sym) { const p = czPoint(sym, ev); game.pt = [Math.round(p.x), Math.round(p.y)]; if (!pointOk()) game.ptTries = (game.ptTries || 0) + 1; else try { navigator.vibrate?.(25); } catch { } render(); return; }
-        const cell = t.closest('[data-cell]'); if (!cell || game.busy || game.stage > 3) return;
+        if (sym) { const p = czPoint(sym, ev); game.pt = [Math.round(p.x), Math.round(p.y)]; if (!pointOk()) game.ptTries = (game.ptTries || 0) + 1; else try { navigator.vibrate?.(25); } catch { } saveDraft(); render(); return; }
+        const cell = t.closest('svg rect[data-cell]'); if (!cell || game.busy || game.stage > 3) return;
         ev.preventDefault();
         const [i, j] = cell.dataset.cell.split(',').map(Number);
-        if (gameTap(i, j)) { try { navigator.vibrate?.(20); } catch { } render(); setTimeout(() => $('czX')?.focus?.(), 80); }
+        if (gameTap(i, j)) { try { navigator.vibrate?.(20); } catch { } saveDraft(); render(); setTimeout(() => $('czX')?.focus?.(), 80); }
         else { try { navigator.vibrate?.([30, 40, 30]); } catch { } render(); }
     });
 }
