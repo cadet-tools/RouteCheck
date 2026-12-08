@@ -6,9 +6,8 @@ const connectionUnavailable = () => openedFromCache || navigator.onLine === fals
 const connectionMessage = 'Pārbaudiet interneta savienojumu. Rīks darbojas bezsaistē.';
 function updateConnectionStatus() {
     const offline = connectionUnavailable();
-    const note = $('connectionNote');
-    note.textContent = offline ? 'Bezsaistē · Pārbaudiet interneta savienojumu.' : 'Tiešsaistē';
-    note.classList.toggle('offline', offline);
+    $('connectionNote').textContent = offline ? 'Bezsaistē. Pārbaudiet interneta savienojumu.' : 'Tiešsaistē';
+    $('top').classList.toggle('connection-offline', offline);
     const startupNote = $('startupConnection');
     if (startupNote) startupNote.hidden = !offline;
 }
@@ -40,7 +39,7 @@ function finishStartup(student) {
     setTimeout(() => {
         $('startup')?.remove();
         document.body.classList.remove('starting');
-    }, Math.max(0, (connectionUnavailable() ? 2500 : 1000) - (Date.now() - startupShownAt)));
+    }, Math.max(0, 2000 - (Date.now() - startupShownAt)));
 }
 // Tiešajām saitēm zīmols ir zināms uzreiz. Atsākot darbu no pamatsaites, to nosaka ielādētais skats.
 if (previewMode || /^#(?:task=|result=|unlock=|student$)/.test(location.hash)) showStartup(true);
