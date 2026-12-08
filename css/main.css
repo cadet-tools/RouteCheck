@@ -265,6 +265,8 @@ table.editor td.leg{font-weight:700;white-space:nowrap}
 .course .kp+.kp::before{content:'';position:absolute;right:100%;top:50%;width:16px;height:2.5px;background:var(--line-strong);margin-right:0}
 .course .kp.done{border-color:var(--accent);color:var(--accent)}
 .course .kp.done+.kp::before{background:var(--accent)}
+.course span.kp{display:grid;place-items:center}
+.course .kp.partial:not(.active){border-color:var(--near);color:var(--near)}
 .course .kp.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);transform:scale(1.08)}
 .course .kp.start{border-radius:0;border:none;background:none;width:40px}
 .course .kp.start::after{content:'';position:absolute;inset:4px 3px 7px;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--accent);z-index:0}
@@ -1316,6 +1318,7 @@ body.hide-ans input[data-ref]:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .cf-row{display:grid;gap:4px;margin-bottom:12px}
 .cf-row label{font-weight:700;font-size:15px}
 .cf-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.cf-submit{width:100%}
 .cf-table{border-collapse:collapse;min-width:900px;width:100%}
 .cf-table th,.cf-table td{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .cf-table thead th{font-size:13px;color:var(--muted);white-space:nowrap}
@@ -1506,7 +1509,11 @@ body.standalone main,body.preview main{padding-bottom:28px}
 body.standalone main>.notice,body.preview main>.notice{max-width:600px;margin:0 auto 12px;text-align:center}
 main:has(.student.wide)>.notice{max-width:min(1160px,100%)}
 .student>.row.between{justify-content:center;margin-bottom:12px}
-.student>.row.between .timer{display:flex;justify-content:center;width:100%;padding:10px 14px;font-size:18px;border-radius:12px}
+.student{--student-timer-size:clamp(18px,4.7vw,22px)}
+html.learner-desktop .student{--student-timer-size:clamp(24px,2.2vw,32px)}
+.student .timer{flex-shrink:0;font-size:var(--student-timer-size);font-weight:600;line-height:1.2;white-space:nowrap}
+.stu-head .route-progress{flex-shrink:0;font-size:max(15px,calc(var(--student-timer-size) * .75));font-variant-numeric:tabular-nums;white-space:nowrap}
+.student>.row.between .timer{display:flex;justify-content:center;width:100%;padding:10px 14px;border-radius:12px}
 /* Izglītojamā rezultāta skats (6.12) — vienots, centrēts, vienādi bloki */
 .fbx{display:grid;gap:12px}
 .fbx .card{margin:0}
@@ -1584,6 +1591,9 @@ main:has(.student.wide)>.notice{max-width:min(1160px,100%)}
  .sim.desk .sim-info dl dd{grid-row:2}
 }
 @media(max-width:900px){.sim.desk .sim-info,.sim.desk .sim-info dl{grid-template-columns:1fr}.sim.desk .sim-info dl dt,.sim.desk .sim-info dl dd{grid-row:auto}}
+.sim.real-preview{grid-template-columns:minmax(0,1fr) minmax(240px,300px);grid-template-areas:"dev side";align-items:start}
+.sim.real-preview:not(.desk){grid-template-columns:minmax(0,460px) minmax(240px,300px)}
+@media(max-width:900px){.sim.real-preview,.sim.real-preview:not(.desk){grid-template-columns:minmax(0,1fr);grid-template-areas:"dev" "side"}}
 .sim:not(.desk) .sim-info>button{align-self:flex-start}
 /* Posmu tabula un mobilais skats pa posmiem */
 table.editor{min-width:900px}

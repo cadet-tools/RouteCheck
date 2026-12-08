@@ -1,17 +1,24 @@
 const $ = id => document.getElementById(id), E = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), cp = x => JSON.parse(JSON.stringify(x));
-const VERSION = '6.16.1';
+const VERSION = '6.16.2';
 // Rīka un izstrādātāja informācija (rāda kājenē un sadaļā „Par rīku”).
 const APP = { name: 'RouteCheck', developer: 'cadet.lv', url: 'https://cadet.lv' };
 // Atzīmju skala: minimālais procents atzīmei 1…10 (nodarbību vadītājs var mainīt).
 const defaultGrades = () => [0, 10, 20, 33, 45, 55, 65, 75, 85, 95];
-const fields = [['from', uiText('Koordinātes no (8 cipari)')], ['to', uiText('Koordinātes uz (8 cipari)')], ['angle', uiText('Direkcijas leņķis')], ['distance', uiText('Attālums (metri)')], ['legend', uiText('Leģenda')], ['notes', uiText('Piezīmes')], ['mark', uiText('Marķējums punktā')]];
+const COORD_DIGITS = [4, 6, 8, 10, 12];
+const coordinateDigits = value => COORD_DIGITS.includes(value) ? value : 8;
+const isCoordinateField = key => key === 'from' || key === 'to';
+const validCoordinate = (value, digits) => value.length === digits && /^\d+$/.test(value);
+const digitLabel = digits => uiLanguage === 'en' ? `${digits} digits` : `${digits} cipari`;
+const fields = [['from', uiText('Koordinātes no')], ['to', uiText('Koordinātes uz')], ['angle', uiText('Direkcijas leņķis')], ['distance', uiText('Attālums (metri)')], ['legend', uiText('Leģenda')], ['notes', uiText('Piezīmes')], ['mark', uiText('Marķējums punktā')]];
 const blankLeg = (from = '') => ({ from, to: '', angle: '', distance: '', legend: '', notes: '', mark: '', over: {} });
-const defaultCfg = () => ({ x: 2, y: 2, angle: 2, scale: 25000, mm: 1, dmode: 'scale', meters: 25, strict: true, alarm: true, coordReview: true, allowCalculator: true, showPaperCard: true, leaveLimit: 3, limit: 0, prep: 3, instructors: [], gradeOff: {}, grades: defaultGrades(), gradeMode: 'apguve', levels: { ap: 80, da: 50 }, points: Object.fromEntries(fields.map(([k]) => [k, 1])), nearCredit: 100 });
+const defaultCfg = () => ({ coordDigits: 8, x: 2, y: 2, angle: 2, scale: 25000, mm: 1, dmode: 'scale', meters: 25, strict: true, alarm: true, coordReview: true, allowCalculator: true, showPaperCard: true, leaveLimit: 3, limit: 0, prep: 3, instructors: [], gradeOff: {}, grades: defaultGrades(), gradeMode: 'apguve', levels: { ap: 80, da: 50 }, points: Object.fromEntries(fields.map(([k]) => [k, 1])), nearCredit: 100 });
 const defaultGraded = () => ({ from: true, to: true, angle: true, distance: true, legend: false, notes: false, mark: false });
 const defaultGiven = () => Object.fromEntries(fields.map(([k]) => [k, false]));
 // Parauga maršruts izmēģināšanai (sintētiski dati).
-function sampleRefs() {
-    const pts = ['02158932', '02318901', '02428913', '02508926', '02608941', '02568957', '02408960', '02298955', '02108949', '02038940', '02098930', '02158932'];
+function sampleRefs(digits = 8) {
+    const half = digits / 2;
+    const pts = ['02158932', '02318901', '02428913', '02508926', '02608941', '02568957', '02408960', '02298955', '02108949', '02038940', '02098930', '02158932']
+        .map(p => [p.slice(0, 4), p.slice(4)].map(axis => axis.slice(0, half).padEnd(half, '0')).join(''));
     const legends = [uiText('Ceļa krustojums'), uiText('Takas līkums'), uiText('Grāvis'), 'Koks', uiText('Pļavas stūris'), uiText('Meža mala'), 'Taku krustojums', uiText('Tiltiņš'), uiText('Ceļa līkums'), 'Laukuma mala', uiText('Finišs')];
     return pts.slice(1).map((p, i) => ({ from: pts[i], to: p, angle: String(i === 0 ? 341 : (i * 37 + 15) % 360), distance: String(100 + i * 25), legend: legends[i], notes: '', mark: 'RC' + (i + 1), over: {} }));
 }
@@ -22,6 +29,8 @@ let tutorialStep = 0, tutorialDone = false, tutorialHelp = false, tutorialReturn
 let violationCount = 0, incident = null, incidentLink = "", incidents = [], signPrivate = null, unlockToken = "", selectedIncident = null, resumedAttempt = '';
 // Nodarbību vadītāja „Izglītojamā skata” ierīces simulācija (iframe ar ?preview=1): izglītojamā izskats, nodarbību vadītāja testa loģika, nekas netiek saglabāts.
 const previewMode = typeof location !== 'undefined' && /[?&]preview=1(&|$)/.test(location.search || '');
+const realPreview = previewMode && /[?&]real=1(?:&|$)/.test(location.search);
+const canSkipPractice = previewMode && !realPreview;
 const phoneSimulation = previewMode && /[?&]demo=1(&|$)/.test(location.search || '');
 const simulatedDevice = previewMode ? location.search.match(/[?&]d=(phone|desktop)(?:&|$)/)?.[1] : undefined;
 const learnerDesktopLayout = () => simulatedDevice === 'desktop' ||

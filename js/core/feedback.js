@@ -15,7 +15,7 @@ const FB_BANDS = {
 };
 const fbKind = k => k === 'from' || k === 'to' ? 'coord' : k === 'angle' || k === 'distance' ? k : '';
 function band(x, lims) { let i = 0; while (i < lims.length && x > lims[i]) i++; return i; }
-function fbCode(c, k) {
+function fbCode(c, k, digits = 8) {
     if (c.s === 'off') return 0;
     if (c.s === 'ok') return 1;
     if (c.s === 'near') return 2;
@@ -24,9 +24,11 @@ function fbCode(c, k) {
     const kind = fbKind(k);
     if (!kind) return 9;
     if (kind === 'coord') {
-        if (!/^\d{8}$/.test(v) || !/^\d{8}$/.test(p)) return 4;
-        const vx = v.slice(0, 4), vy = v.slice(4), px = p.slice(0, 4), py = p.slice(4);
+        if (!validCoordinate(v, digits) || !validCoordinate(p, digits)) return 4;
+        const half = digits / 2;
+        const vx = v.slice(0, half), vy = v.slice(half), px = p.slice(0, half), py = p.slice(half);
         if (vx === py && vy === px) return 13;
+        if (half === 2) return vx !== px && vy !== py ? 12 : vx !== px ? 10 : 11;
         const gx = vx.slice(0, 2), gy = vy.slice(0, 2), pgx = px.slice(0, 2), pgy = py.slice(0, 2);
         const dx = vx.slice(2), dy = vy.slice(2), pdx = px.slice(2), pdy = py.slice(2);
         if (pgx !== pgy && gx === pgy && gy === pgx && dx === pdx && dy === pdy) return 14;
@@ -41,8 +43,6 @@ function fbCode(c, k) {
     return 5 + band(pN > 0 ? Math.abs(vN - pN) / pN * 100 : 100, [10, 25, 50]);
 }
 const FB_COORD = {
-    10: uiText('Pārbaudi X (pirmos 4 ciparus)'),
-    11: uiText('Pārbaudi Y (pēdējos 4 ciparus)'),
     12: uiText('Pārbaudi X un Y koordinātes'),
     13: uiText('X un Y sajaukti vietām'),
     14: uiText('Kvadrāta X un Y sajaukti vietām'),
@@ -50,18 +50,20 @@ const FB_COORD = {
     16: uiText('Pārbaudi kilometra kvadrāta koordinātes'),
     17: uiText('Kvadrāts sakrīt. Pārbaudi punkta koordinātes tajā')
 };
-function fbText(code, k, limits) {
+function fbText(code, k, limits, digits = 8) {
     const kind = fbKind(k), tolerance = k === 'angle' ? limits?.[2] : limits?.[3];
     if (code >= 5 && code <= 8 && (kind === 'angle' || kind === 'distance') && Number.isFinite(tolerance)) {
         const unit = kind === 'angle' ? '°' : ' m';
         return uiText`Ārpus pielaides ±${fmtNum(tolerance)}${unit} (${FB_BANDS[kind][code - 5]})`;
     }
-    if (FB_COORD[code]) {
+    const coordinateHint = code === 10 ? uiText`Pārbaudi X (pirmos ${digits / 2} ciparus)`
+        : code === 11 ? uiText`Pārbaudi Y (pēdējos ${digits / 2} ciparus)` : FB_COORD[code];
+    if (coordinateHint) {
         const [x, y] = Array.isArray(limits) ? limits : [];
         const limit = Number.isFinite(x) && Number.isFinite(y) ? uiText` · ārpus pielaides (X ±${fmtNum(x)}, Y ±${fmtNum(y)})` : '';
-        return FB_COORD[code] + limit;
+        return coordinateHint + limit;
     }
-    if (code === 4 && fbKind(k) === 'coord') return uiText('Jābūt 8 cipariem');
+    if (code === 4 && kind === 'coord') return uiText`Jābūt ${digits} cipariem`;
     return ['', uiText('Precīzi'), uiText('Pielaidē'), uiText('Nav atbildes'), uiText('Nepareizs formāts'), ...[0, 1, 2, 3].map(i => FB_BANDS[fbKind(k)]?.[i] || uiText('Kļūda')), 'Neatbilst'][code] || '';
 }
 const fbDecode = (o, ch) => o.v >= 2 ? parseInt(ch, 36) || 0 : +ch || 0;
@@ -72,12 +74,13 @@ async function fbKey(taskId, attemptId) {
 }
 // Rezultāta saturs (bez pareizajām atbildēm). Izmanto arī nodarbību vadītāja simulācija.
 function feedbackData(s, pp = publicTask?.pts) {
-    const r = assess(s), mk = markOf(r.pct), codes = r.rows.map(row => fields.map(([k]) => fbCode(row[k], k))), empty = codes.flat().filter(c => c === 3).length;
+    const digits = coordinateDigits(cfg.coordDigits);
+    const r = assess(s), mk = markOf(r.pct), codes = r.rows.map(row => fields.map(([k]) => fbCode(row[k], k, digits))), empty = codes.flat().filter(c => c === 3).length;
     const limits = refs.map(ref => {
         const t = toler(ref);
         return [+t.x, +t.y, +t.angle, distTol(t)];
     });
-    return { v: 2, tl: limits, exp: now() + FB_MINUTES * 60000, name: String(s.name || '').slice(0, 60), pct: r.pct, lv: mk.level, gr: mk.grade, pt: [r.points, r.total], c: [r.ok, r.near, r.bad - empty, empty], nc: Math.max(0, Math.min(100, +(cfg.nearCredit ?? 100))), ...(+s.dur > 0 ? { dur: Math.round(+s.dur) } : {}), f: fields.map(([k]) => k), ...(pp ? { pp } : {}), r: codes.map(row => row.map(c => c.toString(36)).join('')) };
+    return { v: 2, ...(digits !== 8 ? { digits } : {}), tl: limits, exp: now() + FB_MINUTES * 60000, name: String(s.name || '').slice(0, 60), pct: r.pct, lv: mk.level, gr: mk.grade, pt: [r.points, r.total], c: [r.ok, r.near, r.bad - empty, empty], nc: Math.max(0, Math.min(100, +(cfg.nearCredit ?? 100))), ...(+s.dur > 0 ? { dur: Math.round(+s.dur) } : {}), f: fields.map(([k]) => k), ...(pp ? { pp } : {}), r: codes.map(row => row.map(c => c.toString(36)).join('')) };
 }
 // Arhīva rezultātu piesaista sākotnēji ģenerētajam mēģinājumam, ja iesniegumam trūkst uzdevuma ID.
 const FB_ARCHIVE = '~archive';
@@ -149,7 +152,7 @@ function feedbackPage() {
     if (!fbView) return unlockErrorPage() + nextTask;
     const o = fbView, left = Math.max(0, o.exp - now());
     if (!left) { fbView = null; return uiText`<section class="student card center"><h1>Skatīšanas laiks beidzies</h1><p class="lead" style="margin:10px auto 0">Ja vēlies apskatīt vēlreiz, lūdz nodarbību vadītājam parādīt tavu rezultāta kodu.</p>${nextTask}</section>`; }
-    const lbl = k => k === 'angle' ? uiText('Direkcijas leņķis') : (fields.find(f => f[0] === k)?.[1] || k).replace(' (8 cipari)', '').replace(' (metri)', '');
+    const lbl = k => k === 'angle' ? uiText('Direkcijas leņķis') : (fields.find(f => f[0] === k)?.[1] || k).replace(' (metri)', '');
     const tone = o.lv === 'AP' ? 'ok' : o.lv === 'DA' ? 'near' : o.lv === 'NA' ? 'bad' : o.pct >= 80 ? 'ok' : o.pct >= 50 ? 'near' : 'bad';
     // Kodi pa posmiem un laukiem. Savas atbildes netiek rādītas — citādi ekrānuzņēmums kļūtu par pareizo atbilžu lapu.
     const grid = o.r.map(row => o.f.map((k, j) => [k, fbDecode(o, row[j])]));
@@ -159,7 +162,7 @@ function feedbackPage() {
     const bars = byField.map(x => uiText`<div class="fbx-f"><div class="fbx-fh"><span>${E(lbl(x.k))}</span><b>${x.ok + x.near} / ${x.n}</b></div><div class="fbx-bar" role="img" aria-label="${x.ok} precīzi, ${x.near} pielaidē, ${x.bad} kļūdas no ${x.n}"><i class="ok" style="flex:${x.ok}"></i><i class="near" style="flex:${x.near}"></i><i class="bad" style="flex:${x.bad}"></i></div></div>`).join('');
     const legs = grid.map((items, i) => ({ i, miss: items.filter(([, c]) => c > 1) })).filter(x => x.miss.length);
     const legHtml = legs.map(({ i, miss }) => { const bad = miss.filter(([, c]) => c > 2).length;
-        return `<div class="fbx-leg ${bad ? 'bad' : 'near'}"><div class="fbx-legh"><b>${E(seg(i, n, o.pp || null))}</b><span class="fbx-tag ${bad ? 'bad' : 'near'}">${bad ? `${bad} ${bad === 1 ? uiText('kļūda') : uiText('kļūdas')}` : uiText('pielaidē')}</span></div>${miss.map(([k, c]) => `<div class="fbx-row"><span>${E(lbl(k))}</span><em class="${fbTone(c)}">${E(fbText(c, k, o.tl?.[i]))}</em></div>`).join('')}</div>`; }).join('');
+        return `<div class="fbx-leg ${bad ? 'bad' : 'near'}"><div class="fbx-legh"><b>${E(seg(i, n, o.pp || null))}</b><span class="fbx-tag ${bad ? 'bad' : 'near'}">${bad ? `${bad} ${bad === 1 ? uiText('kļūda') : uiText('kļūdas')}` : uiText('pielaidē')}</span></div>${miss.map(([k, c]) => `<div class="fbx-row"><span>${E(lbl(k))}</span><em class="${fbTone(c)}">${E(fbText(c, k, o.tl?.[i], coordinateDigits(o.digits)))}</em></div>`).join('')}</div>`; }).join('');
     const clean = grid.map((items, i) => ({ i, ok: !items.some(([, c]) => c > 1) })).filter(x => x.ok);
     const tile = (v, l, c) => `<div class="fbx-tile ${c}"><b>${v}</b><span>${l}</span></div>`;
     const mins = o.dur ? Math.max(1, Math.round(o.dur / 60)) : 0;
@@ -171,7 +174,7 @@ function feedbackPage() {
         `<section class="card"><h2 class="fbx-h">Pa lauku veidiem</h2><div class="fbx-fields">${bars}</div></section>` +
         (legs.length ? uiText`<section class="card"><h2 class="fbx-h">Kur jāpārbauda</h2><p class="fbx-sub">Posmi, kuros ir kļūda vai pielaide. Pārējie lauki šajos posmos — precīzi.</p><div class="fbx-legs">${legHtml}</div></section>` : '') +
         (clean.length ? uiText`<section class="card"><h2 class="fbx-h">Bez kļūdām</h2><div class="fbx-clean">${clean.map(x => `<span>${E(seg(x.i, n, o.pp || null))}</span>`).join('')}</div></section>` : '') +
-        uiText`<section class="card fbx-help"><h2 class="fbx-h">Ko nozīmē</h2><dl><dt><i class="ok"></i>Precīzi</dt><dd>Atbilde sakrīt ar pareizo.</dd><dt><i class="near"></i>Pielaidē</dt><dd>Atbilde nav gluži precīza, bet atšķirība ir tik maza, ka nodarbību vadītājs to pieļauj${o.nc != null && o.nc < 100 ? uiText` — par to saņem ${o.nc} % no punktiem` : uiText(' — punkti tiek ieskaitīti')}.</dd><dt><i class="bad"></i>Kļūda</dt><dd>Atšķirība lielāka par pieļauto vai atbilde nav pareizā formā. Koordinātēm norādīts, kura daļa nepareiza (X — pirmie 4 cipari, Y — pēdējie 4), leņķim un attālumam — aptuvena novirze.</dd><dt><i class="empty"></i>Tukšs</dt><dd>Lauks nav aizpildīts.</dd></dl></section>` +
+        uiText`<section class="card fbx-help"><h2 class="fbx-h">Ko nozīmē</h2><dl><dt><i class="ok"></i>Precīzi</dt><dd>Atbilde sakrīt ar pareizo.</dd><dt><i class="near"></i>Pielaidē</dt><dd>Atbilde nav gluži precīza, bet atšķirība ir tik maza, ka nodarbību vadītājs to pieļauj${o.nc != null && o.nc < 100 ? uiText` — par to saņem ${o.nc} % no punktiem` : uiText(' — punkti tiek ieskaitīti')}.</dd><dt><i class="bad"></i>Kļūda</dt><dd>Atšķirība lielāka par pieļauto vai atbilde nav pareizā formā. Koordinātēm norādīts, kura daļa nepareiza (X — pirmā puse, Y — otrā puse), leņķim un attālumam — aptuvena novirze.</dd><dt><i class="empty"></i>Tukšs</dt><dd>Lauks nav aizpildīts.</dd></dl></section>` +
         uiText`<p class="fbx-note">Pareizās atbildes netiek rādītas. Skats pieejams vēl <b id="fbLeft">${Math.ceil(left / 60000)} min</b> un šajā ierīcē netiek saglabāts.<br>Jautājumus pārrunā ar nodarbību vadītāju.</p>${nextTask}</div>`;
 }
 

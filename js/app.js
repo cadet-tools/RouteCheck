@@ -25,7 +25,7 @@ document.addEventListener('input', e => {
     if (t.id === 'bgPick') { setStyle('custom', t.value); return; }
     if (t.id === 'profName') { profile().name = t.value.slice(0, 60); profileSuggest = ''; saveWorkspace(); const b = document.querySelector('.profbtn'); if (b) b.innerHTML = avatar(); const a = document.querySelector('.prof .av'); if (a) a.outerHTML = avatar('lg'); return; }
     if (d.ref !== undefined) {
-        if (['from', 'to'].includes(d.k)) t.value = t.value.replace(/\D/g, '').slice(0, 8);
+        if (isCoordinateField(d.k)) t.value = sanitizeField(d.k, t.value, coordinateDigits(cfg.coordDigits));
         refs[+d.ref][d.k] = t.value;
         { const g = document.querySelector?.(`[data-gcol="${d.k}"]`); if (g && 'outerHTML' in g) g.outerHTML = gtag(d.k); }
         if (autoGraded()) { syncPublic(); const mp = $('maxPts'); if (mp) mp.textContent = maxPoints();  }
@@ -33,20 +33,21 @@ document.addEventListener('input', e => {
         if (d.k === 'to' && refs[+d.ref + 1]) { const nx = refs[+d.ref + 1]; if (!nx.from || nx.from === nx._autoFrom) { nx.from = t.value; nx._autoFrom = t.value; const el = document.querySelector(`[data-ref="${+d.ref + 1}"][data-k="from"]`); if (el) el.value = t.value; } }
     }
     if (d.cell) {
-        if (timeUp()) return;
+        if (timeUp() || t.readOnly) return;
         const [k, j] = d.cell.split(':'), f = k === 'pt' ? 'from' : k, clean = sanitizeField(f, t.value);
         if (clean !== t.value) t.value = clean;
-        if (['angle', 'distance'].includes(k) && clean.trim() && !t.readOnly) nudgeCalculator();
-        cellSet(k, +j, clean); refreshResume(); cellError(k, +j); updateCardProgress(); saveDraft(); return;
+        if (['angle', 'distance'].includes(k) && clean.trim()) nudgeCalculator();
+        cellSet(k, +j, clean); refreshResume(); cellError(k, +j); updateCardProgress(); updateCourseProgress(); return;
     }
     if (d.answer) {
-        if (timeUp()) return;
-        const li = d.leg !== undefined ? +d.leg : step;
+        if (timeUp() || t.readOnly) return;
+        const li = Number(d.leg);
         const clean = sanitizeField(d.answer, t.value); if (clean !== t.value) t.value = clean;
-        if (['angle', 'distance'].includes(d.answer) && clean.trim() && !t.readOnly) nudgeCalculator();
+        if (['angle', 'distance'].includes(d.answer) && clean.trim()) nudgeCalculator();
         cellSet(d.answer, li, clean); refreshResume();
-        if (d.leg !== undefined) { cellError(li, d.answer); updateCardProgress(); }
-        else if (touched.has(step + ':' + d.answer) || visited.has(step)) showFieldError(d.answer);
+        if (li === step && (touched.has(li + ':' + d.answer) || visited.has(li))) showFieldError(d.answer);
+        updateCourseProgress();
+        return;
     }
     if (t.id === 'ptCustom') { if (!structChange()) { t.value = cfg.ptCustom || ''; render(); return; } cfg.ptCustom = t.value.slice(0, 400); saveWorkspace(); document.querySelectorAll('[data-seg]').forEach(el => { el.textContent = seg(+el.dataset.seg); }); return; }
     if (d.plan) { const [i, k] = d.plan.split(':'), p = cfg.plan?.[+i]; if (p) { p[k] = k === 'g' ? t.value.slice(0, 60) : k === 'school' ? t.value.slice(0, 100) : t.value; saveWorkspace(); } return; }
@@ -99,8 +100,7 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
         return;
     }
     if (d.cell) { const [k, j] = d.cell.split(':'); touched.add('c:' + k + ':' + j); cellError(k, +j); return; }
-    if (d.answer && d.leg !== undefined) { touched.add(d.leg + ':' + d.answer); cellError(+d.leg, d.answer); return; }
-    if (d.answer) { touched.add(step + ':' + d.answer); showFieldError(d.answer); return; }
+    if (d.answer) { touched.add(d.leg + ':' + d.answer); if (+d.leg === step) showFieldError(d.answer); return; }
     if (d.rf) { rf[d.rf] = t.value; active = -1; render(); return; }
     if (d.rs) { rs = t.value; render(); return; }
     if (d.tf) { tf[d.tf] = t.value; render(); return; }
@@ -132,6 +132,12 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
     else if (d.given) { if (!structChange()) { render(); return; } given[d.given] = t.checked; autoGraded(); }
     else if (t.id === 'handFileIn') { const f = t.files?.[0]; t.value = ''; if (!f) return; try { const x = JSON.parse(await f.text()); if (x?.format !== 'routecheck-handover-file' || !x.sealed) throw Error('Tas nav RouteCheck pārneses fails.'); handIn = { sid: 'file', n: 1, parts: [x.sealed], pin: '', sealed: x.sealed }; } catch (err) { notice = err.message.includes('JSON') ? uiText('Tas nav RouteCheck pārneses fails.') : err.message; noticeTone = 'bad'; } render(); return; }
     else if (d.mv !== undefined) { if (t.checked) mvSel.add(d.mv); else mvSel.delete(d.mv); const c = $('mvCount'); if (c) c.textContent = uiText('Atzīmēti: ') + mvSel.size; return; }
+    else if (t.id === 'coordDigits') {
+        const digits = Number(t.value);
+        if (digits === coordinateDigits(cfg.coordDigits)) return;
+        if (!COORD_DIGITS.includes(digits) || !structChange()) { render(); return; }
+        cfg.coordDigits = digits;
+    }
     else if (t.id === 'ptMode') { if (!structChange()) { render(); return; } cfg.ptMode = t.value; saveWorkspace(); render(); return; }
     else if (t.id === 'bgPick') { setStyle('custom', t.value); render(); return; }
     else if (t.id === 'profCheck' || t.id === 'profSound') { profile()[t.id === 'profCheck' ? 'check' : 'sound'] = t.checked; saveWorkspace(); return; }
@@ -183,9 +189,9 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
     try {
         switch (a) {
             case 'tutorialNext': tutorialNext(); break;
-            case 'tutorialSkip': if (previewMode) { tutorialSolve(); tutorialNext(); } break;
+            case 'tutorialSkip': if (canSkipPractice) { tutorialSolve(); tutorialNext(); } break;
             case 'tutorialSkipAll':
-                if (previewMode && page === 'student' && subview === 'tutorial') { tutorialStep = tutorialSteps().length - 1; tutorialNext(); }
+                if (canSkipPractice && page === 'student' && subview === 'tutorial') { tutorialStep = tutorialSteps().length - 1; tutorialNext(); }
                 break;
             case 'tutorialPrev': tutorialStep = Math.max(0, tutorialStep - 1); tutorialError = ''; break;
             case 'tutorialChoice': tutorialChoice = v; tutorialError = ''; break;
@@ -218,7 +224,8 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'ansToggle': toggleAnswers(); break;
             case 'calcOpen': openCalc(); return;
             case 'device': previewDevice = v === 'desktop' ? 'desktop' : 'phone'; break;
-            case 'scene': if (SCENES[v]) previewScene = v; break;
+            case 'previewRules': if (!standalone && !previewMode && page === 'student') previewRules = v === 'real' ? 'real' : 'simulation'; break;
+            case 'scene': if (previewRules === 'simulation' && SCENES[v]) previewScene = v; break;
             case 'foreignOk': foreignWarn = false; break;
             case 'pickIns': { const l = task().ins || []; touched.add('studentIns'); insOther = v === 'other'; studentIns = insOther ? '' : String(l[+v] || ''); saveDraft(); render(); if (insOther) setTimeout(() => $('studentIns')?.focus(), 30); return; }
             case 'deviceReload': break;
@@ -233,7 +240,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'gradeToggle': if (settingsLocked()) throw Error('Darbs jau sākts — vērtējamās kolonnas mainīt nevar.'); cfg.gradeOff = { ...(cfg.gradeOff || {}), [v]: !cfg.gradeOff?.[v] }; autoGraded(); syncPublic(); break;
             case 'rfClear': rf = { g: '', s: '', i: '', l: '', q: '' }; break;
             case 'czCheck': if (czCheck()) czAdvance(); else render(); break;
-            case 'testUnlock': if (standalone) break; stopAlarm(); lockedUntil = 0; incident = null; incidentLink = ''; lockStart = 0; try { localStorage.removeItem(lockKey()); } catch { } notice = uiText('Tests atbloķēts.'); break;
+            case 'testUnlock': if (standalone) break; stopAlarm(); lockedUntil = 0; incident = null; incidentLink = ''; lockStart = 0; if (!previewMode) { try { localStorage.removeItem(lockKey()); } catch { } } notice = uiText('Tests atbloķēts.'); break;
             case 'retryIncident': if (incident && !incidentLink) { incidentLink = await encryptPacket(incident); persistLock(); saveDraft(); } break;
             case 'startSession': await startSession(); page = 'qr'; notice = uiText('Laiks sākts. Darbs sāksies ') + clockTime(publicTask.start) + '.'; break;
             case 'unpublish': unpublish(); confirmAction = ''; notice = uiText('QR noņemts. Kartīti var labot un publicēt no jauna') + (subs.length ? uiText('; saņemtie darbi paliek rezultātos.') : '.'); break;
@@ -271,7 +278,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 refs.splice(+v, 1); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); break;
             case 'sample':
                 if (!structChange()) break; confirmAction = '';
-                refs = sampleRefs(); if ([uiText('Jauna maršruta kartīte'), uiText('Jauna maršruta kartīte')].includes(title)) title = uiText('Parauga maršruts'); answers = empty(); notice = uiText('Ielādēts parauga maršruts (izdomāti dati).');
+                refs = sampleRefs(coordinateDigits(cfg.coordDigits)); if ([uiText('Jauna maršruta kartīte'), uiText('Jauna maršruta kartīte')].includes(title)) title = uiText('Parauga maršruts'); answers = empty(); notice = uiText('Ielādēts parauga maršruts (izdomāti dati).');
                 break;
             case 'publish':
                 if (page === 'student' && lockedUntil > Date.now()) throw Error('Vispirms atrisini aktīvo incidentu.');
@@ -280,7 +287,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'print': render(); setTimeout(() => window.print(), 50); return;
             case 'openStudent': page = 'student'; attempt = ''; resetStudent(); break;
             case 'demo':
-                if (lockedUntil > Date.now() || !tutorialDone) break;
+                if (realPreview || lockedUntil > Date.now() || !tutorialDone) break;
                 name = uiText('Testa izglītojamais'); studentGroup = group || 'TESTS'; studentSchool = school || uiText('Testa skola'); studentIns = task().ins?.[0] || uiText('Nodarbību vadītājs'); answers = demo(); if (!attempt) attempt = id(); subview = 'form'; step = 0;
                 break;
             case 'reset':
@@ -305,10 +312,15 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             }
             case 'backForm': if (timeUp()) throw Error('Laiks ir beidzies — atbildes vairs nevar mainīt.'); subview = 'form'; break;
             case 'whoGo': touched.add('name'); touched.add('studentGroup'); touched.add('studentSchool'); touched.add('studentIns'); if (whoError()) throw Error(whoError()); saveDraft(); notice = ''; break;
-            case 'submit':
+            case 'submit': {
                 touched.add('name'); touched.add('studentGroup'); touched.add('studentSchool'); touched.add('studentIns');
-                if (!tutorialDone || subview !== 'preview' || lockedUntil > Date.now()) throw Error('Vispirms pabeidz pamācību un pārskati kartīti.');
-                if (await askSubmit()) return; break;
+                const desktopCard = subview === 'form' && fillMode === 'card' && learnerDesktopLayout();
+                if (page !== 'student' || !tutorialDone || phaseOf(task()) === 'before' || lockedUntil > Date.now() ||
+                    (subview !== 'preview' && !desktopCard)) throw Error('Vispirms pabeidz pamācību un pārskati kartīti.');
+                if (await askSubmit()) return;
+                subview = 'preview';
+                break;
+            }
             case 'submitForce': if (subview !== 'preview' || !submitAsk) return; await askSubmit(true); return;
             case 'submitCancel': submitAsk = false; break;
             case 'submitBack': { submitAsk = false; if (timeUp()) break; const e = cardErrors()[0]; subview = 'form'; if (e) step = e[0]; answers.forEach((_, i) => visited.add(i)); break; }
@@ -673,7 +685,14 @@ const appReady = (async () => {
         else if (previewMode || !await restoreStudentRoute({ includeSavedWork: true })) {
             showStartup(previewMode);
             await loadWorkspace();
-            if (previewMode) { page = 'student'; simulateTime(); resetStudent(); await simulateScene(); }
+            if (previewMode) {
+                page = 'student';
+                if (realPreview) {
+                    publicTask = draftTask();
+                } else simulateTime();
+                resetStudent();
+                if (canSkipPractice) await simulateScene();
+            }
             if (presentWin) { page = 'qr'; presentMode = true; if (publicTask) await publish(true); }
             syncClock().then(() => { if (page === 'qr' || page === 'home') render(); });
         }
@@ -686,7 +705,7 @@ const appReady = (async () => {
 document.addEventListener('click', e => { if (e.target.closest?.('[data-calc-open]')) openCalc(); });
 window.addEventListener('hashchange', async () => {
     const hash = location.hash;
-    if (!hash || phoneSimulation) return;
+    if (!hash || phoneSimulation || realPreview) return;
     await appReady;
     try { closeScanOverlay(false); await openQRRoute(hash); }
     catch (err) { qrRouteError(err); }
@@ -704,8 +723,9 @@ async function loadPhoneSimulation() {
     group = t.group;
     school = t.school || '';
     given = { ...defaultGiven(), ...t.given };
+    cfg.coordDigits = coordinateDigits(t.digits);
     cfg.gradeOff = Object.fromEntries(fields.map(([k]) => [k, !t.graded[k]]));
-    const examples = sampleRefs();
+    const examples = sampleRefs(cfg.coordDigits);
     refs = Array.from({ length: t.n }, (_, i) => ({ ...examples[i % examples.length], ...(t.values[i] || {}) }));
     page = 'student';
     resetStudent();

@@ -72,6 +72,30 @@ async function student(taskLink, storage) {
   }
   await assert.rejects(run('publish(true)'), /vismaz vienu/); pass('publishing an empty card is rejected with a clear message');
   run('refs[0].from="0215"'); await assert.rejects(run('publish(true)'), /8 cipariem/); pass('partial coordinates are rejected');
+  {
+    const coach = await makeContext(url);
+    const C = coach.run;
+    for (const digits of [4, 6, 8, 10, 12]) {
+      C(`publicTask=null; cfg.coordDigits=${digits}; refs=sampleRefs(${digits}).slice(0,3)`);
+      const link = await C('publish(true).then(() => assignmentLink)');
+      const learner = await student(link);
+      const L = learner.run;
+      assert.equal(L('coordinateDigits(task().digits)'), digits);
+      assert.match(L('cardForm()'), new RegExp(`placeholder="${digits} cipari" maxlength="${digits}"`));
+      assert.match(L("fieldError('from','0')"), new RegExp(`tieši ${digits} ciparus`));
+      assert.equal(L("sanitizeField('from','0'+'1'.repeat(14))"), '0'+'1'.repeat(digits-1));
+      assert.equal(C("evaluate(refs[0],refs[0],'from').s"), 'ok');
+      assert.equal(C("evaluate(refs[0],{from:refs[0].from.slice(1)},'from').s"), 'bad');
+      assert.equal(C("coordinateDigits(feedbackData({answers:refs}).digits)"), digits);
+    }
+    const simulation = await makeContext(await C('phoneSimulationLink()'), new Map([['routecheck:language','en']]));
+    assert.match(simulation.run('cardForm()'), /placeholder="12 digits"/);
+    assert.equal(simulation.run("fieldError('from','0')"), 'Enter exactly 12 digits (currently 1)');
+    assert.equal(simulation.run("fbText(4,'from',null,12)"), 'Enter 12 digits');
+    assert.equal(C("resultValue('from','001234009876')"), '001234\u00a0009876');
+    assert.equal((await makeContext(url, coach.storage)).run('cfg.coordDigits'), 12);
+    pass('coordinate length follows the card through publishing, simulation, grading and feedback; old links default to eight digits');
+  }
   run('refs=[blankLeg(),blankLeg()];refs[0].mark="A1";autoGraded()'); assert.equal(run('graded.mark'), true); assert.equal(run('graded.from'), false); assert.equal(run('maxPoints()'), 1);
   assert.equal(run("evaluate(refs[1],{mark:'x'},'mark').score"), null); pass('only fields with an entered answer are graded (per cell)');
   run("cfg.gradeOff={mark:true};autoGraded()"); assert.equal(run('graded.mark'), false); assert.equal(run('maxPoints()'), 0); assert.ok(run("gtag('mark')").includes('nevērtē')); run("cfg.gradeOff={};autoGraded()"); assert.equal(run('graded.mark'), true);
@@ -414,6 +438,9 @@ async function student(taskLink, storage) {
     assert.match(desktop, /data-cell="from:0"[^]*data-cell="to:0"/);
     assert.doesNotMatch(desktop, /data-cell="pt:/);
     assert.doesNotMatch(desktop, /cf-pips|cf-nav|data-a="col(?:Step)?"/);
+    assert.match(desktop, /<\/table>[^]*data-a="submit"/);
+    assert.doesNotMatch(desktop, /distance-calc-hint/);
+    assert.doesNotMatch(C("fillMode='legs'; student()"), /distance-calc-hint/);
     assert.equal((desktop.match(/<th scope="row">/g) || []).length, n);
     C("cellSet('to',0,'11112223')");
     assert.equal(C('answers[1].from'), '11112223', 'an existing mobile point stays linked on desktop');
@@ -425,6 +452,51 @@ async function student(taskLink, storage) {
     C("subview='preview'"); const rv = C('student()'); assert.match(rv, /data-peek/); assert.match(rv, /class="rvt"/); assert.match(rv, /tukšs/);
   }
   pass('"Kartīte" fill mode by points (start, KP…, finish) like the paper card; review is a real card table with blurred values and visible empty cells');
+  {
+    const cm = await student(taskLink); const C = cm.run;
+    C("publicTask={...publicTask,n:9,pts:['1','2','3','1','3','2','4','5','6','2']}; answers=empty()");
+    C("cellSet('distance',0,'250'); cellSet('angle',2,'123'); cellSet('pt',0,'01230001'); cellSet('to',0,'01230002')");
+    assert.equal(C('answers[2].to'), '01230001');
+    assert.equal(C('answers[3].from'), '01230001');
+    assert.equal(C("cellGet('pt',5)"), '01230002');
+    assert.equal(C("cellGet('pt',9)"), '01230002');
+    assert.equal(C("cellGet('pt',2)"), '');
+    assert.equal(C('answers[0].distance'), '250');
+    assert.equal(C('answers[2].angle'), '123');
+    assert.equal(C('answers[3].distance'), '');
+    C("cellSet('from',5,'02340002')");
+    assert.equal(C('answers[8].to'), '02340002');
+    C("cellSet('pt',9,'')");
+    assert.equal(C('answers[0].to'), '');
+    assert.equal(C('answers[5].from'), '');
+    C("publicTask={...publicTask,n:3,pts:['A','B','C','A'],given:{...publicTask.given,from:true},values:[{from:'01230001'},{from:'01230002'},{from:'01230003'}]}; answers=empty()");
+    assert.match(C("cellInput('pt',0)"), /readonly/);
+    C("cellSet('pt',0,'99999999'); cellSet('pt',1,'09870002'); cellSet('pt',3,'09870001')");
+    assert.equal(C('answers[0].from'), '01230001');
+    assert.equal(C("cellGet('pt',1)"), '09870002');
+    assert.equal(C('answers[0].to'), '09870002');
+    assert.equal(C('answers[1].from'), '01230002');
+    assert.equal(C("cellGet('pt',3)"), '09870001');
+    assert.match(C("cellInput('distance',0)"), /distance-calc-hint/);
+    pass('repeated point names link coordinate fields across the route and keep given fields and measurements separate');
+  }
+  {
+    const cm = await student(taskLink); const C = cm.run;
+    cm.ctx.innerWidth = 1280;
+    C("publicTask.graded={from:true,angle:true}; publicTask.given={from:true}; answers=empty()");
+    const progress = C("$('routeProgress')");
+    assert.equal(C("legDone({angle:'370'},task())"), false);
+    assert.equal(C("legDone({angle:'35',distance:'anything'},task())"), true);
+    assert.doesNotMatch(C("course(task())"), /data-a="step"/);
+    assert.match(C("course(task())"), /<span class="kp/);
+    C("cellSet('angle',0,'35'); cellSet('angle',1,'25'); updateCourseProgress()");
+    assert.equal(progress.textContent, `2/${C('task().n')}`);
+    C("cellSet('angle',0,''); updateCourseProgress()");
+    assert.equal(progress.textContent, `1/${C('task().n')}`);
+    cm.ctx.innerWidth = 390;
+    assert.match(C("course(task())"), /data-a="step"/);
+    pass('route progress updates for valid graded fields and desktop markers are non-interactive');
+  }
   {
     const ie = await makeContext(url, new Map()); const I = ie.run;
     I("refs=sampleRefs();cfg.instructors=['A. Kalns','B. Liepa']"); const h = I("insEditor('card')");
@@ -1014,6 +1086,35 @@ async function student(taskLink, storage) {
     assert.equal(I('subs.length'), 0);
     assert.equal(phone.storage.size, 0);
     pass('unpublished and phone simulations show submission QR without writing or exposing a real assignment');
+  }
+  {
+    const coach = await makeContext(url);
+    const C = coach.run;
+    await C("refs=sampleRefs().slice(0,3); cfg.allowCalculator=false; publish(true)");
+    assert.match(C('devicePage()'), /Simulācijas vide[^]*Reāla izpilde/);
+    assert.match(C("previewRules='real'; devicePage()"), /preview=1[^"]*real=1/);
+    assert.doesNotMatch(C('devicePage()'), /data-a="scene"/);
+    const realModeLinks = [url+'?preview=1&real=1&sc=sent', await C('phoneSimulationLink()')];
+    for (const link of realModeLinks) {
+      const practice = await makeContext(link, new Map(coach.storage));
+      const R = practice.run;
+      assert.equal(R('subview'), 'tutorial');
+      assert.equal(R('task().ek'), undefined);
+      assert.doesNotMatch(R('student()'), /tutorialSkip|Izlaist/);
+      R('tutorialNext(); tutorialNext()');
+      assert.equal(R('tutorialKey()'), 'angle');
+      assert.match(R('tutorialError'), /126/);
+      R('for (let i=0; i<10 && !tutorialDone; i++) { tutorialSolve(); tutorialNext(); }');
+      assert.match(R('student()'), /Vispirms tavi dati/);
+      await assert.rejects(R('askSubmit()'), /vārdu un uzvārdu/);
+      R("name='Testa Persona'; studentGroup='A'; studentSchool='Testa skola'; studentIns='Testa Vadītājs'; subview='preview'");
+      assert.equal(await R('askSubmit()'), false, 'an incomplete practice card requires confirmation');
+      assert.equal(await R('askSubmit(true)'), true);
+      assert.match(R('packetLink'), /#simwork=/);
+      assert.equal(R('localStorage.getItem(draftKey())'), null);
+    }
+    assert.equal(C('subs.length'), 0);
+    pass('real task practice enforces the full learner workflow in both simulator entry points without saving a result');
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

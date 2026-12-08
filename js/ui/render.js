@@ -103,7 +103,9 @@ function showStudentAbout() {
         <h3>Kā pildīt un iesniegt</h3>
         <ol class="guide mt-s">
             <li>Noskenē nodarbību vadītāja uzdevuma QR. Izpildi pamācību un norādi vārdu, uzvārdu, grupu vai kursu un skolu. Izvēlies vai ieraksti nodarbību vadītāju.</li>
-            <li>Pirms iesniegšanas spied <b>Pārskatīt visu kartīti</b>. Papīra kartītes skats un kalkulators ir pieejami, ja nodarbību vadītājs tos atļāvis šajā uzdevumā.</li>
+            <li>Ievadi tik ciparu, cik norādīts koordinātu laukā. Raksti X un tad Y vienā laukā bez atstarpēm.</li>
+            <li>Ja maršrutā atkārtojas punkta nosaukums, ievadītās koordinātes aizpildās arī citos šā punkta laukos. Pārskati atbildes ar <b>Pārskatīt visu kartīti</b>. Datorā vari arī uzreiz spiest <b>Iesniegt darbu</b> zem tabulas.</li>
+            <li>Papīra kartītes skats un kalkulators ir pieejami, ja nodarbību vadītājs tos atļāvis šajā uzdevumā.</li>
             <li>Parādi nodarbību vadītājam iesnieguma QR. Ja lapa aizveras, atver RouteWrite tajā pašā pārlūkā, lai atgrieztos pie sava darba vai iesnieguma.</li>
         </ol>
         <h3>Kā apskatīt vērtējumu</h3>

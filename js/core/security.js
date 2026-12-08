@@ -118,7 +118,7 @@ function storageOk() { if (storageOkCache !== undefined) return storageOkCache; 
 const inAppBrowser = () => /FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|Telegram|MicroMessenger|; wv\)/i.test(navigator.userAgent || '');
 function askPersist() { try { navigator.storage?.persist?.().catch(() => { }); } catch { } }
 function clearDraft() { try { localStorage.removeItem(draftKey()); } catch { } }
-function restoreLock() { try {
+function restoreLock() { if (previewMode) return; try {
     const raw = localStorage.getItem(lockKey());
     if (!raw)
         return;
@@ -159,7 +159,7 @@ for (const event of ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'])
         if (['copy', 'cut', 'paste'].includes(event))
             violation('Bloķēts ' + ({ copy: 'kopēšanas', cut: 'izgriešanas', paste: 'ielīmēšanas' }[event]) + ' mēģinājums');
     } }, true);
-const guarding = () => !previewMode && page === 'student' && task().strict && subview !== 'sent' && tutorialDone && lockedUntil <= Date.now() && phaseOf(task()) !== 'before';
+const guarding = () => !canSkipPractice && page === 'student' && task().strict && subview !== 'sent' && tutorialDone && lockedUntil <= Date.now() && phaseOf(task()) !== 'before';
 let lastBlurLog = 0;
 const infoEvent = type => { if (Date.now() - lastBlurLog < 15000) return; lastBlurLog = Date.now(); events.push({ time: dt(), type }); saveDraft(); };
 document.addEventListener('keydown', e => {

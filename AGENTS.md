@@ -8,7 +8,7 @@ RouteCheck ir CADET.LV rīks topogrāfijas maršruta kartītēm: nodarbību vad�
 - Telefons ir galvenā izglītojamā ierīce: pogas vismaz 44 px, ievades lauki vismaz 16 px (citādi iPhone palielina lapu), nekas nedrīkst būt atkarīgs no peles.
 - Dizains: gaišā (kartes papīrs) un tumšā (grafīts ar zaļu) tēma. Krāsas tikai caur CSS mainīgajiem `css/main.css` sākumā; jaunas krāsas nelikt tieši kodā.
 - Nodarbību vadītājs pats nosaka vērtēšanu: AP/DA/NA robežas, balles, punkti, pielaides, laiks, atļautās iziešanas. Noklusējumi: koordinātes ±2 katrā asī, leņķis ±2°, attālums ±1 mm kartē (1:25 000), AP no 80 %, DA no 50 %, sagatavošanās 3 min, 3 iziešanas.
-- Koordinātes ir viena 8 ciparu virkne ar nullēm sākumā; pielaide katrai 4 ciparu daļai atsevišķi.
+- Koordinātes ir viena 4, 6, 8, 10 vai 12 ciparu virkne, kas saglabā nulles sākumā. Kartīte nosaka garumu (noklusējums 8). Pielaidi piemēro katrai pusei atsevišķi.
 - Papīra kartītes kolonnu secība priekšskatījumā paliek kā drukātajā formā.
 
 ## Drošība un godīgums

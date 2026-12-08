@@ -3,10 +3,11 @@ function isNum(v, max = Infinity) { v = String(v ?? '').trim(); if (!/^\d+(?:[.,
 function validateRefs() {
     autoGraded();
     if (!fields.some(([k]) => graded[k])) throw Error('Ievadi vismaz vienu pareizo atbildi — vērtē tikai tos laukus, kas aizpildīti.');
+    const digits = coordinateDigits(cfg.coordDigits);
     const has = v => String(v ?? '').trim() !== '';
     refs.forEach((r, i) => {
         const row = `${i + 1}. posms (${seg(i)}): `;
-        for (const k of ['from', 'to']) if (has(r[k]) && !/^\d{8}$/.test(r[k])) throw Error(row + 'koordinātēm jābūt tieši 8 cipariem.');
+        for (const k of ['from', 'to']) if (has(r[k]) && !validCoordinate(String(r[k]), digits)) throw Error(row + uiText`koordinātēm jābūt tieši ${digits} cipariem.`);
         if (has(r.angle) && !isNum(r.angle, 360)) throw Error(row + 'direkcijas leņķim jābūt skaitlim 0–360.');
         if (has(r.distance) && !isNum(r.distance)) throw Error(row + 'attālumam jābūt skaitlim metros.');
     });
@@ -78,7 +79,7 @@ async function nextGroup(groupName, schoolName = school) {
 }
 async function submit() {
     if (whoError()) throw Error(whoError());
-    if (previewMode) {
+    if (canSkipPractice) {
         name ||= uiText('Testa Izglītojamais'); studentGroup ||= uiText('Testa grupa'); studentSchool ||= uiText('Testa skola'); studentIns ||= uiText('Testa nodarbību vadītājs');
     }
     // Nodarbību vadītāja testa skats nepublicētam uzdevumam: uzreiz parāda testa rezultātu, uzdevumu nepublicē.
