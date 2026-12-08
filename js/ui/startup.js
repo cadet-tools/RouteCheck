@@ -7,7 +7,7 @@ const connectionMessage = 'Pārbaudiet interneta savienojumu. Rīks darbojas bez
 function updateConnectionStatus() {
     const offline = connectionUnavailable();
     $('connectionNote').textContent = offline ? 'Bezsaistē. Pārbaudiet interneta savienojumu.' : 'Tiešsaistē';
-    $('top').classList.toggle('connection-offline', offline);
+    for (const id of ['top', 'calc']) $(id).classList.toggle('connection-offline', offline);
     const startupNote = $('startupConnection');
     if (startupNote) startupNote.hidden = !offline;
 }

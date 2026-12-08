@@ -11,12 +11,12 @@
 :root,[data-theme=light]{color-scheme:light;
  --bg:#F5F7F3;--surface:#FFFFFF;--surface-2:#EEF2EC;--line:#D9E0D8;--line-strong:#B6C2B6;
  --ink:#18211C;--muted:#5A675F;--accent:#2E6B45;--accent-hover:#24563A;--accent-ink:#FFFFFF;--accent-soft:#E1EEE4;
- --link:#1E6AA8;--bad:#B8322A;--bad-soft:#FBE8E5;--near:#8F5D0E;--near-soft:#FAEFD6;--ok:#2E6B45;--ok-soft:#E1EEE4;
+ --link:#1E6AA8;--bad:#B8322A;--bad-soft:#FBE8E5;--near:#8F5D0E;--near-soft:#FAEFD6;--ok:#2E6B45;--ok-soft:#E1EEE4;--connection-error:#C52E28;
  --contour:rgba(150,98,52,.16);--shadow:0 1px 2px rgba(24,33,28,.06),0 8px 24px -12px rgba(24,33,28,.18);--focus:#1E6AA8}
 [data-theme=dark]{color-scheme:dark;
  --bg:#0F1513;--surface:#161E1B;--surface-2:#1C2622;--line:#29352F;--line-strong:#3A4A42;
  --ink:#E5ECE7;--muted:#93A39A;--accent:#7BD69A;--accent-hover:#97E3B1;--accent-ink:#0B2416;--accent-soft:#1C3327;
- --link:#86BDEB;--bad:#FF8D82;--bad-soft:#3A201D;--near:#F0C36E;--near-soft:#3A2F17;--ok:#7BD69A;--ok-soft:#1C3327;
+ --link:#86BDEB;--bad:#FF8D82;--bad-soft:#3A201D;--near:#F0C36E;--near-soft:#3A2F17;--ok:#7BD69A;--ok-soft:#1C3327;--connection-error:#FF655E;
  --contour:rgba(123,214,154,.07);--shadow:0 1px 2px rgba(0,0,0,.3);--focus:#86BDEB}
 /* Neitrāli tumšs un OLED (6.6): bez zaļganas nokrāsas virsmām */
 [data-style=true]{--bg:#121212;--surface:#1C1C1E;--surface-2:#242426;--line:#2E2E31;--line-strong:#46464B;--ink:#ECECEC;--muted:#A1A1A6;--accent:#6FCF97;--accent-hover:#8EDDAE;--accent-ink:#0B1F12;--accent-soft:#1E2D24;--contour:rgba(255,255,255,.04)}
@@ -120,11 +120,12 @@ label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bot
 .hint{font-size:14px;color:var(--muted);margin-top:6px}
 
 /* Apvalks */
-.top{--connection-color:var(--ok);position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:10px 22px;min-height:64px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid color-mix(in srgb,var(--connection-color) 65%,var(--line))}
-.top.connection-offline{--connection-color:var(--bad)}
-.top::after{content:'';position:absolute;inset:auto 0 -1px;height:2px;background:var(--connection-color);opacity:.65;pointer-events:none}
+:is(.top,.calc){--connection-color:var(--ok);--connection-line:color-mix(in srgb,var(--connection-color) 65%,var(--line))}
+:is(.top,.calc).connection-offline{--connection-color:var(--connection-error);--connection-line:color-mix(in srgb,var(--connection-color) 85%,var(--line))}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:10px 22px;min-height:64px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--connection-line)}
+.top::after,.calc-connection::after{content:'';position:absolute;inset:auto 0 -1px;height:2px;background:var(--connection-color);opacity:.65;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
- .top::after{animation:connection-pulse 3s ease-out infinite}
+ .top::after,.calc-connection::after{animation:connection-pulse 3s ease-out infinite}
 }
 @keyframes connection-pulse{
  0%{transform:scaleX(0);opacity:0}
@@ -712,6 +713,7 @@ table.editor td.rowtools{padding-left:8px}
 /* ===== Kalkulators (pilns ekrāns) ===== */
 .calc{position:fixed;inset:0;z-index:200;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .calc[hidden]{display:none}
+.calc-connection{position:sticky;top:0;z-index:1;flex:none;height:1px;margin-bottom:-1px;background:var(--connection-line);pointer-events:none}
 body.calc-open{overflow:hidden}
 .calc-sheet{max-width:980px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
 .calc-head{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:4px 0 14px}

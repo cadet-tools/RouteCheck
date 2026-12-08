@@ -2,6 +2,7 @@
 
 ## 6.15.9 — simulācijas interneta slēdzis
 - Interneta slēdzis tagad atrodas simulētās ierīces statusa joslā. 5G nozīmē tiešsaisti, lidmašīnas ikona — bezsaisti.
+- Kalkulatora augšmalā redzama pulsējošā savienojuma līnija. Bezsaistes indikators ir izteiktāk sarkans.
 
 ## 6.15.8 — savienojuma indikators
 - Zem augšējās joslas pulsē savienojuma līnija. Zaļa nozīmē tiešsaisti, sarkana — bezsaisti. Skaidrojums ir sadaļā „Par rīku”.
