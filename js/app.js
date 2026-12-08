@@ -374,7 +374,7 @@ document.addEventListener('click', async (e) => {
             }
             case 'retakeWork': rf = { g: '', s: '', i: '', l: '', q: '' }; active = subs.findIndex(s => s.id === v); break;
             case 'csv': downloadCSV(v); return;
-            case 'fbShow': openFeedbackShow(v === 'all' ? shownIdx() : [active]); return;
+            case 'fbShow': openFeedbackShow(shownIdx(), v === 'all' ? undefined : active); return;
             case 'feedbackAuto': if (page === 'feedbackPresent') toggleFeedbackAuto(); return;
             case 'feedbackPrev': if (page === 'feedbackPresent' && fbShow) fbGo(fbShow.i - 1); return;
             case 'feedbackNext': if (page === 'feedbackPresent' && fbShow) fbGo(fbShow.i + 1); return;

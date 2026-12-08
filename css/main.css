@@ -32,6 +32,7 @@ body.starting>:not(.startup):not(noscript){visibility:hidden}
 .startup-content .brand{gap:14px}
 .startup-content .brand svg{width:clamp(54px,12vw,76px);height:auto}
 .startup-content .brand b{font-size:clamp(32px,8vw,48px)}
+.startup-content .startup-attribution{display:block;color:var(--muted);font-size:14px;margin-top:4px}
 .startup-content .cadet-mark{width:105px;height:25px}
 h1,h2,h3,p{margin:0}
 h1{font-size:31px;line-height:1.15;font-weight:700;letter-spacing:-.4px}

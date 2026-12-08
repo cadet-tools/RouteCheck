@@ -188,11 +188,37 @@ async function student(taskLink, storage) {
     assert.equal(C('subs[0].school'), 'Testa vidusskola');
     C("rf.s='Testa vidusskola'"); assert.equal(C('shownIdx().length'), 1);
     C("rf.s='Cita skola'"); assert.equal(C('shownIdx().length'), 0);
-    C("rf.s='';delete subs[0].task;unpublish()");
+    C("rf.s='';unpublish()");
     assert.match(C('review()'), /Rādīt rezultātus prezentācijā/);
     pupil.ctx.resultCode = await C('feedbackLink(subs[0])');
     assert.equal((await P('openFeedback(resultCode)')).name, 'Testa Persona');
     pass('school is prefilled when available, required, saved and filterable; unpublished results retain their original QR identity');
+
+    C("delete subs[0].task;saveWorkspace()");
+    const archived = await makeContext(url, coach.storage), A = archived.run;
+    assert.equal(A('publicTask'), null);
+    assert.match(A('review()'), /data-a="fbShow" data-v="all"\s*>/);
+    assert.match(A('review()'), /data-a="fbShow" data-v=""\s*>/);
+    pupil.ctx.archiveCode = await A('feedbackLink(subs[0])');
+    assert.match(pupil.ctx.archiveCode, /#result=~archive\./);
+    assert.doesNotMatch(pupil.ctx.archiveCode, new RegExp(P('attempt')));
+    assert.equal((await P('openFeedback(archiveCode,{fromScanner:true})')).name, 'Testa Persona');
+    const fromPhoneCamera = await makeContext(pupil.ctx.archiveCode, pupil.storage);
+    assert.equal(fromPhoneCamera.run('page'), 'result');
+    assert.equal(fromPhoneCamera.run('fbView.name'), 'Testa Persona');
+
+    const another = await student(C('assignmentLink') || P('location.href'));
+    another.ctx.archiveCode = pupil.ctx.archiveCode;
+    another.run("name='Testa Persona';studentGroup='A grupa';studentIns='Testa instruktors'");
+    await another.run('submit()');
+    await assert.rejects(another.run('openFeedback(archiveCode,{fromScanner:true})'), /nav tavs/);
+    await assert.rejects(another.run('openFeedback(archiveCode)'), /nav tavs/);
+    const emptyPhone = await makeContext(pupil.ctx.archiveCode);
+    assert.equal(emptyPhone.run('page'), 'unlockError');
+    assert.match(emptyPhone.run('notice'), /nav tava darba/);
+    await A('publish(true)');
+    assert.match(await A('feedbackLink(subs[0])'), /#result=~archive\./);
+    pass('archived results lacking task IDs open for their original submitted attempt only, even after republishing');
   }
   {
     const previewStore = new Map(instrStore);

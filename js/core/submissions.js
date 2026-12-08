@@ -51,7 +51,6 @@ async function startSession() {
 // Noņem QR (publicēšanu un laiku): kartīti var labot un publicēt no jauna. Saņemtie darbi paliek.
 function unpublish() {
     if (!publicTask) return;
-    for (const work of subs) work.task ||= publicTask.id;
     publicTask = null; assignmentLink = ''; qrText = ''; qrRender = false; presentMode = false;
     saveWorkspace();
 }

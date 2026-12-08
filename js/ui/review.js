@@ -56,7 +56,7 @@ function review() {
     const lvLbl = ['apguve', 'abi'].includes(cfg.gradeMode) ? { ok: 'AP', near: 'DA', bad: 'NA' } : { ok: '≥' + (cfg.levels?.ap ?? 80) + '%', near: '≥' + (cfg.levels?.da ?? 50) + '%', bad: '<' + (cfg.levels?.da ?? 50) + '%' };
     const available = idx.filter(i => feedbackTaskId(subs[i])).length;
     const showAll = `<button type="button" class="sm" data-a="fbShow" data-v="all" ${available ? '' : 'disabled'}>${icon('present')}Rādīt rezultātus prezentācijā</button>`;
-    const missingTask = !available ? '<p class="hint">Šiem darbiem nav saglabāts sākotnējā uzdevuma ID.</p>'
+    const missingTask = !available ? '<p class="hint">Šiem darbiem trūkst datu, kas tos sasaista ar skolēna iesniegto mēģinājumu.</p>'
         : available < idx.length ? `<p class="hint">Prezentācijai pieejami ${available} no ${idx.length} darbiem.</p>` : '';
     const summary = `<section class="card rs-sum"><div class="rs-stats"><div><span class="v">${idx.length}</span><span class="l">${idx.length % 10 === 1 && idx.length % 100 !== 11 ? 'darbs' : 'darbi'}${filtersOn() ? ' (filtrēti)' : ''}</span></div><div><span class="v">${avg}%</span><span class="l">vidēji</span></div><div><span class="v">${flagN}</span><span class="l">ar pārkāpumu</span></div><div class="rs-distw">${dist}<div class="rs-leg">${['ok', 'near', 'bad'].map(k => `<span><i class="${k}"></i>${lvLbl[k]} ${cnt[k]}</span>`).join('')}</div></div></div>` +
         `<div class="row mt no-print">${btn('Lejupielādēt CSV', 'csv', 'summary', 'primary sm')}${btn('CSV pa laukiem', 'csv', 'detail', 'sm')}${btn('Drukāt', 'print', '', 'sm')}${showAll}</div>${missingTask}` +

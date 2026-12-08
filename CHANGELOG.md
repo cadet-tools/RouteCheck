@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 6.15.5 — arhīva rezultātu prezentācija
+- Rezultāta QR var parādīt arī arhīva darbiem ar saglabātu mēģinājuma ID. Skolēna pārlūks pārbauda, vai tajā ir šis iesniegtais darbs.
+- Poga „Rādīt rezultātu skolēnam” atver prezentāciju pie izvēlētā skolēna. Logā var pārslēgties starp sarakstā redzamajiem skolēniem.
+- RouteWrite ielādes ekrānā zem logotipa ir norāde „Darbina RouteCheck”.
+
 ## 6.15.4 — izvēlnes, skolas un rezultātu skats
 - Izvēršamās izvēlnes izmanto RouteCheck tēmu. Kartīšu izvēlnē statusu sadaļas ir vizuāli nodalītas.
 - Rezultātos ir poga „Rādīt rezultātus prezentācijā”. Iesniegums saglabā sākotnējā uzdevuma ID, lai rezultāta QR var atvērt arī pēc uzdevuma QR noņemšanas.

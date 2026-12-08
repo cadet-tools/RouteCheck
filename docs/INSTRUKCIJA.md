@@ -138,7 +138,8 @@ Sadaļā **Pārkāpumi** pie konkrētā ieraksta izvēlies **Dzēst** un apstipr
 - Pēc iesniegšanas spied **Skenēt rezultāta QR** tajā pašā skatā. Rezultāts atveras tajā pašā pārlūkā vai instalētajā lietotnē, kur pildīji darbu. Iebūvētam QR lasītājam vai citam pārlūkam var būt cita glabātuve. Rezultāts ir sasaistīts ar konkrēto mēģinājumu.
 - Ja jau pildi darbu un atver koplietošanas saiti, rīks atgriež tevi pie iesāktā uzdevuma. Kolēģa kartītes saitei vajadzīga derīga parole, lai no tās pārietu uz instruktora paneli.
 - Rezultātā redzams, ko pārbaudīt koordinātēs un cik liela pielaide bija leņķim vai attālumam. Pareizās atbildes rezultāta kodā netiek iekļautas.
-- Instruktora pogas **Rādīt rezultātu skolēnam** un **Rādīt rezultātus prezentācijā** atver atsevišķu prezentācijas logu. Vairāku rezultātu skatā **Automātiski** rāda atlikušo laiku līdz nākamajam QR.
+- Instruktora pogas **Rādīt rezultātu skolēnam** un **Rādīt rezultātus prezentācijā** atver atsevišķu prezentācijas logu. Pirmā poga sāk ar izvēlēto skolēnu. Starp attēlotajiem darbiem var pāriet ar **Iepriekšējais** un **Nākamais**. Režīms **Automātiski** rāda atlikušo laiku līdz nākamajam QR.
+- Arī arhīva darbam bez saglabāta uzdevuma ID var parādīt rezultāta QR, ja rīkā ir saglabāts iesnieguma mēģinājuma ID. Skolēns to atver atjauninātā RouteWrite tajā pašā pārlūkā, kurā iesniedza darbu.
 
 ### Ja pārnese vai skenēšana neizdodas
 

@@ -79,11 +79,13 @@ function feedbackData(s, pp = publicTask?.pts) {
     });
     return { v: 2, tl: limits, exp: now() + FB_MINUTES * 60000, name: String(s.name || '').slice(0, 60), pct: r.pct, lv: mk.level, gr: mk.grade, pt: [r.points, r.total], c: [r.ok, r.near, r.bad - empty, empty], nc: Math.max(0, Math.min(100, +(cfg.nearCredit ?? 100))), ...(+s.dur > 0 ? { dur: Math.round(+s.dur) } : {}), f: fields.map(([k]) => k), ...(pp ? { pp } : {}), r: codes.map(row => row.map(c => c.toString(36)).join('')) };
 }
-// Instruktora pusē: rezultāta saite konkrētam iesniegumam.
-const feedbackTaskId = s => s?.id && (s.task || publicTask?.id);
+// Arhīva rezultātu piesaista sākotnēji ģenerētajam mēģinājumam, ja iesniegumam trūkst uzdevuma ID.
+const FB_ARCHIVE = '~archive';
+const isArchiveAttempt = value => typeof value === 'string' && /^[A-Za-z0-9_-]{12}$/.test(value);
+const feedbackTaskId = s => s?.id && (s.task || (isArchiveAttempt(s.id) ? FB_ARCHIVE : publicTask?.id));
 async function feedbackLink(s) {
     const taskId = feedbackTaskId(s);
-    if (!taskId) throw Error('Darbam nav saglabāts sākotnējā uzdevuma ID.');
+    if (!taskId) throw Error('Darbam trūkst datu, kas ļauj to sasaistīt ar skolēna ierīcē saglabāto mēģinājumu.');
     return encodeFeedback(taskId, s.id, feedbackData(s));
 }
 async function encodeFeedback(taskId, attemptId, data) {
@@ -94,20 +96,32 @@ async function encodeFeedback(taskId, attemptId, data) {
 }
 // Skolēna pusē: atver saiti, izmantojot šajā pārlūkā saglabāto darbu.
 let fbView = null;
+function savedFeedbackAttempts(taskId, fromScanner) {
+    const archived = taskId === FB_ARCHIVE;
+    if (fromScanner && ((previewMode && !standalone) || archived)) {
+        // Lietotnes skeneris pārbauda ekrānā atvērto, jau iesniegto mēģinājumu.
+        return page === 'student' && subview === 'sent' && packetLink && (archived ? isArchiveAttempt(attempt) : taskId === task().id) ? [attempt] : [];
+    }
+    if (archived) return studentDrafts().filter(d => d.packetLink && isArchiveAttempt(d.attempt)).map(d => d.attempt);
+    try {
+        const draft = JSON.parse(localStorage.getItem('routecheck:draft:' + taskId) || 'null');
+        if (draft?.attempt) return [draft.attempt];
+    } catch { }
+    return [];
+}
 async function openFeedback(value, { fromScanner = false } = {}) {
     const raw = extract(value, 'result'), dot = raw.lastIndexOf('.'), taskId = raw.slice(0, dot), data = unb64(raw.slice(dot + 1));
     if (dot < 1 || data.length < 30) throw Error('Rezultāta kods ir bojāts. Lūdz instruktoram parādīt to vēlreiz.');
-    let resultAttempt;
-    if (fromScanner && previewMode && !standalone) {
-        // Testa darbs paliek priekšskatījuma atmiņā.
-        if (page === 'student' && subview === 'sent' && packetLink && taskId === task().id) resultAttempt = attempt;
-    } else {
-        try { resultAttempt = JSON.parse(localStorage.getItem('routecheck:draft:' + taskId) || 'null')?.attempt; } catch { }
-    }
-    if (!resultAttempt) throw Error('Šajā pārlūkā nav tava darba šim uzdevumam. Atver kodu tajā pašā telefonā un pārlūkā, kurā pildīji kartīti.');
+    const attempts = savedFeedbackAttempts(taskId, fromScanner);
+    if (!attempts.length) throw Error('Šajā pārlūkā nav tava darba šim uzdevumam. Atver kodu tajā pašā telefonā un pārlūkā, kurā pildīji kartīti.');
     let body;
-    try { body = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12) }, await fbKey(taskId, resultAttempt), data.slice(12))); }
-    catch { throw Error('Šis rezultāts nav tavs vai ir no cita mēģinājuma. Pagaidi, kad instruktors parāda tavu kodu.'); }
+    for (const resultAttempt of attempts) {
+        try {
+            body = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12) }, await fbKey(taskId, resultAttempt), data.slice(12)));
+            break;
+        } catch { }
+    }
+    if (!body) throw Error('Šis rezultāts nav tavs vai ir no cita mēģinājuma. Pagaidi, kad instruktors parāda tavu kodu.');
     const o = JSON.parse(dec.decode(body[0] === 1 ? await unzip(body.slice(1)) : body.slice(1)));
     if (![1, 2].includes(o.v) || !Array.isArray(o.r) || !Array.isArray(o.f)) throw Error('Nederīgs rezultāta kods.');
     if (now() > o.exp + 120000) throw Error('Šis rezultāta kods vairs nav derīgs. Lūdz instruktoram parādīt to vēlreiz.');
@@ -165,9 +179,10 @@ const feedbackPresent = /[?&]feedbackPresent=1(&|$)/.test(location.search);
 const FB_SLIDE_MS = 6000;
 let fbShow = null;
 let feedbackReadyListener;
-function openFeedbackShow(list) {
-    const works = list.map(i => subs[i]).filter(feedbackTaskId);
-    if (!works.length) return;
+function openFeedbackShow(list, selectedIndex) {
+    const indices = list.filter(i => feedbackTaskId(subs[i]));
+    if (!indices.length) return;
+    const start = Math.max(0, indices.indexOf(selectedIndex));
     const origin = location.origin;
     const popup = window.open(location.pathname + '?feedbackPresent=1', 'routecheck-feedback', 'popup=yes,width=1280,height=760');
     if (!popup) {
@@ -175,12 +190,15 @@ function openFeedbackShow(list) {
         noticeTone = 'warn'; render(); return;
     }
     const urlBase = base, offset = clockOffset;
-    const entries = works.map(s => ({ taskId: feedbackTaskId(s), attemptId: s.id, name: s.name,
-        group: [s.group, s.school].filter(Boolean).join(' · '), result: feedbackData(s) }));
+    const entries = indices.map(i => {
+        const s = subs[i];
+        return { taskId: feedbackTaskId(s), attemptId: s.id, name: s.name,
+            group: [s.group, s.school].filter(Boolean).join(' · '), result: feedbackData(s) };
+    });
     if (feedbackReadyListener) window.removeEventListener('message', feedbackReadyListener);
     const send = e => {
         if (e.source !== popup || e.origin !== origin || e.data?.type !== 'routecheck:feedback-ready') return;
-        popup.postMessage({ type: 'routecheck:feedback-slides', entries, urlBase, offset }, origin);
+        popup.postMessage({ type: 'routecheck:feedback-slides', entries, start, urlBase, offset }, origin);
         window.removeEventListener('message', send);
         feedbackReadyListener = null;
     };
@@ -203,7 +221,7 @@ function initFeedbackPresentation() {
         base = e.data.urlBase;
         clockOffset = e.data.offset;
         fbShow = { entries: e.data.entries, i: 0, loading: false, auto: 0, nextAt: 0, code: '', error: '' };
-        fbGo(0);
+        fbGo(Number.isInteger(e.data.start) ? e.data.start : 0);
         navigator.wakeLock?.request('screen').catch(() => {});
     });
     window.opener.postMessage({ type: 'routecheck:feedback-ready' }, location.origin);
