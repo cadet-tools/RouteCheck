@@ -1,6 +1,7 @@
 # Izmaiņu vēsture
 
 ## Nākamajā laidienā
+- Instruktora skatā telefonā izstrādātāja logotips un informācija kājenē ir centrēti.
 - Sākuma ekrāna ikonai ir zils fons un balta maršruta zīme. Ja ierīce joprojām rāda veco ikonu, sadaļā „Par rīku” var atvērt atjaunināšanas norādes.
 - Instruktora skatā telefonā visu kājeni var aizritināt virs apakšējās navigācijas joslas. Josla ritinot paliek ekrāna apakšā un ņem vērā iPhone drošo zonu.
 
