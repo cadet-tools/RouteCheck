@@ -25,6 +25,7 @@ function shareOpenCard() {
 }
 // Atverot saiti #share= — tikai paroles ievade.
 function shareOpenPage() {
+    if (!shareIn) return `<section class="student card center"><h1>Kartītes atvēršana atcelta</h1><p class="lead">Vari aizvērt šo cilni.</p></section>`;
     return header('Kolēģa kartīte', 'Šifrēta RouteCheck kartīte') + `<section class="card"><p>Tev nosūtīta maršruta kartīte. Ievadi paroli, ko tev pateica instruktors.</p><div class="mt"><label for="shareOpenPw">Parole</label><input id="shareOpenPw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></div><div class="row mt">${btn('Atvērt kartīti', 'shareOpen', '', 'primary lg')}${btn('Atcelt', 'shareCancel', '', 'ghost')}</div><p class="hint">Kartīte tiks pievienota tavai darba videi šajā ierīcē. Esošie uzdevumi netiek mainīti.</p></section>`;
 }
 // Darbi, kur skolēns izvēlējies citu instruktoru (ielīmēti vai no faila).

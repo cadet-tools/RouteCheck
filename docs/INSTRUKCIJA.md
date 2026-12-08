@@ -39,7 +39,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 
 - Skolēna ekrānā pāri visam darbam ir **ūdenszīme** ar viņa vārdu, grupu, darba kodu un laiku. Ja kāds nofotografē vai nosūta ekrānuzņēmumu, var noskaidrot, kura darbs tas ir.
 - Kad skolēns pārslēdzas uz citu lietotni vai paziņojumu paneli, saturs tiek paslēpts.
-- **Iziešana no darba lapas** (cita lietotne, cilne, sākuma ekrāns, lapas aizvēršana) tiek skaitīta. Atļauto skaitu nosaki sadaļā *Vērtēšana un laiks → Godīga izpilde* (noklusējums 3, ar 0 to izslēdz). Pēc katras reizes skolēns redz brīdinājumu, un pēc pēdējās darbs tiek apturēts. Iziešana īsāka par 1 sekundi netiek skaitīta, un ekrāns darba laikā neizslēdzas. Ienākošs zvans arī skaitās kā iziešana; tad vienkārši atļauj turpināt.
+- **Iziešana no darba lapas** (cita lietotne, cilne, sākuma ekrāns, lapas aizvēršana) tiek skaitīta. Atļauto skaitu nosaki sadaļā *Vērtēšana un laiks → Godīga izpilde* (noklusējums 3, ar 0 to izslēdz). Pēc katras reizes skolēns redz brīdinājumu, un pēc pēdējās darbs tiek apturēts. Arī lietotņu vai cilņu pārskatu telefonā ieskaita, tiklīdz pārlūks paziņo par fokusa zudumu vai lapas paslēpšanu. Ienākošs zvans vai sistēmas logs var radīt tādu pašu signālu. Ja vajag, atļauj turpināt ar QR.
 - "Atpakaļ" žests darba laikā neizved no lapas.
 - Kopēšana, ielīmēšana, drukāšana vai ekrānuzņēmuma taustiņš datorā **aptur darbu**. Noskenē incidenta QR, izvērtē situāciju un, ja vajag, nospied **Atļaut turpināt**. Skolēns noskenē tavu QR, un viņa atbildes ir saglabātas. Bloķējuma laiks viņam tiek pieskaitīts.
 - Telefona ekrānuzņēmumu neviena tīmekļa lapa nobloķēt nevar. Ūdenszīme to padara izsekojamu.
@@ -122,6 +122,7 @@ Poga **Kopēt** uzdevumu sarakstā izveido jaunu melnrakstu tikai tavā ierīcē
 - Uzstādīšanu veic pirms darba. Pārlūks un sākuma ekrānā uzstādītā lietotne var glabāt atsevišķus melnrakstus. Atgriezies tajā pašā vidē, kurā sāki. Tās nosaukums ir redzams kājenē, ciktāl to var noteikt pēc pārlūka sniegtās informācijas.
 - Ja mēģini pārlādēt vai aizvērt neiesniegtu darbu, atbalstīts pārlūks rāda savu apstiprinājumu. Izvēlies palikt lapā, lai turpinātu. Tālrunis šo apstiprinājumu dažās situācijās var izlaist.
 - Pēc iesniegšanas spied **Skenēt rezultāta QR** tajā pašā skatā. Rezultāts atveras tajā pašā pārlūkā vai instalētajā lietotnē, kur pildīji darbu. Iebūvētam QR lasītājam vai citam pārlūkam var būt cita glabātuve. Rezultāts ir sasaistīts ar konkrēto mēģinājumu.
+- Ja jau pildi darbu un atver koplietošanas saiti, rīks atgriež tevi pie iesāktā uzdevuma. Kolēģa kartītes saitei vajadzīga derīga parole, lai no tās pārietu uz instruktora paneli.
 - Rezultātā redzams, ko pārbaudīt koordinātēs un cik liela pielaide bija leņķim vai attālumam. Pareizās atbildes rezultāta kodā netiek iekļautas.
 
 ### Ja pārnese vai skenēšana neizdodas

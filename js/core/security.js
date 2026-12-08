@@ -32,8 +32,6 @@ catch (e) {
     }
     render();
 } }
-window.addEventListener('hashchange', () => { if (location.hash.startsWith('#unlock='))
-    openUnlockLink(); });
 window.addEventListener('storage', async (e) => { if (standalone && page === 'student' && incident && lockedUntil > Date.now() && e.key === lockKey() && e.newValue) {
     try {
         const x = JSON.parse(e.newValue);
@@ -71,7 +69,12 @@ function loadDraft() { if (!standalone) return; try {
     if (!tutorialDone && x.tut && Number.isInteger(x.tut.step)) { tutorialStep = Math.max(0, Math.min(tutorialSteps().length - 1, x.tut.step)); if (x.tut.ex && Number.isFinite(x.tut.ex.sx)) coordEx = x.tut.ex; resetGame(); if (x.tut.g >= 1 && x.tut.g <= 4) { game.stage = x.tut.g; game.got = +x.tut.got || 0; } tutorialAgree = !!x.tut.agree; tutorialCalcOpened = !!x.tut.calcOpened; }
     const filled = name || answers.some(a => Object.values(a).some(v => String(v || '').trim()));
     if (subview !== 'sent' && (filled || tutorialStep > 0)) { notice = 'Tavs darbs atjaunots šajā telefonā — turpini, kur paliki.'; noticeTone = ''; }
-    if (hiddenAt && tutorialDone && subview !== 'sent') { const away = Date.now() - hiddenAt; hiddenAt = 0; setTimeout(() => countLeave(away), 0); }
+    // Vecajās versijās iziešanu ieskaitīja tikai pēc atgriešanās.
+    if (hiddenAt && tutorialDone && subview !== 'sent') {
+        hiddenAt = 0;
+        const restoredAttempt = attempt;
+        setTimeout(() => { if (attempt === restoredAttempt) countLeave(); }, 0);
+    }
 } catch { } }
 // Ja tas pats darbs atvērts vairākās cilnēs (piem., QR noskenēts vēlreiz), cilnes sinhronizējas,
 // lai vecā cilne nepārraksta jaunākās atbildes.
@@ -107,7 +110,7 @@ function restoreLock() { try {
 }
 catch { } }
 function resetStudent() { if (lockedUntil > Date.now())
-    return; resumedAttempt = ''; name = ''; studentGroup = String(task().group || '').slice(0, 30); studentIns = ''; insOther = false; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startedAt = 0; timeExtra = 0; lockStart = 0; timeUpLogged = false; leaveCount = 0; hiddenAt = 0; touched = new Set(); visited = new Set(); startTutorial(); loadDraft(); restoreLock(); }
+    return; resumedAttempt = ''; name = ''; studentGroup = String(task().group || '').slice(0, 30); studentIns = ''; insOther = false; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startedAt = 0; timeExtra = 0; lockStart = 0; timeUpLogged = false; leaveCount = 0; hiddenAt = 0; workAway = false; touched = new Set(); visited = new Set(); startTutorial(); loadDraft(); restoreLock(); }
 async function violation(kind, { forced = false } = {}) { if (lockedUntil > Date.now() || (!forced && (page !== 'student' || !task().strict || subview === 'sent' || !tutorialDone)))
     return; events.push({ time: dt(), type: kind }); violationCount = 1; lockedUntil = Date.now() + 86400000; lockStart = Date.now(); startAlarm(); unlockCode = ''; incidentLink = ''; incident = { kind: 'incident', incidentId: id(), id: attempt, task: task().id, name: name.trim(), group: studentGroup.trim(), type: kind, time: dt(), until: lockedUntil, pos: seg(step, task().n), view: subview }; notice = ''; persistLock(); render(); try {
     // Instruktora testa skats nepublicētam uzdevumam: bloķējums bez QR (atbloķē ar pogu „Atbloķēt testu”).
@@ -127,7 +130,7 @@ for (const event of ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'])
         if (['copy', 'cut', 'paste'].includes(event))
             violation('Bloķēts ' + ({ copy: 'kopēšanas', cut: 'izgriešanas', paste: 'ielīmēšanas' }[event]) + ' mēģinājums');
     } }, true);
-const guarding = () => !previewMode && page === 'student' && task().strict && subview !== 'sent' && tutorialDone && subview !== 'tutorial' && lockedUntil <= Date.now() && phaseOf(task()) !== 'before';
+const guarding = () => !previewMode && page === 'student' && task().strict && subview !== 'sent' && tutorialDone && lockedUntil <= Date.now() && phaseOf(task()) !== 'before';
 let lastBlurLog = 0;
 const infoEvent = type => { if (Date.now() - lastBlurLog < 15000) return; lastBlurLog = Date.now(); events.push({ time: dt(), type }); saveDraft(); };
 document.addEventListener('keydown', e => {
@@ -137,11 +140,11 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target.dataset?.a === 'detail') e.target.click();
 });
 document.addEventListener('keyup', e => { if (guarding() && e.key === 'PrintScreen') { $('blackout').hidden = false; violation('Ekrānuzņēmuma taustiņš'); } });
-// Iziešana no darba lapas. Ja instruktors iestatījis limitu (task().leaves), katra iziešana ilgāka par 1 s tiek skaitīta;
-// pēc limita sasniegšanas darbs tiek apturēts. Lapas aizvēršana vai pārlāde darba vidū arī tiek skaitīta (sk. loadDraft).
+// Saskaita vienu iziešanu, ja pārlūks par to ziņo ar vairākiem notikumiem.
 const leaveLimit = () => task().leaves || 0;
-function countLeave(ms) {
-    if (!guarding() || ms < 1000) return;
+let workAway = false;
+function countLeave() {
+    if (!guarding()) return;
     const lim = leaveLimit();
     if (!lim) { infoEvent('Lapa paslēpta (informatīvi)'); return; }
     leaveCount++;
@@ -150,13 +153,25 @@ function countLeave(ms) {
     noticeTone = 'warn'; notice = `Tu izgāji no darba lapas: ${leaveCount}. reize no ${lim}. Pēc ${lim}. reizes darbs tiks apturēts.`;
     saveDraft(); render();
 }
+function markWorkAway() {
+    if (page !== 'student' || !task().strict || subview === 'sent') return;
+    $('blackout').hidden = false;
+    if (workAway || !guarding()) return;
+    workAway = true;
+    countLeave();
+}
+function markWorkReturned() {
+    if (document.hidden) return;
+    workAway = false;
+    $('blackout').hidden = true;
+    keepAwake();
+}
 document.addEventListener('visibilitychange', () => {
-    if (page === 'student' && task().strict && subview !== 'sent') {
-        if (document.hidden) { $('blackout').hidden = false; if (guarding()) { hiddenAt = Date.now(); saveDraft(); } }
-        else { const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0; saveDraft(); countLeave(away); $('blackout').hidden = true; keepAwake(); }
-    }
-    else $('blackout').hidden = true;
+    if (document.hidden) markWorkAway();
+    else markWorkReturned();
 });
+window.addEventListener('pagehide', markWorkAway);
+window.addEventListener('pageshow', markWorkReturned);
 // Ekrāns darba laikā paliek ieslēgts, lai automātiska ekrāna izslēgšanās netiktu ieskaitīta kā iziešana.
 let wakeLock = null;
 function keepAwake() { try { if (guarding() && navigator.wakeLock && !wakeLock) navigator.wakeLock.request('screen').then(l => { wakeLock = l; l.addEventListener?.('release', () => { wakeLock = null; }); }).catch(() => { }); } catch { } }
@@ -175,8 +190,13 @@ function confirmWorkExit(e) {
     e.returnValue = true;
 }
 window.addEventListener('beforeunload', confirmWorkExit);
-window.addEventListener('blur', () => { if (guarding()) { $('blackout').hidden = false; infoEvent('Lapa zaudēja fokusu (informatīvi)'); } });
-window.addEventListener('focus', () => { if (!document.hidden) $('blackout').hidden = true; });
+window.addEventListener('blur', () => {
+    if (!guarding()) return;
+    const mobile = /Android|iPhone|iPad|iPod/.test(navigator.userAgent || '') || window.matchMedia?.('(pointer:coarse)').matches;
+    if (mobile) markWorkAway();
+    else { $('blackout').hidden = false; infoEvent('Lapa zaudēja fokusu (informatīvi)'); }
+});
+window.addEventListener('focus', markWorkReturned);
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && guarding()) infoEvent('Iziets no pilnekrāna (informatīvi)'); });
 window.addEventListener('beforeprint', () => { if (page === 'student' && task().strict) { $('blackout').hidden = false; violation('Drukāšanas mēģinājums'); } });
 window.addEventListener('afterprint', () => $('blackout').hidden = true);

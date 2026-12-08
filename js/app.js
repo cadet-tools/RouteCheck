@@ -293,8 +293,19 @@ document.addEventListener('click', async (e) => {
             case 'shareFile': if (shareOut) downloadFile(fileSafe(shareOut.title) + ' kartite.routecheck.json', shareFile(shareOut), 'application/json'); return;
             case 'shareClear': shareOut = null; break;
             case 'shareLoad': $('shareFileIn').click(); return;
-            case 'shareCancel': shareIn = ''; page = 'home'; break;
-            case 'shareOpen': { const tok = shareToken(shareIn || $('shareText')?.value); notice = await openShare(tok, $('shareOpenPw')?.value); shareIn = ''; page = profileName() ? 'editor' : 'prefs'; if (!profileName()) notice += ' Ieraksti savu vārdu — pēc tā pārbauda, kuru instruktoru izvēlējies skolēns.'; break; }
+            case 'shareCancel': shareIn = ''; break;
+            case 'shareOpen': {
+                const directLink = standalone && page === 'shareOpen';
+                const tok = shareToken(shareIn || $('shareText')?.value);
+                notice = await openShare(tok, $('shareOpenPw')?.value, { directLink });
+                if (directLink) {
+                    standalone = false;
+                    try { history.replaceState(null, '', location.pathname + location.search); } catch { }
+                }
+                shareIn = ''; page = profileName() ? 'editor' : 'prefs';
+                if (!profileName()) notice += ' Ieraksti savu vārdu — pēc tā pārbauda, kuru instruktoru izvēlējies skolēns.';
+                break;
+            }
             case 'otherYes': await decideOther(v, true); break;
             case 'otherNo': await decideOther(v, false); break;
             case 'mvGo': $(v)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return;
@@ -358,36 +369,109 @@ if (presentWin) window.addEventListener('storage', async e => { if (e.key === WS
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (themePref() === 'auto') { applyTheme(); } });
 setInterval(() => { if (page === 'result' && fbView) { const l = $('fbLeft'), m = fbView.exp - now(); if (m <= 0) render(); else if (l) l.textContent = Math.ceil(m / 60000) + ' min'; } tickTimer(); if (page === 'student' && Date.now() % 60000 < 1000) renderWatermark(); }, 1000);
 
-// Palaišana. Tieša saite (#task=, #submit=, #unlock=) atver tikai skolēna vai pārsūtīšanas skatu; bez saites — instruktora darba vidi.
+// QR saites izvēlas skatu arī tad, ja pārlūks atver saiti esošajā cilnē.
+async function readTaskLink(hash) {
+    const t = await unpackObj(extract(hash, 'task'));
+    if (t?.key?.kty === 'RSA') throw Error('Šis ir vecs ROUTECHECK 3.4 uzdevuma QR. Lūdz instruktoram jaunu QR.');
+    if (!t || typeof t.id !== 'string' || typeof t.ek !== 'string' || typeof t.vk !== 'string' ||
+        !Number.isInteger(t.n) || t.n < 1 || t.n > 30 || !t.graded || !t.given || !Array.isArray(t.values)) {
+        throw Error('Nederīgs uzdevuma kods.');
+    }
+    if (t.pts !== undefined) t.pts = Array.isArray(t.pts) && t.pts.length === t.n + 1
+        ? t.pts.map(x => String(x ?? '').slice(0, 10)) : undefined;
+    return t;
+}
+function replaceRoute(hash) {
+    try { history.replaceState(null, '', location.pathname + location.search + hash); } catch { }
+}
+async function openStudentTask(hash, t) {
+    t ??= await readTaskLink(hash);
+    if (standalone && page === 'student' && attempt && publicTask?.id === t.id) {
+        if (publicTask.ek !== t.ek || publicTask.vk !== t.vk || publicTask.n !== t.n) {
+            throw Error('QR neatbilst iesāktajam uzdevumam.');
+        }
+        if (tutorialDone && phaseOf(publicTask) !== 'before' && startedAt && startedAt <= now()) {
+            replaceRoute(taskHash);
+            return;
+        }
+        publicTask = t; taskHash = hash; saveDraft(); return;
+    }
+    if (standalone && page === 'student' && lockedUntil > Date.now()) {
+        replaceRoute(taskHash);
+        notice = 'Vispirms lūdz instruktoram atbloķēt iesākto darbu.';
+        return;
+    }
+    publicTask = t; standalone = true; page = 'student'; taskHash = hash;
+    await syncClock(); resetStudent();
+}
+async function restoreStudentRoute(includeFinished = false) {
+    if (instructorDevice()) return false;
+    const draft = studentDrafts()[0];
+    if (!draft) return false;
+    let t;
+    try { t = await readTaskLink(draft.th); } catch { return false; }
+    if (!includeFinished && !draftActive(draft, t)) {
+        let lock;
+        try { lock = JSON.parse(localStorage.getItem('rc32-lock-' + t.id) || 'null'); } catch { }
+        if (!lock?.incident || lock.lockedUntil <= Date.now()) return false;
+    }
+    await openStudentTask(draft.th, t);
+    replaceRoute(draft.th);
+    return true;
+}
+async function openQRRoute(hash) {
+    notice = ''; noticeTone = '';
+    if (hash.startsWith('#task=')) await openStudentTask(hash);
+    else if (hash.startsWith('#unlock=')) await openUnlockLink();
+    else if (hash.startsWith('#submit=')) {
+        if (!(await foreignSubmission(location.href))) { standalone = true; page = 'transfer'; transfer = location.href; }
+    } else if (hash.startsWith('#result=')) {
+        const h = location.href;
+        standalone = true; replaceRoute('#student');
+        await syncClock(); await openFeedback(h); page = 'result';
+    } else if (hash.startsWith('#share=')) {
+        if ((standalone && page === 'student') || await restoreStudentRoute()) {
+            replaceRoute(taskHash);
+            notice = 'Šī koplietošanas saite paredzēta instruktoram. Turpini savu darbu.';
+        } else {
+            standalone = true; shareIn = location.href; page = 'shareOpen';
+        }
+    } else if ((standalone && page === 'student') || await restoreStudentRoute(hash === '#student')) {
+        replaceRoute(taskHash);
+        if (hash !== '#student') notice = 'Šis QR neatver skolēna uzdevumu vai rezultātu.';
+    } else {
+        standalone = true; page = 'invalidLink';
+    }
+}
+function qrRouteError(err) {
+    notice = 'Saiti nevar atvērt: ' + err.message; noticeTone = 'bad';
+    if (standalone && page === 'student' && taskHash) {
+        replaceRoute(taskHash);
+        return;
+    }
+    publicTask = null; standalone = true; page = 'unlockError';
+}
 const appReady = (async () => {
     try {
-        if (/^#(?:unlock|task|submit|result)=/.test(location.hash)) { standalone = true; page = 'unlockError'; }
-        if (location.hash.startsWith('#unlock=')) { await openUnlockLink(); }
-        else if (location.hash.startsWith('#task=')) {
-            const t = await unpackObj(location.hash.slice(6));
-            if (t?.key?.kty === 'RSA') throw Error('Šis ir vecs ROUTECHECK 3.4 uzdevuma QR. Lūdz instruktoram jaunu QR.');
-            if (!t || typeof t.id !== 'string' || typeof t.ek !== 'string' || typeof t.vk !== 'string' || !Number.isInteger(t.n) || t.n < 1 || t.n > 30 || !t.graded || !t.given || !Array.isArray(t.values)) throw Error('Nederīgs uzdevuma kods.');
-            if (t.pts !== undefined) t.pts = Array.isArray(t.pts) && t.pts.length === t.n + 1 ? t.pts.map(x => String(x ?? '').slice(0, 10)) : undefined;
-            publicTask = t; standalone = true; page = 'student'; taskHash = location.hash; await syncClock(); resetStudent();
+        if (location.hash) await openQRRoute(location.hash);
+        else if (presentWin && !instructorDevice()) { standalone = true; page = 'invalidLink'; }
+        else if (previewMode || !await restoreStudentRoute()) {
+            await loadWorkspace();
+            if (previewMode) { page = 'student'; simulateTime(); resetStudent(); await simulateScene(); }
+            if (presentWin) { page = 'qr'; presentMode = true; if (publicTask) await publish(true); }
+            syncClock().then(() => { if (page === 'qr' || page === 'home') render(); });
         }
-        else if (location.hash.startsWith('#result=')) { await syncClock(); const h = location.href; try { history.replaceState(null, '', location.pathname + location.search); } catch { } await openFeedback(h); page = 'result'; }
-        else if (location.hash.startsWith('#submit=')) { if (!(await foreignSubmission(location.href))) { standalone = true; page = 'transfer'; transfer = location.href; } }
-        else if (location.hash.startsWith('#share=')) { await loadWorkspace(); shareIn = location.href; try { history.replaceState(null, '', location.pathname + location.search); } catch { } page = 'shareOpen'; }
-        else { await loadWorkspace(); if (previewMode) { page = 'student'; simulateTime(); resetStudent(); await simulateScene(); } if (presentWin) { page = 'qr'; presentMode = true; if (publicTask) await publish(true); } syncClock().then(() => { if (page === 'qr' || page === 'home') render(); }); }
-    } catch (err) {
-        publicTask = null; standalone = true;
-        notice = 'Saiti nevar atvērt: ' + err.message; noticeTone = 'bad'; page = 'unlockError';
-    }
+    } catch (err) { qrRouteError(err); }
     render();
 })();
 
 document.addEventListener('click', e => { if (e.target.closest?.('[data-calc-open]')) openCalc(); });
-// Rezultāta saite, atverot to jau atvērtā lapā (maina tikai # daļu).
 window.addEventListener('hashchange', async () => {
-    if (location.hash.startsWith('#submit=')) { try { stopScan(); } catch { } if (await foreignSubmission(location.href)) { render(); try { window.scrollTo(0, 0); } catch { } } return; }
-    if (!location.hash.startsWith('#result=')) return;
-    const h = location.href; try { history.replaceState(null, '', location.pathname + location.search); } catch { }
-    try { stopScan(); await openFeedback(h); standalone = true; page = 'result'; notice = ''; } catch (e) { standalone = true; page = 'unlockError'; notice = 'Saiti nevar atvērt: ' + e.message; noticeTone = 'bad'; }
+    const hash = location.hash;
+    if (!hash) return;
+    await appReady;
+    try { stopScan(); await openQRRoute(hash); }
+    catch (err) { qrRouteError(err); }
     render(); try { window.scrollTo(0, 0); } catch { }
 });
 
@@ -396,8 +480,8 @@ async function simulateScene() {
     const m = (location.search.match(/[?&]sc=(\w+)/) || [])[1] || 'start';
     if (m === 'start') return;
     name = 'Testa Skolēns'; studentGroup ||= 'Testa grupa'; studentIns = (task().ins || [])[0] || 'Instruktors'; tutorialDone = true; tutorialHelp = false; subview = 'form'; startedAt ||= Date.now();
-    if (m === 'incident') await forceIncident('Iziets no uzdevuma lapas (simulācija)');
-    else if (m === 'foreign') await forceIncident('Atvērts cita skolēna iesnieguma QR kods');
+    if (m === 'incident') await violation('Iziets no uzdevuma lapas (simulācija)', { forced: true });
+    else if (m === 'foreign') await violation('Atvērts cita skolēna iesnieguma QR kods', { forced: true });
     else if (m === 'sent') { try { await submit(); } catch { } }
     else if (m === 'feedback') {
         // Kā pēc „Rādīt rezultāta kodu”: daļa atbilžu ar kļūdām, lai redzams, kā izskatās novirzes.

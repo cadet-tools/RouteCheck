@@ -753,19 +753,19 @@ body.preview #nav,body.preview #tabbar{display:none!important}
 body.standalone #layout{display:block}
 body.standalone #nav{display:none}
 
-/* Kalkulatora padoms skolēnam */
-body.calc-hint .calc-top{animation:calcPulse 1s ease-in-out infinite}
-@keyframes calcPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent);transform:scale(1)}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 0%,transparent);transform:scale(1.06)}}
-.calc-tip{position:fixed;z-index:150;top:72px;right:12px;left:12px;max-width:420px;margin-left:auto;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-radius:16px;background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 14px 40px rgba(0,0,0,.22);opacity:0;transform:translateY(-10px);transition:opacity .25s,transform .25s}
+/* Kalkulatora norādes skolēnam */
+.calc-top.calc-prompt{--calc-ring:var(--near);background:var(--near-soft);border-color:var(--near);color:var(--near);animation:calcAttention 1.4s ease-out infinite}
+.tutorial .calc-warning,.calc-tip.show{--calc-ring:var(--bad);animation:calcAttention 1.4s ease-out infinite}
+@keyframes calcAttention{0%,100%{box-shadow:0 0 0 0 var(--calc-ring)}70%{box-shadow:0 0 0 6px transparent}}
+.calc-tip{position:fixed;z-index:150;top:72px;right:12px;left:12px;max-width:420px;margin-left:auto;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-radius:16px;background:var(--bad-soft);border:1px solid var(--bad);opacity:0;transform:translateY(-10px);transition:opacity .25s,transform .25s}
 .calc-tip.show{opacity:1;transform:none}
-.calc-tip::before{content:'';position:absolute;top:-7px;right:96px;width:12px;height:12px;background:var(--surface);border-left:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-top:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));transform:rotate(45deg)}
-.calc-tip-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent)}
-.calc-tip-ic svg{width:20px;height:20px}
-.calc-tip b{display:block;font-size:15px}
-.calc-tip span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.calc-tip-go{height:36px;min-height:0;padding:0 12px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer}
-.calc-tip-x{width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
-@media(prefers-reduced-motion:reduce){body.calc-hint .calc-top{animation:none;outline:3px solid var(--accent)}}
+.calc-tip b{display:block;color:var(--bad);font-size:15px}
+.calc-tip span{display:block;color:var(--ink);font-size:13px;margin-top:2px}
+.calc-tip-x{width:44px;height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){
+ .calc-top.calc-prompt,.tutorial .calc-warning,.calc-tip.show{animation:none;outline:2px solid var(--calc-ring)}
+ .calc-tip{transition:none}
+}
 
 /* Kalkulators kā logs (instruktors) vai piestiprināts sānā */
 .calc.float,.calc.dock{inset:auto;overflow:hidden;background:var(--surface);border:1px solid var(--line)}

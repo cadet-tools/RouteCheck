@@ -95,11 +95,13 @@ function calcRender() {
     if (typeof fitDevice === 'function') fitDevice();
 }
 function openCalc(tab) {
-    calc.open = true; if (tab) calc.tab = tab; calc.err = ''; calcRender();
-    if (page === 'student' && subview === 'tutorial' && !tutorialHelp) {
+    calcTip.hide?.();
+    if (tutorialNeedsCalc()) {
         tutorialCalcOpened = true;
-        saveDraft();
+        tutorialError = '';
+        render();
     }
+    calc.open = true; if (tab) calc.tab = tab; calc.err = ''; calcRender();
 }
 function closeCalc() { calc.open = false; calcRender(); }
 function calcKey(v) {
@@ -156,18 +158,22 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     }, true);
 }
 
-// Vienreizējs padoms skolēnam: pēc pirmā aizpildītā direkcijas leņķa mirgo kalkulatora poga un parādās paziņojums.
+// Vienreizējs padoms skolēnam pēc pirmā aizpildītā direkcijas leņķa.
 function calcTip() {
-    if (!(standalone || previewMode) || page !== 'student') return;
+    if (!(standalone || previewMode) || page !== 'student' || calc.open) return;
     const key = 'rc-calctip-' + (task().id || ''); try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { }
-    document.body.classList.add('calc-hint');
     let el = document.getElementById('calcTip');
     if (!el) { el = document.createElement('div'); el.id = 'calcTip'; el.className = 'calc-tip'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-    el.innerHTML = `<div class="calc-tip-ic">${icon('calc')}</div><div><b>Attālumam vari lietot kalkulatoru</b><span>Kalkulatora ikona ir augšā. Lapa netiek pamesta.</span></div><button type="button" data-calc-open="1" class="calc-tip-go">Atvērt</button><button type="button" class="calc-tip-x" aria-label="Aizvērt">×</button>`;
-    el.hidden = false; requestAnimationFrame?.(() => el.classList.add('show'));
-    const hide = () => { el.classList.remove('show'); document.body.classList.remove('calc-hint'); setTimeout(() => { el.hidden = true; }, 300); };
-    el.querySelector('.calc-tip-x').onclick = hide; el.querySelector('.calc-tip-go').addEventListener('click', hide);
-    clearTimeout(calcTip.t); calcTip.t = setTimeout(hide, 9000);
+    el.innerHTML = `<div><b>Attālumam vari lietot kalkulatoru</b><span>Pieskaries kalkulatora ikonai augšā.</span></div><button type="button" class="calc-tip-x" aria-label="Aizvērt">×</button>`;
+    el.hidden = false; requestAnimationFrame(() => { if (!el.hidden) el.classList.add('show'); });
+    calcTip.hide = () => {
+        clearTimeout(calcTip.t);
+        el.classList.remove('show'); el.hidden = true;
+        calcTip.hide = null;
+    };
+    el.querySelector('.calc-tip-x').onclick = calcTip.hide;
+    calcTip.t = setTimeout(calcTip.hide, 9000);
+
 }
 
 // Loga pārvietošana aiz virsraksta joslas.

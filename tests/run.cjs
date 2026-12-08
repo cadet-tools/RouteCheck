@@ -338,11 +338,19 @@ async function student(taskLink, storage) {
 
   // Iziešana no darba lapas.
   const lv = await student(taskLink); const L = lv.run; L("name='Anna Bērziņa';studentGroup='9.b';studentIns='A. Kalns'");
-  assert.equal(L('task().leaves'), 3); L('countLeave(500)'); assert.equal(L('leaveCount'), 0); pass('leave shorter than 1 s is not counted');
-  L('countLeave(4000)'); L('countLeave(4000)'); assert.equal(L('leaveCount'), 2); assert.ok(L('lockedUntil<=Date.now()')); assert.match(L('notice'), /2\. reize no 3/);
-  L('countLeave(4000)'); assert.ok(L('lockedUntil>Date.now()')); assert.match(L('incident.type'), /3 reizes/); pass('third leave stops the work; earlier leaves warn the student');
+  assert.equal(L('task().leaves'), 3);
+  L('markWorkAway(); markWorkAway()');
+  assert.equal(L('leaveCount'), 1);
+  assert.equal(JSON.parse(lv.storage.get('routecheck:draft:' + taskId)).leaveCount, 1);
+  L('markWorkReturned(); markWorkAway()'); assert.equal(L('leaveCount'), 2); assert.ok(L('lockedUntil<=Date.now()')); assert.match(L('notice'), /2\. reize no 3/);
+  L('markWorkReturned(); markWorkAway()'); assert.ok(L('lockedUntil>Date.now()')); assert.match(L('incident.type'), /3 reizes/); pass('leaves count immediately, overlapping signals count once, and the third leave stops the work');
   const lv2 = await student(taskLink); lv2.run("name='Anna Bērziņa';hiddenAt=Date.now()-5000;saveDraft()");
-  const lv3 = await makeContext(taskLink, lv2.storage); await new Promise(r => setTimeout(r, 10)); assert.equal(lv3.run('leaveCount'), 1); pass('closing or reloading the page during work counts as a leave');
+  const lv3 = await makeContext(taskLink, lv2.storage);
+  await new Promise(r => setTimeout(r, 10));
+  assert.equal(lv3.run('leaveCount'), 1);
+  const reopenedAfterLeave = await makeContext(taskLink, lv3.storage);
+  assert.equal(reopenedAfterLeave.run('leaveCount'), 1);
+  pass('a legacy pending leave is counted once when the work is reopened');
   run('cfg.leaveLimit=0'); assert.equal(run('draftTask().leaves'), 0); run('cfg.leaveLimit=3'); pass('instructor can switch leave counting off');
 
   // Labots darbs pēc iesniegšanas aizstāj veco versiju.
@@ -503,6 +511,27 @@ async function student(taskLink, storage) {
     assert.equal(L('exitEvent.prevented'), false);
     assert.match(L('student()'), /Skenēt rezultāta QR/);
     pass('browser exit confirmation covers in-progress work without strict mode and stops after submission');
+  }
+  {
+    const share = await run("makeShare('card','synthetic-linked-share')");
+    const linkReceiver = await makeContext(share.link);
+    assert.equal(linkReceiver.run('page'), 'shareOpen');
+    assert.equal(linkReceiver.run('standalone'), true);
+    assert.equal(linkReceiver.run("!!localStorage.getItem(WS_KEY)"), false);
+    linkReceiver.ctx.token = share.sealed;
+    await assert.rejects(linkReceiver.run("openShare(token,'wrong',{directLink:true})"), /Nepareiza parole/);
+    assert.equal(linkReceiver.run("!!localStorage.getItem(WS_KEY)"), false);
+    const learner = await student(taskLink);
+    learner.run('saveDraft()');
+    const onShare = await makeContext(share.link, learner.storage);
+    assert.equal(onShare.run('page'), 'student');
+    assert.equal(onShare.run('publicTask.id'), taskId);
+    const onRoot = await makeContext(url, learner.storage);
+    assert.equal(onRoot.run('page'), 'student');
+    const invalidQR = await makeContext(url + '#unknown-qr');
+    assert.equal(invalidQR.run('page'), 'invalidLink');
+    assert.equal(invalidQR.run('standalone'), true);
+    pass('share and unknown QR links keep instructor navigation hidden and active student work is restored');
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

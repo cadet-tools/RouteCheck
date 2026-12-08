@@ -52,7 +52,7 @@ function shareToken(text) {
     if (/^[A-Za-z0-9_-]{60,}$/.test(s)) return s;
     throw Error('Tā nav koplietota RouteCheck kartīte.');
 }
-async function openShare(token, password) {
+async function openShare(token, password, { directLink = false } = {}) {
     let x;
     try { x = await openWithPin(token, String(password || '')); }
     catch (e) {
@@ -63,8 +63,9 @@ async function openShare(token, password) {
         logDiagnostic('share', 'open_error');
         throw Error('Tā nav koplietota RouteCheck kartīte.');
     }
+    if (x.mode === 'session' && typeof x.record.id !== 'string') throw Error('Bojāti kopīgās nodarbības dati.');
+    if (directLink) await loadWorkspace();
     if (x.mode === 'session') {
-        if (typeof x.record.id !== 'string') throw Error('Bojāti kopīgās nodarbības dati.');
         const res = await mergeTasks({ [x.record.id]: x.record }); await activate(x.record.id);
         logDiagnostic('share', res.merged ? 'session_merged' : 'session_opened');
         if (res.merged && x.record.published?.start &&
