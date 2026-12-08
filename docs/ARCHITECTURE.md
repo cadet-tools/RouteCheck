@@ -76,6 +76,7 @@ Pārnešana uz citu ierīci: `{format:'routecheck-handover', v:1, exp, tasks, in
 - 6.11: `#submit=` skolēna ierīcē bloķē tikai, ja `draftActive(d, t)` — nav `packetLink`/`sent` un `now < end + timeExtra` (bez laika — 3 h no `startedAt`/`at`); citādi `foreignWarn` (brīdinājums). Simulācija: `?preview=1&sim=<wait|run|end>&sc=<situācija>`.
 - 6.10: melnrakstā arī `th` (uzdevuma saites #task=… daļa) un `at` (laiks). Pēc tiem `#submit=` saite skolēna ierīcē (ir melnraksts, nav darba vides ar atslēgām) atjauno pēdējo uzdevumu un izveido incidentu (`violation` ar `forced: true`); vecie melnraksti bez `th` tiek ignorēti. Instruktora simulācija (`?preview=1`) bloķējumu nesaglabā.
 - Melnrakstā `routecheck:draft:<id>` papildus `fillMode` ('card'|'legs') un `colIdx`; atbildēs var būt palīglauki `_afrom`/`_ato` (automātiski aizpildītās vērtības), tie netiek iesniegti.
+- `routecheck:student-task` norāda pēdējo atvērto uzdevumu, lai vecākas cilnes autosaglabāšana to neaizstātu. Bez šīs norādes izmanto jaunāko melnrakstu. Melnraksta `tut` papildus var saturēt daļēji ievadītos pamācības laukus un izvēlēto kartes punktu.
 
 
 ## Ierīces diagnostika

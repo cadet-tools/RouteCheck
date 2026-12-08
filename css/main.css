@@ -48,7 +48,8 @@ body.starting>:not(.startup):not(noscript){visibility:hidden}
 .startup-powered-brand{color:var(--ink)}
 .startup-powered-brand span{color:var(--accent)}
 .startup-content .cadet-mark{position:absolute;inset-inline:0;bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px));margin-inline:auto;width:76px;height:18px;background:var(--muted);opacity:.72}
-.startup-connection{padding:0 20px;max-width:38ch;color:var(--muted)}
+.startup-connection{max-width:min(38ch,calc(100vw - 32px));padding:10px 16px;border:1px solid var(--bad);border-radius:12px;background:var(--bad-soft);color:var(--bad)}
+.startup-connection span{display:block}
 .connection-note{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 h1,h2,h3,p{margin:0}
 h1{font-size:31px;line-height:1.15;font-weight:700;letter-spacing:-.4px}

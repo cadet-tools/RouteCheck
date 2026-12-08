@@ -57,7 +57,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 ## Pēc nodarbības
 
 - **Rezultāti:** tabulā ir punkti, procenti, vērtējums (AP/DA/NA vai balles), darba laiks un pārkāpumi. Nospiežot uz rindas, redzama katra lauka pārbaude.
-- Skolēns apstiprina ar slīdni, ja no iesnieguma QR atgriežas kartītes pārskatā vai sāk jaunu uzdevumu. Uzsākot citu uzdevumu, sākuma skatā izvēlas **Skenēt QR**.
+- Skolēns apstiprina ar slīdni, ja no iesnieguma QR atgriežas kartītes pārskatā vai sāk jaunu uzdevumu. Uzsākot citu uzdevumu, sākuma skatā izvēlas **Skenēt QR**. Ja skolēns aizver lapu pirms cita uzdevuma noskenēšanas, atkārtoti atverot RouteWrite tajā pašā pārlūkā, atkal redzams iesnieguma QR.
 - **Rezultāts skolēnam:** darba skatā **Rādīt rezultātu skolēnam** vai kopsavilkumā **Rezultāti skolēniem** atver lielu QR ar skolēna vārdu. Skolēns to noskenē ar to pašu telefonu un pārlūku, kurā pildīja kartīti, un redz savu rezultātu un kurā posmā un laukā ir kļūda — koordinātēm, kura daļa nepareiza (X, Y, abi vai sajaukti vietām), leņķim un attālumam aptuvena novirze (piem., „novirze 10–30°”). Skolēns redz arī sadalījumu pa lauku veidiem un skaidrojumu, ko nozīmē „pielaidē”.
   - Pareizās atbildes un paša ievadītās vērtības netiek rādītas, tāpēc ekrānuzņēmums nekļūst par atbilžu lapu.
   - Kodu var atvērt tikai attiecīgā skolēna telefons — to droši var rādīt uz projektora visiem pēc kārtas (**Automātiski** pārslēdz ik pēc 6 s).

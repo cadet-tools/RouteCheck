@@ -790,6 +790,13 @@ async function student(taskLink, storage) {
     const learner = await student(taskLink), view = learner.run;
     view("name='Testa Skolēns'; studentGroup='Testa grupa'; studentIns='Testa instruktors'; fillMode='legs'");
     assert.match(view('student()'), /Lieto rīka kalkulatoru/);
+    let pointerPrevented = false;
+    const field = { dataset: { cell: 'distance:0' }, closest: selector => selector === '[data-cell]' ? field : null };
+    for (const listener of learner.documentListeners.get('pointerdown')) {
+      listener({ target: field, preventDefault() { pointerPrevented = true; } });
+    }
+    assert.equal(pointerPrevented, false, 'coordinate tutorial must not intercept student card input');
+
     view("const reminder = $('studentReminder'); reminder.showModal = () => { reminder.open = true; }; showStudentReminder();");
     assert.match(view('reminder.innerHTML'), /Darba izpildes noteikumi[^]*Kalkulators/);
     assert.doesNotMatch(view('reminder.innerHTML'), /Koordinātu spēle/);
@@ -803,7 +810,25 @@ async function student(taskLink, storage) {
     assert.equal(view('page'), 'studentStart');
     assert.match(view('studentStartPage()'), /Skenēt QR/);
     assert.equal(view('localStorage.getItem(draftKey())'), original);
-    pass('student QR exit requires confirmation and leaves the submitted work available');
+    const returned = await makeContext(url, learner.storage);
+    assert.equal(returned.run('page'), 'student');
+    assert.equal(returned.run('subview'), 'sent');
+    assert.equal(returned.run('packetLink'), JSON.parse(original).packetLink);
+    const fromScanPage = await makeContext(url + '#scan-task', learner.storage);
+    assert.equal(fromScanPage.run('subview'), 'sent');
+    assert.equal(fromScanPage.run('packetLink'), JSON.parse(original).packetLink);
+    const nextTask = await makeContext(url);
+    const nextLink = await nextTask.run("refs = sampleRefs(); title = 'Nākamais uzdevums'; publish(true).then(() => assignmentLink)");
+    const next = await makeContext(nextLink, learner.storage);
+    next.run("tutorialStep = 1; tutorialAngle = '126'; tutorialDistance = '35'; saveDraft()");
+    const oldTab = returned.run;
+    oldTab("name = 'Vecākas cilnes autosaglabāšana'; saveDraft()");
+    const reopened = await makeContext(url, learner.storage);
+    assert.equal(reopened.run('publicTask.title'), 'Nākamais uzdevums');
+    assert.equal(reopened.run('packetLink'), '');
+    assert.deepEqual(reopened.run('[tutorialStep,tutorialAngle,tutorialDistance]').join(','), '1,126,35');
+    assert(reopened.run('studentDrafts()').some(draft => draft.packetLink === JSON.parse(original).packetLink));
+    pass('student QR returns on reopening until a new assignment is scanned');
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

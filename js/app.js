@@ -5,6 +5,7 @@ document.addEventListener('input', e => {
     if (t.id === 'tAngle') tutorialAngle = t.value;
     if (t.id === 'tDistance') tutorialDistance = t.value;
     if (t.id === 'tAgree') tutorialAgree = t.checked;
+    if (['czX', 'czY', 'tCoord', 'tAngle', 'tDistance', 'tAgree'].includes(t.id)) saveDraft();
     if (t.id === 'title') { title = t.value; if (publicTask) publicTask.title = title; }
     if (['qrGroup', 'qrSchool'].includes(t.id) && !settingsLocked()) {
         if (t.id === 'qrGroup') group = t.value.trim().slice(0, 60);
@@ -559,14 +560,17 @@ async function openStudentTask(hash, t) {
     publicTask = t; standalone = true; page = 'student'; taskHash = hash;
     showStartup(true);
     await syncClock(); resetStudent();
+    saveDraft();
+    rememberStudentTask();
 }
-async function restoreStudentRoute(includeFinished = false) {
+async function restoreStudentRoute({ includeFinished = false, includeSavedWork = false } = {}) {
     if (instructorDevice()) return false;
-    const draft = studentDrafts()[0];
+    const draft = latestStudentDraft();
     if (!draft) return false;
     let t;
     try { t = await readTaskLink(draft.th); } catch { return false; }
-    if (!includeFinished && !draftActive(draft, t)) {
+    const savedWork = includeSavedWork && ((draft.subview === 'sent' && draft.packetLink) || (draft.tutorialDone && draft.startedAt));
+    if (!includeFinished && !savedWork && !draftActive(draft, t)) {
         let lock;
         try { lock = JSON.parse(localStorage.getItem('rc32-lock-' + t.id) || 'null'); } catch { }
         if (!lock?.incident || lock.lockedUntil <= Date.now()) return false;
@@ -582,7 +586,7 @@ async function openQRRoute(hash) {
     if (hash.startsWith('#task=')) await openStudentTask(hash);
     else if (hash === '#scan-task') {
         if (standalone && page === 'student' && subview !== 'sent') replaceRoute(taskHash);
-        else if (page !== 'home' || !await restoreStudentRoute()) openStudentStart();
+        else if (page !== 'home' || !await restoreStudentRoute({ includeSavedWork: true })) openStudentStart();
     }
     else if (hash.startsWith('#unlock=')) await openUnlockLink();
     else if (hash.startsWith('#submit=')) {
@@ -598,7 +602,7 @@ async function openQRRoute(hash) {
         } else {
             standalone = true; shareIn = location.href; page = 'shareOpen';
         }
-    } else if ((standalone && page === 'student') || await restoreStudentRoute(hash === '#student')) {
+    } else if ((standalone && page === 'student') || await restoreStudentRoute({ includeFinished: hash === '#student' })) {
         replaceRoute(taskHash);
         if (hash !== '#student') notice = 'Šis QR neatver skolēna uzdevumu vai rezultātu.';
     } else {
@@ -618,7 +622,7 @@ const appReady = (async () => {
         if (feedbackPresent && !location.hash) { standalone = true; page = 'feedbackPresent'; initFeedbackPresentation(); }
         else if (location.hash) await openQRRoute(location.hash);
         else if (presentWin && !instructorDevice()) { standalone = true; page = 'invalidLink'; }
-        else if (previewMode || !await restoreStudentRoute()) {
+        else if (previewMode || !await restoreStudentRoute({ includeSavedWork: true })) {
             showStartup(previewMode);
             await loadWorkspace();
             if (previewMode) { page = 'student'; simulateTime(); resetStudent(); await simulateScene(); }

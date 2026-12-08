@@ -99,6 +99,7 @@ function openCalc(tab) {
     if (tutorialNeedsCalc()) {
         tutorialCalcOpened = true;
         tutorialError = '';
+        saveDraft();
         render();
     }
     calc.open = true; if (tab) calc.tab = tab; calc.err = ''; calcRender();

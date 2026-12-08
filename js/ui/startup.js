@@ -3,7 +3,6 @@ let openedFromCache = document.documentElement.dataset.offline === 'true';
 let simulatedOffline = previewMode && /[?&]offline=1(?:&|$)/.test(location.search);
 if (previewMode && !/[?&]d=desktop(?:&|$)/.test(location.search)) document.documentElement.classList?.add('preview-phone');
 const connectionUnavailable = () => openedFromCache || navigator.onLine === false || simulatedOffline;
-const connectionMessage = 'Pārbaudiet interneta savienojumu. Rīks darbojas bezsaistē.';
 function updateConnectionStatus() {
     const offline = connectionUnavailable();
     $('connectionNote').textContent = offline ? 'Bezsaistē. Pārbaudiet interneta savienojumu.' : 'Tiešsaistē';
@@ -30,7 +29,7 @@ function showStartup(student) {
     if (startupBrand === label) return;
     startupBrand = label; startupShownAt = Date.now();
     const attribution = student ? '<small class="startup-attribution">Darbina <span class="startup-powered-brand">Route<span>Check</span></span></small>' : '';
-    content.innerHTML = `<div class="brand">${LOGO}<div class="startup-wordmark"><b>Route<span>${label}</span></b>${attribution}</div></div><i class="cadet-mark" role="img" aria-label="CADET.LV"></i><p id="startupConnection" class="startup-connection" ${connectionUnavailable() ? '' : 'hidden'}>${connectionMessage}</p>`;
+    content.innerHTML = `<div class="brand">${LOGO}<div class="startup-wordmark"><b>Route<span>${label}</span></b>${attribution}</div></div><i class="cadet-mark" role="img" aria-label="CADET.LV"></i><p id="startupConnection" class="startup-connection" ${connectionUnavailable() ? '' : 'hidden'}>Pārbaudiet interneta savienojumu.<span>Rīks darbojas bezsaistē.</span></p>`;
     content.hidden = false;
 }
 function finishStartup(student) {

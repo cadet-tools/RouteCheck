@@ -57,8 +57,23 @@ function refreshResume() { if (standalone && resumedAttempt === attempt && attem
 // Skolēna melnraksts: atbildes pārdzīvo lapas pārlādi vai nejaušu aizvēršanu.
 let draftSavedAt = 0, adoptingDraft = false;
 const draftKey = () => 'routecheck:draft:' + task().id;
+const LAST_STUDENT_TASK = 'routecheck:student-task';
+function rememberStudentTask() { if (!previewMode) try { localStorage.setItem(LAST_STUDENT_TASK, draftKey()); } catch { } }
+function latestStudentDraft() {
+    try {
+        const key = localStorage.getItem(LAST_STUDENT_TASK);
+        const draft = key?.startsWith('routecheck:draft:') && JSON.parse(localStorage.getItem(key) || 'null');
+        if (draft?.th && draft.attempt) return draft;
+    } catch { }
+    return studentDrafts()[0];
+}
 function saveDraft() { if (adoptingDraft || !standalone || page !== 'student' || !attempt || !task().ek) return; try {
-    localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, studentSchool, studentIns, insOther, answers, step, fillMode, colIdx, th: taskHash, at: Date.now(), events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, tut: tutorialDone ? null : { step: tutorialStep, ex: coordEx, g: game.stage + Number(game.busy), got: game.got || 0, agree: tutorialAgree, calcOpened: tutorialCalcOpened }, saved: Date.now() })); draftSavedAt = Date.now();
+    const tut = tutorialDone ? null : {
+        step: tutorialStep, ex: coordEx, g: game.stage + Number(game.busy), got: game.got || 0,
+        agree: tutorialAgree, calcOpened: tutorialCalcOpened, angle: tutorialAngle, distance: tutorialDistance,
+        coord: tutorialCoord, choice: tutorialChoice, found: game.found, inX: game.inX, inY: game.inY, pt: game.pt
+    };
+    localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, studentSchool, studentIns, insOther, answers, step, fillMode, colIdx, th: taskHash, at: Date.now(), events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, tut, saved: Date.now() })); draftSavedAt = Date.now();
 } catch { } }
 function loadDraft() { if (!standalone) return; try {
     const x = JSON.parse(localStorage.getItem(draftKey()) || 'null');
@@ -66,7 +81,7 @@ function loadDraft() { if (!standalone) return; try {
     ({ attempt, name, studentGroup, answers, step } = x); fillMode = x.fillMode === 'legs' ? 'legs' : 'card'; colIdx = Math.max(0, +x.colIdx || 0); studentSchool = String(x.studentSchool ?? task().school ?? '').trim().slice(0, 100); studentIns = String(x.studentIns || ''); insOther = !!x.insOther; startedAt = +x.startedAt || 0; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || 0; hiddenAt = +x.hiddenAt || 0; events = Array.isArray(x.events) ? x.events : []; packetLink = x.packetLink || '';
     if (x.tutorialDone) { tutorialDone = true; tutorialHelp = false; subview = x.subview === 'sent' && packetLink ? 'sent' : x.subview === 'preview' ? 'preview' : 'form'; if (subview !== 'sent') events.push({ time: dt(), type: 'Darbs atvērts no jauna; atbildes atjaunotas no ierīces' }); }
     // Pamācības vieta: skolēnam nav jāsāk no sākuma.
-    if (!tutorialDone && x.tut && Number.isInteger(x.tut.step)) { tutorialStep = Math.max(0, Math.min(tutorialSteps().length - 1, x.tut.step)); if (x.tut.ex && Number.isFinite(x.tut.ex.sx)) coordEx = x.tut.ex; resetGame(); if (x.tut.g >= 1 && x.tut.g <= 4) { game.stage = x.tut.g; game.got = +x.tut.got || 0; } tutorialAgree = !!x.tut.agree; tutorialCalcOpened = !!x.tut.calcOpened; }
+    if (!tutorialDone && Number.isInteger(x.tut?.step)) restoreTutorialDraft(x.tut);
     const filled = name || answers.some(a => Object.values(a).some(v => String(v || '').trim()));
     if (subview !== 'sent' && (filled || tutorialStep > 0)) { notice = 'Tavs darbs atjaunots šajā telefonā — turpini, kur paliki.'; noticeTone = ''; }
     // Vecajās versijās iziešanu ieskaitīja tikai pēc atgriešanās.
@@ -76,6 +91,20 @@ function loadDraft() { if (!standalone) return; try {
         setTimeout(() => { if (attempt === restoredAttempt) countLeave(); }, 0);
     }
 } catch { } }
+function restoreTutorialDraft(tut) {
+    tutorialStep = Math.max(0, Math.min(tutorialSteps().length - 1, tut.step));
+    if (tut.ex && Number.isFinite(tut.ex.sx)) coordEx = tut.ex;
+    resetGame();
+    if (tut.g >= 1 && tut.g <= 4) {
+        game.stage = tut.g; game.got = +tut.got || 0;
+        game.found = !!tut.found && game.stage < 4;
+        game.inX = String(tut.inX ?? '').slice(0, 3); game.inY = String(tut.inY ?? '').slice(0, 3);
+    }
+    if (Array.isArray(tut.pt) && tut.pt.length === 2 && tut.pt.every(Number.isFinite)) game.pt = tut.pt;
+    tutorialAgree = !!tut.agree; tutorialCalcOpened = !!tut.calcOpened;
+    tutorialAngle = String(tut.angle ?? '').slice(0, 16); tutorialDistance = String(tut.distance ?? '').slice(0, 16);
+    tutorialCoord = String(tut.coord ?? '').slice(0, 8); tutorialChoice = String(tut.choice ?? '').slice(0, 16);
+}
 // Ja tas pats darbs atvērts vairākās cilnēs (piem., QR noskenēts vēlreiz), cilnes sinhronizējas,
 // lai vecā cilne nepārraksta jaunākās atbildes.
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('storage', e => {
@@ -167,10 +196,10 @@ function markWorkReturned() {
     keepAwake();
 }
 document.addEventListener('visibilitychange', () => {
-    if (document.hidden) markWorkAway();
+    if (document.hidden) { markWorkAway(); saveDraft(); }
     else markWorkReturned();
 });
-window.addEventListener('pagehide', markWorkAway);
+window.addEventListener('pagehide', () => { markWorkAway(); saveDraft(); });
 window.addEventListener('pageshow', markWorkReturned);
 // Ekrāns darba laikā paliek ieslēgts, lai automātiska ekrāna izslēgšanās netiktu ieskaitīta kā iziešana.
 let wakeLock = null;
@@ -221,7 +250,7 @@ function instructorDevice() { try { const w = JSON.parse(localStorage.getItem(WS
 // Atgriež true, ja šī ir skolēna ierīce un iesniegums apstrādāts (bloķēts vai paziņots).
 async function foreignSubmission(value) {
     if (instructorDevice()) return false;
-    const d = studentDrafts()[0]; if (!d) return false;
+    const d = latestStudentDraft(); if (!d) return false;
     const tok = String(value).match(/submit=([A-Za-z0-9_-]+)/)?.[1] || '';
     let t; try { t = await unpackObj(extract(d.th, 'task')); } catch { return false; }
     publicTask = t; standalone = true; page = 'student'; taskHash = d.th;

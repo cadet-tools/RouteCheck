@@ -5,6 +5,9 @@
 - Skolēna skatā blakus kalkulatoram ir informācijas poga, kas atver sadaļu „Par rīku”.
 
 - No iesnieguma QR vai rezultāta var sākt citu uzdevumu pēc apstiprināšanas ar slīdni. Sākuma skatā ir RouteWrite logotips un poga „Skenēt QR”.
+- Atkārtoti atverot RouteWrite tajā pašā pārlūkā, redzams pēdējais iesnieguma QR, ja skolēns vēl nav noskenējis citu uzdevumu.
+- Pārlūks saglabā pēdējo atvērto uzdevumu, pamācības ievadi un atbildes darba laikā. Bezsaistes ielādes paziņojums ir sarkanā kastītē ar otro teikumu jaunā rindā.
+- Labota kartītes ievades lauku fokusēšana, arī telefona un datora simulācijā.
 - Darba laikā „Pamācība” atgādina noteikumus un kalkulatora lietošanu.
 - Kalkulatora ikona īsi pulsē dzeltena, kad skolēns atver attāluma lauku vai ievada direkcijas leņķi un attālumu. Zem attāluma lauka ir kalkulatora atgādne.
 
