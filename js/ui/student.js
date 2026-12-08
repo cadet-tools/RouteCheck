@@ -1,7 +1,18 @@
 // Izglītojamā skats. Telefonam: viens posms ekrānā, distances josla augšā, pogas apakšā.
 const legDone = (a, t = task()) => fields.every(([k]) => !t.graded[k] || t.given[k] || !fieldError(k, a?.[k], t));
 function studentStartPage() {
-    return `<section class="student-start center"><div class="brand">${LOGO}<b>Route<span>Write</span></b></div>${btn(icon('scan') + uiText('Skenēt QR'), 'scanStudentTask', '', 'primary lg')}</section>`;
+    return uiText`<section class="student-start center">
+        ${entryBrand(true)}
+        ${btn(icon('scan') + uiText('Skenēt QR'), 'scanStudentTask', '', 'primary lg')}
+        <form class="assignment-entry" id="assignmentEntry">
+            <label for="assignmentEntryValue">Uzdevuma saite vai kods</label>
+            <div>
+                <input id="assignmentEntryValue" type="text" placeholder="Ielīmē saiti vai ievadi kodu" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="assignmentEntryError">
+                <p id="assignmentEntryError" class="field-err" role="alert"></p>
+            </div>
+            <button type="submit" class="lg">Atvērt uzdevumu</button>
+        </form>
+    </section>`;
 }
 const distanceCalcHint = id => uiText`<small class="muted distance-calc-hint" id="${id}">Lieto rīka kalkulatoru</small>`;
 const leavingStudentQR = () => (standalone || previewMode) && (page === 'result' || (page === 'student' && subview === 'sent' && lockedUntil <= Date.now()));
@@ -9,7 +20,7 @@ function showStudentTransition(destination) {
     if (!leavingStudentQR() || (destination === 'review' && (page !== 'student' || timeUp()))) return;
     const dialog = $('studentTransition'), review = destination === 'review';
     dialog.dataset.destination = review ? 'review' : 'new';
-    dialog.innerHTML = uiText`<h2 id="studentTransitionTitle">${review ? uiText('Atgriezties kartītes pārskatā?') : uiText('Sākt jaunu uzdevumu?')}</h2><p>${review ? uiText('Iesnieguma QR tiks aizvērts.') : uiText('Atvērsies sākuma skats, kur var noskenēt nākamā uzdevuma QR.')}</p>${slideConfirm(uiText('Velc, lai apstiprinātu'), 'studentTransitionConfirm')}<form method="dialog"><button class="ghost full" autofocus>Atcelt</button></form>`;
+    dialog.innerHTML = uiText`<h2 id="studentTransitionTitle">${review ? uiText('Atgriezties kartītes pārskatā?') : uiText('Sākt jaunu uzdevumu?')}</h2><p>${review ? uiText('Iesnieguma QR tiks aizvērts.') : uiText('Sākuma skatā vari noskenēt nākamā uzdevuma QR vai ielīmēt saiti.')}</p>${slideConfirm(uiText('Velc, lai apstiprinātu'), 'studentTransitionConfirm')}<form method="dialog"><button class="ghost full" autofocus>Atcelt</button></form>`;
     dialog.showModal();
 }
 function confirmStudentTransition() {
@@ -122,7 +133,7 @@ function student() {
             uiText`<div class="unlock-actions">${btn(uiText('Labot atbildes'), 'backForm', '', 'primary')}${btn(uiText('Sākt no jauna'), 'reset', '', 'ghost')}</div><p class="note">Uzdevums nav publicēts, tāpēc QR netiek veidots. Publicē to, lai izglītojamie varētu iesniegt darbus.</p></div>`;
     }
     if (subview === 'sent')
-        return uiText`<div class="student center"><section class="card"><div class="done-mark">✓</div><h1>Darbs gatavs iesniegšanai</h1><p class="lead" style="margin:8px auto 0">Parādi šo QR nodarbību vadītājam. Darbs ir iesniegts tikai tad, kad nodarbību vadītājs to noskenējis.</p>${qrCanvas()}<p class="muted small">Ja QR neizdodas nolasīt, palielini ekrāna spilgtumu vai nokopē kodu un nosūti nodarbību vadītājam.</p><p class="muted small">Kad nodarbību vadītājs parāda tavu rezultāta QR, noskenē to šeit.</p><div class="unlock-actions">${btn(uiText('Skenēt rezultāta QR'), 'scanFeedback', '', 'primary')}${!standalone ? btn(uiText('Simulēt saņemšanu'), 'receiveDemo') : ''}${btn(uiText('Kopēt iesnieguma kodu'), 'copySubmission')}${timeUp() ? '' : btn(uiText('Atpakaļ uz pārskatu'), 'studentTransitionAsk', 'review')}${btn(uiText('Sākt jaunu uzdevumu'), 'studentTransitionAsk', 'new')}</div><p class="muted small mt">Atver RouteWrite vēlreiz tajā pašā pārlūkā, lai parādītu šo QR. Tas būs redzams, līdz noskenēsi citu uzdevumu.</p></section></div>`;
+        return uiText`<div class="student center"><section class="card"><div class="done-mark">✓</div><h1>Darbs gatavs iesniegšanai</h1><p class="lead" style="margin:8px auto 0">Parādi šo QR nodarbību vadītājam. Darbs ir iesniegts tikai tad, kad nodarbību vadītājs to noskenējis.</p>${qrCanvas()}<p class="muted small">Ja QR neizdodas nolasīt, palielini ekrāna spilgtumu vai nokopē kodu un nosūti nodarbību vadītājam.</p><p class="muted small">Kad nodarbību vadītājs parāda tavu rezultāta QR, noskenē to šeit.</p><div class="unlock-actions">${btn(uiText('Skenēt rezultāta QR'), 'scanFeedback', '', 'primary')}${!standalone ? btn(uiText('Simulēt saņemšanu'), 'receiveDemo') : ''}${btn(uiText('Kopēt iesnieguma kodu'), 'copySubmission')}${timeUp() ? '' : btn(uiText('Atpakaļ uz pārskatu'), 'studentTransitionAsk', 'review')}${btn(uiText('Sākt jaunu uzdevumu'), 'studentTransitionAsk', 'new')}</div><p class="muted small mt">Atver RouteWrite vēlreiz tajā pašā pārlūkā, lai parādītu šo QR. Tas būs redzams, līdz atvērsi citu uzdevumu.</p></section></div>`;
     const ro = timeUp() ? 'readonly' : '', digits = coordinateDigits(t.digits);
     const fieldHtml = k => {
         const l = fields.find(f => f[0] === k)[1], err = touched.has(step + ':' + k) || visited.has(step) ? fieldError(k, a[k], t) : '';
@@ -213,7 +224,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 // Iesniegšana: nepilnīgai kartītei vispirms jautā (slīdnis). Atgriež true, ja iesniegts.
 async function askSubmit(force = false) {
     if (whoError()) { whoOpen = true; throw Error(whoError()); }
-    if (!canSkipPractice && cardErrors().length && !force) { submitAsk = true; return false; }
+    if (!force && cardErrors().length) { submitAsk = true; return false; }
     submitAsk = false; await submit(); return true;
 }
 

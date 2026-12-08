@@ -152,6 +152,7 @@ function helpPage() {
             uiText`Izvēlies „Reāla izpilde”, lai pārbaudītu visu darba gaitu ar izglītojamā uzdevuma prasībām. Izvēlēto režīmu izmanto arī QR telefonam.`,
             uiText`<b>Rādi uzdevuma QR.</b> Ieraksti, kas pildīs (kurss vai grupa). Posmus var mainīt, kamēr neviens nav iesniedzis darbu un laiks nav sākts; pēc tam — atbildes, pielaides un vērtēšanu var, posmu skaitu ne (izveido kopiju).`]) +
         sec(uiText('Nodarbībā'), [
+            uiText('Ja dalies ar uzdevuma saiti, izglītojamais to var ielīmēt RouteWrite sākuma ekrānā.'),
             uiText`<b>Uzdevuma QR → Sākt laiku.</b> Darbs visiem sāksies apaļā minūtē pēc sagatavošanās laika un beigsies vienlaikus. Rādi QR pilnā ekrānā uz projektora. ${go('qr', uiText('Uzdevuma QR'))}`,
             uiText`<b>Izglītojamie noskenē QR</b>, iziet pamācību un ieraksta vārdu. Sākuma brīdī kartīte atveras visiem. Kas noskenē vēlāk, tam paliek mazāk laika.`,
             uiText`<b>Saņem darbus.</b> Ieslēdz kameru, un izglītojamie pēc kārtas parāda iesnieguma QR. Katrs darbs uzreiz parādās sarakstā ar rezultātu. ${go('transfer', uiText('Saņemt darbus'))}`,
@@ -245,7 +246,7 @@ async function showPhoneSimulationQR() {
     const url = await phoneSimulationLink(), dialog = $('phoneSimulationQR');
     const instructions = previewRules === 'real'
         ? uiText('Noskenē kodu ar telefonu un izmēģini aktīvo kartīti ar īstā uzdevuma pārbaudēm. Iesniegums būs testa darbs.')
-        : uiText('Noskenē kodu ar telefona kameru. Simulācijā atvērsies aktīvā kartīte. Vari pāriet tālāk un iesniegt darbu arī ar tukšiem laukiem.');
+        : uiText('Noskenē kodu ar telefona kameru. Simulācijā vari izlaist pamācību. Ja kartīte nav pabeigta, iesniegšanu apstiprini ar slīdni.');
     dialog.innerHTML = uiText`<div class="section-title"><h2 id="phoneSimulationTitle">Simulācija telefonā</h2><form method="dialog"><button class="iconbtn ghost" aria-label="Aizvērt" autofocus>${icon('x')}</button></form></div>
         <p>${instructions}</p>
         <div class="qr"><canvas aria-label="Simulācijas QR kods"></canvas></div><div class="row"><a class="btn" href="${E(url)}" target="_blank" rel="noopener">Atvērt simulāciju</a></div>`;

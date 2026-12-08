@@ -269,5 +269,5 @@ function feedbackPresentationPage() {
     return uiText`<div class="pv pv-feedback"><div class="pv-tools">${full}${autoButton}${close}</div><div class="pv-info"><p class="pv-kicker">Rezultāts izglītojamajam</p><h1>${s ? E(s.name || '—') : uiText('Rezultātu prezentācija')}</h1>${s?.group ? `<p class="pv-group">${E(s.group)}</p>` : ''}
         <p class="pv-feedback-hint">${s ? uiText('Iesnieguma skatā izvēlies „Skenēt rezultāta QR”.') : window.opener ? uiText('Gaida rezultātus no nodarbību vadītāja loga.') : uiText('Atver šo logu no nodarbību vadītāja rezultātu skata.')}</p>
         ${auto ? uiText`<div class="pv-session"><div class="session before"><div><div class="muted">Līdz nākamajam QR</div><div id="feedbackCountdown" class="session-clock">${fmtTime(Math.ceil(Math.max(0, fbShow.nextAt - Date.now()) / 1000))}</div></div></div></div>` : ''}
-        ${presentationBrand()}</div><div class="pv-qr">${fbShow?.code ? qrCanvas({ displayControl: false }) : fbShow?.error ? `<p class="pv-ended">${E(fbShow.error)}</p>` : ''}</div>${counter}</div>`;
+        ${presentationBrand()}</div><div class="pv-qr">${fbShow?.code ? qrCanvas() : fbShow?.error ? `<p class="pv-ended">${E(fbShow.error)}</p>` : ''}</div>${counter}</div>`;
 }
