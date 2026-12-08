@@ -734,5 +734,30 @@ async function student(taskLink, storage) {
     assert.equal(dispatch('https://example.test/Other/'), undefined);
     pass('offline shell uses the latest saved public app and never serves a server clock response');
   }
+  {
+    const instructor = await makeContext(url);
+    const session = new Map();
+    let reloads = 0;
+    instructor.ctx.sessionStorage = { getItem: key => session.get(key), setItem: (key, value) => session.set(key, value) };
+    instructor.ctx.location.reload = () => { reloads++; };
+    const i = instructor.run;
+    assert.equal(html.match(/<meta name="routecheck-version" content="([^"]+)">/)[1], i('VERSION'));
+    i("readyUpdate = '9.0.0'; lastUpdateActivity = Date.now() - 16000; title = 'Jauna kartīte'");
+    i("page = 'editor'; applyReadyUpdate();");
+    i("page = 'home'; updateActions = 1; applyReadyUpdate(); updateActions = 0");
+    i("standalone = true; applyReadyUpdate(); standalone = false");
+    i("publicTask = { limit: 10, start: now() - 1000, end: now() + 10000 }; applyReadyUpdate(); publicTask = null");
+    assert.equal(reloads, 0);
+    const saved = instructor.storage.get(i('WS_KEY'));
+    instructor.storage.set(i('WS_KEY'), 'other tab');
+    i('applyReadyUpdate()');
+    assert.equal(reloads, 0);
+    assert.equal(instructor.storage.get(i('WS_KEY')), 'other tab');
+    instructor.storage.set(i('WS_KEY'), saved);
+    i('applyReadyUpdate(); applyReadyUpdate()');
+    assert.equal(reloads, 1);
+    assert.equal(i("JSON.parse(localStorage.getItem(WS_KEY)).tasks[workspace.activeId].title"), 'Jauna kartīte');
+    pass('background update waits for the idle instructor overview and saves before reloading once');
+  }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

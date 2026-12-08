@@ -2,6 +2,7 @@
 
 ## 6.15.7 — rezultātu skats datorā
 - Pēc pirmās ielādes ar internetu RouteCheck un RouteWrite var atvērt bezsaistē. Augšā redzams savienojuma statuss, un, atverot bezsaistē, ielādes skatā redzams logotips un paziņojums par savienojumu. Ar internetu rīks vispirms ielādē aktuālo versiju.
+- Rīks lejupielādē jaunāku versiju fonā. Instruktora pārskatā pēc datu saglabāšanas jauno versiju var ielādēt automātiski, kad rīks netiek lietots.
 - Skolēna skata simulācijā var ieslēgt un izslēgt internetu, un simulētās ierīces joslā redzams pašreizējais laiks.
 - Datorā ritjoslas izmanto rīka tēmas krāsas. Telefonā un telefona simulācijā ritjoslas ir plānākas.
 - Plašā logā rezultātu skats ir centrēts ar atstarpēm gar malām.

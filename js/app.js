@@ -87,7 +87,7 @@ document.addEventListener('drop', e => {
     input.files = e.dataTransfer.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
 });
-document.addEventListener('change', async (e) => {
+document.addEventListener('change', trackUpdateAction(async (e) => {
     let t = e.target, d = t.dataset;
     if (d.qrDisplay !== undefined) {
         qrDisplay = ['normal', 'soft', 'auto'].includes(t.value) ? t.value : 'normal';
@@ -152,8 +152,8 @@ document.addEventListener('change', async (e) => {
     }
     else return;
     render();
-});
-document.addEventListener('click', async (e) => {
+}));
+document.addEventListener('click', trackUpdateAction(async (e) => {
     let el = e.target.closest('[data-a]'); if (!el) return;
     if (el.dataset.a === 'toggleDesktopNav') { toggleDesktopNav(el); return; }
     if (el.dataset.a === 'deviceInternet') { togglePreviewConnection(el); return; }
@@ -453,7 +453,7 @@ document.addEventListener('click', async (e) => {
         }
     }
     else if (['next', 'prev', 'step', 'preview', 'backForm', 'page', 'pickGo'].includes(a) || /^tutorial(Next|Back|Prev|Skip|Start|Help)/.test(a) || notice) try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { }
-});
+}));
 document.addEventListener('keydown', e => {
     if (!e.defaultPrevented && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
         const tableScroll = e.target.closest?.('.rs-scroll');
@@ -589,6 +589,7 @@ const appReady = (async () => {
     } catch (err) { qrRouteError(err); }
     render();
     finishStartup(page === 'student' && (standalone || previewMode) || ['result', 'unlockError'].includes(page));
+    startBackgroundUpdates();
 })();
 
 document.addEventListener('click', e => { if (e.target.closest?.('[data-calc-open]')) openCalc(); });

@@ -8,6 +8,8 @@ Konts vai instalācija nav vajadzīga. Visi tavi dati glabājas tikai tajā pār
 
 Pirmoreiz atver rīku ar internetu. Pēc ielādes to var atvērt arī bezsaistē tajā pašā pārlūkā. Savienojuma statuss ir lapas augšā. Ja internets pazūd darba laikā, vari turpināt aizpildīt kartīti vai apstrādāt darbus. Atverot rīku ar internetu, pārlūks ielādē aktuālo versiju. Darbi un iestatījumi paliek ierīcē.
 
+Ja atvērtā cilnē pienāk jauna versija, tā tiek lejupielādēta fonā. Instruktora pārskatā rīks pārslēdzas uz jauno versiju pēc datu saglabāšanas, kad pārskats netiek lietots un nodarbības taimeris nav aktīvs. Skolēna darbs turpinās līdz galam ar ielādēto versiju. Jaunā versija ielādējas nākamajā atvēršanas reizē.
+
 Sadaļā **Skolēna skats** ar pogām **Izslēgt internetu** un **Ieslēgt internetu** var pārbaudīt, ko skolēns redz, kad savienojums pazūd un atjaunojas. Ar **Sākt no jauna** bezsaistes režīmā var apskatīt arī ielādes paziņojumu.
 
 ## Pirms nodarbības

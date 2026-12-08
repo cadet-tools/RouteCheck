@@ -26,6 +26,25 @@ async function saveShell(response) {
     await cache.put(shell, response);
 }
 
+function queueShell(response) {
+    const saved = shellUpdate.then(() => saveShell(response));
+    shellUpdate = saved.catch(() => {});
+    return saved;
+}
+
+self.addEventListener('message', event => {
+    const { type, version } = event.data || {};
+    if (type !== 'routecheck:check-update' || !/^\d+\.\d+\.\d+$/.test(version) || !event.source) return;
+    event.waitUntil((async () => {
+        const response = await fetch(shell, { cache: 'no-store' });
+        if (!response.ok) return;
+        const next = (await response.clone().text()).match(/<meta name="routecheck-version" content="(\d+\.\d+\.\d+)">/)?.[1];
+        if (!next || next.localeCompare(version, 'en', { numeric: true }) <= 0) return;
+        await queueShell(response);
+        event.source.postMessage({ type: 'routecheck:update-ready', version: next });
+    })().catch(() => {}));
+});
+
 self.addEventListener('install', event => {
     event.waitUntil((async () => {
         const response = await fetch(shell, { cache: 'no-store' });
@@ -41,9 +60,7 @@ async function openPage(event) {
     try {
         response = await fetch(event.request, { cache: 'no-store' });
         if (response.ok && response.headers.get('content-type')?.includes('text/html')) {
-            const copy = response.clone();
-            shellUpdate = shellUpdate.then(() => saveShell(copy)).catch(() => {});
-            event.waitUntil(shellUpdate);
+            event.waitUntil(queueShell(response.clone()).catch(() => {}));
         }
         if (response.status < 500) return response;
     } catch { }
