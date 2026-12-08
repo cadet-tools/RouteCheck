@@ -40,7 +40,7 @@ function renderTop() {
     let mid = '';
     if (!(standalone || previewMode)) mid = taskSwitcher();
     const newBtn = (standalone || previewMode) ? '' : `<button class="newcard" data-a="newTask" title="Izveidot jaunu maršruta kartīti">${icon('plus')}<span>Jauna kartīte</span></button>`;
-    const calcBtn = (standalone || previewMode) && page === 'student'
+    const calcBtn = !calculatorAvailable() ? '' : (standalone || previewMode) && page === 'student'
         ? `<button class="calc-top${tutorialNeedsCalc() ? ` calc-prompt${tutorialError ? ' missed' : ''}` : calcNudgeTimer && canNudgeCalc() ? ' calc-nudge' : ''}" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`
         : `<button class="iconbtn ghost calc-open-btn" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`;
     const studentBrand = (standalone || previewMode) && ['student', 'result', 'studentStart'].includes(page);
@@ -111,6 +111,7 @@ function render() {
     document.body.classList.toggle('hide-ans', !showAnswers && !asStudent);
     if (page !== 'editor' && showAnswers) { showAnswers = false; clearTimeout(showAnsTimer); }
     $('main').classList.toggle('protected', isStudent && task().strict);
+    if (calc.open && !calculatorAvailable()) closeCalc();
     renderTop(); renderNav(); renderFoot();
     const warn = !standalone && storageError ? `<div class="notice bad">${E(storageError)}</div>` : '';
     const editorScroll = page === 'editor' && editorTable ? document.querySelector('.editor-scroll')?.scrollLeft : 0;

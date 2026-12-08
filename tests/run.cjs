@@ -830,5 +830,33 @@ async function student(taskLink, storage) {
     assert(reopened.run('studentDrafts()').some(draft => draft.packetLink === JSON.parse(original).packetLink));
     pass('student QR returns on reopening until a new assignment is scanned');
   }
+  {
+    const teacher = await makeContext(url);
+    const I = teacher.run;
+    const original = await I("refs = sampleRefs(); publish(true).then(() => assignmentLink)");
+    assert.equal(I('publicTask.calc'), undefined);
+    assert.match(I('settings()'), /data-cfg="allowCalculator" checked/);
+    const updated = await I("cfg.allowCalculator = false; syncPublic(); publish(true).then(() => assignmentLink)");
+    assert.equal(I('publicTask.calc'), 0);
+    const learner = await makeContext(updated);
+    const L = learner.run;
+    assert.equal(L('studentCalculatorAllowed()'), false);
+    assert.doesNotMatch(L("renderTop(); $('top').innerHTML"), /data-calc-open/);
+    assert.doesNotMatch(L("tutorialStep = tutorialSteps().length - 1; tutorial()"), /Izmēģini iebūvēto kalkulatoru/);
+    L("tutorialAgree = true; tutorialCalcOpened = false; tutorialNext()");
+    assert.equal(L('tutorialDone'), true);
+    L('openCalc()');
+    assert.equal(L('calc.open'), false);
+    L("name = 'Testa Skolēns'; studentGroup = 'A'; studentSchool = 'Testa skola'; studentIns = 'Testa instruktors'; fillMode = 'legs'");
+    assert.doesNotMatch(L('student()'), /Lieto rīka kalkulatoru/);
+    assert.doesNotMatch(L("fillMode = 'card'; student()"), /Lieto rīka kalkulatoru/);
+    assert.equal((await makeContext(original)).run('studentCalculatorAllowed()'), true);
+    assert.match(I("renderTop(); $('top').innerHTML"), /data-calc-open/);
+    const restored = await makeContext(url, teacher.storage);
+    assert.equal(restored.run('cfg.allowCalculator'), false);
+    const enabled = await I("cfg.allowCalculator = true; syncPublic(); publish(true).then(() => assignmentLink)");
+    assert.equal((await makeContext(enabled)).run('studentCalculatorAllowed()'), true);
+    pass('assignment calculator setting follows the updated QR and the lesson tutorial allows work without a calculator');
+  }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

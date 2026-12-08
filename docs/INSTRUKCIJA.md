@@ -24,6 +24,7 @@ Sadaļā **Skolēna skats** ar slēdzi ierīces statusa joslā (5G vai lidmašī
    - **Vērtējums:** apguves līmenis **AP / DA / NA**, **10 ballu skala**, abi vai tikai procenti. Pats ieraksti, no cik procentiem sākas katrs līmenis vai balle.
    - **Punkti:** cik punktu dod katrs lauks, piemēram, koordinātes 2, leņķis 1. Vari arī norādīt, cik procentu punktu dabū atbilde pielaidē (100 % — kā pareiza, 50 % — puse).
    - **Pielaides:** koordinātes ±2, leņķis ±2°, attālums ±1 mm kartē. Vajadzības gadījumā katram posmam var iestatīt atsevišķu pielaidi.
+   - **Rīki skolēnam:** pirms darba vari noņemt atzīmi pie **Atļaut iebūvēto kalkulatoru**. Ja uzdevuma QR jau bijis parādīts, skolēniem jānoskenē atjaunotais kods.
 5. **Publicē uzdevumu.** Rīks pārbauda, vai pareizās atbildes ir aizpildītas.
 6. Pirmo reizi izmēģini **Skolēna skats**.
 

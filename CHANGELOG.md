@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.15.11 — kalkulatora atļauja skolēnam
+- Kartītes iestatījumos instruktors var izslēgt skolēna kalkulatoru. Šajā uzdevumā vairs nerāda kalkulatora pogu, izmēģinājumu pamācībā un norādi pie attāluma laukiem.
+
 ## 6.15.10 — skolēna skats un pārejas
 - Telefonā un telefona simulācijā ritjoslas ir paslēptas. Ritināšana ar pieskārienu paliek pieejama.
 - Skolēna skatā blakus kalkulatoram ir informācijas poga, kas atver sadaļu „Par rīku”.

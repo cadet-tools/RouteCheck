@@ -94,7 +94,9 @@ function calcRender() {
     if (calc.open && mode === 'float') { const p = calcClamp(calcPos(), el); el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } else { el.style.left = el.style.top = ''; }
     if (typeof fitDevice === 'function') fitDevice();
 }
+const calculatorAvailable = () => !(standalone || previewMode) || studentCalculatorAllowed();
 function openCalc(tab) {
+    if (!calculatorAvailable()) return;
     clearCalcNudge();
     if (tutorialNeedsCalc()) {
         tutorialCalcOpened = true;
@@ -162,7 +164,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 // Īsi izceļ kalkulatoru, kamēr skolēns strādā ar leņķi vai attālumu.
 let calcNudgeTimer = null;
 const canNudgeCalc = () => (standalone || previewMode) && page === 'student' && subview === 'form' &&
-    lockedUntil <= Date.now() && !timeUp() && !calc.open;
+    lockedUntil <= Date.now() && !timeUp() && !calc.open && studentCalculatorAllowed();
 function clearCalcNudge() {
     clearTimeout(calcNudgeTimer);
     calcNudgeTimer = null;

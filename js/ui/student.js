@@ -90,7 +90,7 @@ function student() {
         const need = t.given[k] ? ' <span class="chip">dots</span>' : '';
         const max = TEXT_MAX[k] ? `maxlength="${TEXT_MAX[k]}"` : k === 'angle' ? 'maxlength="6"' : k === 'distance' ? 'maxlength="8"' : '';
         const lab = k === 'distance' && t.sc ? `Attālums dabā (m)<span class="lab-sub">kartes mērogs 1:${(t.sc * 1000).toLocaleString('lv-LV').replace(/\u00a0/g, ' ')}</span>` : l.replace(' (8 cipari)', '');
-        const showCalcHint = k === 'distance' && !t.given[k] && !ro;
+        const showCalcHint = k === 'distance' && !t.given[k] && !ro && studentCalculatorAllowed(t);
         return `<div><div class="lab-row"><label for="f-${k}">${lab}${need}</label></div>${input(k, a[k], `id="f-${k}" data-answer="${k}" ${max} aria-invalid="${err ? 'true' : 'false'}" aria-describedby="err-${k}${showCalcHint ? ' distanceCalcHint' : ''}" ${t.given[k] ? 'readonly' : ro} autocomplete="off"`, k === 'from' || k === 'to' ? 'piem. 02318901' : k === 'angle' ? 'grādi, piem. 126' : k === 'distance' ? 'metri, piem. 350' : '')}${showCalcHint ? distanceCalcHint('distanceCalcHint') : ''}<p class="field-err" id="err-${k}" role="alert">${E(err)}</p></div>`;
     };
     return `<div class="student ${fillMode === 'card' ? 'wide' : ''}"><div class="stu-top"><div class="stu-head"><span class="t"><b>${E(t.title)}</b></span>${t.leaves && leaveCount ? `<span class="chip warn" title="Iziešanas no darba lapas">⚠ ${leaveCount}/${t.leaves}</span>` : ''}<span class="chip" title="Aizpildītie posmi">${count}/${n}</span>${timerChip()}</div>${course(n)}</div>` +
@@ -233,7 +233,7 @@ const rowLabel = (k, j, n) => k === 'pt' ? ptTitle(j, n) : ['angle', 'distance']
 function cellInput(k, j) {
     const v = cellGet(k, j), coord = ['pt', 'from', 'to'].includes(k), f = k === 'pt' ? 'from' : k, ro = timeUp() ? 'readonly' : '', err = cellErr(k, j);
     const max = TEXT_MAX[f] ? `maxlength="${TEXT_MAX[f]}"` : f === 'angle' ? 'maxlength="6"' : f === 'distance' ? 'maxlength="8"' : '';
-    const hint = k === 'distance' && !ro ? `distanceCalcHint-${j}` : '';
+    const hint = k === 'distance' && !ro && studentCalculatorAllowed() ? `distanceCalcHint-${j}` : '';
     const label = k === 'from' || k === 'to' ? `${k === 'from' ? 'Koordinātes no' : 'Koordinātes uz'}, ${seg(j)}` : rowLabel(k, j, task().n);
     return input(f, v, `id="c-${k}-${j}" data-cell="${k}:${j}" data-answer-like="1" ${max} ${ro} aria-invalid="${err ? 'true' : 'false'}" aria-label="${E(label)}" ${hint ? `aria-describedby="${hint}"` : ''} autocomplete="off"`, coord ? '8 cipari' : f === 'angle' ? 'grādi' : f === 'distance' ? 'metri' : '') + (hint ? distanceCalcHint(hint) : '');
 }
