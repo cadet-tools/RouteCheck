@@ -48,7 +48,9 @@ function render() {
     $('main').classList.toggle('protected', isStudent && task().strict);
     renderTop(); renderNav(); renderFoot();
     const warn = !standalone && storageError ? `<div class="notice bad">${E(storageError)}</div>` : '';
+    const editorScroll = page === 'editor' && editorTable ? document.querySelector('.editor-scroll')?.scrollLeft : 0;
     $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(notice)}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, transfer: transferPage, incidents: incidentsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, menu: menuPage, unlockError: unlockErrorPage, result: feedbackPage, prefs: prefsPage, shareOpen: shareOpenPage, move: movePage }[page] || home)();
+    if (editorScroll) document.querySelector('.editor-scroll').scrollLeft = editorScroll;
     if ($('qrcanvas')) {
         let data = relay.on && (page === 'transfer' || page === 'move') ? relayLink() : page === 'incidents' ? link('unlock', unlockToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : packetLink) : assignmentLink;
         if (data) { try { drawQR(data, $('qrcanvas')); } catch (err) { $('qrcanvas').replaceWith(document.createTextNode('QR kodu neizdevās izveidot. Izmanto saites kopēšanu.')); } }

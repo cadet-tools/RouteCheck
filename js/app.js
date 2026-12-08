@@ -129,6 +129,10 @@ document.addEventListener('click', async (e) => {
             case 'alarmTest': alarmTest(); return;
             case 'copyHere': await copyText(location.href); return;
             case 'tfClear': tf = { g: '', i: '', q: '' }; break;
+            case 'editorLayout':
+                editorTable = v === 'table';
+                try { localStorage.setItem('routecheck:editor-layout', editorTable ? 'table' : 'legs'); } catch { }
+                break;
             case 'gradeToggle': if (settingsLocked()) throw Error('Darbs jau sākts — vērtējamās kolonnas mainīt nevar.'); cfg.gradeOff = { ...(cfg.gradeOff || {}), [v]: !cfg.gradeOff?.[v] }; autoGraded(); syncPublic(); break;
             case 'rfClear': rf = { g: '', i: '', l: '', q: '' }; break;
             case 'czCheck': if (czCheck()) czAdvance(); else render(); break;
@@ -297,6 +301,8 @@ document.addEventListener('click', async (e) => {
         }
     } catch (err) { notice = err.message || 'Darbība neizdevās.'; noticeTone = 'bad'; }
     refreshResume(); render();
+    if (a === 'editorLayout') document.querySelector('[data-a="editorLayout"][aria-pressed="true"]')?.focus({ preventScroll: true });
+    if (a === 'gradeToggle') document.querySelector(`[data-gcol="${v}"]`)?.focus({ preventScroll: true });
     if (a === 'pick') { const d = $('subDetail'); if (d) try { if (matchMedia('(max-width: 999px)').matches || d.getBoundingClientRect().top < 0) d.scrollIntoView({ block: 'start', behavior: 'instant' }); } catch { } }
     else if (['next', 'prev', 'step', 'preview', 'backForm', 'page', 'pickGo'].includes(a) || /^tutorial(Next|Back|Prev|Skip|Start|Help)/.test(a) || notice) try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { }
 });

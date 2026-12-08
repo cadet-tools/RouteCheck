@@ -1,6 +1,7 @@
 # Izmaiņu vēsture
 
 ## Nākamajā laidienā
+- Instruktora maršruta kartītē telefonā var pārslēgties starp skatu pa posmiem un sāniski ritināmu tabulu. Vērtēšanas pogas ir sakārtotas pie atbilstošajiem laukiem, un ierīce atceras izvēlēto skatu.
 - Instruktora skatā telefonā izstrādātāja logotips un informācija kājenē ir centrēti.
 - Sākuma ekrāna ikonai ir zils fons un balta maršruta zīme.
 - Instruktora skatā telefonā visu kājeni var aizritināt virs apakšējās navigācijas joslas. Josla ritinot paliek ekrāna apakšā un ņem vērā iPhone drošo zonu.
