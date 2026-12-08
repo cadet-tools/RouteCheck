@@ -411,6 +411,17 @@ async function student(taskLink, storage) {
 
   const csv = t2.run("resultsCSV('summary')"); assert.ok(csv.startsWith('﻿')); assert.ok(csv.includes('Testa skolēns;TEST;')); assert.ok(t2.run("resultsCSV('detail')").split('\r\n').length > 70);
   assert.equal(t2.run("csvCell('=1+1')"), "'=1+1"); pass('CSV export (Excel LV, formula injection guarded)');
+  {
+    const example = await makeContext(url);
+    const R = example.run;
+    R("refs = [blankLeg('00010002')]; subs = [{ id: 'test', name: 'Testa Skolēns', answers: [{ from: '00010003' }] }]; active = 0");
+    example.ctx.cell = { setAttribute() {} };
+    assert.match(R('review()'), /0001\u00a00003/);
+    assert.match(R("showResultDetail('0:from', cell); $('detail').innerHTML"), /<dt>Ievadīts<\/dt>.*0001\u00a00003[\s\S]*<dt>Pareizi<\/dt>.*0001\u00a00002/);
+    assert.match(R("resultsCSV('detail')"), /;00010003;00010002;/);
+    assert.equal(R("resultValue('notes', '<piemērs>')"), '&lt;piemērs&gt;');
+    pass('result comparison groups coordinate digits and preserves leading zeros and raw CSV values');
+  }
 
   const backup = t2.run('backupJSON()'); const fresh = await makeContext(url, new Map()); fresh.ctx.b = backup; await fresh.run('importBackup(b)');
   await fresh.run(`activate(${JSON.stringify(t2.run('workspace.activeId'))})`); fresh.ctx.packet = packet; assert.equal(fresh.run('subs.length'), 2);
@@ -700,11 +711,17 @@ async function student(taskLink, storage) {
     };
     await clickToggle();
     assert.equal(attrs.get('aria-expanded'), 'false');
-    assert.equal(run("$('nav').inert"), true);
-    assert.match(run("renderTop(); $('top').innerHTML"), /aria-controls="nav" aria-expanded="false"/);
+    assert.equal(attrs.get('data-tooltip'), 'Atvērt sānu navigāciju');
+    assert.doesNotMatch(run("renderTop(); $('top').innerHTML"), /toggleDesktopNav/);
+    const sidebar = run("renderNav(); $('navControls').innerHTML");
+    assert.ok(sidebar.includes('>Izvēlne</h2>'));
+    assert.match(sidebar, /aria-controls="nav" aria-expanded="false"/);
+    assert.match(run("$('nav').innerHTML"), /data-tooltip="Pārskats"/);
+    assert.doesNotMatch(run("$('top').innerHTML + $('nav').innerHTML + $('navControls').innerHTML"), /\stitle=/);
     await clickToggle();
     assert.equal(attrs.get('aria-expanded'), 'true');
-    assert.equal(run("$('nav').inert"), false);
+    assert.equal(attrs.get('data-tooltip'), 'Sakļaut sānu navigāciju');
+    assert.equal(run('navCollapsed'), false);
     pass('desktop navigation keeps its collapsed state across rendering and can reopen');
   }
   {
@@ -829,6 +846,91 @@ async function student(taskLink, storage) {
     assert.deepEqual(reopened.run('[tutorialStep,tutorialAngle,tutorialDistance]').join(','), '1,126,35');
     assert(reopened.run('studentDrafts()').some(draft => draft.packetLink === JSON.parse(original).packetLink));
     pass('student QR returns on reopening until a new assignment is scanned');
+  }
+  {
+    const teacher = await makeContext(url);
+    const I = teacher.run;
+    const original = await I("refs = sampleRefs(); publish(true).then(() => assignmentLink)");
+    assert.equal(I('publicTask.calc'), undefined);
+    assert.match(I('settings()'), /data-cfg="allowCalculator" checked/);
+    const updated = await I("cfg.allowCalculator = false; syncPublic(); publish(true).then(() => assignmentLink)");
+    assert.equal(I('publicTask.calc'), 0);
+    const learner = await makeContext(updated);
+    const L = learner.run;
+    assert.equal(L('studentCalculatorAllowed()'), false);
+    assert.doesNotMatch(L("renderTop(); $('top').innerHTML"), /data-calc-open/);
+    assert.doesNotMatch(L("tutorialStep = tutorialSteps().length - 1; tutorial()"), /Izmēģini iebūvēto kalkulatoru/);
+    L("tutorialAgree = true; tutorialCalcOpened = false; tutorialNext()");
+    assert.equal(L('tutorialDone'), true);
+    L('openCalc()');
+    assert.equal(L('calc.open'), false);
+    L("name = 'Testa Skolēns'; studentGroup = 'A'; studentSchool = 'Testa skola'; studentIns = 'Testa instruktors'; fillMode = 'legs'");
+    assert.doesNotMatch(L('student()'), /Lieto rīka kalkulatoru/);
+    assert.doesNotMatch(L("fillMode = 'card'; student()"), /Lieto rīka kalkulatoru/);
+    assert.equal((await makeContext(original)).run('studentCalculatorAllowed()'), true);
+    assert.match(I("renderTop(); $('top').innerHTML"), /data-calc-open/);
+    const restored = await makeContext(url, teacher.storage);
+    assert.equal(restored.run('cfg.allowCalculator'), false);
+    const enabled = await I("cfg.allowCalculator = true; syncPublic(); publish(true).then(() => assignmentLink)");
+    assert.equal((await makeContext(enabled)).run('studentCalculatorAllowed()'), true);
+    pass('assignment calculator setting follows the updated QR and the lesson tutorial allows work without a calculator');
+  }
+  {
+    const teacher = await makeContext(url);
+    const I = teacher.run;
+    const original = await I("refs = sampleRefs(); publish(true).then(() => assignmentLink)");
+    assert.match(I('settings()'), /data-cfg="showPaperCard" checked/);
+    const old = await makeContext(original);
+    const review = "tutorialDone = true; subview = 'preview'; paperView = true; student()";
+    assert.match(old.run(review), /class="sheet-wrap"/);
+    const updated = await I("cfg.showPaperCard = false; syncPublic(); publish(true).then(() => assignmentLink)");
+    assert.equal(I('publicTask.paper'), 0);
+    const student = await makeContext(updated);
+    const html = student.run(review);
+    assert.doesNotMatch(html, /data-a="paperView"|class="sheet-wrap"/);
+    assert.match(html, /Iesniegt darbu/);
+    const restored = await makeContext(url, teacher.storage);
+    assert.equal(restored.run('cfg.showPaperCard'), false);
+    const enabled = await I("cfg.showPaperCard = true; syncPublic(); publish(true).then(() => assignmentLink)");
+    assert.match((await makeContext(enabled)).run(review), /class="sheet-wrap"/);
+    pass('assignment paper review setting hides both choices and keeps older QR codes compatible');
+  }
+  {
+    const teacher = await makeContext(url);
+    const I = teacher.run;
+    I("title = 'Simulācijas aktīvā kartīte'; group = 'Testa grupa'; school = 'Testa skola'; refs = sampleRefs().slice(0, 3); given.from = true; cfg.allowCalculator = false; cfg.showPaperCard = false; refs[0].notes = 'Neizsūtāma pareizā atbilde'; saveWorkspace()");
+    const localSimulation = await makeContext(url + '?preview=1&sc=sent', new Map(teacher.storage));
+    assert.equal(localSimulation.run('subview'), 'sent');
+    assert.match(localSimulation.run('packetLink'), /#simwork=/);
+    assert.match(localSimulation.run('student()'), /qrcanvas/);
+    const phoneLink = await I('phoneSimulationLink()');
+    teacher.ctx.phoneLink = phoneLink;
+    const qr = await I("unpackObj(extract(phoneLink, 'sim'))");
+    assert.equal(qr.n, 3);
+    assert.equal(qr.calc, 0);
+    assert.equal(qr.paper, 0);
+    assert.ok(qr.values[0].from);
+    assert.equal(JSON.stringify(qr).includes('Neizsūtāma pareizā atbilde'), false);
+    assert.equal(qr.ek, undefined);
+    const phone = await makeContext(phoneLink);
+    const P = phone.run;
+    assert.equal(P('task().title'), 'Simulācijas aktīvā kartīte');
+    assert.equal(P('task().school'), 'Testa skola');
+    assert.match(P('tutorial()'), /Izlaist visu pamācību/);
+    P('tutorialNext(); tutorialNext()');
+    assert.equal(P('tutorialStep'), 2);
+    P('tutorialStep = tutorialSteps().length - 1; tutorialNext()');
+    assert.equal(P('tutorialDone'), true);
+    assert.equal(P('whoError()'), '');
+    P("subview = 'preview'");
+    assert.doesNotMatch(P('student()'), /data-a="paperView"/);
+    assert.equal(await P('askSubmit()'), true);
+    assert.equal(P('subview'), 'sent');
+    assert.match(P('packetLink'), /#simwork=/);
+    await assert.rejects(I('importSubmission(' + JSON.stringify(P('packetLink')) + ')'), /kods/);
+    assert.equal(I('subs.length'), 0);
+    assert.equal(phone.storage.size, 0);
+    pass('unpublished and phone simulations show submission QR without writing or exposing a real assignment');
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

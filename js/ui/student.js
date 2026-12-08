@@ -71,7 +71,10 @@ function student() {
         return `<div class="student"><section class="card"><h2>Vispirms tavi dati</h2><p class="muted mt-s">Ieraksti vārdu, uzvārdu, kursu vai grupu, skolas nosaukumu un izvēlies instruktoru. Bez tiem darbu sākt nevar.${timeLeft() !== null ? ' Laiks jau iet.' : ''}</p>${timeLeft() !== null ? `<div class="mt-s">${timerChip()}</div>` : ''}<div class="mt">${whoBlock(t)}</div></section><div class="actionbar full">${btn('Sākt darbu', 'whoGo', '', 'primary lg')}</div></div>`;
     if (subview === 'preview') {
         const up = timeUp();
-        return `<div class="student wide">${t.limit ? `<div class="row between">${timerChip()}</div>` : ''}<section class="card"><div class="leg-head" style="margin-top:0"><h2>Pārskati kartīti</h2><span class="chip">${count} no ${n} posmiem</span></div><p class="muted">Šeit ir tikai tavas atbildes. ${up ? 'Laiks ir beidzies, tāpēc labot vairs nevar.' : 'Ja pamani kļūdu, atgriezies un izlabo.'}</p><div class="mt prev-who">${whoCard(t)}</div>${issuesNote()}<div class="rv-switch mt" role="group" aria-label="Skats">${btn('Saraksts', 'paperView', '0', paperView ? '' : 'on')}${btn('Papīra kartīte', 'paperView', '1', paperView ? 'on' : '')}</div><div class="mt">${paperView ? `<p class="muted small">Tā kartīte izskatītos, aizpildot ar roku.</p>${sheet()}` : reviewList(t, up)}</div></section><div class="actionbar ${up ? 'full' : ''}">${up ? '' : btn('Labot', 'backForm', '', 'lg')}${btn('Iesniegt darbu', 'submit', '', 'primary lg')}</div>${submitAsk ? submitModal() : ''}</div>`;
+        const showPaperCard = t.paper !== 0;
+        const showPaper = showPaperCard && paperView;
+        const viewSwitch = showPaperCard ? `<div class="rv-switch mt" role="group" aria-label="Skats">${btn('Saraksts', 'paperView', '0', showPaper ? '' : 'on')}${btn('Papīra kartīte', 'paperView', '1', showPaper ? 'on' : '')}</div>` : '';
+        return `<div class="student wide">${t.limit ? `<div class="row between">${timerChip()}</div>` : ''}<section class="card"><div class="leg-head" style="margin-top:0"><h2>Pārskati kartīti</h2><span class="chip">${count} no ${n} posmiem</span></div><p class="muted">Šeit ir tikai tavas atbildes. ${up ? 'Laiks ir beidzies, tāpēc labot vairs nevar.' : 'Ja pamani kļūdu, atgriezies un izlabo.'}</p><div class="mt prev-who">${whoCard(t)}</div>${issuesNote()}${viewSwitch}<div class="mt">${showPaper ? `<p class="muted small">Tā kartīte izskatītos, aizpildot ar roku.</p>${sheet()}` : reviewList(t, up)}</div></section><div class="actionbar ${up ? 'full' : ''}">${up ? '' : btn('Labot', 'backForm', '', 'lg')}${btn('Iesniegt darbu', 'submit', '', 'primary lg')}</div>${submitAsk ? submitModal() : ''}</div>`;
     }
     if (subview === 'testResult') {
         const r = assess({ answers }), cols = fields.filter(([k]) => r.rows.some(row => row[k].score !== null)), empty = r.rows.flatMap(row => cols.map(([k]) => row[k])).filter(c => c.score !== null && !String(c.v || '').trim()).length;
@@ -90,10 +93,10 @@ function student() {
         const need = t.given[k] ? ' <span class="chip">dots</span>' : '';
         const max = TEXT_MAX[k] ? `maxlength="${TEXT_MAX[k]}"` : k === 'angle' ? 'maxlength="6"' : k === 'distance' ? 'maxlength="8"' : '';
         const lab = k === 'distance' && t.sc ? `Attālums dabā (m)<span class="lab-sub">kartes mērogs 1:${(t.sc * 1000).toLocaleString('lv-LV').replace(/\u00a0/g, ' ')}</span>` : l.replace(' (8 cipari)', '');
-        const showCalcHint = k === 'distance' && !t.given[k] && !ro;
+        const showCalcHint = k === 'distance' && !t.given[k] && !ro && studentCalculatorAllowed(t);
         return `<div><div class="lab-row"><label for="f-${k}">${lab}${need}</label></div>${input(k, a[k], `id="f-${k}" data-answer="${k}" ${max} aria-invalid="${err ? 'true' : 'false'}" aria-describedby="err-${k}${showCalcHint ? ' distanceCalcHint' : ''}" ${t.given[k] ? 'readonly' : ro} autocomplete="off"`, k === 'from' || k === 'to' ? 'piem. 02318901' : k === 'angle' ? 'grādi, piem. 126' : k === 'distance' ? 'metri, piem. 350' : '')}${showCalcHint ? distanceCalcHint('distanceCalcHint') : ''}<p class="field-err" id="err-${k}" role="alert">${E(err)}</p></div>`;
     };
-    return `<div class="student ${fillMode === 'card' ? 'wide' : ''}"><div class="stu-top"><div class="stu-head"><span class="t"><b>${E(t.title)}</b></span>${t.leaves && leaveCount ? `<span class="chip warn" title="Iziešanas no darba lapas">⚠ ${leaveCount}/${t.leaves}</span>` : ''}<span class="chip" title="Aizpildītie posmi">${count}/${n}</span>${timerChip()}</div>${course(n)}</div>` +
+    return `<div class="student ${fillMode === 'card' ? 'wide' : ''}"><div class="stu-top"><div class="stu-head"><span class="t"><b>${E(t.title)}</b></span>${t.leaves && leaveCount ? `<span class="chip warn" data-tooltip="Iziešanas no darba lapas">⚠ ${leaveCount}/${t.leaves}</span>` : ''}<span class="chip" data-tooltip="Aizpildītie posmi">${count}/${n}</span>${timerChip()}</div>${course(n)}</div>` +
         whoCard(t) + modeSwitch() + (fillMode === 'card' ? cardForm(t) :
         `<section class="card leg-card"><div class="leg-head"><h2>${seg(step, n)}</h2><span class="of">${step + 1}. posms no ${n}</span></div>` +
         `<div class="fields"><div class="pair">${fieldHtml('from')}${fieldHtml('to')}</div><div class="pair">${fieldHtml('angle')}${fieldHtml('distance')}</div>${fieldHtml('legend')}${fieldHtml('notes')}${fieldHtml('mark')}</div></section>` +
@@ -174,7 +177,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 // Iesniegšana: nepilnīgai kartītei vispirms jautā (slīdnis). Atgriež true, ja iesniegts.
 async function askSubmit(force = false) {
     if (whoError()) { whoOpen = true; throw Error(whoError()); }
-    if (cardErrors().length && !force) { submitAsk = true; return false; }
+    if (!previewMode && cardErrors().length && !force) { submitAsk = true; return false; }
     submitAsk = false; await submit(); return true;
 }
 
@@ -233,7 +236,7 @@ const rowLabel = (k, j, n) => k === 'pt' ? ptTitle(j, n) : ['angle', 'distance']
 function cellInput(k, j) {
     const v = cellGet(k, j), coord = ['pt', 'from', 'to'].includes(k), f = k === 'pt' ? 'from' : k, ro = timeUp() ? 'readonly' : '', err = cellErr(k, j);
     const max = TEXT_MAX[f] ? `maxlength="${TEXT_MAX[f]}"` : f === 'angle' ? 'maxlength="6"' : f === 'distance' ? 'maxlength="8"' : '';
-    const hint = k === 'distance' && !ro ? `distanceCalcHint-${j}` : '';
+    const hint = k === 'distance' && !ro && studentCalculatorAllowed() ? `distanceCalcHint-${j}` : '';
     const label = k === 'from' || k === 'to' ? `${k === 'from' ? 'Koordinātes no' : 'Koordinātes uz'}, ${seg(j)}` : rowLabel(k, j, task().n);
     return input(f, v, `id="c-${k}-${j}" data-cell="${k}:${j}" data-answer-like="1" ${max} ${ro} aria-invalid="${err ? 'true' : 'false'}" aria-label="${E(label)}" ${hint ? `aria-describedby="${hint}"` : ''} autocomplete="off"`, coord ? '8 cipari' : f === 'angle' ? 'grādi' : f === 'distance' ? 'metri' : '') + (hint ? distanceCalcHint(hint) : '');
 }
@@ -246,7 +249,7 @@ function cardForm(t = task()) {
     if (!cols.length) return '';
     const last = colIdx >= cols.length - 1;
     const nav = `<div class="cf-nav ${colIdx === 0 ? 'one' : ''}">${colIdx === 0 ? '' : btn('← Iepriekšējā', 'colStep', '-1', 'ghost')}${last ? btn('Pārskatīt kartīti', 'preview', '', 'primary') : btn('Nākamā kolonna →', 'colStep', '1', 'primary')}</div>`;
-    const pips = `<div class="cf-pips" role="tablist" aria-label="Kolonnas">${cols.map((c, j) => { const [d, r] = colDone(c.k); return `<button type="button" role="tab" class="cf-pip ${j === colIdx ? 'on' : ''} ${d === r ? 'full' : ''}" data-a="col" data-v="${j}" aria-selected="${j === colIdx}" title="${E(c.label)}"><span>${E(COL_SHORT[c.k])}</span><i data-colc="${c.k}">${d}/${r}</i></button>`; }).join('')}</div>`;
+    const pips = `<div class="cf-pips" role="tablist" aria-label="Kolonnas">${cols.map((c, j) => { const [d, r] = colDone(c.k); return `<button type="button" role="tab" class="cf-pip ${j === colIdx ? 'on' : ''} ${d === r ? 'full' : ''}" data-a="col" data-v="${j}" aria-selected="${j === colIdx}" data-tooltip="${E(c.label)}"><span>${E(COL_SHORT[c.k])}</span><i data-colc="${c.k}">${d}/${r}</i></button>`; }).join('')}</div>`;
     const cur = cols[colIdx];
     if (isWide()) {
         const ks = fields.map(([k]) => k);

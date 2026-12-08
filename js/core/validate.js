@@ -25,7 +25,7 @@ function groupError() { return studentGroup.trim() ? '' : 'Ieraksti kursu vai gr
 function insError() { return studentIns.trim() ? '' : (task().ins?.length && !insOther ? 'Izvēlies instruktoru' : 'Ieraksti instruktora vārdu'); }
 function schoolError() { return studentSchool.trim() ? '' : 'Ieraksti skolas nosaukumu'; }
 // Skolēna datu pārbaude kopā.
-function whoError() { return nameError() || groupError() || schoolError() || insError(); }
+function whoError() { return previewMode ? '' : nameError() || groupError() || schoolError() || insError(); }
 // Visas kartītes pārbaude pirms pārskata: atgriež kļūdu sarakstu [posms, lauks, teksts].
 function cardErrors(t = task()) { const out = []; answers.forEach((a, i) => legErrors(a, t).forEach(([k, l, e]) => out.push([i, k, l, e]))); return out; }
 // Lauki, no kuriem skolēns jau izgājis (kļūdas rāda tikai tiem, lai netraucētu rakstīšanas laikā).

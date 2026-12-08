@@ -1,5 +1,13 @@
 # Izmaiņu vēsture
 
+## 6.15.11 — skolēna rīki un simulācija
+- Rezultātos koordinātes redzamas divās četrciparu grupās. Atlasītajā šūnā ievadītā atbilde, pareizā atbilde un vērtējums ir atsevišķos laukos.
+- Pogu un citu saskarnes elementu paskaidrojumi izmanto RouteCheck tēmu. Pogu paskaidrojumus var atvērt arī ar tastatūru.
+- Instruktora sānjoslai ir virsraksts „Izvēlne” un sakļaušanas poga augšējā labajā stūrī. Sakļautajā sānjoslā paliek pieejamas navigācijas ikonas.
+- Kartītes iestatījumos instruktors var izslēgt skolēna kalkulatoru. Šajā uzdevumā vairs nerāda kalkulatora pogu, izmēģinājumu pamācībā un norādi pie attāluma laukiem.
+- Kartītes iestatījumos var izslēgt papīra kartītes skatu. Tad pirms iesniegšanas skolēns redz tikai atbilžu sarakstu.
+- Situācijā „Iesniegts” redzams iesnieguma QR arī nepublicētai testa kartītei. Aktīvo kartīti var atvērt telefonā ar simulācijas QR. Simulācijā ievades lauki ir neobligāti un pamācību var izlaist.
+
 ## 6.15.10 — skolēna skats un pārejas
 - Telefonā un telefona simulācijā ritjoslas ir paslēptas. Ritināšana ar pieskārienu paliek pieejama.
 - Skolēna skatā blakus kalkulatoram ir informācijas poga, kas atver sadaļu „Par rīku”.

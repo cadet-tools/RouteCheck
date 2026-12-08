@@ -58,7 +58,7 @@ function scaleResult() {
 function calcView() {
     if (!calcScaleAllowed()) calc.tab = 'calc';
     const h = calcHistory(), tabs = (calcScaleAllowed() ? [['calc', 'Kalkulators'], ['scale', 'Mērogs']] : [['calc', 'Kalkulators']]).map(([k, l]) => `<button type="button" class="calc-tab ${calc.tab === k ? 'on' : ''}" data-calc="tab" data-v="${k}" aria-pressed="${calc.tab === k}">${l}</button>`).join('');
-    const hist = `<div class="calc-hist" aria-label="Vēsture">${h.length ? h.map((x, i) => `<button type="button" class="calc-hrow" data-calc="hist" data-v="${i}" title="Ielikt rezultātu"><span>${E(x.line)}</span><b>${E(calcFmt(x.value))}</b></button>`).join('') : '<p class="muted calc-empty">Šeit parādīsies aprēķini. Pieskaries rindai, lai izmantotu rezultātu vēlreiz.</p>'}</div>${h.length ? `<div class="calc-hfoot"><button type="button" class="calc-link" data-calc="clearHist">Notīrīt vēsturi</button></div>` : ''}`;
+    const hist = `<div class="calc-hist" aria-label="Vēsture">${h.length ? h.map((x, i) => `<button type="button" class="calc-hrow" data-calc="hist" data-v="${i}" data-tooltip="Ielikt rezultātu"><span>${E(x.line)}</span><b>${E(calcFmt(x.value))}</b></button>`).join('') : '<p class="muted calc-empty">Šeit parādīsies aprēķini. Pieskaries rindai, lai izmantotu rezultātu vēlreiz.</p>'}</div>${h.length ? `<div class="calc-hfoot"><button type="button" class="calc-link" data-calc="clearHist">Notīrīt vēsturi</button></div>` : ''}`;
     let body;
     if (calc.tab === 'scale') {
         const r = scaleResult(), mine = savedScales();
@@ -74,7 +74,7 @@ function calcView() {
         body = `<div class="calc-display" aria-live="polite"><div class="calc-expr">${E(calcShow(calc.expr)) || '<span class="muted">0</span>'}</div><div class="calc-prev ${calc.err ? 'err' : ''}">${calc.err ? E(calc.err) : calcPreview() ? '= ' + E(calcPreview()) : '&nbsp;'}</div></div>` +
             `<div class="calc-keys">${keys.map(([l, v, c = '']) => `<button type="button" class="calc-key ${c}" data-calc="key" data-v="${E(v)}" aria-label="${E(l)}">${l}</button>`).join('')}<button type="button" class="calc-key eq" data-calc="key" data-v="=" aria-label="Vienāds">=</button></div>`;
     }
-    return `<div class="calc-sheet" role="dialog" aria-modal="${calcMode() === 'full'}" aria-label="Kalkulators"><div class="calc-head" ${calcMode() === 'float' ? 'title="Velc, lai pārvietotu"' : ''}>${calcMode() === 'float' ? `<span class="calc-grip" aria-hidden="true">${icon('grip')}</span>` : ''}${calcMode() !== 'full' ? '<b class="calc-wintitle">Kalkulators</b>' : calcScaleAllowed() ? `<div class="calc-tabs">${tabs}</div>` : '<h2 class="calc-title">Kalkulators</h2>'}${calcFloatAllowed() ? `<button type="button" class="calc-mode" data-calc="mode" data-v="${calcMode() === 'dock' ? 'float' : 'dock'}" title="${calcMode() === 'dock' ? 'Atdalīt kā logu' : 'Piestiprināt sānā'}" aria-label="${calcMode() === 'dock' ? 'Atdalīt kā logu' : 'Piestiprināt sānā'}">${icon(calcMode() === 'dock' ? 'undock' : 'dock')}</button>` : ''}<button type="button" class="calc-close" data-calc="close">${icon('x')}<span>${calcMode() === 'full' ? 'Iziet' : 'Aizvērt'}</span></button></div>${calcMode() !== 'full' && calcScaleAllowed() ? `<div class="calc-tabs calc-tabs-row">${tabs}</div>` : ''}<div class="calc-main"><div class="calc-pad">${body}</div><aside class="calc-side"><h3>Vēsture</h3>${hist}</aside></div></div>`;
+    return `<div class="calc-sheet" role="dialog" aria-modal="${calcMode() === 'full'}" aria-label="Kalkulators"><div class="calc-head" ${calcMode() === 'float' ? 'data-tooltip="Velc, lai pārvietotu"' : ''}>${calcMode() === 'float' ? `<span class="calc-grip" aria-hidden="true">${icon('grip')}</span>` : ''}${calcMode() !== 'full' ? '<b class="calc-wintitle">Kalkulators</b>' : calcScaleAllowed() ? `<div class="calc-tabs">${tabs}</div>` : '<h2 class="calc-title">Kalkulators</h2>'}${calcFloatAllowed() ? `<button type="button" class="calc-mode" data-calc="mode" data-v="${calcMode() === 'dock' ? 'float' : 'dock'}" data-tooltip="${calcMode() === 'dock' ? 'Atdalīt kā logu' : 'Piestiprināt sānā'}" aria-label="${calcMode() === 'dock' ? 'Atdalīt kā logu' : 'Piestiprināt sānā'}">${icon(calcMode() === 'dock' ? 'undock' : 'dock')}</button>` : ''}<button type="button" class="calc-close" data-calc="close">${icon('x')}<span>${calcMode() === 'full' ? 'Iziet' : 'Aizvērt'}</span></button></div>${calcMode() !== 'full' && calcScaleAllowed() ? `<div class="calc-tabs calc-tabs-row">${tabs}</div>` : ''}<div class="calc-main"><div class="calc-pad">${body}</div><aside class="calc-side"><h3>Vēsture</h3>${hist}</aside></div></div>`;
 }
 // Instruktoram datorā kalkulators ir pārvietojams logs vai piestiprināts sānā, lai var strādāt ar kartīti vienlaikus.
 // Skolēnam un šauros ekrānos — pilns ekrāns.
@@ -94,7 +94,9 @@ function calcRender() {
     if (calc.open && mode === 'float') { const p = calcClamp(calcPos(), el); el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } else { el.style.left = el.style.top = ''; }
     if (typeof fitDevice === 'function') fitDevice();
 }
+const calculatorAvailable = () => !(standalone || previewMode) || studentCalculatorAllowed();
 function openCalc(tab) {
+    if (!calculatorAvailable()) return;
     clearCalcNudge();
     if (tutorialNeedsCalc()) {
         tutorialCalcOpened = true;
@@ -162,7 +164,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 // Īsi izceļ kalkulatoru, kamēr skolēns strādā ar leņķi vai attālumu.
 let calcNudgeTimer = null;
 const canNudgeCalc = () => (standalone || previewMode) && page === 'student' && subview === 'form' &&
-    lockedUntil <= Date.now() && !timeUp() && !calc.open;
+    lockedUntil <= Date.now() && !timeUp() && !calc.open && studentCalculatorAllowed();
 function clearCalcNudge() {
     clearTimeout(calcNudgeTimer);
     calcNudgeTimer = null;

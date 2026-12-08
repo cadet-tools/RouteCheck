@@ -58,5 +58,5 @@ function markOf(pct) {
 }
 function markHtml(pct) {
     const { level, grade } = markOf(pct);
-    return [level ? `<span class="lvl lvl-${level}" title="${LEVELS[level]}">${level}</span>` : '', grade !== '' ? `<span class="grade ${grade >= 8 ? 'hi' : grade <= 3 ? 'lo' : ''}">${grade}</span>` : ''].join(' ');
+    return [level ? `<span class="lvl lvl-${level}" data-tooltip="${LEVELS[level]}">${level}</span>` : '', grade !== '' ? `<span class="grade ${grade >= 8 ? 'hi' : grade <= 3 ? 'lo' : ''}">${grade}</span>` : ''].join(' ');
 }

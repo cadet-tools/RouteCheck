@@ -1,12 +1,12 @@
 const $ = id => document.getElementById(id), E = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), cp = x => JSON.parse(JSON.stringify(x));
-const VERSION = '6.15.10';
+const VERSION = '6.15.11';
 // Rīka un izstrādātāja informācija (rāda kājenē un sadaļā „Par rīku”).
 const APP = { name: 'RouteCheck', developer: 'cadet.lv', url: 'https://cadet.lv' };
 // Atzīmju skala: minimālais procents atzīmei 1…10 (instruktors var mainīt).
 const defaultGrades = () => [0, 10, 20, 33, 45, 55, 65, 75, 85, 95];
 const fields = [['from', 'Koordinātes no (8 cipari)'], ['to', 'Koordinātes uz (8 cipari)'], ['angle', 'Direkcijas leņķis'], ['distance', 'Attālums (metri)'], ['legend', 'Leģenda'], ['notes', 'Piezīmes'], ['mark', 'Marķējums punktā']];
 const blankLeg = (from = '') => ({ from, to: '', angle: '', distance: '', legend: '', notes: '', mark: '', over: {} });
-const defaultCfg = () => ({ x: 2, y: 2, angle: 2, scale: 25000, mm: 1, dmode: 'scale', meters: 25, strict: true, alarm: true, coordReview: true, leaveLimit: 3, limit: 0, prep: 3, instructors: [], gradeOff: {}, grades: defaultGrades(), gradeMode: 'apguve', levels: { ap: 80, da: 50 }, points: Object.fromEntries(fields.map(([k]) => [k, 1])), nearCredit: 100 });
+const defaultCfg = () => ({ x: 2, y: 2, angle: 2, scale: 25000, mm: 1, dmode: 'scale', meters: 25, strict: true, alarm: true, coordReview: true, allowCalculator: true, showPaperCard: true, leaveLimit: 3, limit: 0, prep: 3, instructors: [], gradeOff: {}, grades: defaultGrades(), gradeMode: 'apguve', levels: { ap: 80, da: 50 }, points: Object.fromEntries(fields.map(([k]) => [k, 1])), nearCredit: 100 });
 const defaultGraded = () => ({ from: true, to: true, angle: true, distance: true, legend: false, notes: false, mark: false });
 const defaultGiven = () => Object.fromEntries(fields.map(([k]) => [k, false]));
 // Parauga maršruts izmēģināšanai (sintētiski dati).
@@ -22,6 +22,7 @@ let tutorialStep = 0, tutorialDone = false, tutorialHelp = false, tutorialReturn
 let violationCount = 0, incident = null, incidentLink = "", incidents = [], signPrivate = null, unlockToken = "", selectedIncident = null, resumedAttempt = '';
 // Instruktora „Skolēna skata” ierīces simulācija (iframe ar ?preview=1): skolēna izskats, instruktora testa loģika, nekas netiek saglabāts.
 const previewMode = typeof location !== 'undefined' && /[?&]preview=1(&|$)/.test(location.search || '');
+const phoneSimulation = previewMode && /[?&]demo=1(&|$)/.test(location.search || '');
 // Prezentācijas logs (projektoram): tikai QR un laiks; seko instruktora logam caur localStorage, pats neko nesaglabā.
 const presentWin = typeof location !== 'undefined' && /[?&]present=1(&|$)/.test(location.search || '');
 let page = 'home', subview = 'form', notice = '', step = 0, name = '', studentGroup = '', studentSchool = '', studentIns = '', insOther = false, attempt = '', lockedUntil = 0, events = [], unlockCode = '', rowIndex = 0, active = 0, answers = [], subs = [], publicTask = null, encPrivate = null, packetLink = '', assignmentLink = '', transfer = '', standalone = false, qrText = '', qrRender = false, qrLabel = '', importText = '', base = location.protocol === 'http:' || location.protocol === 'https:' ? location.href.split('#')[0].split('?')[0] : '', camera = null, confirmAction = '';

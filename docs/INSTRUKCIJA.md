@@ -12,6 +12,8 @@ Ja atvērtā cilnē pienāk jauna versija, tā tiek lejupielādēta fonā. Instr
 
 Sadaļā **Skolēna skats** ar slēdzi ierīces statusa joslā (5G vai lidmašīnas ikona) var pārbaudīt, ko skolēns redz, kad savienojums pazūd un atjaunojas. Ar **Sākt no jauna** bezsaistes režīmā var apskatīt arī ielādes paziņojumu.
 
+Sadaļā **Skolēna skats** poga **Simulācijas QR telefonam** atver aktīvās kartītes simulāciju citā ierīcē. Simulācijā var izlaist visu pamācību, pārslēgt posmus ar tukšiem laukiem un izmēģināt iesnieguma QR. Telefona simulācija izmanto skolēnam redzamo kartīti un neieraksta testa darbus nodarbības rezultātos.
+
 ## Pirms nodarbības
 
 1. Atver adresi datorā, kuram ir kamera (ieteicams Chrome vai Edge). Strādāt var arī telefonā vai planšetē.
@@ -24,6 +26,7 @@ Sadaļā **Skolēna skats** ar slēdzi ierīces statusa joslā (5G vai lidmašī
    - **Vērtējums:** apguves līmenis **AP / DA / NA**, **10 ballu skala**, abi vai tikai procenti. Pats ieraksti, no cik procentiem sākas katrs līmenis vai balle.
    - **Punkti:** cik punktu dod katrs lauks, piemēram, koordinātes 2, leņķis 1. Vari arī norādīt, cik procentu punktu dabū atbilde pielaidē (100 % — kā pareiza, 50 % — puse).
    - **Pielaides:** koordinātes ±2, leņķis ±2°, attālums ±1 mm kartē. Vajadzības gadījumā katram posmam var iestatīt atsevišķu pielaidi.
+   - **Rīki skolēnam:** pirms darba vari izslēgt **Atļaut iebūvēto kalkulatoru** vai **Rādīt papīra kartītes skatu**. Ja papīra skats izslēgts, pārskatot atbildes, skolēns redz tikai sarakstu. Ja uzdevuma QR jau bijis parādīts, skolēniem jānoskenē atjaunotais kods.
 5. **Publicē uzdevumu.** Rīks pārbauda, vai pareizās atbildes ir aizpildītas.
 6. Pirmo reizi izmēģini **Skolēna skats**.
 

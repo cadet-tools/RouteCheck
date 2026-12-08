@@ -67,7 +67,7 @@ function latestStudentDraft() {
     } catch { }
     return studentDrafts()[0];
 }
-function saveDraft() { if (adoptingDraft || !standalone || page !== 'student' || !attempt || !task().ek) return; try {
+function saveDraft() { if (adoptingDraft || previewMode || !standalone || page !== 'student' || !attempt || !task().ek) return; try {
     const tut = tutorialDone ? null : {
         step: tutorialStep, ex: coordEx, g: game.stage + Number(game.busy), got: game.got || 0,
         agree: tutorialAgree, calcOpened: tutorialCalcOpened, angle: tutorialAngle, distance: tutorialDistance,
