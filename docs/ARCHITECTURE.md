@@ -100,7 +100,7 @@ Atsevišķai kartītei ir neobligāts `retake` lauks ar sākotnējās kartītes 
 
 Neobligātais `school` lauks kartītēs un uzdevuma QR paredz skolas ieteikumu. Skolēna ievade `studentSchool` glabājas melnrakstā un apturētā darba datos. Iesniegumā un incidentā skola ietilpst šifrētajos datos. Agrākie uzdevumi un līdzšinējie iesniegumi var būt bez skolas.
 
-Saglabātais iesnieguma `task` lauks satur publicēto uzdevuma ID, no kura kopā ar mēģinājuma ID atvasina rezultāta QR atslēgu. Noņemot uzdevuma QR, agrākiem iesniegumiem pirms noņemšanas pievieno zināmo publicētā uzdevuma ID.
+Saglabātais iesnieguma `task` lauks satur sākotnējo publicētā uzdevuma ID. Parastā rezultāta QR atslēgu atvasina no tā un iesnieguma mēģinājuma ID. Agrākiem iesniegumiem bez `task` atjaunošanai izmanto `~archive` rezultāta prefiksu un jau esošo 72 bitu nejaušo mēģinājuma ID. Lietotnes skeneris pārbauda ekrānā atvērto iesniegto mēģinājumu. Atverot saiti no kameras, pārlūks mēģina atšifrēt rezultātu ar saviem saglabātajiem iesniegtajiem mēģinājumiem. Parastie rezultātu QR paliek saderīgi.
 
 ## Konts un glabāšana ārpus ierīces
 
