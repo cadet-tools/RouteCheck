@@ -156,6 +156,7 @@ document.addEventListener('change', async (e) => {
 document.addEventListener('click', async (e) => {
     let el = e.target.closest('[data-a]'); if (!el) return;
     if (el.dataset.a === 'toggleDesktopNav') { toggleDesktopNav(el); return; }
+    if (el.dataset.a === 'deviceInternet') { togglePreviewConnection(el); return; }
     let a = el.dataset.a, v = el.dataset.v; notice = ''; noticeTone = '';
     if (page === 'student' && lockedUntil > Date.now() && !['page', 'scanUnlock', 'demoUnlock', 'receiveIncident', 'testUnlock', 'retryIncident', 'theme'].includes(a)) return;
     if (!['ask', 'delTask', 'delSub', 'delScanned', 'delIncident', 'wipe', 'newAttempt', 'clearCard', 'sample', 'wipeCard'].includes(a)) confirmAction = '';
@@ -478,7 +479,16 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 // Prezentācijas logs seko instruktora logam (uzdevums, grupa, laiks).
 if (presentWin) window.addEventListener('storage', async e => { if (e.key === WS_KEY) { await loadWorkspace(); page = 'qr'; presentMode = true; if (publicTask) await publish(true); render(); } });
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (themePref() === 'auto') { applyTheme(); } });
-setInterval(() => { if (page === 'result' && fbView) { const l = $('fbLeft'), m = fbView.exp - now(); if (m <= 0) render(); else if (l) l.textContent = Math.ceil(m / 60000) + ' min'; } tickTimer(); if (page === 'student' && Date.now() % 60000 < 1000) renderWatermark(); }, 1000);
+setInterval(() => {
+    if (page === 'result' && fbView) { const l = $('fbLeft'), m = fbView.exp - now(); if (m <= 0) render(); else if (l) l.textContent = Math.ceil(m / 60000) + ' min'; }
+    tickTimer();
+    const time = Date.now(), deviceClock = document.querySelector('#devClock');
+    if (deviceClock) {
+        const label = clockHM(time);
+        if (deviceClock.textContent !== label) deviceClock.textContent = label;
+    }
+    if (page === 'student' && time % 60000 < 1000) renderWatermark();
+}, 1000);
 
 // QR saites izvēlas skatu arī tad, ja pārlūks atver saiti esošajā cilnē.
 async function readTaskLink(hash) {

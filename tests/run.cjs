@@ -693,5 +693,46 @@ async function student(taskLink, storage) {
     assert.equal(run("$('nav').inert"), false);
     pass('desktop navigation keeps its collapsed state across rendering and can reopen');
   }
+  {
+    const attrs = new Map(), button = { setAttribute: (name, value) => attrs.set(name, value) };
+    t.ctx.internetButton = button;
+    assert.equal(run('connectionUnavailable()'), false);
+    assert.match(run('devicePage()'), /id="devClock">[0-9]{2}:[0-9]{2}/);
+    run('togglePreviewConnection(internetButton)');
+    assert.equal(attrs.get('aria-pressed'), 'false');
+    assert.match(run('devicePage()'), /offline=1/);
+    const preview = await makeContext(url + '?preview=1&offline=1');
+    assert.equal(preview.run('connectionUnavailable()'), true);
+    assert.match(preview.run("$('connectionNote').textContent"), /Bezsaistē/);
+    assert.equal(run('connectionUnavailable()'), false);
+    run('togglePreviewConnection(internetButton)');
+    assert.equal(attrs.get('aria-pressed'), 'true');
+    assert.match(run('devicePage()'), /offline=0/);
+    pass('preview connection can be switched independently of the instructor');
+  }
+  {
+    const handlers = new Map(), pending = [];
+    let online = true, body = '<html lang="lv">Aktuālā versija</html>';
+    const shellURL = url + 'index.html', files = new Map([[shellURL, new Response('<html lang="lv">Iepriekšējā versija</html>')]]);
+    const cache = { match: async key => files.get(key)?.clone(), addAll: async () => {}, put: async (key, value) => files.set(key, value) };
+    const self = { location: { href: url + 'sw.js' }, addEventListener: (type, handler) => handlers.set(type, handler) };
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), {
+      self, URL, Request, Response, Set, caches: { open: async () => cache },
+      fetch: async () => { if (!online) throw new Error('offline'); return new Response(body, { headers: { 'Content-Type': 'text/html' } }); }
+    });
+    let response;
+    const dispatch = (url, method = 'GET') => {
+      response = undefined;
+      handlers.get('fetch')({ request: { url, method, mode: 'navigate' }, respondWith: value => { response = value; }, waitUntil: promise => pending.push(promise) });
+      return response;
+    };
+    assert.match(await (await dispatch(url + '?preview=1')).text(), /Aktuālā versija/);
+    await Promise.all(pending);
+    online = false;
+    assert.match(await (await dispatch(url + '?present=1')).text(), /data-offline="true".*Aktuālā versija/);
+    assert.equal(dispatch(url + '?t=123', 'HEAD'), undefined);
+    assert.equal(dispatch('https://example.test/Other/'), undefined);
+    pass('offline shell uses the latest saved public app and never serves a server clock response');
+  }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });
