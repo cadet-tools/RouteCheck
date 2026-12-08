@@ -87,7 +87,7 @@ function calcClamp(p, el) { const w = el?.offsetWidth || 370, h = el?.offsetHeig
 function calcRender() {
     const el = document.getElementById('calc'); if (!el) return;
     const mode = calcMode();
-    el.hidden = !calc.open; el.innerHTML = calc.open ? calcView() : '';
+    el.hidden = !calc.open; el.innerHTML = calc.open ? '<div class="calc-connection" aria-hidden="true"></div>' + calcView() : '';
     el.classList.toggle('float', calc.open && mode === 'float'); el.classList.toggle('dock', calc.open && mode === 'dock');
     document.body.classList.toggle('calc-open', calc.open && mode === 'full');
     document.body.classList.toggle('calc-docked', calc.open && mode === 'dock');

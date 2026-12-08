@@ -699,14 +699,14 @@ async function student(taskLink, storage) {
     assert.equal(run('connectionUnavailable()'), false);
     assert.match(run('devicePage()'), /id="devClock">[0-9]{2}:[0-9]{2}/);
     run('togglePreviewConnection(internetButton)');
-    assert.equal(attrs.get('aria-pressed'), 'false');
+    assert.equal(attrs.get('aria-checked'), 'false');
     assert.match(run('devicePage()'), /offline=1/);
     const preview = await makeContext(url + '?preview=1&offline=1');
     assert.equal(preview.run('connectionUnavailable()'), true);
     assert.match(preview.run("$('connectionNote').textContent"), /Bezsaistē/);
     assert.equal(run('connectionUnavailable()'), false);
     run('togglePreviewConnection(internetButton)');
-    assert.equal(attrs.get('aria-pressed'), 'true');
+    assert.equal(attrs.get('aria-checked'), 'true');
     assert.match(run('devicePage()'), /offline=0/);
     pass('preview connection can be switched independently of the instructor');
   }
