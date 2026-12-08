@@ -5,6 +5,7 @@
 | Fails | Atbildība |
 |---|---|
 | `js/core/state.js` | Kopīgs stāvoklis, noklusējumi, parauga maršruts |
+| `js/core/diagnostics.js` | Ierīces diagnostikas žurnāls un izstrādātāja režīms |
 | `js/core/clock.js` | Pasaules pulkstenis (servera Date galvene), grupas laika logs |
 | `js/core/store.js` | Instruktora darba vide localStorage (`routecheck:v4:workspace`), uzdevumu bibliotēka, rezerves kopija |
 | `js/core/grading.js` | Koordinātu, leņķu, attālumu un teksta vērtēšana |
@@ -75,3 +76,9 @@ Pārnešana uz citu ierīci: `{format:'routecheck-handover', v:1, exp, tasks, in
 - 6.11: `#submit=` skolēna ierīcē bloķē tikai, ja `draftActive(d, t)` — nav `packetLink`/`sent` un `now < end + timeExtra` (bez laika — 3 h no `startedAt`/`at`); citādi `foreignWarn` (brīdinājums). Simulācija: `?preview=1&sim=<wait|run|end>&sc=<situācija>`.
 - 6.10: melnrakstā arī `th` (uzdevuma saites #task=… daļa) un `at` (laiks). Pēc tiem `#submit=` saite skolēna ierīcē (ir melnraksts, nav darba vides ar atslēgām) atjauno pēdējo uzdevumu un izveido incidentu (`forceIncident`); vecie melnraksti bez `th` tiek ignorēti. Instruktora simulācija (`?preview=1`) bloķējumu nesaglabā.
 - Melnrakstā `routecheck:draft:<id>` papildus `fillMode` ('card'|'legs') un `colIdx`; atbildēs var būt palīglauki `_afrom`/`_ato` (automātiski aizpildītās vērtības), tie netiek iesniegti.
+
+
+## Ierīces diagnostika
+
+- `routecheck:diagnostics:v1` glabā līdz 200 jaunākajiem pārsūtīšanas, saņemšanas un atbloķēšanas notikumiem šajā pārlūkā. Katram notikumam glabā laiku un divus kodus no atļauto vērtību saraksta. Žurnālā neglabā vārdus, iesniegumus, uzdevumu identifikatorus, QR saturu, paroles, atslēgas vai brīvas formas kļūdu tekstu.
+- Pieci pieskārieni pogai „Par rīku” pašā sadaļā ieslēdz izstrādātāja režīmu (`routecheck:developer-mode`). Režīms ļauj lejupielādēt JSON un to pēc vajadzības kopīgot. Izslēgšana paslēpj šīs vadīklas. Žurnāls veidojas arī tad, kad izstrādātāja režīms ir izslēgts. Dati paliek vietējā glabātuvē ārpus darba vides un rezerves kopijām.

@@ -108,6 +108,7 @@ async function scanUnlockCamera() {
         unlockStop = stop; box.append(cancel);
     } catch (e) {
         unlockScanOpen = false;
+        logDiagnostic('unlock', 'camera_unavailable');
         notice = 'Kamera nav pieejama. Noskenē instruktora QR ar telefona kameru un atver saiti tajā pašā pārlūkā.';
         render();
     }
@@ -152,7 +153,7 @@ async function scanCamera() {
         if (!scanOv) { stop(); return; }
         scanStop = stop; scanState('live', scanOv.hint);
         const caps = stop.track?.getCapabilities?.() || {}; $('scTorch').hidden = !caps.torch;
-    } catch (e) { scanState('bad', e.message || 'Kamera nav pieejama.'); $('scRestart').hidden = false; }
+    } catch (e) { logDiagnostic('scanner', 'camera_unavailable'); scanState('bad', e.message || 'Kamera nav pieejama.'); $('scRestart').hidden = false; }
 }
 async function openScanOverlay({ title, hint, onCode, onClose }) {
     if (scanOv) return;
@@ -198,14 +199,14 @@ async function startBatchScan() {
             return;
         }
         if (!value.includes('submit=')) { beep(false); scanFlash('bad', 'Nav iesnieguma QR', 'Skenē skolēna iesnieguma vai incidenta QR.'); logScan('Tas nav iesnieguma vai incidenta QR.', false); return; }
-        if (scanSeen.has(value)) { scanFlash('info', 'Jau noskenēts', 'Šis darbs jau ir saņemts — rādi nākamo.'); return; }
-        if (scanDeclined.has(value)) { scanFlash('warn', 'Nav pieņemts', 'Šis darbs jānodod citam instruktoram.'); return; }
+        if (scanSeen.has(value)) { logDiagnostic('scanner', 'already_seen'); scanFlash('info', 'Jau noskenēts', 'Šis darbs jau ir saņemts — rādi nākamo.'); return; }
+        if (scanDeclined.has(value)) { logDiagnostic('scanner', 'already_declined'); scanFlash('warn', 'Nav pieņemts', 'Šis darbs jānodod citam instruktoram.'); return; }
         try {
             let r = await importSubmission(value, { quiet: true });
             if (r.kind === 'otherIns') {
                 beep(false);
                 const ok = await scanAsk('warn', r.name, `Izvēlējās instruktoru „${r.ins}”, nevis tevi (${profileName()}).`, 'Pieņemt tomēr', 'Atcelt');
-                if (!ok) { scanDeclined.add(value); logScan(`✗ ${r.name}: nav pieņemts — izvēlējās „${r.ins}”`, false); scanFlash('info', 'Atcelts', `Lai ${r.name} parāda QR instruktoram „${r.ins}”.`); return; }
+                if (!ok) { logDiagnostic('scanner', 'other_declined'); scanDeclined.add(value); logScan(`✗ ${r.name}: nav pieņemts — izvēlējās „${r.ins}”`, false); scanFlash('info', 'Atcelts', `Lai ${r.name} parāda QR instruktoram „${r.ins}”.`); return; }
                 r = await importSubmission(value, { quiet: true, acceptOther: true });
             }
             scanSeen.add(value);

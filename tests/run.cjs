@@ -397,5 +397,39 @@ async function student(taskLink, storage) {
   for (const data of [taskLink, incidentLink, run("link('unlock',unlockToken)"), packet]) assert.ok(qrVersion(run, data) > 0); pass('QR matrix generation for all four packet types');
   const invalid = await makeContext(url + '#task=invalid'); assert.equal(invalid.run('standalone'), true); assert.equal(invalid.run('page'), 'unlockError'); pass('malformed public link fails closed');
   const old = await makeContext(url + '#task=' + Buffer.from(JSON.stringify({ id: 'x', n: 3, key: { kty: 'RSA' } })).toString('base64url')); assert.match(old.run('notice'), /3\.4/); pass('old 3.4 task link gives a clear message');
+  {
+    const diagStore = new Map(), diag = await makeContext(url, diagStore);
+    assert.doesNotMatch(diag.run('aboutPage()'), /diagnosticsExport/);
+    diag.run("logDiagnostic('submission', 'pending'); logDiagnostic('submission', 'pending')");
+    assert.equal(JSON.parse(diag.run('diagnosticsJSON()')).events.length, 1);
+    diag.run("logDiagnostic('submission', 'ārpus atļauto kodu saraksta'); logDiagnostic('constructor', 'pending')");
+    for (let i = 0; i < 4; i++) assert.equal(diag.run('tapAbout()'), false);
+    assert.equal(diag.run('tapAbout()'), true);
+    assert.match(diag.run('aboutPage()'), /Esat izstrādātāja režīmā/);
+    assert.match(diag.run('aboutPage()'), /diagnosticsExport/);
+    diag.run("for (let i = 0; i < 205; i++) logDiagnostic('unlock', i % 2 ? 'wrong_attempt' : 'no_active_lock')");
+    const log = JSON.parse(diag.run('diagnosticsJSON()'));
+    assert.equal(log.events.length, 200);
+    assert.deepEqual(Object.keys(log.events[0]), ['time', 'event', 'outcome']);
+    assert(!diag.run('backupJSON()').includes('wrong_attempt'));
+    const savedDiag = await makeContext(url, diagStore);
+    assert.equal(savedDiag.run('developerMode'), true);
+    savedDiag.run('setDeveloperMode(false)');
+    assert.doesNotMatch(savedDiag.run('aboutPage()'), /diagnosticsExport/);
+    assert.equal(JSON.parse(savedDiag.run('diagnosticsJSON()')).events.length, 200);
+    assert.equal((await makeContext(url, diagStore)).run('developerMode'), false);
+    pass('hidden diagnostics mode requires five taps and exports only bounded local events');
+  }
+  {
+    const ownLog = JSON.parse(run('diagnosticsJSON()'));
+    const studentLog = JSON.parse(r('diagnosticsJSON()'));
+    assert.ok(ownLog.events.some(e => e.event === 'unlock' && e.outcome === 'signed'));
+    assert.ok(studentLog.events.some(e => e.event === 'unlock' && e.outcome === 'unlocked'));
+    for (const log of [ownLog, studentLog]) {
+      const content = JSON.stringify(log);
+      for (const secret of [packet, token, taskId, 'Testa skolēns', '02178934']) assert.ok(!content.includes(secret));
+    }
+    pass('instructor and student unlock diagnostics contain outcomes without submission data');
+  }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

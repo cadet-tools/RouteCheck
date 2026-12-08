@@ -99,6 +99,8 @@ main{padding:28px 32px 60px;min-width:0;max-width:1240px;width:100%;margin:0 aut
 .page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
 .page-head .sub{color:var(--muted);margin-top:4px}
 .page-head .actions{display:flex;gap:10px;flex-wrap:wrap}
+.about-trigger{min-height:44px;padding:0;border:0;background:transparent;font:inherit}
+.about-trigger:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 
 /* Virsmas */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
@@ -877,7 +879,11 @@ body.scan-open{overflow:hidden}
 .pp-score small{font-weight:700;font-size:13px}
 .pp-score small.ok{color:var(--ok)}.pp-score small.near{color:var(--near)}.pp-score small.bad{color:var(--bad)}
 .pp-score .chip{font-size:12px;padding:1px 7px}
-.rs-who{display:flex;gap:14px;align-items:center;min-width:0}
+.rs-who{display:flex;gap:14px;align-items:flex-start;min-width:0;max-width:100%}
+.rs-who>div{min-width:0;overflow-wrap:anywhere}
+.rs-handoff{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:12px}
+.rs-handoff .chip{flex:1 1 240px;min-width:0;display:block;padding:8px 10px;border-radius:10px;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:900px){.rs-handoff button.sm{min-height:44px}}
 .rs-det{min-width:0;scroll-margin-top:72px}
 @media(min-width:1000px){
  .rs-grid{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:16px;align-items:start}

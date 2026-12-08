@@ -89,11 +89,16 @@ async function submit() {
 const cleanEvents = ev => (Array.isArray(ev) ? ev : []).slice(0, 200).map(e => ({ time: String(e?.time ?? '').slice(0, 40), type: String(e?.type ?? '').slice(0, 160) }));
 // Importē iesniegumu vai incidentu. quiet=true: nepārslēdz lapu (sērijveida skenēšanai), atgriež rezultātu.
 async function importSubmission(value, { quiet = false, acceptOther = false } = {}) {
-    const token = extract(value, 'submit');
-    const hit = await findPacketTask(token);
+    let token, hit;
+    try { token = extract(value, 'submit'); hit = await findPacketTask(token); }
+    catch (e) { logDiagnostic('submission', 'read_error'); throw e; }
     if (!hit) {
-        if (!looksLikePacket(token)) throw Error('Šis kods ir bojāts vai nepilnīgs. Lūdz skolēnam parādīt QR vēlreiz.');
+        if (!looksLikePacket(token)) {
+            logDiagnostic('submission', 'invalid');
+            throw Error('Šis kods ir bojāts vai nepilnīgs. Lūdz skolēnam parādīt QR vēlreiz.');
+        }
         const added = keepPending(token);
+        logDiagnostic('submission', added ? 'pending' : 'pending_duplicate');
         if (quiet) return { kind: added ? 'pending' : 'pendingDup' };
         notice = added ? 'Šis darbs ir uzdevumam no citas ierīces. Tas saglabāts šifrēts — pārsūti to uz datoru.' : 'Šis darbs jau ir saglabāts pārsūtīšanai.'; page = 'transfer'; render(); return;
     }
@@ -102,6 +107,7 @@ async function importSubmission(value, { quiet = false, acceptOther = false } = 
     if (o.kind === 'incident') {
         if (typeof o.incidentId !== 'string' || typeof o.id !== 'string' || typeof o.type !== 'string' || !Number.isFinite(o.until)) throw Error('Nederīgs incidenta ieraksts.');
         let old = incidents.find(x => x.incidentId === o.incidentId);
+        logDiagnostic('submission', old ? 'incident_duplicate' : 'incident_received');
         if (!old) { incidents.push({ ...o, received: dt() }); old = incidents.at(-1); }
         selectedIncident = old; unlockToken = ''; saveWorkspace();
         if (quiet) return { kind: 'incident', name: String(o.name || '—') };
@@ -114,6 +120,7 @@ async function importSubmission(value, { quiet = false, acceptOther = false } = 
     if (wrongInstructor(fresh.ins)) {
         const known = old >= 0 && subs[old].otherIns;
         if (!acceptOther && !known && !(old >= 0 && JSON.stringify(subs[old].answers) === JSON.stringify(fresh.answers))) {
+            logDiagnostic('submission', 'other_instructor');
             if (quiet) return { kind: 'otherIns', name: fresh.name, ins: fresh.ins };
             queueOther(value, fresh); notice = `${fresh.name} izvēlējās instruktoru „${fresh.ins}”, nevis tevi. Izlem — pieņemt vai atcelt.`; noticeTone = 'warn'; page = 'transfer'; render(); return;
         }
@@ -121,13 +128,19 @@ async function importSubmission(value, { quiet = false, acceptOther = false } = 
     }
     if (old >= 0) {
         // Tas pats skolēna darbs vēlreiz: ja atbildes nav mainījušās — dublikāts; ja mainījušās — jaunākā versija aizstāj veco.
-        if (JSON.stringify(subs[old].answers) === JSON.stringify(fresh.answers)) { if (quiet) return { kind: 'dup', name: fresh.name }; throw Error('Šis iesniegums jau ir saņemts.'); }
+        if (JSON.stringify(subs[old].answers) === JSON.stringify(fresh.answers)) {
+            logDiagnostic('submission', 'duplicate');
+            if (quiet) return { kind: 'dup', name: fresh.name };
+            throw Error('Šis iesniegums jau ir saņemts.');
+        }
         subs[old] = { ...fresh, updated: (subs[old].updated || 0) + 1 }; active = old; saveWorkspace();
+        logDiagnostic('submission', fresh.otherIns && acceptOther ? 'other_accepted' : 'updated');
         if (quiet) return { kind: 'update', name: fresh.name, pct: assess(subs[old]).pct };
         notice = 'Skolēns iesniedza labotu darbu — saglabāta jaunākā versija.'; page = 'review'; render(); return;
     }
     subs.push(fresh);
     active = subs.length - 1; saveWorkspace();
+    logDiagnostic('submission', fresh.otherIns && acceptOther ? 'other_accepted' : 'received');
     if (quiet) return { kind: 'submission', name: subs.at(-1).name, pct: assess(subs.at(-1)).pct };
     notice = 'Iesniegums atšifrēts, saņemts un pārbaudīts.'; page = 'review'; render();
 }

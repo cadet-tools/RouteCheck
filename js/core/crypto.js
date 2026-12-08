@@ -69,26 +69,45 @@ function link(kind, token) { return base ? base + '#' + kind + '=' + token : kin
 function extract(value, kind) { let s = String(value).trim(), p = s.indexOf(kind + '='); if (p < 0) throw Error('Nepareizs ' + kind + ' kods.'); return s.slice(p + kind.length + 1).split(/[&\s]/)[0]; }
 
 async function makeUnlock() {
-    if (!selectedIncident || !signPrivate) throw Error('Šim incidentam nav atbilstošā uzdevuma atslēgu. Atver uzdevumu, kurā tas saņemts.');
+    if (!selectedIncident || !signPrivate) {
+        logDiagnostic('unlock', 'no_signing_key');
+        throw Error('Šim incidentam nav atbilstošā uzdevuma atslēgu. Atver uzdevumu, kurā tas saņemts.');
+    }
     const o = selectedIncident;
     const payload = encodeObj({ task: o.task, id: o.id, incidentId: o.incidentId, expires: Date.now() + 15 * 60000 });
     const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, signPrivate, enc.encode(payload));
     unlockToken = payload + '.' + b64(sig); unlockCode = unlockToken;
+    logDiagnostic('unlock', 'signed');
 }
 async function verifyUnlock(code, { persist = true } = {}) {
-    if (!incident || lockedUntil <= Date.now() || !task().vk) throw Error('Nav aktīva incidenta.');
+    if (!incident || lockedUntil <= Date.now() || !task().vk) {
+        logDiagnostic('unlock', 'no_active_lock');
+        throw Error('Nav aktīva incidenta.');
+    }
     const raw = String(code).includes('unlock=') ? extract(code, 'unlock') : String(code).trim();
     const [p, sig] = raw.split('.');
-    if (!p || !sig) throw Error('Nederīgs kods.');
-    const o = decodeObj(p);
-    const key = await crypto.subtle.importKey('raw', unb64(task().vk), SIG, false, ['verify']);
-    if (!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, unb64(sig), enc.encode(p)) || o.task !== task().id || o.id !== attempt || o.incidentId !== incident.incidentId || o.expires < Date.now())
+    let o, signatureValid;
+    try {
+        if (!p || !sig) throw Error('Nederīgs kods.');
+        o = decodeObj(p);
+        const key = await crypto.subtle.importKey('raw', unb64(task().vk), SIG, false, ['verify']);
+        signatureValid = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, unb64(sig), enc.encode(p));
+    } catch (e) { logDiagnostic('unlock', 'invalid_code'); throw e; }
+    const failure = !signatureValid ? 'invalid_signature'
+        : o?.task !== task().id ? 'wrong_task'
+        : o.id !== attempt ? 'wrong_attempt'
+        : o.incidentId !== incident.incidentId ? 'wrong_incident'
+        : o.expires < Date.now() ? 'expired' : null;
+    if (failure) {
+        logDiagnostic('unlock', failure);
         throw Error('Nederīgs vai beidzies atbloķēšanas kods.');
+    }
     lockedUntil = 0; violationCount = 0; stopAlarm(); if (lockStart) { timeExtra += Date.now() - lockStart; lockStart = 0; } events.push({ time: dt(), type: 'Instruktors atbloķēja darbu' });
     incident = null; incidentLink = ''; unlockCode = ''; resumedAttempt = attempt; stopUnlockCamera();
     if (persist && standalone) persistResume(raw);
     else if (persist) { try { localStorage.removeItem(lockKey()); } catch { } }
     saveDraft();
+    logDiagnostic('unlock', 'unlocked');
     notice = 'Darbs atbloķēts. Atbildes saglabātas.';
 }
 
