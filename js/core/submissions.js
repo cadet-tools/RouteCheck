@@ -70,7 +70,7 @@ async function planStart(i) {
 // Nākamā grupa: tas pats uzdevums ar jaunu kodu, jaunu laiku un atsevišķiem rezultātiem.
 async function nextGroup(groupName) {
     const cur = workspace.activeId, gname = String(groupName || '').trim().slice(0, 60);
-    await duplicateTask(cur, { title: title, group: gname });
+    await duplicateTask(cur, { title, group: gname, keepPlan: true });
     await publish(true);
     if (+cfg.limit > 0) await startSession();
     page = 'qr'; notice = 'Jauns kods' + (gname ? ' grupai ' + gname : '') + (publicTask.start ? '. Darbs sāksies ' + clockTime(publicTask.start) + '.' : '.');
@@ -122,6 +122,7 @@ async function readSubmission(value, { quiet = false, acceptOther = false } = {}
     if (typeof o.id !== 'string' || !o.id || !Array.isArray(o.a) || o.a.length !== refs.length || !o.a.every(a => Array.isArray(a) && a.length === fields.length && a.every(v => typeof v === 'string'))) throw Error('Nederīga iesnieguma struktūra.');
     const fresh = { id: String(o.id), name: String(o.name).slice(0, 120), group: String(o.group).slice(0, 60), ins: String(o.ins || '').slice(0, 60), sent: String(o.sent || ''), received: dt(), dur: Number.isFinite(o.dur) ? o.dur : null, leaves: Number.isFinite(o.leaves) ? o.leaves : 0, over: Number.isFinite(o.over) ? o.over : 0, answers: o.a.map(a => Object.fromEntries(fields.map(([k], i) => [k, a[i]]))), events: cleanEvents(o.events) };
     const old = subs.findIndex(s => s.id === o.id), resultRef = { taskId: hit.id, submissionId: fresh.id };
+    checkRetakeSubmission(fresh, old);
     // Skolēns izvēlējies citu instruktoru: nesaglabā, kamēr instruktors nav izlēmis (pieņemt vai atcelt).
     if (wrongInstructor(fresh.ins)) {
         const known = old >= 0 && subs[old].otherIns;

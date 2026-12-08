@@ -91,7 +91,17 @@ Visas iespējas ir vienā vietā: **Pārsūtīšana** (sānu izvēlnē; telefon�
 | Iedot kolēģim paraugu citai nodarbībai | **Kartīti kolēģim (ar paroli) → Tikai kartīti** | Atbildes un vērtēšanas iestatījumi. Publicējot kopiju, izveidojas jauns uzdevums, jauns QR un jaunas atslēgas. |
 | Nodot jau savāktos rezultātus | **Rezultātus citam instruktoram** | Izvēlētie darbi un informācija to novērtēšanai. Atslēgas komplektā neietilpst. |
 
-Poga **Kopēt** uzdevumu sarakstā izveido jaunu melnrakstu tikai tavā ierīcē. Tās ir tās pašas pareizās atbildes un iestatījumi, bet publicējot būs jauns QR.
+Augšējā izvēlne pārslēdz ierīcē saglabātās kartītes. Tajā atsevišķi redzami **Publicētie uzdevumi**, **Melnraksti un kopijas** un **Noslēgtās nodarbības**. Nodarbība pāriet uz noslēgto sarakstu, kad beidzas tās kopīgais darba laiks.
+
+Poga **Kopēt** izveido melnrakstu ar tām pašām atbildēm un vērtēšanas iestatījumiem. Jauno grupu ieraksti kartītes redaktorā laukā **Kurss vai grupa** vai atstāj to tukšu. Publicējot kopiju, izveidojas jauns QR. Iepriekšējās nodarbības dati paliek tās kartītē.
+
+Datorā vari ievilkt failu attiecīgajā ielādes laukā. Tas pieejams rezerves kopijām, kolēģa kartītēm, pārneses failiem, iesniegumu failiem un QR attēliem.
+
+### Pārkārtošana
+
+1. Sākotnējā uzdevuma **Rezultātos** izvēlies **Pārkārtot darbu**. Atzīmē vienu vai vairākus skolēnus. Skolēnu bez iepriekšēja darba vari pievienot pēc vārda un grupas.
+2. Izveido uzdevumu un parādi jauno QR skolēniem, kuri pārkārto darbu. Darbu saņem no skolēna ar tādu pašu vārdu un grupu kā pārkārtošanas sarakstā.
+3. Pārkārtošanas uzdevuma rezultātos redzams iepriekšējais vērtējums, kas fiksēts uzdevuma izveides brīdī, un jaunais vērtējums pēc iesniegšanas. Abus darbus vari atvērt atsevišķi.
 
 ### Aktīvas nodarbības nodošana
 
@@ -116,6 +126,8 @@ Poga **Kopēt** uzdevumu sarakstā izveido jaunu melnrakstu tikai tavā ierīcē
 3. Izvērtē iemeslu, spied **Atļaut turpināt** un parādi atbloķēšanas QR tieši šim skolēnam. Šis kods ir derīgs 15 minūtes un paredzēts vienam incidentam. Skolēns to skenē ar **Skenēt instruktora QR** apturētajā skatā. Katram skolēnam jāskenē sava incidenta un atbloķēšanas QR pāris.
 4. Ja QR neizdodas nolasīt, ietver rāmī visu kodu ar gaišajām malām, attālini kameru un novērs atspīdumu. Var pārslēgt QR attēlojumu vai izmantot **Nolasīt no attēla** instruktora panelī. Vairāku daļu pārneses QR skeneris rāda, cik pilnu daļu ir saņemts. Viena QR daļēji nolasīta attēla procentu pārlūka lasītājs nedod.
 
+Sadaļā **Pārkāpumi** pie konkrētā ieraksta izvēlies **Dzēst** un apstiprini. Dzēšana attiecas uz instruktora ierakstu. Lai skolēns turpinātu apturētu darbu, izmanto **Atļaut turpināt** pirms ieraksta dzēšanas.
+
 ### Skolēna ierīce un rezultāts
 
 - Sākuma pamācībā var apskatīt tīmekļa lietotnes uzstādīšanas soļus un izmēģināt RouteCheck kalkulatoru. Kalkulators jāatver pirms darba sākšanas. Pēc tam tas ir pieejams ar ikonu augšējā joslā.
@@ -124,6 +136,7 @@ Poga **Kopēt** uzdevumu sarakstā izveido jaunu melnrakstu tikai tavā ierīcē
 - Pēc iesniegšanas spied **Skenēt rezultāta QR** tajā pašā skatā. Rezultāts atveras tajā pašā pārlūkā vai instalētajā lietotnē, kur pildīji darbu. Iebūvētam QR lasītājam vai citam pārlūkam var būt cita glabātuve. Rezultāts ir sasaistīts ar konkrēto mēģinājumu.
 - Ja jau pildi darbu un atver koplietošanas saiti, rīks atgriež tevi pie iesāktā uzdevuma. Kolēģa kartītes saitei vajadzīga derīga parole, lai no tās pārietu uz instruktora paneli.
 - Rezultātā redzams, ko pārbaudīt koordinātēs un cik liela pielaide bija leņķim vai attālumam. Pareizās atbildes rezultāta kodā netiek iekļautas.
+- Instruktora pogas **Rādīt rezultātu skolēnam** un **Rezultāti skolēniem** atver atsevišķu prezentācijas logu. Vairāku rezultātu skatā **Automātiski** rāda atlikušo laiku līdz nākamajam QR.
 
 ### Ja pārnese vai skenēšana neizdodas
 

@@ -35,6 +35,14 @@ async function student(taskLink, storage) {
   const t = await makeContext(url, instrStore); const run = t.run;
   assert.equal(run('page'), 'home'); assert.equal(run('Object.keys(workspace.tasks).length'), 1); assert.equal(run('subs.length'), 0); pass('instructor workspace starts with one empty task, no demo results');
   {
+    const presentation = run('presentView(null)');
+    assert.match(presentation, /class="pv-brand".*class="cadet-mark".*<svg[^>]*>.*Route<span>Check/);
+    assert.match(presentation, /id="qrcanvas"/);
+    assert.doesNotMatch(presentation, /class="qr-display"/);
+    assert.match(run('qrCanvas()'), /class="qr-display"/);
+    pass('presentation shows both logos and the QR while other QR views keep their display control');
+  }
+  {
     const installIcon = /rel="apple-touch-icon".*?href="([^"]+)"/.exec(html)[1];
     const manifestFile = /rel="manifest" href="([^"]+)"/.exec(html)[1];
     const manifest = JSON.parse(fs.readFileSync(path.join(root, manifestFile.split('?')[0]), 'utf8'));
@@ -266,6 +274,40 @@ async function student(taskLink, storage) {
     P('unpublish()'); assert.equal(P('publicTask'), null); assert.match(P('qrPage()'), /nav publicēts/);
   }
   pass('custom point names (S/KP, A B C, 1 2 3, own) reach the student; prepared groups start with one click; QR can be removed');
+  {
+    const coach = await makeContext(), C = coach.run;
+    C("title='Testa kartīte';group='A grupa';refs=sampleRefs();cfg.limit=20;cfg.plan=[{g:'A grupa',used:1}]");
+    await C('publish(true)');
+    C("publicTask.start=now()-3000000;publicTask.end=publicTask.start+1200000;saveWorkspace();var original=workspace.activeId");
+    const originalTask = C('publicTask.id');
+    await C('duplicateTask(original)');
+    assert.equal(C('group'), ''); assert.equal(C('cfg.plan'), undefined); assert.equal(C('publicTask'), null);
+    assert.match(C('editor()'), /id="qrGroup" value=""/);
+    assert.match(C('taskSwitcher()'), /Melnraksti un kopijas/);
+    assert.match(C('taskSwitcher()'), /Noslēgtās nodarbības/);
+    await C('activate(original)');
+    assert.equal(C('group'), 'A grupa'); assert.equal(C('cfg.plan[0].used'), 1);
+    C("subs=[{id:'prev-a',name:'Testa Persona',group:'A grupa',answers:demo()}]");
+    await C("createRetake(new Set(['prev-a']),[{name:'Jauna Persona',group:'B grupa'}])");
+    assert.notEqual(C('publicTask.id'), originalTask);
+    assert.equal(C('activeRecord().retake.participants.length'), 2);
+    assert.equal(C('group'), ''); assert.equal(C('subs.length'), 0);
+    assert.doesNotMatch(C('JSON.stringify(publicTask)'), /Testa Persona|Jauna Persona/);
+    assert.match(C('retakeComparison()'), /Nav iepriekšēja darba/);
+    assert.match(C('retakeComparison()'), /Vēl nav iesniegts/);
+    C("var packetFor=async (name, group, id) => encryptPacket({id,task:publicTask.id,name,group,a:refs.map(r=>fields.map(([k])=>String(r[k]||'')))})");
+    coach.ctx.validRetake = await C("packetFor('testa persona','A grupa','new-a')");
+    assert.equal((await C('importSubmission(validRetake,{quiet:true})')).kind, 'submission');
+    assert.equal((await C('importSubmission(validRetake,{quiet:true})')).kind, 'dup');
+    await assert.rejects(C("packetFor('Cita Persona','A grupa','new-c').then(importSubmission)"), /nav pārkārtošanas sarakstā/);
+    await assert.rejects(C("packetFor('Testa Persona','A grupa','second-a').then(importSubmission)"), /jau ir saņemts pārkārtošanas darbs/);
+    assert.match(C('retakeComparison()'), /Atvērt iepriekšējo darbu/);
+    assert.match(C('retakeComparison()'), /Atvērt jauno darbu/);
+    assert.equal(C('workspace.tasks[original].subs.length'), 1);
+    const restored = await makeContext(url, coach.storage);
+    assert.match(restored.run('retakeComparison()'), /Atvērt jauno darbu/);
+    pass('copies start without a group; retakes keep separate attempts and persist both grades');
+  }
   {
     const cm = await student(taskLink); const C = cm.run;
     C("tutorialDone=true;subview='form';name='Kolonnu Skolēns';studentGroup='T';studentIns='A. Kalns'");

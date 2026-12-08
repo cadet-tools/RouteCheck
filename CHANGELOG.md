@@ -1,5 +1,18 @@
 # Izmaiņu vēsture
 
+## 6.15.3 — prezentācija un instruktora panelis
+- Zemā, platā prezentācijas logā soļi izvietojas vienā rindā. QR izmērs pielāgojas loga augstumam, saglabājot apakšējo atstarpi.
+- Prezentācijas taimeris, sākuma un beigu laiks saglabā izvietojumu arī tad, kad taimerī parādās stundas.
+- Prezentācijas skatā QR ir melns uz balta fona. No šī skata noņemta QR attēlojuma izvēlne.
+- Prezentācijas skatā pie CADET.LV logotipa redzams arī RouteCheck logotips.
+- Kartīšu izvēlnē atsevišķi redzami publicētie uzdevumi, melnraksti un kopijas, kā arī noslēgtās nodarbības. Jaunam dublējumam grupas lauks ir tukšs un rediģējams kartītē.
+- Kalkulatorā sakārtota pielāgotā mēroga ievade un saglabāto mērogu pogas.
+- Pārkāpumu sarakstā var dzēst atsevišķu ierakstu pēc apstiprinājuma.
+- Datorā instruktors var ievilkt failu katrā ielādes laukā.
+- Rezultātos var izveidot pārkārtošanas uzdevumu vienam vai vairākiem skolēniem un salīdzināt iepriekšējo un jauno darbu.
+- Skolēnu rezultātu QR atveras atsevišķā prezentācijas logā ar pilnekrāna režīmu un atskaiti automātiskai pārslēgšanai.
+- Instruktora logotipam un virsrakstam „Par rīku” noņemts fona efekts, uzbraucot ar peli.
+
 ## 6.15.2 — kartes tuvinājumi un skolēna skats
 - Koordinātu pamācībā tuvinājumos parādās mežmalas, takas, ūdenstilpes, ēkas un citi vietējie orientieri. Lēnākā pāreja ved uz to pašu sākumā ģenerēto objektu, saglabājot orientieru atrašanās vietas.
 - Noteikumu solī kalkulatora ikona sākumā pulsē dzeltena. Ja mēģina sākt darbu, pirms kalkulators izmēģināts, tā pati ikona pulsē sarkana.

@@ -40,7 +40,7 @@ function givenCard() {
 function getCard() {
     const got = handIn.parts.filter(Boolean).length, ready = handIn.n && got === handIn.n;
     const body = ready ? `<div class="hand-open mt"><label for="handPin">6 ciparu kods no otras ierīces ekrāna</label><div class="row"><input id="handPin" class="mono" inputmode="numeric" maxlength="7" autocomplete="one-time-code" placeholder="000 000" style="max-width:180px;font-size:22px;letter-spacing:3px">${btn('Atvērt', 'handOpen', '', 'primary')}${btn('Atcelt', 'handReset', '', 'ghost')}</div></div>`
-        : `<div class="row mt">${btn(icon('scan') + 'Skenēt QR', 'handScan', '', 'primary')}${btn('Ielādēt failu', 'handLoad', '', '')}</div><input id="handFileIn" type="file" accept=".json,application/json" hidden><p class="hint">${handIn.n ? `Saņemtas ${got} no ${handIn.n} daļām — skenē vēlreiz.` : 'Der gan visa uzdevuma pārnesei, gan kolēģa nodotajiem rezultātiem. Esošie dati netiek dzēsti.'}</p>`;
+        : `<div class="row mt">${btn(icon('scan') + 'Skenēt QR', 'handScan', '', 'primary')}${fileDrop('handFileIn', '.json,application/json', 'Ielādēt failu', 'handLoad')}</div><p class="hint">${handIn.n ? `Saņemtas ${got} no ${handIn.n} daļām — skenē vēlreiz.` : 'Der gan visa uzdevuma pārnesei, gan kolēģa nodotajiem rezultātiem. Esošie dati netiek dzēsti.'}</p>`;
     return `<section class="card" id="mvGet"><h2>${icon('scan')}Saņemt no savas ierīces vai kolēģa</h2><p class="muted">QR + kods vai fails no „Uz savu citu ierīci” vai „Rezultātus citam instruktoram”.</p>${body}</section>`;
 }
 const isOtherIns = s => !!(s.otherIns || wrongInstructor(s.ins));

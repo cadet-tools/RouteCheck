@@ -37,9 +37,12 @@ function filterBar() {
         `<details class="rs-more" ${filtersOn() || rs !== 'name' || typeof matchMedia !== 'function' || matchMedia('(min-width: 621px)').matches ? 'open' : ''}><summary>Filtri un kārtošana${filtersOn() ? ' (ieslēgti)' : ''}</summary><div class="filter-row mt-s">${sel('rfG', 'Grupa', 'Visas grupas', groups, rf.g)}${sel('rfI', 'Instruktors', 'Visi instruktori', ins, rf.i)}${lv ? sel('rfL', 'Apguves līmenis', 'Visi līmeņi', ['AP', 'DA', 'NA'], rf.l) : ''}<div><label for="rsSort">Kārtot</label><select id="rsSort" data-rs="1">${SORTS.map(([k, l]) => `<option value="${k}" ${k === rs ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div></details>${!profileName() && new Set(subs.map(subIns)).size > 1 ? `<p class="hint">Ieraksti savu vārdu ${btn('Iestatījumos', 'page', 'prefs', 'sm ghost')} — tad darbi, kur skolēns izvēlējies citu instruktoru, tiks atzīmēti.</p>` : ''}${filtersOn() ? `<div class="row mt-s"><span class="muted">Rāda ${n} no ${subs.length} darbiem</span><span class="spacer"></span>${btn('Notīrīt filtrus', 'rfClear', '', 'sm ghost')}</div>` : ''}</section>`;
 }
 function review() {
-    if (!subs.length) return header('Rezultāti', E(title)) + `<section class="card center"><h2>Vēl nav saņemtu darbu</h2><p class="muted mt-s">Kad skolēni pabeidz, noskenē viņu iesnieguma QR.</p><div class="row mt" style="justify-content:center">${btn(icon('scan') + 'Saņemt darbus', 'page', 'transfer', 'primary lg')}</div></section>`;
+    const instructor = !standalone && !previewMode;
+    const head = header('Rezultāti', E(title) + (group ? ', ' + E(group) : ''), instructor ? btn('Pārkārtot darbu', 'retakeSetup') : '');
+    const comparison = instructor ? retakeComparison() : '';
+    if (!subs.length) return head + comparison + `<section class="card center"><h2>Vēl nav saņemtu darbu</h2><p class="muted mt-s">Kad skolēni pabeidz, noskenē viņu iesnieguma QR.</p><div class="row mt" style="justify-content:center">${btn(icon('scan') + 'Saņemt darbus', 'page', 'transfer', 'primary lg')}</div></section>`;
     const idx = shownIdx();
-    if (!idx.length) return header('Rezultāti', E(title) + (group ? ', ' + E(group) : '')) + filterBar() + `<section class="card center"><h2>Neviens darbs neatbilst filtram</h2><div class="row mt" style="justify-content:center">${btn('Notīrīt filtrus', 'rfClear', '', 'primary')}</div></section>`;
+    if (!idx.length) return head + comparison + filterBar() + `<section class="card center"><h2>Neviens darbs neatbilst filtram</h2><div class="row mt" style="justify-content:center">${btn('Notīrīt filtrus', 'rfClear', '', 'primary')}</div></section>`;
     if (!idx.includes(active)) active = idx[0];
     const s = subs[active], r = assess(s), all = subs.map(assess), sh = idx.map(i => all[i]), pos = idx.indexOf(active), hasIns = subs.some(x => (x.ins || '').trim());
     const avg = Math.round(sh.reduce((n, x) => n + x.pct, 0) / sh.length), showMark = cfg.gradeMode !== 'procenti', hasTime = subs.some(x => x.dur != null), hasLeaves = subs.some(x => x.leaves);
@@ -58,7 +61,7 @@ function review() {
         <p class="chip warn">Skolēns izvēlējās citu instruktoru: „${E(s.ins)}”${s.otherIns ? '; darbu pieņēma ' + E(s.otherIns) : ''}</p>
         ${btn('Nodot kolēģim', 'mvOne', s.id, 'sm')}
     </div>` : '';
-    return header('Rezultāti', E(title) + (group ? ', ' + E(group) : '')) + filterBar() + summary + `<div class="rs-grid">` + list + `<div class="rs-det" id="subDetail">` +
+    return head + comparison + filterBar() + summary + `<div class="rs-grid">` + list + `<div class="rs-det" id="subDetail">` +
         `<section class="card"><div class="section-title rs-head"><div class="rs-who"><span class="pp-av lg ${tone(r.pct)}">${E(initials(s.name))}</span><div><h2>${E(s.name)}</h2><p class="muted">${E(s.group)}${s.ins ? ', instruktors ' + E(s.ins) : ''}, ${pts(r.points)} no ${pts(r.total)} punktiem${s.sent ? ', iesniegts ' + E(s.sent) : ''}${s.dur != null ? ', darba laiks ' + durText(s) : ''}</p>${s.via ? `<p class="muted small mt-s">Saņemts no ${E(s.via)}</p>` : ''}</div></div><div class="mark"><span class="stat" style="border:none;padding:0 8px"><span class="v">${r.pct}%</span></span>${showMark ? markHtml(r.pct) : ''}</div></div>` +
         handoff + `<div class="tally"><span class="chip ok">${r.ok} precīzi</span><span class="chip warn">${r.near} pielaidē</span><span class="chip bad">${r.bad} kļūdas</span></div>` +
         `<div class="scroll mt"><table style="min-width:930px"><thead><tr><th>Posms</th>${fields.map(([k, l]) => `<th>${l.replace(' (8 cipari)', '')}</th>`).join('')}</tr></thead><tbody>${r.rows.map((row, i) => `<tr><td><b>${seg(i)}</b></td>${fields.map(([k]) => { let c = row[k]; return `<td><div class="cell ${c.s} ${k === 'from' || k === 'to' ? 'mono' : ''}" role="button" tabindex="0" data-a="detail" data-v="${i}:${k}">${E(c.v || '–')}<small>${E(c.why)}${c.pts != null && c.max !== 1 ? ', ' + pts(c.pts) + '/' + pts(c.max) + ' p.' : ''}</small></div></td>`; }).join('')}</tr>`).join('')}</tbody></table></div><div class="notice mt" id="detail" style="background:var(--surface-2);border-color:var(--line-strong)">Izvēlies šūnu, lai salīdzinātu ievadīto ar pareizo atbildi.</div>` +
@@ -93,3 +96,31 @@ function resultsCSV(kind) {
 // Faila nosaukums bez garumzīmēm: daļa pārlūku citādi aizstāj nosaukumu ar "download".
 function fileSafe(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'routecheck'; }
 function downloadCSV(kind) { downloadFile(fileSafe(title) + (kind === 'detail' ? ' pa laukiem ' : ' rezultati ') + today() + '.csv', resultsCSV(kind), 'text/csv;charset=utf-8'); }
+
+let retakeSelected = new Set(), retakeExtra = [];
+function retakeSetupPage() {
+    const choices = subs.map(s => `<label class="check"><input type="checkbox" data-retake-id="${E(s.id)}" ${retakeSelected.has(s.id) ? 'checked' : ''}><span><b>${E(s.name)}</b> <span class="muted">${E(s.group)}</span> · ${assess(s).pct}%</span></label>`).join('');
+    const added = retakeExtra.map((p, i) => `<div class="row between"><span>${E(p.name)} · ${E(p.group)}</span>${btn('Noņemt', 'retakeRemove', i, 'sm ghost')}</div>`).join('');
+    return header('Pārkārtot darbu', E(title), btn('Atpakaļ uz rezultātiem', 'page', 'review')) +
+        `<section class="card"><h2>Izvēlies skolēnus</h2><p class="muted mt-s">Vienam skolēnam izveido individuālu uzdevumu. Vairākiem skolēniem būs kopīgs pārkārtošanas QR.</p><div class="stack mt">${choices || '<p class="muted">Iepriekšējo darbu šajā kartītē vēl nav.</p>'}</div></section>` +
+        `<section class="card"><h2>Pievienot skolēnu bez iepriekšēja darba</h2><div class="grid2 mt-s"><div><label for="retakeName">Vārds un uzvārds</label><input id="retakeName" maxlength="120"></div><div><label for="retakeGroup">Kurss vai grupa</label><input id="retakeGroup" maxlength="60" value="${E(group)}"></div></div><div class="row mt-s">${btn('Pievienot skolēnu', 'retakeAdd')}</div>${added ? `<div class="stack mt">${added}</div>` : ''}</section>` +
+        `<div class="row mt">${btn('Izveidot pārkārtošanas uzdevumu', 'retakeCreate', '', 'primary')}</div>`;
+}
+function retakeMark(pct, { level, grade }) {
+    return `${pct}%${level ? ' · ' + level : ''}${grade !== '' ? ' · ' + grade : ''}`;
+}
+function retakeComparison() {
+    const activeId = workspace.activeId, retake = activeRecord()?.retake;
+    if (!retake) {
+        const linked = sortedTasks().filter(r => r.retake?.source === activeId);
+        return linked.length ? `<section class="card"><h2>Pārkārtošanas rezultāti</h2><div class="row mt-s">${linked.map((r, i) => btn('Atvērt pārkārtošanu' + (linked.length > 1 ? ' (' + (i + 1) + ')' : ''), 'retakeOpen', r.id, 'sm')).join('')}</div></section>` : '';
+    }
+    const source = workspace.tasks[retake.source];
+    const submitted = new Map(subs.map(s => [retakeParticipant(retake, s), s]));
+    return `<section class="card"><h2>Pārkārtošanas rezultāti</h2>${retake.participants.map(p => {
+        const work = submitted.get(p);
+        const previous = p.previous;
+        const pct = work ? assess(work).pct : null;
+        return `<div class="retake-result"><div><b>${E(p.name)}</b><div class="muted">${E(p.group)}</div></div><dl><div><dt>Iepriekšējais darbs</dt><dd>${previous ? E(retakeMark(previous.pct, previous.mark)) : 'Nav iepriekšēja darba'}</dd></div><div><dt>Jaunais darbs</dt><dd>${work ? E(retakeMark(pct, markOf(pct))) : 'Vēl nav iesniegts'}</dd></div></dl>${work || source?.subs?.some(s => s.id === previous?.id) ? `<div class="row no-print">${source?.subs?.some(s => s.id === previous?.id) ? btn('Atvērt iepriekšējo darbu', 'retakePrevious', previous.id, 'sm') : ''}${work ? btn('Atvērt jauno darbu', 'retakeWork', work.id, 'sm') : ''}</div>` : ''}</div>`;
+    }).join('')}</section>`;
+}

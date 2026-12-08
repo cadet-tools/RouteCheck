@@ -10,11 +10,22 @@ function renderNav() {
     $('nav').innerHTML = standalone || previewMode ? '' : NAV().map(([g, items]) => `<div class="nav-title">${g}</div>` + items.map(navButton).join('')).join('');
     const tb = $('tabbar'); if (tb) tb.innerHTML = standalone || previewMode ? '' : TABS.map(([p, ic, l]) => `<button class="${page === p || (p === 'menu' && !TABS.some(t => t[0] === page)) ? 'active' : ''}" data-a="page" data-v="${p}">${icon(ic)}<span>${l}</span></button>`).join('');
 }
+function taskOptionLabel(record) { return record.title + (record.group ? ' (' + record.group + ')' : ''); }
+function taskSwitcher() {
+    const published = [], drafts = [], ended = [];
+    for (const record of sortedTasks()) {
+        const list = !record.published ? drafts : phaseOf(record.published) === 'ended' ? ended : published;
+        list.push(record);
+    }
+    const groups = [['Publicētie uzdevumi', published], ['Melnraksti un kopijas', drafts], ['Noslēgtās nodarbības', ended]];
+    return `<select class="taskswitch" id="taskSwitch" aria-label="Aktīvais uzdevums">${groups.filter(([, list]) => list.length).map(([label, list]) =>
+        `<optgroup label="${label}">${list.map(record => `<option value="${E(record.id)}" ${record.id === workspace.activeId ? 'selected' : ''}>${E(taskOptionLabel(record))}</option>`).join('')}</optgroup>`).join('')}</select>`;
+}
 function renderTop() {
     const tp = themePref();
     const themeBtn = `<button class="iconbtn ghost" data-a="theme" title="Stils: ${E(STYLES.find(x => x[0] === tp)?.[1] || '')}" aria-label="Mainīt stilu">${icon(tp === 'auto' ? 'auto' : document.documentElement.dataset.theme === 'light' ? 'sun' : 'moon')}</button>`;
     let mid = '';
-    if (!(standalone || previewMode)) mid = `<select class="taskswitch" id="taskSwitch" aria-label="Aktīvais uzdevums">${sortedTasks().map(r => `<option value="${E(r.id)}" ${r.id === workspace.activeId ? 'selected' : ''}>${E(r.title)}${r.group ? ' (' + E(r.group) + ')' : ''}</option>`).join('')}</select>`;
+    if (!(standalone || previewMode)) mid = taskSwitcher();
     const newBtn = (standalone || previewMode) ? '' : `<button class="newcard" data-a="newTask" title="Izveidot jaunu maršruta kartīti">${icon('plus')}<span>Jauna kartīte</span></button>`;
     const calcBtn = (standalone || previewMode) && page === 'student'
         ? `<button class="calc-top${tutorialNeedsCalc() ? ` calc-prompt${tutorialError ? ' missed' : ''}` : ''}" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`
@@ -25,7 +36,7 @@ function renderTop() {
         : `<b>Route<span>Check</span>${standalone || previewMode ? '' : '<small>instruktora darba vide</small>'}</b>`}`;
     const brandControl = standalone || previewMode || presentWin
         ? `<div class="brand">${brand}</div>`
-        : `<button type="button" class="brand brand-reload" data-a="reloadInstructor" title="Pārlādēt RouteCheck" aria-label="Pārlādēt RouteCheck">${brand}</button>`;
+        : `<button type="button" class="brand brand-reload" data-a="reloadInstructor" aria-label="Pārlādēt RouteCheck">${brand}</button>`;
     $('top').innerHTML = `${brandControl}<div class="spacer"></div>${newBtn}${mid}${calcBtn}${themeBtn}${(standalone || previewMode) ? '' : `<button class="profbtn" data-a="page" data-v="prefs" title="${profileName() ? E(profileName()) + ' — iestatījumi' : 'Iestatījumi: norādi savu vārdu'}" aria-label="Iestatījumi">${avatar()}</button>`}`;
 }
 function installedApp() {
@@ -56,7 +67,9 @@ function renderWatermark() {
     const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='420' height='260'><g transform='rotate(-24 210 130)' fill='rgba(128,128,128,0.15)' font-family='Barlow,system-ui,sans-serif' font-weight='700' text-anchor='middle'><text x='210' y='126' font-size='18'>${l1}</text><text x='210' y='150' font-size='14'>${l2}</text></g></svg>`;
     el.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
+let presentationQrObserver;
 function render() {
+    presentationQrObserver?.disconnect();
     if (!scanOv) stopScan();
     if (alarmTimer !== null && !alarmAllowed()) stopAlarm();
     if (page !== 'student') autoGraded();
@@ -66,18 +79,31 @@ function render() {
     document.body.classList.toggle('standalone', asStudent);
     document.body.classList.toggle('instructor', !asStudent);
     document.body.classList.toggle('preview', previewMode);
-    document.body.classList.toggle('present', presentMode && page === 'qr');
+    document.body.classList.toggle('present', (presentMode && page === 'qr') || page === 'feedbackPresent');
     document.body.classList.toggle('hide-ans', !showAnswers && !asStudent);
     if (page !== 'editor' && showAnswers) { showAnswers = false; clearTimeout(showAnsTimer); }
     $('main').classList.toggle('protected', isStudent && task().strict);
     renderTop(); renderNav(); renderFoot();
     const warn = !standalone && storageError ? `<div class="notice bad">${E(storageError)}</div>` : '';
     const editorScroll = page === 'editor' && editorTable ? document.querySelector('.editor-scroll')?.scrollLeft : 0;
-    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(notice)}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, transfer: transferPage, incidents: incidentsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, menu: menuPage, unlockError: unlockErrorPage, invalidLink: () => header('Šo QR nevar atvērt', 'Palūdz instruktoram uzdevuma vai sava rezultāta QR.'), result: feedbackPage, prefs: prefsPage, shareOpen: shareOpenPage, move: movePage }[page] || home)();
+    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(notice)}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, retake: retakeSetupPage, transfer: transferPage, incidents: incidentsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, menu: menuPage, unlockError: unlockErrorPage, invalidLink: () => header('Šo QR nevar atvērt', 'Palūdz instruktoram uzdevuma vai sava rezultāta QR.'), result: feedbackPage, feedbackPresent: feedbackPresentationPage, prefs: prefsPage, shareOpen: shareOpenPage, move: movePage }[page] || home)();
     if (editorScroll) document.querySelector('.editor-scroll').scrollLeft = editorScroll;
     if ($('qrcanvas')) {
-        let data = relay.on && (page === 'transfer' || page === 'move') ? relayLink() : page === 'incidents' ? link('unlock', unlockToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : packetLink) : assignmentLink;
-        if (data) { try { drawQR(data, $('qrcanvas')); } catch (err) { $('qrcanvas').replaceWith(document.createTextNode('QR kodu neizdevās izveidot. Izmanto saites kopēšanu.')); } }
+        let data = relay.on && (page === 'transfer' || page === 'move') ? relayLink() : page === 'incidents' ? link('unlock', unlockToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : packetLink) : page === 'feedbackPresent' ? fbShow?.code : assignmentLink;
+        if (data) {
+            const canvas = $('qrcanvas');
+            try {
+                drawQR(data, canvas);
+                if ((presentMode || page === 'feedbackPresent') && typeof ResizeObserver !== 'undefined') {
+                    // Moduļus zīmē veselos pikseļos — arī pēc loga izmēra maiņas.
+                    presentationQrObserver = new ResizeObserver(([entry]) => {
+                        const size = Math.round(entry.contentRect.width * devicePixelRatio);
+                        if (size > 0 && size !== canvas.width) drawQR(data, canvas, size);
+                    });
+                    presentationQrObserver.observe(canvas);
+                }
+            } catch { canvas.replaceWith(document.createTextNode('QR kodu neizdevās izveidot. Izmanto saites kopēšanu.')); }
+        }
     }
     renderWatermark(); tickTimer(); fitCourse(); fitDevice(); if (page === 'student' && fillMode === 'card' && subview === 'form') scrollCardCol();
     { const sl = document.querySelector?.('.rs-list .pp.sel'), L = sl?.parentElement; if (L && 'scrollTop' in L && (sl.offsetTop < L.scrollTop || sl.offsetTop + sl.offsetHeight > L.scrollTop + L.clientHeight)) L.scrollTop = sl.offsetTop - 8; }
