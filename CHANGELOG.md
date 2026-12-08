@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 6.15.12 — vērtēšana katrai kartītei
+- Pārskatā un Rezultātos redzams 10 ballu sadalījums, ja kartītei izvēlētas balles. Izvēloties abus vērtēšanas veidus, redzams arī AP, DA un NA sadalījums.
+- No vērtēšanas iestatījumiem var koplietot kartīti ar tās skalu, sliekšņiem un punktiem.
+- Atjaunota instruktora instrukcija un sadaļa „Par rīku” RouteCheck un RouteWrite. Pievienota publiska privātuma politika.
+
 ## 6.15.11 — skolēna rīki un simulācija
 - Rezultātos koordinātes redzamas divās četrciparu grupās. Atlasītajā šūnā ievadītā atbilde, pareizā atbilde un vērtējums ir atsevišķos laukos.
 - Pogu un citu saskarnes elementu paskaidrojumi izmanto RouteCheck tēmu. Pogu paskaidrojumus var atvērt arī ar tastatūru.

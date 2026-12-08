@@ -23,7 +23,7 @@ Sadaļā **Skolēna skats** poga **Simulācijas QR telefonam** atver aktīvās k
    - Leņķi raksti grādos, attālumu metros, bez mērvienībām.
 4. **Vērtēšana un laiks:**
    - **Laiks:** darba laiks minūtēs (0 — bez ierobežojuma) un sagatavošanās laiks (noklusējums 3 min).
-   - **Vērtējums:** apguves līmenis **AP / DA / NA**, **10 ballu skala**, abi vai tikai procenti. Pats ieraksti, no cik procentiem sākas katrs līmenis vai balle.
+   - **Vērtējums:** apguves līmenis **AP / DA / NA**, **10 ballu skala**, abi vai tikai procenti. Katrai kartītei vari iestatīt savus sliekšņus. Pārskatā redzams izvēlēto līmeņu vai ballu sadalījums. Poga **Koplietot kartīti ar vērtējumu** atver koplietošanu ar paroli. Kolēģis saņem arī kartītes vērtēšanas iestatījumus.
    - **Punkti:** cik punktu dod katrs lauks, piemēram, koordinātes 2, leņķis 1. Vari arī norādīt, cik procentu punktu dabū atbilde pielaidē (100 % — kā pareiza, 50 % — puse).
    - **Pielaides:** koordinātes ±2, leņķis ±2°, attālums ±1 mm kartē. Vajadzības gadījumā katram posmam var iestatīt atsevišķu pielaidi.
    - **Rīki skolēnam:** pirms darba vari izslēgt **Atļaut iebūvēto kalkulatoru** vai **Rādīt papīra kartītes skatu**. Ja papīra skats izslēgts, pārskatot atbildes, skolēns redz tikai sarakstu. Ja uzdevuma QR jau bijis parādīts, skolēniem jānoskenē atjaunotais kods.
@@ -59,7 +59,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 
 ## Pēc nodarbības
 
-- **Rezultāti:** tabulā ir punkti, procenti, vērtējums (AP/DA/NA vai balles), darba laiks un pārkāpumi. Nospiežot uz rindas, redzama katra lauka pārbaude.
+- **Rezultāti:** tabulā ir punkti, procenti, izvēlētais vērtējums, darba laiks un pārkāpumi. Atlasi šūnu, lai salīdzinātu ievadīto vērtību ar pareizo atbildi. Rezultātu tabulā koordinātes lasa divās četrciparu grupās, piemēram, `0231 8901`. Ievades laukā raksti visus astoņus ciparus kopā.
 - Skolēns apstiprina ar slīdni, ja no iesnieguma QR atgriežas kartītes pārskatā vai sāk jaunu uzdevumu. Uzsākot citu uzdevumu, sākuma skatā izvēlas **Skenēt QR**. Ja skolēns aizver lapu pirms cita uzdevuma noskenēšanas, atkārtoti atverot RouteWrite tajā pašā pārlūkā, atkal redzams iesnieguma QR.
 - **Rezultāts skolēnam:** darba skatā **Rādīt rezultātu skolēnam** vai kopsavilkumā **Rezultāti skolēniem** atver lielu QR ar skolēna vārdu. Skolēns to noskenē ar to pašu telefonu un pārlūku, kurā pildīja kartīti, un redz savu rezultātu un kurā posmā un laukā ir kļūda — koordinātēm, kura daļa nepareiza (X, Y, abi vai sajaukti vietām), leņķim un attālumam aptuvena novirze (piem., „novirze 10–30°”). Skolēns redz arī sadalījumu pa lauku veidiem un skaidrojumu, ko nozīmē „pielaidē”.
   - Pareizās atbildes un paša ievadītās vērtības netiek rādītas, tāpēc ekrānuzņēmums nekļūst par atbilžu lapu.
@@ -67,6 +67,13 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
   - Kods derīgs 20 minūtes, skolēna telefonā nekas netiek saglabāts. Ekrānuzņēmumu tīmekļa lapa aizliegt nevar, tāpēc konsultācijā labāk dot citu kartīti vai citus posmus.
 - **Lejupielādēt CSV** atveras Excel. **CSV pa laukiem** satur katru atbildi. Ir arī poga **Drukāt**.
 - **Dati un kopija → Lejupielādēt kopiju** dari pēc katras nodarbības.
+
+## Īsa pamācība skolēnam
+
+1. Atver RouteWrite ar instruktora uzdevuma QR. Izpildi pamācību un norādi vārdu, uzvārdu, grupu vai kursu, skolu un instruktoru. Ar informācijas pogu vari atvērt sadaļu **Par rīku**.
+2. Aizpildi kartīti un spied **Pārskatīt visu kartīti**. Papīra kartītes skats un iebūvētais kalkulators ir pieejami, ja instruktors tos atļāvis šim uzdevumam.
+3. Iesniedz darbu un parādi instruktoram iesnieguma QR. Ja lapa aizveras, atver RouteWrite tajā pašā pārlūkā, lai atgrieztos pie darba vai iesnieguma.
+4. Kad instruktors parāda tavu rezultāta QR, iesnieguma skatā spied **Skenēt rezultāta QR**. Skaties rezultātu tajā pašā telefonā un pārlūkā, kurā pildīji kartīti. Redzēsi punktus, procentus un instruktora izvēlēto vērtējumu.
 
 ## Dati
 

@@ -1,4 +1,4 @@
-# RouteCheck 6.15.11 · CADET.LV
+# RouteCheck 6.15.12 · CADET.LV
 
 Digitāla topogrāfijas maršruta kartīšu aizpildīšana un automātiska vērtēšana. Strādā pārlūkā bez servera, konta un instalācijas. Instruktors un skolēni sazinās tikai ar QR kodiem.
 
@@ -6,10 +6,12 @@ Digitāla topogrāfijas maršruta kartīšu aizpildīšana un automātiska vērt
 
 **Instrukcija instruktoram:** [docs/INSTRUKCIJA.md](docs/INSTRUKCIJA.md)
 
+[Privātuma politika](https://cadet-tools.github.io/RouteCheck/privatums.html)
+
 ## Kā tas darbojas
 
 1. **Instruktors** atver rīku un ievada maršruta pareizās atbildes un pielaides. Tad viņš publicē uzdevumu, un rīks izveido uzdevuma QR.
-2. **Skolēns** noskenē QR ar telefonu. Viņš iziet obligāto pamācību un aizpilda kartīti pa posmiem. Beigās skolēns pārskata papīra kartītes priekšskatījumu un iesniedz darbu.
+2. **Skolēns** noskenē QR ar telefonu. Viņš iziet obligāto pamācību un aizpilda kartīti pa posmiem. Beigās skolēns pārskata savas atbildes un iesniedz darbu.
 3. Skolēna telefons parāda **šifrētu iesnieguma QR**. To var atšifrēt tikai tā instruktora ierīce, kurā uzdevums izveidots.
 4. **Instruktors** ieslēdz kameru un skenē iesniegumus pēc kārtas. Katrs darbs uzreiz tiek novērtēts un saglabāts. Rezultātus var lejupielādēt CSV failā (Excel) vai izdrukāt.
 5. **Godīgas izpildes režīms:** kopēšana, ielīmēšana vai drukāšana aptur skolēna darbu. Atbloķēt to var tikai ar instruktora parakstītu QR kodu.
@@ -18,7 +20,7 @@ Digitāla topogrāfijas maršruta kartīšu aizpildīšana un automātiska vērt
 
 - **Jauns dizains:** gaišā un tumšā tēma, ērts telefonā un uz projektora (QR pilnekrāns ar lielu laika atskaiti).
 - **Kopīgs grupas laiks** pēc pasaules (servera) pulksteņa: sagatavošanās laiks, sākums apaļā minūtē, kopīgas beigas. Nākamajai grupai jauns kods ar vienu klikšķi.
-- **Vērtēšana pēc instruktora izvēles:** apguves līmenis AP / DA / NA ar paša noteiktām procentu robežām, 10 ballu skala, abi vai procenti. Punkti katram laukam, daļēji punkti atbildei pielaidē.
+- **Vērtēšana pēc instruktora izvēles:** apguves līmenis AP / DA / NA ar paša noteiktām procentu robežām, 10 ballu skala, abi vai procenti. Punkti katram laukam, daļēji punkti atbildei pielaidē. Kartīti var koplietot kopā ar tās vērtēšanas iestatījumiem.
 - **Godīga izpilde:** ūdenszīme ar skolēna vārdu un darba kodu, satura paslēpšana, kopēšanas, ielīmēšanas, drukāšanas un datora ekrānuzņēmuma taustiņu bloķēšana un reģistrēšana. Telefona ekrānuzņēmumu tīmekļa lapa bloķēt nevar (sk. SECURITY.md).
 
 - Vairāki uzdevumi vienā ierīcē. Katram uzdevumam ir savas atbildes, atslēgas, rezultāti un incidenti. Viss saglabājas pārlūkā un pārdzīvo lapas pārlādi.

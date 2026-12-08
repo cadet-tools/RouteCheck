@@ -30,7 +30,7 @@ function subMatch(s) {
     if (rf.g && (s.group || '').trim() !== rf.g) return false;
     if (rf.s && (s.school || '').trim() !== rf.s) return false;
     if (rf.i && (rf.i === OTHER_LBL ? !isOtherIns(s) : subIns(s) !== rf.i)) return false;
-    if (rf.l && levelOf(assess(s).pct) !== rf.l) return false;
+    if (rf.l && gradingUsesLevels() && levelOf(assess(s).pct) !== rf.l) return false;
     if (rf.q && !fold(s.name).includes(fold(rf.q).trim())) return false;
     return true;
 }
@@ -48,14 +48,21 @@ function shownIdx() {
     const by = { name: (a, b) => nm(a).localeCompare(nm(b), 'lv'), new: (a, b) => b - a, hi: (a, b) => pc(b) - pc(a) || nm(a).localeCompare(nm(b), 'lv'), lo: (a, b) => pc(a) - pc(b) || nm(a).localeCompare(nm(b), 'lv'), flag: (a, b) => flagged(subs[b]).length - flagged(subs[a]).length || nm(a).localeCompare(nm(b), 'lv') }[rs];
     return by ? idx.sort(by) : idx;
 }
-const filtersOn = () => !!(rf.g || rf.s || rf.i || rf.l || rf.q);
+const filtersOn = () => !!(rf.g || rf.s || rf.i || (gradingUsesLevels() && rf.l) || rf.q);
 function filterBar() {
     const uniq = a => [...new Set(a)].sort((x, y) => x.localeCompare(y, 'lv'));
     const groups = uniq(subs.map(s => (s.group || '').trim()).filter(Boolean)), ins = [...uniq(subs.map(subIns)), ...(subs.some(isOtherIns) ? [OTHER_LBL] : [])];
     const sel = (id, label, all, opts, v) => `<div><label for="${id}">${label}</label><select id="${id}" data-rf="${id.slice(2).toLowerCase()}"><option value="">${all}</option>${opts.map(o => `<option ${o === v ? 'selected' : ''}>${E(o)}</option>`).join('')}</select></div>`;
-    const lv = ['apguve', 'abi'].includes(cfg.gradeMode), n = shownIdx().length;
+    const lv = gradingUsesLevels(), n = shownIdx().length;
     return `<section class="card no-print filters rs-find"><label for="rfQ" class="rs-qlabel">Atrast personu</label><div class="rs-q">${icon('search')}<input id="rfQ" type="search" value="${E(rf.q)}" placeholder="Vārds vai uzvārds" autocomplete="off" enterkeyhint="search"><span class="rs-n" aria-live="polite">${n === subs.length ? n + (n % 10 === 1 && n % 100 !== 11 ? ' darbs' : ' darbi') : n + ' no ' + subs.length}</span></div>` +
         `<details class="rs-more" ${filtersOn() || rs !== 'name' || typeof matchMedia !== 'function' || matchMedia('(min-width: 621px)').matches ? 'open' : ''}><summary>Filtri un kārtošana${filtersOn() ? ' (ieslēgti)' : ''}</summary><div class="filter-row mt-s">${sel('rfG', 'Grupa', 'Visas grupas', groups, rf.g)}${sel('rfS', 'Skola', 'Visas skolas', uniq(subs.map(s => (s.school || '').trim()).filter(Boolean)), rf.s)}${sel('rfI', 'Instruktors', 'Visi instruktori', ins, rf.i)}${lv ? sel('rfL', 'Apguves līmenis', 'Visi līmeņi', ['AP', 'DA', 'NA'], rf.l) : ''}<div><label for="rsSort">Kārtot</label><select id="rsSort" data-rs="1">${SORTS.map(([k, l]) => `<option value="${k}" ${k === rs ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div></details>${!profileName() && new Set(subs.map(subIns)).size > 1 ? `<p class="hint">Ieraksti savu vārdu ${btn('Iestatījumos', 'page', 'prefs', 'sm ghost')} — tad darbi, kur skolēns izvēlējies citu instruktoru, tiks atzīmēti.</p>` : ''}${filtersOn() ? `<div class="row mt-s"><span class="muted">Rāda ${n} no ${subs.length} darbiem</span><span class="spacer"></span>${btn('Notīrīt filtrus', 'rfClear', '', 'sm ghost')}</div>` : ''}</section>`;
+}
+function levelDistribution(list) {
+    const counts = { AP: 0, DA: 0, NA: 0 };
+    for (const result of list) counts[levelOf(result.pct)]++;
+    const segments = [['AP', 'ok'], ['DA', 'near'], ['NA', 'bad']];
+    return `<div class="rs-dist" aria-hidden="true">${segments.map(([level, tone]) => counts[level] ? `<i class="${tone}" style="flex:${counts[level]}"></i>` : '').join('')}</div>
+        <div class="rs-leg">${segments.map(([level, tone]) => `<span><i class="${tone}"></i>${level} ${counts[level]}</span>`).join('')}</div>`;
 }
 function review() {
     const instructor = !standalone && !previewMode;
@@ -67,18 +74,24 @@ function review() {
     if (!idx.includes(active)) active = idx[0];
     const s = subs[active], r = assess(s), all = subs.map(assess), sh = idx.map(i => all[i]), pos = idx.indexOf(active), hasIns = subs.some(x => (x.ins || '').trim());
     const avg = Math.round(sh.reduce((n, x) => n + x.pct, 0) / sh.length), showMark = cfg.gradeMode !== 'procenti', hasTime = subs.some(x => x.dur != null), hasLeaves = subs.some(x => x.leaves);
-    const levelSum = ['apguve', 'abi'].includes(cfg.gradeMode) ? ['AP', 'DA', 'NA'].map(l => `<span class="lvl lvl-${l}">${l} ${sh.filter(x => levelOf(x.pct) === l).length}</span>`).join(' ') : '';
-    const tone = p => { const l = levelOf(p); return l === 'AP' ? 'ok' : l === 'DA' ? 'near' : 'bad'; };
+    const useLevels = gradingUsesLevels(), useGrades = gradingUsesGrades();
+    const tone = pct => {
+        if (useLevels) return { AP: 'ok', DA: 'near', NA: 'bad' }[levelOf(pct)];
+        if (!useGrades) return '';
+        const grade = gradeOf(pct);
+        return grade >= 8 ? 'ok' : grade <= 3 ? 'bad' : 'near';
+    };
     const initials = n => (String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => [...w][0] || '').join('') || '?').toLocaleUpperCase('lv');
-    const cnt = { ok: 0, near: 0, bad: 0 }; sh.forEach(x => cnt[tone(x.pct)]++);
     const flagN = idx.filter(i => flagged(subs[i]).length).length;
-    const dist = `<div class="rs-dist" role="img" aria-label="Sadalījums: ${cnt.ok} augsti, ${cnt.near} vidēji, ${cnt.bad} zemi rezultāti">${['ok', 'near', 'bad'].map(k => cnt[k] ? `<i class="${k}" style="flex:${cnt[k]}"></i>` : '').join('')}</div>`;
-    const lvLbl = ['apguve', 'abi'].includes(cfg.gradeMode) ? { ok: 'AP', near: 'DA', bad: 'NA' } : { ok: '≥' + (cfg.levels?.ap ?? 80) + '%', near: '≥' + (cfg.levels?.da ?? 50) + '%', bad: '<' + (cfg.levels?.da ?? 50) + '%' };
+    const distributions = [
+        useLevels ? levelDistribution(sh) : '',
+        useGrades ? `<div class="l">10 ballu sadalījums</div>${gradeDistribution(sh)}` : '',
+    ].join('');
     const available = idx.filter(i => feedbackTaskId(subs[i])).length;
     const showAll = `<button type="button" class="sm" data-a="fbShow" data-v="all" ${available ? '' : 'disabled'}>${icon('present')}Rādīt rezultātus prezentācijā</button>`;
     const missingTask = !available ? '<p class="hint">Šiem darbiem trūkst datu, kas tos sasaista ar skolēna iesniegto mēģinājumu.</p>'
         : available < idx.length ? `<p class="hint">Prezentācijai pieejami ${available} no ${idx.length} darbiem.</p>` : '';
-    const summary = `<section class="card rs-sum"><div class="rs-stats"><div><span class="v">${idx.length}</span><span class="l">${idx.length % 10 === 1 && idx.length % 100 !== 11 ? 'darbs' : 'darbi'}${filtersOn() ? ' (filtrēti)' : ''}</span></div><div><span class="v">${avg}%</span><span class="l">vidēji</span></div><div><span class="v">${flagN}</span><span class="l">ar pārkāpumu</span></div><div class="rs-distw">${dist}<div class="rs-leg">${['ok', 'near', 'bad'].map(k => `<span><i class="${k}"></i>${lvLbl[k]} ${cnt[k]}</span>`).join('')}</div></div></div>` +
+    const summary = `<section class="card rs-sum"><div class="rs-stats"><div><span class="v">${idx.length}</span><span class="l">${idx.length % 10 === 1 && idx.length % 100 !== 11 ? 'darbs' : 'darbi'}${filtersOn() ? ' (filtrēti)' : ''}</span></div><div><span class="v">${avg}%</span><span class="l">vidēji</span></div><div><span class="v">${flagN}</span><span class="l">ar pārkāpumu</span></div>${distributions ? `<div class="rs-distw">${distributions}</div>` : ''}</div>` +
         `<div class="row mt no-print">${btn('Lejupielādēt CSV', 'csv', 'summary', 'primary sm')}${btn('CSV pa laukiem', 'csv', 'detail', 'sm')}${btn('Drukāt', 'print', '', 'sm')}${showAll}</div>${missingTask}` +
         `<div class="print-only"><table class="results"><thead><tr><th>Nr.</th><th>Vārds, uzvārds</th><th>Grupa</th><th>Skola</th>${hasIns ? '<th>Instruktors</th>' : ''}<th>Punkti</th><th>%</th>${showMark ? '<th>Vērtējums</th>' : ''}<th>Kļūdas</th>${hasTime ? '<th>Laiks</th>' : ''}<th>Pārk.</th></tr></thead><tbody>${idx.map((i, n) => { const x = subs[i], a = all[i]; return `<tr><td>${n + 1}</td><td>${E(x.name)}</td><td>${E(x.group)}</td><td>${E(x.school)}</td>${hasIns ? `<td>${E(x.ins || '–')}</td>` : ''}<td>${pts(a.points)} / ${pts(a.total)}</td><td>${a.pct}%</td>${showMark ? `<td>${E(markText(a.pct))}</td>` : ''}<td>${a.bad}</td>${hasTime ? `<td>${durText(x)}</td>` : ''}<td>${flagged(x).length || '–'}</td></tr>`; }).join('')}</tbody></table></div></section>`;
     const list = `<section class="card rs-list no-print" aria-label="Darbu saraksts">${idx.map(i => { const x = subs[i], a = all[i], ev = flagged(x).length, t = tone(a.pct), mk = showMark ? markText(a.pct) : ''; return `<div class="pp ${i === active ? 'sel' : ''}" data-a="pick" data-v="${i}" tabindex="0" role="button" aria-current="${i === active}"><span class="pp-av ${t}">${E(initials(x.name))}</span><div class="pp-main"><b>${hiName(x.name || '–')}</b>${x.updated ? ' <span class="chip">labots</span>' : ''}${isOtherIns(x) ? ' <span class="chip warn" data-tooltip="Skolēns izvēlējās citu instruktoru">cits instr.</span>' : ''}<small>${[x.group, x.school].filter(Boolean).map(E).join(' · ') || '–'}${x.ins ? ', ' + E(x.ins) : ''}${x.dur != null ? ', ' + durText(x) : ''}</small><span class="pp-bar ${t}"><i style="width:${a.pct}%"></i></span></div><div class="pp-score"><b>${a.pct}%</b>${mk ? `<small class="${t}">${E(mk)}</small>` : ''}${ev ? `<span class="chip bad" data-tooltip="Pārkāpumi">${ev} pārk.</span>` : ''}${x.leaves ? `<span class="chip warn" data-tooltip="Iziešanas no lapas">${x.leaves} iz.</span>` : ''}</div></div>`; }).join('')}</section>`;
