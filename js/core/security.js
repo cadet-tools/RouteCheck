@@ -1,12 +1,16 @@
 async function openUnlockLink() { try {
     const raw = extract(location.hash, 'unlock'), [p, sig] = raw.split('.');
-    if (!p || !sig)
+    if (!p || !sig) {
+        logDiagnostic('unlock', 'invalid_code');
         throw Error('Nederīgs atbloķēšanas QR.');
+    }
     const data = decodeObj(p);
     if (!incident || !publicTask || publicTask.id !== data.task) {
         const x = JSON.parse(localStorage.getItem('rc32-lock-' + data.task) || 'null');
-        if (!x || !x.publicTask || x.publicTask.id !== data.task || !x.incident || x.lockedUntil <= Date.now())
+        if (!x || !x.publicTask || x.publicTask.id !== data.task || !x.incident || x.lockedUntil <= Date.now()) {
+            logDiagnostic('unlock', 'no_saved_lock');
             throw Error('Šajā pārlūkā nav atbilstoša bloķēta darba.');
+        }
         publicTask = x.publicTask;
         standalone = true;
         page = 'student';

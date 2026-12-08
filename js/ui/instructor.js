@@ -102,7 +102,12 @@ function dataPage() {
         `<section class="card"><h2>Notīrīt šo ierīci</h2><p class="muted">Dzēš visus uzdevumus, atslēgas un rezultātus no šī pārlūka, piemēram, pirms atstāj kopīgu datoru.</p><div class="row mt">${confirmBtn('Dzēst visus datus', 'wipe', 'all', 'Jā, dzēst visu', '')}</div></section>`;
 }
 function aboutPage() {
-    return header('Par rīku', 'RouteCheck — digitālā maršruta kartīte') +
+    const tools = developerMode ? `<section class="card">
+        <h2 tabindex="-1" id="developerModeTitle">Esat izstrādātāja režīmā</h2>
+        <p class="muted mt-s">Žurnālā ir līdz ${DIAGNOSTIC_LIMIT} pēdējiem pārsūtīšanas, saņemšanas un atbloķēšanas notikumiem šajā pārlūkā.</p>
+        <div class="row mt">${btn('Lejupielādēt darbību žurnālu', 'diagnosticsExport', '', 'primary')}${btn('Izslēgt izstrādātāja režīmu', 'developerOff')}</div>
+    </section>` : '';
+    return header('<button type="button" class="about-trigger" id="aboutTrigger" data-a="developerTap">Par rīku</button>', 'RouteCheck — digitālā maršruta kartīte') + tools +
         `<section class="card about"><a href="${APP.url}" target="_blank" rel="noopener" class="about-logo" aria-label="${APP.developer}"><i class="cadet-mark lg" role="img" aria-label="${APP.developer}"></i></a><p class="lead">Instruktors izveido maršruta kartīti ar pareizajām atbildēm, skolēni to aizpilda savā telefonā, un darbi tiek saņemti un novērtēti ar QR kodiem — bez konta, servera un instalēšanas.</p><dl class="mt"><dt>Versija</dt><dd>${VERSION}</dd><dt>Izstrādātājs</dt><dd><a href="${APP.url}" target="_blank" rel="noopener">${APP.developer}</a></dd></dl><div class="row mt">${btn('Atvērt instrukciju', 'page', 'help', 'primary sm')}</div></section>` +
         `<section class="card"><h2>Dati un drošība</h2><ul class="mt-s"><li>Uzdevumi, atslēgas un rezultāti glabājas tikai šajā pārlūkā. Serverī nekas netiek sūtīts.</li><li>Skolēna iesniegums ir šifrēts; to var atvērt tikai ierīce, kurā uzdevums izveidots.</li><li>Uzdevuma QR nesatur pareizās atbildes.</li><li>Laiks grupai tiek ņemts no servera pulksteņa, nevis no telefoniem.</li><li>Godīgas izpildes aizsardzība attur no krāpšanās, bet tīmekļa lapa nevar pilnībā bloķēt telefona ekrānuzņēmumus vai otru ierīci. Reģistrētos notikumus izvērtē instruktors.</li></ul></section>`;
 }

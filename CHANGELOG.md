@@ -1,6 +1,8 @@
 # Izmaiņu vēsture
 
 ## Nākamajā laidienā
+- Sadaļā „Par rīku” pēc pieciem pieskārieniem virsraksta pogai var ieslēgt izstrādātāja režīmu un lejupielādēt vietējo diagnostikas žurnālu bez skolēnu datiem vai atslēgām.
+- Rezultātos paziņojums par citu instruktoru un darba dati ietilpst kartītē arī telefonā. Poga „Nodot kolēģim” ir atsevišķi no paziņojuma teksta.
 - Instruktora maršruta kartītē telefonā var pārslēgties starp skatu pa posmiem un sāniski ritināmu tabulu. Vērtēšanas pogas ir sakārtotas pie atbilstošajiem laukiem, un ierīce atceras izvēlēto skatu.
 - Instruktora skatā telefonā izstrādātāja logotips un informācija kājenē ir centrēti.
 - Sākuma ekrāna ikonai ir zils fons un balta maršruta zīme.

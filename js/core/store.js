@@ -51,7 +51,7 @@ async function createTask(sample = false) { const r = newRecord(sample); workspa
 async function duplicateTask(taskId, opts = {}) {
     captureActive(); const s = workspace.tasks[taskId], r = newRecord();
     Object.assign(r, { title: opts.title ?? s.title + ' (kopija)', group: opts.group ?? s.group, refs: cp(s.refs), cfg: cp(s.cfg), given: cp(s.given), graded: cp(s.graded) });
-    workspace.tasks[r.id] = r; await activate(r.id);
+    workspace.tasks[r.id] = r; await activate(r.id); logDiagnostic('copy', 'created');
 }
 async function deleteTask(taskId) {
     captureActive(); delete workspace.tasks[taskId]; keyCache.delete(taskId);
@@ -92,6 +92,7 @@ async function importBackup(text) {
     const tasks = x?.format === 'routecheck-backup' && x.workspace?.tasks;
     if (!tasks || typeof tasks !== 'object') throw Error('Fails nav ROUTECHECK 4 rezerves kopija.');
     const { added, merged } = await mergeTasks(tasks);
+    logDiagnostic('copy', 'backup_imported');
     return `Rezerves kopija ielādēta: ${added} jauni uzdevumi, ${merged} apvienoti.`;
 }
 // Apvieno uzdevumus no citas ierīces: jauns uzdevums tiek pievienots, esošajam pievieno trūkstošos darbus un incidentus.
@@ -126,6 +127,7 @@ async function makeHandover({ ids = null } = {}) {
     const sealed = await sealWithPin({ format: 'routecheck-handover', v: 1, exp: Date.now() + HAND_TTL, tasks: { [r.id]: r }, insDefault: ids ? [] : workspace.insDefault || [], from: profileName(), kind }, pin);
     const sid = id().slice(0, 6), n = Math.ceil(sealed.length / HAND_CHUNK);
     handOut = { pin, sealed, kind, ids, count: r.subs?.length || 0, title: r.title, frames: Array.from({ length: n }, (_, i) => `RCH1:${sid}:${i + 1}:${n}:${sealed.slice(i * HAND_CHUNK, (i + 1) * HAND_CHUNK)}`), exp: Date.now() + HAND_TTL };
+    logDiagnostic('transfer', ids ? 'results_created' : 'device_created');
     return handOut;
 }
 // Telefons: viena QR daļa. Atgriež {got, n, done}.
@@ -139,9 +141,15 @@ function takeHandPart(v) {
 async function openHandover(sealed, pin) {
     pin = String(pin).replace(/\s/g, '');
     if (!/^\d{6}$/.test(pin)) throw Error('Ieraksti 6 ciparu kodu no datora ekrāna.');
-    const x = await openWithPin(sealed, pin);
-    if (x?.format !== 'routecheck-handover' || !x.tasks) throw Error('Tie nav RouteCheck pārneses dati.');
-    if (Date.now() > x.exp) throw Error('Pārneses kods ir novecojis (derīgs 30 minūtes). Datorā izveido jaunu.');
+    let x;
+    try {
+        x = await openWithPin(sealed, pin);
+        if (x?.format !== 'routecheck-handover' || !x.tasks) throw Error('Tie nav RouteCheck pārneses dati.');
+    } catch (e) { logDiagnostic('transfer', 'open_error'); throw e; }
+    if (Date.now() > x.exp) {
+        logDiagnostic('transfer', 'expired');
+        throw Error('Pārneses kods ir novecojis (derīgs 30 minūtes). Datorā izveido jaunu.');
+    }
     if (Array.isArray(x.insDefault) && !workspace.insDefault?.length) workspace.insDefault = x.insDefault;
     if (x.kind === 'results') {
         const r = Object.values(x.tasks)[0], had = workspace.tasks[r?.id], before = had ? had.subs.length : 0;
@@ -149,6 +157,7 @@ async function openHandover(sealed, pin) {
         await mergeTasks(x.tasks); if (r?.id && workspace.tasks[r.id]) await activate(r.id);
         handIn = { sid: '', n: 0, parts: [], pin: '' };
         const got = (workspace.tasks[r.id]?.subs.length || 0) - before;
+        logDiagnostic('transfer', 'results_opened');
         return `Saņemti ${got} darbi${x.from ? ' no ' + x.from : ''} uzdevumam „${r.title}”${got < (r.subs || []).length ? ` (${(r.subs || []).length - got} jau bija)` : ''}.${had?.keys ? '' : ' Šajā ierīcē uzdevumam nav atslēgu — jaunus darbus te saņemt nevar, bet rezultātus var skatīt.'}`;
     }
     // Profils: ja šajā ierīcē vārds vēl nav norādīts, piedāvā sūtītāja vārdu (savam telefonam), bet ļauj ierakstīt citu.
@@ -156,5 +165,6 @@ async function openHandover(sealed, pin) {
     const r = Object.values(x.tasks)[0], res = await mergeTasks(x.tasks);
     if (r?.id && workspace.tasks[r.id]) await activate(r.id);
     handIn = { sid: '', n: 0, parts: [], pin: '' };
+    logDiagnostic('transfer', res.merged ? 'device_merged' : 'device_opened');
     return `Uzdevums „${r?.title || ''}” pārnests uz šo ierīci${res.merged ? ' (apvienots ar esošo)' : ''}. Tagad šeit var saņemt, vērtēt darbus un atbloķēt.`;
 }

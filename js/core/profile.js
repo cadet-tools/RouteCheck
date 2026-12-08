@@ -25,7 +25,7 @@ let otherQueue = [];
 function queueOther(value, s) { const t = String(value).match(/submit=([A-Za-z0-9_-]+)/)?.[1] || String(value); if (!otherQueue.some(x => x.t === t)) otherQueue.push({ t, name: String(s.name || '—'), ins: String(s.ins || ''), task: workspace.activeId }); }
 async function decideOther(t, accept) {
     const i = otherQueue.findIndex(x => x.t === t); if (i < 0) return; const x = otherQueue[i]; otherQueue.splice(i, 1);
-    if (!accept) { notice = `${x.name} darbs nav pieņemts — lai skolēns to parāda instruktoram „${x.ins}”.`; return; }
+    if (!accept) { logDiagnostic('submission', 'other_declined'); notice = `${x.name} darbs nav pieņemts — lai skolēns to parāda instruktoram „${x.ins}”.`; return; }
     await importSubmission('submit=' + t, { quiet: true, acceptOther: true }); notice = `${x.name} darbs pieņemts ar atzīmi „cits instruktors”.`;
 }
 
@@ -40,6 +40,7 @@ async function makeShare(mode, password) {
     if (mode === 'session' && !r.keys) throw Error('Kopīgai nodarbībai kartīte vispirms jāpublicē (Uzdevuma QR).');
     const rec = mode === 'session' ? { ...cp(r), subs: [], incidents: [] } : { title: r.title, refs: cp(r.refs), cfg: cp(r.cfg), given: cp(r.given), graded: cp(r.graded) };
     const sealed = await sealWithPin({ format: 'routecheck-share', v: 1, mode, from: profileName(), made: Date.now(), record: rec }, password);
+    logDiagnostic('share', mode === 'session' ? 'session_created' : 'card_created');
     return { sealed, link: link('share', sealed), title: r.title };
 }
 function shareFile(s) { return JSON.stringify({ format: 'routecheck-share-file', v: 1, share: s.sealed }); }
@@ -52,15 +53,29 @@ function shareToken(text) {
     throw Error('Tā nav koplietota RouteCheck kartīte.');
 }
 async function openShare(token, password) {
-    let x; try { x = await openWithPin(token, String(password || '')); } catch (e) { throw Error(/bojāti/.test(e.message) ? 'Koplietošanas dati ir bojāti.' : 'Nepareiza parole.'); }
-    if (x?.format !== 'routecheck-share' || !x.record || !Array.isArray(x.record.refs)) throw Error('Tā nav koplietota RouteCheck kartīte.');
+    let x;
+    try { x = await openWithPin(token, String(password || '')); }
+    catch (e) {
+        logDiagnostic('share', 'open_error');
+        throw Error(/bojāti/.test(e.message) ? 'Koplietošanas dati ir bojāti.' : 'Nepareiza parole.');
+    }
+    if (x?.format !== 'routecheck-share' || !x.record || !Array.isArray(x.record.refs)) {
+        logDiagnostic('share', 'open_error');
+        throw Error('Tā nav koplietota RouteCheck kartīte.');
+    }
     if (x.mode === 'session') {
         if (typeof x.record.id !== 'string') throw Error('Bojāti kopīgās nodarbības dati.');
         const res = await mergeTasks({ [x.record.id]: x.record }); await activate(x.record.id);
+        logDiagnostic('share', res.merged ? 'session_merged' : 'session_opened');
+        if (res.merged && x.record.published?.start &&
+            (publicTask?.start !== x.record.published.start || publicTask?.end !== x.record.published.end)) {
+            logDiagnostic('share', 'session_timing_unchanged');
+        }
         return `Kopīga nodarbība „${x.record.title}” atvērta${x.from ? ' (no ' + x.from + ')' : ''}${res.merged ? ' un apvienota ar esošo' : ''}. Skolēni izmanto to pašu QR; darbus saņem katrs instruktors pats.`;
     }
     const r = newRecord();
     Object.assign(r, { title: String(x.record.title || 'Kartīte'), refs: cp(x.record.refs), cfg: { ...defaultCfg(), ...cp(x.record.cfg || {}) }, given: { ...defaultGiven(), ...(x.record.given || {}) }, graded: { ...defaultGraded(), ...(x.record.graded || {}) } });
     workspace.tasks[r.id] = r; await activate(r.id);
+    logDiagnostic('share', 'card_opened');
     return `Kartīte „${r.title}” pievienota${x.from ? ' (no ' + x.from + ')' : ''}. Pārbaudi to un publicē ar savu QR.`;
 }

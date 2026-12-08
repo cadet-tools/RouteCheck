@@ -111,6 +111,15 @@ document.addEventListener('click', async (e) => {
             case 'tutorialClose': if (tutorialHelp) { subview = tutorialReturn; tutorialHelp = false; tutorialError = ''; } break;
             case 'noop': return;
             case 'theme': cycleTheme(); break;
+            case 'developerTap':
+                if (page === 'about' && tapAbout()) { render(); $('developerModeTitle').focus(); }
+                return;
+            case 'developerOff':
+                if (page === 'about' && developerMode) { setDeveloperMode(false); render(); $('aboutTrigger').focus(); }
+                return;
+            case 'diagnosticsExport':
+                if (page === 'about' && developerMode) downloadFile('routecheck-diagnostika-' + today() + '.json', diagnosticsJSON(), 'application/json');
+                return;
             case 'presentWin': { const w = window.open(location.pathname + '?present=1', 'routecheck-present', 'popup=yes,width=1280,height=760'); if (!w) { notice = 'Pārlūks bloķēja jaunu logu. Atļauj uznirstošos logus šai lapai vai izmanto „Pilnekrāns šeit”.'; noticeTone = 'warn'; break; } try { w.focus(); } catch { } return; }
             case 'presentFull': try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen?.(); } catch { } return;
             case 'present':
@@ -146,7 +155,7 @@ document.addEventListener('click', async (e) => {
             case 'nextGroup': await nextGroup($('nextGroupName')?.value); break;
             case 'page':
                 if (standalone || previewMode) return;
-                stopUnlockCamera(); page = v; presentMode = false;
+                aboutTaps = 0; stopUnlockCamera(); page = v; presentMode = false;
                 if (v === 'qr' && publicTask) await publish(true);
                 if (page === 'student' && !attempt) resetStudent();
                 break;
