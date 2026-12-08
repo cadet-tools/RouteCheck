@@ -1,5 +1,11 @@
 # Izmaiņu vēsture
 
+## 6.15.4 — izvēlnes, skolas un rezultātu skats
+- Izvēršamās izvēlnes izmanto RouteCheck tēmu. Kartīšu izvēlnē statusu sadaļas ir vizuāli nodalītas.
+- Rezultātos ir poga „Rādīt rezultātus prezentācijā”. Iesniegums saglabā sākotnējā uzdevuma ID, lai rezultāta QR var atvērt arī pēc uzdevuma QR noņemšanas.
+- Izlīdzinātas rezultātu un attēlu skenēšanas pogas. Ielādējoties redzams RouteCheck vai RouteWrite ar CADET.LV logotipu.
+- Skolēnam skolas nosaukums ir obligāts. Instruktors skolu norāda pēc izvēles un var pēc tās filtrēt kartītes un rezultātus.
+
 ## 6.15.3 — prezentācija un instruktora panelis
 - Zemā, platā prezentācijas logā soļi izvietojas vienā rindā. QR izmērs pielāgojas loga augstumam, saglabājot apakšējo atstarpi.
 - Prezentācijas taimeris, sākuma un beigu laiks saglabā izvietojumu arī tad, kad taimerī parādās stundas.

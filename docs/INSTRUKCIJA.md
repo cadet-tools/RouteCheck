@@ -93,7 +93,9 @@ Visas iespējas ir vienā vietā: **Pārsūtīšana** (sānu izvēlnē; telefon�
 
 Augšējā izvēlne pārslēdz ierīcē saglabātās kartītes. Tajā atsevišķi redzami **Publicētie uzdevumi**, **Melnraksti un kopijas** un **Noslēgtās nodarbības**. Nodarbība pāriet uz noslēgto sarakstu, kad beidzas tās kopīgais darba laiks.
 
-Poga **Kopēt** izveido melnrakstu ar tām pašām atbildēm un vērtēšanas iestatījumiem. Jauno grupu ieraksti kartītes redaktorā laukā **Kurss vai grupa** vai atstāj to tukšu. Publicējot kopiju, izveidojas jauns QR. Iepriekšējās nodarbības dati paliek tās kartītē.
+Poga **Kopēt** izveido melnrakstu ar tām pašām atbildēm un vērtēšanas iestatījumiem. Jauno grupu un skolu vari norādīt kartītes redaktorā. Publicējot kopiju, izveidojas jauns QR. Iepriekšējās nodarbības dati paliek tās kartītē.
+
+Instruktora norādītais skolas nosaukums ir sākotnējā vērtība skolēna veidlapā. Skolēns to var labot un pirms darba sākšanas aizpilda skolas nosaukumu kopā ar pārējiem datiem. Instruktora **Visi uzdevumi** un **Rezultāti** skatos pieejams filtrs **Skola**.
 
 Datorā vari ievilkt failu attiecīgajā ielādes laukā. Tas pieejams rezerves kopijām, kolēģa kartītēm, pārneses failiem, iesniegumu failiem un QR attēliem.
 
@@ -136,7 +138,7 @@ Sadaļā **Pārkāpumi** pie konkrētā ieraksta izvēlies **Dzēst** un apstipr
 - Pēc iesniegšanas spied **Skenēt rezultāta QR** tajā pašā skatā. Rezultāts atveras tajā pašā pārlūkā vai instalētajā lietotnē, kur pildīji darbu. Iebūvētam QR lasītājam vai citam pārlūkam var būt cita glabātuve. Rezultāts ir sasaistīts ar konkrēto mēģinājumu.
 - Ja jau pildi darbu un atver koplietošanas saiti, rīks atgriež tevi pie iesāktā uzdevuma. Kolēģa kartītes saitei vajadzīga derīga parole, lai no tās pārietu uz instruktora paneli.
 - Rezultātā redzams, ko pārbaudīt koordinātēs un cik liela pielaide bija leņķim vai attālumam. Pareizās atbildes rezultāta kodā netiek iekļautas.
-- Instruktora pogas **Rādīt rezultātu skolēnam** un **Rezultāti skolēniem** atver atsevišķu prezentācijas logu. Vairāku rezultātu skatā **Automātiski** rāda atlikušo laiku līdz nākamajam QR.
+- Instruktora pogas **Rādīt rezultātu skolēnam** un **Rādīt rezultātus prezentācijā** atver atsevišķu prezentācijas logu. Vairāku rezultātu skatā **Automātiski** rāda atlikušo laiku līdz nākamajam QR.
 
 ### Ja pārnese vai skenēšana neizdodas
 

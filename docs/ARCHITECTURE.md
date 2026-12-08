@@ -96,6 +96,12 @@ Papildinājumi saglabā atpakaļsaderību. Skolēna melnrakstā neobligātais `t
 
 Atsevišķai kartītei ir neobligāts `retake` lauks ar sākotnējās kartītes ID, dalībniekiem un iepriekšējo vērtējumu izveides brīdī. Kartītei ir savs publicētais ID un atslēgas. Dalībnieku saraksts ir instruktora darba vidē. Saņemot iesniegumu, vārdu un grupu salīdzina ar sarakstu. Tā ir iesnieguma pārbaude bez skolēna autentifikācijas. Vecās kartītes darbojas bez šā lauka.
 
+## Skolas nosaukums un arhivētie rezultāti
+
+Neobligātais `school` lauks kartītēs un uzdevuma QR paredz skolas ieteikumu. Skolēna ievade `studentSchool` glabājas melnrakstā un apturētā darba datos. Iesniegumā un incidentā skola ietilpst šifrētajos datos. Agrākie uzdevumi un līdzšinējie iesniegumi var būt bez skolas.
+
+Saglabātais iesnieguma `task` lauks satur publicēto uzdevuma ID, no kura kopā ar mēģinājuma ID atvasina rezultāta QR atslēgu. Noņemot uzdevuma QR, agrākiem iesniegumiem pirms noņemšanas pievieno zināmo publicētā uzdevuma ID.
+
 ## Konts un glabāšana ārpus ierīces
 
 Šobrīd RouteCheck ir statiska lietotne. Google pierakstīšanās nodrošinātu instruktora identitāti. Uzdevumu glabāšanai un nodošanai atsevišķi jāizveido aizmugursistēma ar datubāzi.

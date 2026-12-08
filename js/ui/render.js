@@ -10,7 +10,10 @@ function renderNav() {
     $('nav').innerHTML = standalone || previewMode ? '' : NAV().map(([g, items]) => `<div class="nav-title">${g}</div>` + items.map(navButton).join('')).join('');
     const tb = $('tabbar'); if (tb) tb.innerHTML = standalone || previewMode ? '' : TABS.map(([p, ic, l]) => `<button class="${page === p || (p === 'menu' && !TABS.some(t => t[0] === page)) ? 'active' : ''}" data-a="page" data-v="${p}">${icon(ic)}<span>${l}</span></button>`).join('');
 }
-function taskOptionLabel(record) { return record.title + (record.group ? ' (' + record.group + ')' : ''); }
+function taskOptionLabel(record) {
+    const label = [record.group, record.school || record.published?.school].filter(Boolean).join(' · ');
+    return record.title + (label ? ' (' + label + ')' : '');
+}
 function taskSwitcher() {
     const published = [], drafts = [], ended = [];
     for (const record of sortedTasks()) {
@@ -69,6 +72,8 @@ function renderWatermark() {
 }
 let presentationQrObserver;
 function render() {
+    const menuFocus = document.activeElement?.classList.contains('app-menu-trigger') ? document.activeElement.id : '';
+    closeSelectMenu();
     presentationQrObserver?.disconnect();
     if (!scanOv) stopScan();
     if (alarmTimer !== null && !alarmAllowed()) stopAlarm();
@@ -88,6 +93,8 @@ function render() {
     const editorScroll = page === 'editor' && editorTable ? document.querySelector('.editor-scroll')?.scrollLeft : 0;
     $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(notice)}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, retake: retakeSetupPage, transfer: transferPage, incidents: incidentsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, menu: menuPage, unlockError: unlockErrorPage, invalidLink: () => header('Šo QR nevar atvērt', 'Palūdz instruktoram uzdevuma vai sava rezultāta QR.'), result: feedbackPage, feedbackPresent: feedbackPresentationPage, prefs: prefsPage, shareOpen: shareOpenPage, move: movePage }[page] || home)();
     if (editorScroll) document.querySelector('.editor-scroll').scrollLeft = editorScroll;
+    enhanceSelectMenus();
+    if (menuFocus) $(menuFocus)?.focus({ preventScroll: true });
     if ($('qrcanvas')) {
         let data = relay.on && (page === 'transfer' || page === 'move') ? relayLink() : page === 'incidents' ? link('unlock', unlockToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : packetLink) : page === 'feedbackPresent' ? fbShow?.code : assignmentLink;
         if (data) {

@@ -5,12 +5,12 @@ let workspace = { v: 4, activeId: '', tasks: {}, base: '' }, activeKeys = null, 
 const keyCache = new Map();
 
 function newRecord(sample = false) {
-    return { id: id(), title: sample ? 'Parauga maršruts' : 'Jauna maršruta kartīte', group: '', refs: sample ? sampleRefs() : [blankLeg(), blankLeg(), blankLeg()], cfg: { ...defaultCfg(), instructors: [...(workspace.insDefault || [])] }, given: defaultGiven(), graded: defaultGraded(), published: null, keys: null, subs: [], incidents: [], created: Date.now() };
+    return { id: id(), title: sample ? 'Parauga maršruts' : 'Jauna maršruta kartīte', group: '', school: '', refs: sample ? sampleRefs() : [blankLeg(), blankLeg(), blankLeg()], cfg: { ...defaultCfg(), instructors: [...(workspace.insDefault || [])] }, given: defaultGiven(), graded: defaultGraded(), published: null, keys: null, subs: [], incidents: [], created: Date.now() };
 }
 function activeRecord() { return workspace.tasks[workspace.activeId]; }
 function captureActive() {
     const r = activeRecord(); if (!r) return;
-    Object.assign(r, { title, group, refs: cp(refs), cfg: cp(cfg), given: cp(given), graded: cp(graded), published: publicTask ? cp(publicTask) : null, keys: activeKeys, subs: cp(subs), incidents: cp(incidents) });
+    Object.assign(r, { title, group, school, refs: cp(refs), cfg: cp(cfg), given: cp(given), graded: cp(graded), published: publicTask ? cp(publicTask) : null, keys: activeKeys, subs: cp(subs), incidents: cp(incidents) });
 }
 function saveWorkspace() {
     if (standalone || previewMode || presentWin || !workspace.activeId) return;
@@ -30,7 +30,7 @@ async function activate(taskId) {
     captureActive();
     const r = workspace.tasks[taskId]; if (!r) throw Error('Uzdevums nav atrasts.');
     workspace.activeId = taskId;
-    title = r.title; group = r.group; refs = cp(r.refs); cfg = migrateDist({ ...defaultCfg(), ...r.cfg }); given = { ...defaultGiven(), ...r.given }; graded = { ...defaultGraded(), ...r.graded };
+    title = r.title; group = r.group; school = String(r.school ?? r.published?.school ?? '').trim().slice(0, 100); refs = cp(r.refs); cfg = migrateDist({ ...defaultCfg(), ...r.cfg }); given = { ...defaultGiven(), ...r.given }; graded = { ...defaultGraded(), ...r.graded };
     publicTask = r.published ? cp(r.published) : null; activeKeys = r.keys || null; subs = cp(r.subs || []); incidents = cp(r.incidents || []);
     const k = await encKeyFor(r); encPrivate = k?.enc || null; signPrivate = k?.sign || null;
     assignmentLink = ''; selectedIncident = null; unlockToken = ''; active = Math.max(0, subs.length - 1); rowIndex = 0; confirmAction = '';
@@ -48,9 +48,9 @@ async function loadWorkspace() {
     await activate(id0);
 }
 async function createTask(sample = false) { const r = newRecord(sample); workspace.tasks[r.id] = r; await activate(r.id); }
-async function duplicateTask(taskId, { title, group = '', keepPlan = false } = {}) {
+async function duplicateTask(taskId, { title, group = '', school = '', keepPlan = false } = {}) {
     captureActive(); const s = workspace.tasks[taskId], r = newRecord();
-    Object.assign(r, { title: title ?? s.title + ' (kopija)', group, refs: cp(s.refs), cfg: cp(s.cfg), given: cp(s.given), graded: cp(s.graded) });
+    Object.assign(r, { title: title ?? s.title + ' (kopija)', group, school, refs: cp(s.refs), cfg: cp(s.cfg), given: cp(s.given), graded: cp(s.graded) });
     if (!keepPlan) delete r.cfg.plan;
     workspace.tasks[r.id] = r; await activate(r.id); logDiagnostic('copy', 'created');
 }
@@ -140,7 +140,11 @@ async function mergeTasks(tasks) {
             incoming.start > 0 && Number.isFinite(incoming.end) && incoming.end > incoming.start && incoming.limit > 0) {
             Object.assign(existing, { start: incoming.start, end: incoming.end, limit: incoming.limit });
         }
-        for (const s of r.subs || []) if (!cur.subs.some(y => y.id === s.id)) cur.subs.push(s);
+        for (const s of r.subs || []) {
+            const saved = cur.subs.find(y => y.id === s.id);
+            if (!saved) cur.subs.push(s);
+            else if (!saved.task && s.task) saved.task = s.task;
+        }
         for (const s of r.incidents || []) if (!cur.incidents.some(y => y.incidentId === s.incidentId)) cur.incidents.push(s);
         merged++;
     }

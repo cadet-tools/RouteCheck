@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id), E = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), cp = x => JSON.parse(JSON.stringify(x));
-const VERSION = '6.15.3';
+const VERSION = '6.15.4';
 // Rīka un izstrādātāja informācija (rāda kājenē un sadaļā „Par rīku”).
 const APP = { name: 'RouteCheck', developer: 'cadet.lv', url: 'https://cadet.lv' };
 // Atzīmju skala: minimālais procents atzīmei 1…10 (instruktors var mainīt).
@@ -17,14 +17,14 @@ function sampleRefs() {
 }
 let refs = [blankLeg(), blankLeg(), blankLeg()];
 let cfg = defaultCfg();
-let title = 'Maršruta kartīte', group = '', given = defaultGiven(), graded = defaultGraded();
+let title = 'Maršruta kartīte', group = '', school = '', given = defaultGiven(), graded = defaultGraded();
 let tutorialStep = 0, tutorialDone = false, tutorialHelp = false, tutorialReturn = 'form', tutorialCoord = '', tutorialAngle = '', tutorialDistance = '', tutorialChoice = '', tutorialAgree = false, tutorialCalcOpened = false, tutorialError = '';
 let violationCount = 0, incident = null, incidentLink = "", incidents = [], signPrivate = null, unlockToken = "", selectedIncident = null, resumedAttempt = '';
 // Instruktora „Skolēna skata” ierīces simulācija (iframe ar ?preview=1): skolēna izskats, instruktora testa loģika, nekas netiek saglabāts.
 const previewMode = typeof location !== 'undefined' && /[?&]preview=1(&|$)/.test(location.search || '');
 // Prezentācijas logs (projektoram): tikai QR un laiks; seko instruktora logam caur localStorage, pats neko nesaglabā.
 const presentWin = typeof location !== 'undefined' && /[?&]present=1(&|$)/.test(location.search || '');
-let page = 'home', subview = 'form', notice = '', step = 0, name = '', studentGroup = '', studentIns = '', insOther = false, attempt = '', lockedUntil = 0, events = [], unlockCode = '', rowIndex = 0, active = 0, answers = [], subs = [], publicTask = null, encPrivate = null, packetLink = '', assignmentLink = '', transfer = '', standalone = false, qrText = '', qrRender = false, qrLabel = '', importText = '', base = location.protocol === 'http:' || location.protocol === 'https:' ? location.href.split('#')[0].split('?')[0] : '', camera = null, confirmAction = '';
+let page = 'home', subview = 'form', notice = '', step = 0, name = '', studentGroup = '', studentSchool = '', studentIns = '', insOther = false, attempt = '', lockedUntil = 0, events = [], unlockCode = '', rowIndex = 0, active = 0, answers = [], subs = [], publicTask = null, encPrivate = null, packetLink = '', assignmentLink = '', transfer = '', standalone = false, qrText = '', qrRender = false, qrLabel = '', importText = '', base = location.protocol === 'http:' || location.protocol === 'https:' ? location.href.split('#')[0].split('?')[0] : '', camera = null, confirmAction = '';
 // Laika limits skolēnam: sākuma laiks, papildlaiks (bloķējuma ilgums), bloķējuma sākums.
 let startedAt = 0, timeExtra = 0, lockStart = 0, timeUpLogged = false, presentMode = false;
 // Iziešanas no darba lapas skaits un pēdējās paslēpšanas laiks.

@@ -25,6 +25,14 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Barlow,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+body.starting{overflow:hidden}
+body.starting>:not(.startup):not(noscript){visibility:hidden}
+.startup{position:fixed;inset:0;display:grid;place-items:center;z-index:500;background:var(--bg);text-align:center;pointer-events:all}
+.startup-content{display:grid;justify-items:center;gap:14px}
+.startup-content .brand{gap:14px}
+.startup-content .brand svg{width:clamp(54px,12vw,76px);height:auto}
+.startup-content .brand b{font-size:clamp(32px,8vw,48px)}
+.startup-content .cadet-mark{width:105px;height:25px}
 h1,h2,h3,p{margin:0}
 h1{font-size:31px;line-height:1.15;font-weight:700;letter-spacing:-.4px}
 h2{font-size:20px;line-height:1.25;font-weight:700}
@@ -67,6 +75,20 @@ button.block{width:100%}
 
 /* Lauki: 16 px+ fonts, lai iPhone nepalielina lapu, ieejot laukā. */
 input,select,textarea{font:inherit;font-size:max(16px,1em);width:100%;min-width:0;min-height:46px;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px}
+.app-menu-trigger{width:100%;min-width:0;min-height:46px;justify-content:space-between;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);font-size:max(16px,1em)}
+.app-menu-trigger>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-menu-trigger>svg{width:18px;height:18px;color:var(--muted)}
+.app-menu-trigger[aria-expanded=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.app-menu-trigger[aria-expanded=true]>svg{transform:rotate(180deg)}
+.app-menu-list{position:fixed;z-index:460;overflow:auto;overscroll-behavior:contain;padding:6px;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+.app-menu-group+.app-menu-group{margin-top:7px;padding-top:7px;border-top:1px solid var(--line-strong)}
+.app-menu-heading{padding:7px 10px 5px;color:var(--accent);background:var(--surface-2);border-radius:7px;font-size:13px;font-weight:700}
+.app-menu-option{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;border-radius:8px;cursor:pointer;overflow-wrap:anywhere;line-height:1.3}
+.app-menu-option.active{background:var(--surface-2)}
+@media(hover:hover){.app-menu-option:not([aria-disabled=true]):hover{background:var(--surface-2)}}
+.app-menu-option[aria-selected=true]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.app-menu-option[aria-selected=true]::after{content:'✓';margin-left:auto;flex:none}
+.app-menu-option[aria-disabled=true]{opacity:.5;cursor:default}
 textarea{min-height:90px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 input[readonly]{background:var(--surface-2);color:var(--muted)}
@@ -257,7 +279,7 @@ table.editor td.leg{font-weight:700;white-space:nowrap}
 .qr{display:grid;place-items:center;padding:14px;background:#fff;border-radius:14px;max-width:440px;margin:18px auto;border:1px solid var(--line)}
 .qr canvas{width:100%;height:auto;image-rendering:pixelated}
 .qr-display{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;margin:6px auto 12px}
-.qr-display select{width:auto;min-height:44px}
+.qr-display .app-menu-trigger{width:auto;min-height:44px}
 [data-qr-display=soft] .qr canvas{filter:brightness(.85) sepia(.12) hue-rotate(155deg)}
 @media(prefers-reduced-motion:no-preference){
  [data-qr-display=auto] .qr canvas{animation:qr-display-tone 10s ease-in-out infinite alternate}
@@ -635,6 +657,7 @@ body.hide-ans .sheet td,body.hide-ans .preview-table td{filter:blur(5px)}
 .newcard{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;margin-right:8px;border-radius:12px;background:var(--accent);color:var(--accent-ink);border:0;font-weight:700;cursor:pointer;white-space:nowrap}
 .newcard svg{width:18px;height:18px}
 @media(max-width:700px){.newcard span{display:none}.newcard{padding:0 10px}}
+@media(max-width:360px){body.instructor .top{column-gap:5px}body.instructor .top .newcard{margin-right:0}}
 /* Rindu pogas (+ ×) vienmēr redzamas, arī šaurā ekrānā, kad tabula ritinās uz sāniem */
 table.editor td.rowtools,table.editor thead th:last-child:empty{position:sticky;right:0;z-index:1;background:var(--surface);box-shadow:-10px 0 12px -10px rgba(0,0,0,.25)}
 table.editor td.rowtools{padding-left:8px}
@@ -851,7 +874,10 @@ body.scan-open{overflow:hidden}
 .scan-cta-top{display:flex;gap:14px;align-items:flex-start}
 .scan-cta-ico{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
 .scan-cta-ico svg{width:28px;height:28px}
-.scan-cta .row .btn,.scan-cta .row button{flex:1 1 200px}
+.scan-cta-actions{display:grid;gap:10px}
+.scan-cta-actions button{width:100%;justify-content:center}
+.scan-cta-actions .file-drop{display:grid;text-align:center;padding:0;border:0;background:none}
+.scan-cta-actions .file-drop.dragging button{border-color:var(--accent);background:var(--accent-soft)}
 
 /* ===== Rezultāti: personas meklēšana un saraksts (6.2) ===== */
 .print-only{display:none}
@@ -905,6 +931,12 @@ body.scan-open{overflow:hidden}
 .rs-handoff .chip{flex:1 1 240px;min-width:0;display:block;padding:8px 10px;border-radius:10px;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:900px){.rs-handoff button.sm{min-height:44px}}
 .rs-det{min-width:0;scroll-margin-top:72px}
+.rs-detail-actions{display:grid;gap:10px}
+.rs-detail-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:8px;text-align:center}
+.rs-detail-nav>span{align-self:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rs-detail-nav button{padding-inline:6px;min-width:0;line-height:1.2}
+.rs-result-show{width:100%;justify-content:center}
+.rs-detail-delete{justify-content:center}
 @media(min-width:1000px){
  .rs-grid{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:16px;align-items:start}
  .rs-list{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;overscroll-behavior:contain;margin:0}
@@ -1089,11 +1121,12 @@ body.present main{max-width:none;margin:0;padding:0;border:0}
 }
 /* Sagatavotās grupas */
 .plan-list{display:grid;gap:10px}
-.plan-row{display:grid;grid-template-columns:minmax(140px,1.4fr) minmax(110px,1fr) minmax(110px,1fr) auto;gap:10px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.plan-row{display:grid;grid-template-columns:minmax(135px,1fr) minmax(170px,1.4fr) repeat(2,minmax(115px,1fr));gap:10px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.plan-act{grid-column:1/-1}
 .plan-row.used{opacity:.85}
 .plan-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .plan-act svg{width:16px;height:16px}
-@media(max-width:720px){.plan-row{grid-template-columns:1fr 1fr}.plan-g{grid-column:1/-1}.plan-act{grid-column:1/-1;justify-content:stretch}.plan-act .btn,.plan-act button{flex:1}}
+@media(max-width:960px){.plan-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.plan-g{grid-column:1/-1}.plan-act{justify-content:stretch}.plan-act .btn,.plan-act button{flex:1}}
 /* Pieskāriena norāde kartes stūrī (6.7): roka „piesit”, teksts paskaidro; nav uz mērķa */
 .cz-stage{position:relative}
 .cz-taphint{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:6px;padding:6px 11px 6px 8px;border-radius:999px;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:700;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}
