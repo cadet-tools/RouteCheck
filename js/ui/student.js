@@ -71,7 +71,10 @@ function student() {
         return `<div class="student"><section class="card"><h2>Vispirms tavi dati</h2><p class="muted mt-s">Ieraksti vārdu, uzvārdu, kursu vai grupu, skolas nosaukumu un izvēlies instruktoru. Bez tiem darbu sākt nevar.${timeLeft() !== null ? ' Laiks jau iet.' : ''}</p>${timeLeft() !== null ? `<div class="mt-s">${timerChip()}</div>` : ''}<div class="mt">${whoBlock(t)}</div></section><div class="actionbar full">${btn('Sākt darbu', 'whoGo', '', 'primary lg')}</div></div>`;
     if (subview === 'preview') {
         const up = timeUp();
-        return `<div class="student wide">${t.limit ? `<div class="row between">${timerChip()}</div>` : ''}<section class="card"><div class="leg-head" style="margin-top:0"><h2>Pārskati kartīti</h2><span class="chip">${count} no ${n} posmiem</span></div><p class="muted">Šeit ir tikai tavas atbildes. ${up ? 'Laiks ir beidzies, tāpēc labot vairs nevar.' : 'Ja pamani kļūdu, atgriezies un izlabo.'}</p><div class="mt prev-who">${whoCard(t)}</div>${issuesNote()}<div class="rv-switch mt" role="group" aria-label="Skats">${btn('Saraksts', 'paperView', '0', paperView ? '' : 'on')}${btn('Papīra kartīte', 'paperView', '1', paperView ? 'on' : '')}</div><div class="mt">${paperView ? `<p class="muted small">Tā kartīte izskatītos, aizpildot ar roku.</p>${sheet()}` : reviewList(t, up)}</div></section><div class="actionbar ${up ? 'full' : ''}">${up ? '' : btn('Labot', 'backForm', '', 'lg')}${btn('Iesniegt darbu', 'submit', '', 'primary lg')}</div>${submitAsk ? submitModal() : ''}</div>`;
+        const showPaperCard = t.paper !== 0;
+        const showPaper = showPaperCard && paperView;
+        const viewSwitch = showPaperCard ? `<div class="rv-switch mt" role="group" aria-label="Skats">${btn('Saraksts', 'paperView', '0', showPaper ? '' : 'on')}${btn('Papīra kartīte', 'paperView', '1', showPaper ? 'on' : '')}</div>` : '';
+        return `<div class="student wide">${t.limit ? `<div class="row between">${timerChip()}</div>` : ''}<section class="card"><div class="leg-head" style="margin-top:0"><h2>Pārskati kartīti</h2><span class="chip">${count} no ${n} posmiem</span></div><p class="muted">Šeit ir tikai tavas atbildes. ${up ? 'Laiks ir beidzies, tāpēc labot vairs nevar.' : 'Ja pamani kļūdu, atgriezies un izlabo.'}</p><div class="mt prev-who">${whoCard(t)}</div>${issuesNote()}${viewSwitch}<div class="mt">${showPaper ? `<p class="muted small">Tā kartīte izskatītos, aizpildot ar roku.</p>${sheet()}` : reviewList(t, up)}</div></section><div class="actionbar ${up ? 'full' : ''}">${up ? '' : btn('Labot', 'backForm', '', 'lg')}${btn('Iesniegt darbu', 'submit', '', 'primary lg')}</div>${submitAsk ? submitModal() : ''}</div>`;
     }
     if (subview === 'testResult') {
         const r = assess({ answers }), cols = fields.filter(([k]) => r.rows.some(row => row[k].score !== null)), empty = r.rows.flatMap(row => cols.map(([k]) => row[k])).filter(c => c.score !== null && !String(c.v || '').trim()).length;
@@ -174,7 +177,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 // Iesniegšana: nepilnīgai kartītei vispirms jautā (slīdnis). Atgriež true, ja iesniegts.
 async function askSubmit(force = false) {
     if (whoError()) { whoOpen = true; throw Error(whoError()); }
-    if (cardErrors().length && !force) { submitAsk = true; return false; }
+    if (!previewMode && cardErrors().length && !force) { submitAsk = true; return false; }
     submitAsk = false; await submit(); return true;
 }
 

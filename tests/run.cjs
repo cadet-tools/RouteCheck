@@ -858,5 +858,62 @@ async function student(taskLink, storage) {
     assert.equal((await makeContext(enabled)).run('studentCalculatorAllowed()'), true);
     pass('assignment calculator setting follows the updated QR and the lesson tutorial allows work without a calculator');
   }
+  {
+    const teacher = await makeContext(url);
+    const I = teacher.run;
+    const original = await I("refs = sampleRefs(); publish(true).then(() => assignmentLink)");
+    assert.match(I('settings()'), /data-cfg="showPaperCard" checked/);
+    const old = await makeContext(original);
+    const review = "tutorialDone = true; subview = 'preview'; paperView = true; student()";
+    assert.match(old.run(review), /class="sheet-wrap"/);
+    const updated = await I("cfg.showPaperCard = false; syncPublic(); publish(true).then(() => assignmentLink)");
+    assert.equal(I('publicTask.paper'), 0);
+    const student = await makeContext(updated);
+    const html = student.run(review);
+    assert.doesNotMatch(html, /data-a="paperView"|class="sheet-wrap"/);
+    assert.match(html, /Iesniegt darbu/);
+    const restored = await makeContext(url, teacher.storage);
+    assert.equal(restored.run('cfg.showPaperCard'), false);
+    const enabled = await I("cfg.showPaperCard = true; syncPublic(); publish(true).then(() => assignmentLink)");
+    assert.match((await makeContext(enabled)).run(review), /class="sheet-wrap"/);
+    pass('assignment paper review setting hides both choices and keeps older QR codes compatible');
+  }
+  {
+    const teacher = await makeContext(url);
+    const I = teacher.run;
+    I("title = 'Simulācijas aktīvā kartīte'; group = 'Testa grupa'; school = 'Testa skola'; refs = sampleRefs().slice(0, 3); given.from = true; cfg.allowCalculator = false; cfg.showPaperCard = false; refs[0].notes = 'Neizsūtāma pareizā atbilde'; saveWorkspace()");
+    const localSimulation = await makeContext(url + '?preview=1&sc=sent', new Map(teacher.storage));
+    assert.equal(localSimulation.run('subview'), 'sent');
+    assert.match(localSimulation.run('packetLink'), /#simwork=/);
+    assert.match(localSimulation.run('student()'), /qrcanvas/);
+    const phoneLink = await I('phoneSimulationLink()');
+    teacher.ctx.phoneLink = phoneLink;
+    const qr = await I("unpackObj(extract(phoneLink, 'sim'))");
+    assert.equal(qr.n, 3);
+    assert.equal(qr.calc, 0);
+    assert.equal(qr.paper, 0);
+    assert.ok(qr.values[0].from);
+    assert.equal(JSON.stringify(qr).includes('Neizsūtāma pareizā atbilde'), false);
+    assert.equal(qr.ek, undefined);
+    const phone = await makeContext(phoneLink);
+    const P = phone.run;
+    assert.equal(P('task().title'), 'Simulācijas aktīvā kartīte');
+    assert.equal(P('task().school'), 'Testa skola');
+    assert.match(P('tutorial()'), /Izlaist visu pamācību/);
+    P('tutorialNext(); tutorialNext()');
+    assert.equal(P('tutorialStep'), 2);
+    P('tutorialStep = tutorialSteps().length - 1; tutorialNext()');
+    assert.equal(P('tutorialDone'), true);
+    assert.equal(P('whoError()'), '');
+    P("subview = 'preview'");
+    assert.doesNotMatch(P('student()'), /data-a="paperView"/);
+    assert.equal(await P('askSubmit()'), true);
+    assert.equal(P('subview'), 'sent');
+    assert.match(P('packetLink'), /#simwork=/);
+    await assert.rejects(I('importSubmission(' + JSON.stringify(P('packetLink')) + ')'), /kods/);
+    assert.equal(I('subs.length'), 0);
+    assert.equal(phone.storage.size, 0);
+    pass('unpublished and phone simulations show submission QR without writing or exposing a real assignment');
+  }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });
