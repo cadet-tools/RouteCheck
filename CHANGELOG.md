@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.15.10 — ritjoslas telefonā
+- Telefonā un telefona simulācijā ritjoslas ir paslēptas. Ritināšana ar pieskārienu paliek pieejama.
+- Skolēna skatā blakus kalkulatoram ir informācijas poga, kas atver sadaļu „Par rīku”.
+
 ## 6.15.9 — simulācijas interneta slēdzis
 - Interneta slēdzis tagad atrodas simulētās ierīces statusa joslā. 5G nozīmē tiešsaisti, lidmašīnas ikona — bezsaisti.
 - Kalkulatora augšmalā redzama pulsējošā savienojuma līnija. Bezsaistes indikators ir izteiktāk sarkans.

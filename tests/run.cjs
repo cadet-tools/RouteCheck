@@ -759,5 +759,18 @@ async function student(taskLink, storage) {
     assert.equal(i("JSON.parse(localStorage.getItem(WS_KEY)).tasks[workspace.activeId].title"), 'Jauna kartīte');
     pass('background update waits for the idle instructor overview and saves before reloading once');
   }
+  {
+    const preview = await makeContext(url + '?preview=1');
+    const view = preview.run;
+    view("const about = $('studentAbout'); about.showModal = () => { about.open = true; };");
+    assert.match(view("renderTop(); $('top').innerHTML"), /data-calc-open="1"[^]*data-a="studentAbout"/);
+    view('showStudentAbout()');
+    assert.equal(view('about.open'), true);
+    assert.match(view('about.innerHTML'), /RouteWrite[^]*Zaļa līnija[^]*Sarkana līnija/);
+    assert.doesNotMatch(view('about.innerHTML'), /developerTap|diagnosticsExport/);
+    assert.equal(view('page'), 'student');
+    assert.doesNotMatch(run("renderTop(); $('top').innerHTML"), /data-a="studentAbout"/);
+    pass('student About dialog shares the connection guide without changing the learner view');
+  }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

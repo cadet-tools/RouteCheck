@@ -28,16 +28,12 @@
  ::-webkit-scrollbar-thumb{background:var(--muted);border:2px solid var(--surface-2);border-radius:8px}
  ::-webkit-scrollbar-track{background:var(--surface-2)}
 }
-@supports selector(::-webkit-scrollbar){
- @media(hover:none) and (pointer:coarse){
-  *{scrollbar-width:auto;scrollbar-color:auto}
-  ::-webkit-scrollbar{width:3px;height:3px}
-  ::-webkit-scrollbar-thumb{background:var(--muted);border:0;border-radius:8px}
- }
- :where(html.preview-phone),:where(html.preview-phone) *{scrollbar-width:auto;scrollbar-color:auto}
- html.preview-phone::-webkit-scrollbar,html.preview-phone *::-webkit-scrollbar{width:3px;height:3px}
- html.preview-phone::-webkit-scrollbar-thumb,html.preview-phone *::-webkit-scrollbar-thumb{background:var(--muted);border:0;border-radius:8px}
+@media(hover:none) and (pointer:coarse){
+ *{scrollbar-width:none}
+ ::-webkit-scrollbar{display:none}
 }
+html.preview-phone,html.preview-phone *{scrollbar-width:none}
+html.preview-phone::-webkit-scrollbar,html.preview-phone *::-webkit-scrollbar{display:none}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Barlow,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
 body.starting{overflow:hidden}
@@ -141,6 +137,12 @@ label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bot
 .spacer{flex:1}
 .taskswitch{max-width:340px;min-height:40px;padding:6px 10px;font-weight:600;background:var(--surface-2)}
 .iconbtn{min-height:40px;width:40px;padding:0;border-radius:10px}
+.student-info,.student-about .iconbtn{width:44px;min-width:44px;min-height:44px}
+@media(max-width:360px){.top:has(.student-info){column-gap:5px}}
+.student-about{width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:16px 20px 20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.student-about::backdrop{background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(4px)}
+.student-about .section-title{margin:0 0 10px}
+.student-about h3,.student-about p+p{margin-top:12px}
 #layout{--nav-width:240px;flex:1;display:grid;grid-template-columns:var(--nav-width) minmax(0,1fr)}
 .nav-toggle{display:none}
 #nav{border-right:1px solid var(--line);padding:18px 12px 30px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto}
