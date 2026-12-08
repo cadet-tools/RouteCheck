@@ -5,8 +5,8 @@ function showStartup(student) {
     const label = student ? 'Write' : 'Check';
     if (startupBrand === label) return;
     startupBrand = label; startupShownAt = Date.now();
-    const attribution = student ? '<small class="startup-attribution">Darbina RouteCheck</small>' : '';
-    content.innerHTML = `<div><div class="brand">${LOGO}<b>Route<span>${label}</span></b></div>${attribution}</div><i class="cadet-mark" role="img" aria-label="CADET.LV"></i>`;
+    const attribution = student ? '<small class="startup-attribution">Darbina <span class="startup-powered-brand">Route<span>Check</span></span></small>' : '';
+    content.innerHTML = `<div class="brand">${LOGO}<div class="startup-wordmark"><b>Route<span>${label}</span></b>${attribution}</div></div><i class="cadet-mark" role="img" aria-label="CADET.LV"></i>`;
     content.hidden = false;
 }
 function finishStartup(student) {

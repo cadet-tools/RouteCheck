@@ -5,6 +5,7 @@
 - Datorā sānu navigāciju var sakļaut un atvērt ar pogu blakus logotipam.
 - Datorā dalībnieku saraksts paliek blakus rezultātu tabulai arī šaurākā logā. Fokusētā tabulā ar kreiso un labo bultiņu var piekļūt pārējām kolonnām.
 - Atjaunots kājenes izkārtojums datorā un saglabāts centrējums telefonā.
+- Ielādes ekrānā norāde „Darbina RouteCheck” atrodas zem RouteWrite nosaukuma blakus ikonai.
 
 ## 6.15.6 — rezultātu tabula, atskaite un kājene
 - Rezultātu tabula izmanto pieejamo platumu. Ja darbu saraksts un visas tabulas kolonnas blakus neietilpst, saraksts pāriet virs tabulas.
