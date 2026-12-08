@@ -16,7 +16,7 @@ function validateRefs() {
 const settingsLocked = () => !!publicTask && (subs.length > 0 || !!publicTask.start);
 function syncPublic() {
     if (!publicTask || settingsLocked()) return;
-    const d = draftTask(); Object.assign(publicTask, { sc: d.sc, ins: d.ins, graded: d.graded, strict: d.strict, rev: d.rev, alarm: d.alarm, leaves: d.leaves, limit: d.limit, title: d.title, group: d.group });
+    const d = draftTask(); Object.assign(publicTask, { sc: d.sc, ins: d.ins, graded: d.graded, strict: d.strict, rev: d.rev, alarm: d.alarm, leaves: d.leaves, limit: d.limit, title: d.title, group: d.group, school: d.school });
     assignmentLink = '';
 }
 async function publish(silent = false) {
@@ -51,6 +51,7 @@ async function startSession() {
 // Noņem QR (publicēšanu un laiku): kartīti var labot un publicēt no jauna. Saņemtie darbi paliek.
 function unpublish() {
     if (!publicTask) return;
+    for (const work of subs) work.task ||= publicTask.id;
     publicTask = null; assignmentLink = ''; qrText = ''; qrRender = false; presentMode = false;
     saveWorkspace();
 }
@@ -62,15 +63,16 @@ async function planStart(i) {
     p.used = Date.now(); saveWorkspace();
     if (fresh) {
         group = String(p.g || '').trim().slice(0, 60);
-        if (publicTask && publicTask.group !== group) { publicTask = null; }
+        school = String(p.school || '').trim().slice(0, 100);
+        if (publicTask && (publicTask.group !== group || (publicTask.school || '') !== school)) { publicTask = null; }
         if (cfg.limit > 0) await startSession(); else await publish(true);
         page = 'qr'; notice = 'Grupa' + (group ? ' ' + group : '') + (publicTask.start ? ': darbs sāksies ' + clockTime(publicTask.start) + '.' : ': QR gatavs.');
-    } else await nextGroup(p.g);
+    } else await nextGroup(p.g, p.school);
 }
 // Nākamā grupa: tas pats uzdevums ar jaunu kodu, jaunu laiku un atsevišķiem rezultātiem.
-async function nextGroup(groupName) {
+async function nextGroup(groupName, schoolName = school) {
     const cur = workspace.activeId, gname = String(groupName || '').trim().slice(0, 60);
-    await duplicateTask(cur, { title, group: gname, keepPlan: true });
+    await duplicateTask(cur, { title, group: gname, school: String(schoolName || '').trim().slice(0, 100), keepPlan: true });
     await publish(true);
     if (+cfg.limit > 0) await startSession();
     page = 'qr'; notice = 'Jauns kods' + (gname ? ' grupai ' + gname : '') + (publicTask.start ? '. Darbs sāksies ' + clockTime(publicTask.start) + '.' : '.');
@@ -79,7 +81,7 @@ async function submit() {
     if (whoError()) throw Error(whoError());
     // Instruktora testa skats nepublicētam uzdevumam: uzreiz parāda testa rezultātu, uzdevumu nepublicē.
     if (!task().ek) { if (standalone) throw Error('Uzdevumam nav publiskās atslēgas.'); subview = 'testResult'; render(); return; }
-    let t = task(), data = { id: attempt, task: t.id, name: name.trim().slice(0, 120), group: studentGroup.trim().slice(0, 60), ins: studentIns.trim().slice(0, 60), sent: dt(), ...timing(t), leaves: leaveCount, a: answers.map(a => fields.map(([k]) => String(a[k] || '').slice(0, 200))), events };
+    let t = task(), data = { id: attempt, task: t.id, name: name.trim().slice(0, 120), group: studentGroup.trim().slice(0, 60), school: studentSchool.trim().slice(0, 100), ins: studentIns.trim().slice(0, 60), sent: dt(), ...timing(t), leaves: leaveCount, a: answers.map(a => fields.map(([k]) => String(a[k] || '').slice(0, 200))), events };
     const packet = await encryptPacket(data);
     if (lockedUntil > Date.now()) return;
     packetLink = packet; qrText = packetLink; qrRender = true; subview = 'sent'; page = 'student';
@@ -120,7 +122,7 @@ async function readSubmission(value, { quiet = false, acceptOther = false } = {}
         notice = 'Incidenta ziņojums saņemts.'; page = 'incidents'; render(); return;
     }
     if (typeof o.id !== 'string' || !o.id || !Array.isArray(o.a) || o.a.length !== refs.length || !o.a.every(a => Array.isArray(a) && a.length === fields.length && a.every(v => typeof v === 'string'))) throw Error('Nederīga iesnieguma struktūra.');
-    const fresh = { id: String(o.id), name: String(o.name).slice(0, 120), group: String(o.group).slice(0, 60), ins: String(o.ins || '').slice(0, 60), sent: String(o.sent || ''), received: dt(), dur: Number.isFinite(o.dur) ? o.dur : null, leaves: Number.isFinite(o.leaves) ? o.leaves : 0, over: Number.isFinite(o.over) ? o.over : 0, answers: o.a.map(a => Object.fromEntries(fields.map(([k], i) => [k, a[i]]))), events: cleanEvents(o.events) };
+    const fresh = { id: String(o.id), task: o.task, name: String(o.name).slice(0, 120), group: String(o.group).slice(0, 60), school: typeof o.school === 'string' ? o.school.trim().slice(0, 100) : '', ins: String(o.ins || '').slice(0, 60), sent: String(o.sent || ''), received: dt(), dur: Number.isFinite(o.dur) ? o.dur : null, leaves: Number.isFinite(o.leaves) ? o.leaves : 0, over: Number.isFinite(o.over) ? o.over : 0, answers: o.a.map(a => Object.fromEntries(fields.map(([k], i) => [k, a[i]]))), events: cleanEvents(o.events) };
     const old = subs.findIndex(s => s.id === o.id), resultRef = { taskId: hit.id, submissionId: fresh.id };
     checkRetakeSubmission(fresh, old);
     // Skolēns izvēlējies citu instruktoru: nesaglabā, kamēr instruktors nav izlēmis (pieņemt vai atcelt).
@@ -138,7 +140,10 @@ async function readSubmission(value, { quiet = false, acceptOther = false } = {}
         // Tas pats skolēna darbs vēlreiz: ja atbildes nav mainījušās — dublikāts; ja mainījušās — jaunākā versija aizstāj veco.
         if (JSON.stringify(subs[old].answers) === JSON.stringify(fresh.answers)) {
             logDiagnostic('submission', 'duplicate');
-            if (removedPending) saveWorkspace();
+            const existing = subs[old];
+            if (!existing.task || (!existing.school && fresh.school)) {
+                existing.task ||= fresh.task; existing.school ||= fresh.school; saveWorkspace();
+            } else if (removedPending) saveWorkspace();
             if (quiet) return { kind: 'dup', name: fresh.name, ...resultRef };
             throw Error('Šis iesniegums jau ir saņemts.');
         }

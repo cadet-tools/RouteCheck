@@ -23,8 +23,9 @@ function legErrors(a, t = task()) { return fields.map(([k, l]) => [k, l, fieldEr
 function nameError() { const n = name.trim(); if (!n) return 'Ieraksti vārdu un uzvārdu'; if (n.length < 3 || !/\p{L}{2}/u.test(n)) return 'Ieraksti pilnu vārdu un uzvārdu'; return ''; }
 function groupError() { return studentGroup.trim() ? '' : 'Ieraksti kursu vai grupu'; }
 function insError() { return studentIns.trim() ? '' : (task().ins?.length && !insOther ? 'Izvēlies instruktoru' : 'Ieraksti instruktora vārdu'); }
-// Vārdu, grupas un instruktora pārbaude kopā.
-function whoError() { return nameError() || groupError() || insError(); }
+function schoolError() { return studentSchool.trim() ? '' : 'Ieraksti skolas nosaukumu'; }
+// Skolēna datu pārbaude kopā.
+function whoError() { return nameError() || groupError() || schoolError() || insError(); }
 // Visas kartītes pārbaude pirms pārskata: atgriež kļūdu sarakstu [posms, lauks, teksts].
 function cardErrors(t = task()) { const out = []; answers.forEach((a, i) => legErrors(a, t).forEach(([k, l, e]) => out.push([i, k, l, e]))); return out; }
 // Lauki, no kuriem skolēns jau izgājis (kļūdas rāda tikai tiem, lai netraucētu rakstīšanas laikā).

@@ -80,9 +80,11 @@ function feedbackData(s, pp = publicTask?.pts) {
     return { v: 2, tl: limits, exp: now() + FB_MINUTES * 60000, name: String(s.name || '').slice(0, 60), pct: r.pct, lv: mk.level, gr: mk.grade, pt: [r.points, r.total], c: [r.ok, r.near, r.bad - empty, empty], nc: Math.max(0, Math.min(100, +(cfg.nearCredit ?? 100))), ...(+s.dur > 0 ? { dur: Math.round(+s.dur) } : {}), f: fields.map(([k]) => k), ...(pp ? { pp } : {}), r: codes.map(row => row.map(c => c.toString(36)).join('')) };
 }
 // Instruktora pusē: rezultāta saite konkrētam iesniegumam.
+const feedbackTaskId = s => s?.id && (s.task || publicTask?.id);
 async function feedbackLink(s) {
-    if (!publicTask?.id || !s?.id) throw Error('Rezultāta kodu var izveidot tikai publicētam uzdevumam.');
-    return encodeFeedback(publicTask.id, s.id, feedbackData(s));
+    const taskId = feedbackTaskId(s);
+    if (!taskId) throw Error('Darbam nav saglabāts sākotnējā uzdevuma ID.');
+    return encodeFeedback(taskId, s.id, feedbackData(s));
 }
 async function encodeFeedback(taskId, attemptId, data) {
     const iv = crypto.getRandomValues(new Uint8Array(12)), key = await fbKey(taskId, attemptId);
@@ -164,23 +166,21 @@ const FB_SLIDE_MS = 6000;
 let fbShow = null;
 let feedbackReadyListener;
 function openFeedbackShow(list) {
-    if (!list.length || !publicTask?.id) return;
+    const works = list.map(i => subs[i]).filter(feedbackTaskId);
+    if (!works.length) return;
     const origin = location.origin;
     const popup = window.open(location.pathname + '?feedbackPresent=1', 'routecheck-feedback', 'popup=yes,width=1280,height=760');
     if (!popup) {
         notice = 'Rezultātu logs tika bloķēts. Atļauj uznirstošos logus šai lapai un mēģini vēlreiz.';
         noticeTone = 'warn'; render(); return;
     }
-    const taskId = publicTask.id;
     const urlBase = base, offset = clockOffset;
-    const entries = list.map(i => {
-        const s = subs[i];
-        return { attemptId: s.id, name: s.name, group: s.group, result: feedbackData(s) };
-    });
+    const entries = works.map(s => ({ taskId: feedbackTaskId(s), attemptId: s.id, name: s.name,
+        group: [s.group, s.school].filter(Boolean).join(' · '), result: feedbackData(s) }));
     if (feedbackReadyListener) window.removeEventListener('message', feedbackReadyListener);
     const send = e => {
         if (e.source !== popup || e.origin !== origin || e.data?.type !== 'routecheck:feedback-ready') return;
-        popup.postMessage({ type: 'routecheck:feedback-slides', taskId, entries, urlBase, offset }, origin);
+        popup.postMessage({ type: 'routecheck:feedback-slides', entries, urlBase, offset }, origin);
         window.removeEventListener('message', send);
         feedbackReadyListener = null;
     };
@@ -198,11 +198,11 @@ function initFeedbackPresentation() {
     if (!window.opener) return;
     window.addEventListener('message', function receive(e) {
         if (e.source !== window.opener || e.origin !== location.origin || e.data?.type !== 'routecheck:feedback-slides') return;
-        if (!e.data.taskId || !Array.isArray(e.data.entries) || !e.data.entries.length) return;
+        if (!Array.isArray(e.data.entries) || !e.data.entries.length) return;
         window.removeEventListener('message', receive);
         base = e.data.urlBase;
         clockOffset = e.data.offset;
-        fbShow = { taskId: e.data.taskId, entries: e.data.entries, i: 0, loading: false, auto: 0, nextAt: 0, code: '', error: '' };
+        fbShow = { entries: e.data.entries, i: 0, loading: false, auto: 0, nextAt: 0, code: '', error: '' };
         fbGo(0);
         navigator.wakeLock?.request('screen').catch(() => {});
     });
@@ -215,7 +215,7 @@ async function fbGo(i) {
     const s = show.entries[index];
     show.loading = true;
     try {
-        show.code = await encodeFeedback(show.taskId, s.attemptId, { ...s.result, exp: now() + FB_MINUTES * 60000 });
+        show.code = await encodeFeedback(s.taskId, s.attemptId, { ...s.result, exp: now() + FB_MINUTES * 60000 });
         show.error = '';
     } catch (e) {
         show.error = e.message; show.code = '';

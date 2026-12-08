@@ -44,12 +44,12 @@ window.addEventListener('storage', async (e) => { if (standalone && page === 'st
 } });
 function lockKey() { return 'rc32-lock-' + task().id; }
 function persistLock() { if (previewMode) return; try {
-    localStorage.setItem(lockKey(), JSON.stringify({ lockedUntil, incident, incidentLink, name, studentGroup, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, publicTask: task().ek ? task() : null }));
+    localStorage.setItem(lockKey(), JSON.stringify({ lockedUntil, incident, incidentLink, name, studentGroup, studentSchool, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, publicTask: task().ek ? task() : null }));
 }
 catch { } }
 function persistResume(token) { try {
     let key = lockKey(), old = JSON.parse(localStorage.getItem(key) || '{}');
-    localStorage.setItem(key, JSON.stringify({ lockedUntil: 0, incident: null, incidentLink: '', name, studentGroup, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, publicTask: task(), resumed: true, unlockProof: token || old.unlockProof || '' }));
+    localStorage.setItem(key, JSON.stringify({ lockedUntil: 0, incident: null, incidentLink: '', name, studentGroup, studentSchool, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, publicTask: task(), resumed: true, unlockProof: token || old.unlockProof || '' }));
 }
 catch { } }
 function refreshResume() { if (standalone && resumedAttempt === attempt && attempt && lockedUntil === 0 && subview !== 'sent')
@@ -58,12 +58,12 @@ function refreshResume() { if (standalone && resumedAttempt === attempt && attem
 let draftSavedAt = 0, adoptingDraft = false;
 const draftKey = () => 'routecheck:draft:' + task().id;
 function saveDraft() { if (adoptingDraft || !standalone || page !== 'student' || !attempt || !task().ek) return; try {
-    localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, studentIns, insOther, answers, step, fillMode, colIdx, th: taskHash, at: Date.now(), events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, tut: tutorialDone ? null : { step: tutorialStep, ex: coordEx, g: game.stage + Number(game.busy), got: game.got || 0, agree: tutorialAgree, calcOpened: tutorialCalcOpened }, saved: Date.now() })); draftSavedAt = Date.now();
+    localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, studentSchool, studentIns, insOther, answers, step, fillMode, colIdx, th: taskHash, at: Date.now(), events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, tut: tutorialDone ? null : { step: tutorialStep, ex: coordEx, g: game.stage + Number(game.busy), got: game.got || 0, agree: tutorialAgree, calcOpened: tutorialCalcOpened }, saved: Date.now() })); draftSavedAt = Date.now();
 } catch { } }
 function loadDraft() { if (!standalone) return; try {
     const x = JSON.parse(localStorage.getItem(draftKey()) || 'null');
     if (!x || !Array.isArray(x.answers) || x.answers.length !== task().n || typeof x.attempt !== 'string') return;
-    ({ attempt, name, studentGroup, answers, step } = x); fillMode = x.fillMode === 'legs' ? 'legs' : 'card'; colIdx = Math.max(0, +x.colIdx || 0); studentIns = String(x.studentIns || ''); insOther = !!x.insOther; startedAt = +x.startedAt || 0; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || 0; hiddenAt = +x.hiddenAt || 0; events = Array.isArray(x.events) ? x.events : []; packetLink = x.packetLink || '';
+    ({ attempt, name, studentGroup, answers, step } = x); fillMode = x.fillMode === 'legs' ? 'legs' : 'card'; colIdx = Math.max(0, +x.colIdx || 0); studentSchool = String(x.studentSchool ?? task().school ?? '').trim().slice(0, 100); studentIns = String(x.studentIns || ''); insOther = !!x.insOther; startedAt = +x.startedAt || 0; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || 0; hiddenAt = +x.hiddenAt || 0; events = Array.isArray(x.events) ? x.events : []; packetLink = x.packetLink || '';
     if (x.tutorialDone) { tutorialDone = true; tutorialHelp = false; subview = x.subview === 'sent' && packetLink ? 'sent' : x.subview === 'preview' ? 'preview' : 'form'; if (subview !== 'sent') events.push({ time: dt(), type: 'Darbs atvērts no jauna; atbildes atjaunotas no ierīces' }); }
     // Pamācības vieta: skolēnam nav jāsāk no sākuma.
     if (!tutorialDone && x.tut && Number.isInteger(x.tut.step)) { tutorialStep = Math.max(0, Math.min(tutorialSteps().length - 1, x.tut.step)); if (x.tut.ex && Number.isFinite(x.tut.ex.sx)) coordEx = x.tut.ex; resetGame(); if (x.tut.g >= 1 && x.tut.g <= 4) { game.stage = x.tut.g; game.got = +x.tut.got || 0; } tutorialAgree = !!x.tut.agree; tutorialCalcOpened = !!x.tut.calcOpened; }
@@ -81,7 +81,7 @@ function loadDraft() { if (!standalone) return; try {
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('storage', e => {
     if (!standalone || page !== 'student' || e.key !== draftKey() || !e.newValue) return;
     try { const x = JSON.parse(e.newValue); if (x.attempt !== attempt || subview === 'sent' || !Array.isArray(x.answers) || x.answers.length !== task().n) return;
-        ({ name, studentGroup, answers, step } = x); studentIns = String(x.studentIns || ''); insOther = !!x.insOther; if (x.tutorialDone && !tutorialDone) { tutorialDone = true; subview = 'form'; } adoptingDraft = true; try { render(); } finally { adoptingDraft = false; } } catch { }
+        ({ name, studentGroup, answers, step } = x); studentSchool = String(x.studentSchool ?? task().school ?? '').trim().slice(0, 100); studentIns = String(x.studentIns || ''); insOther = !!x.insOther; if (x.tutorialDone && !tutorialDone) { tutorialDone = true; subview = 'form'; } adoptingDraft = true; try { render(); } finally { adoptingDraft = false; } } catch { }
 });
 // Vai šis pārlūks ļauj saglabāt (privātais režīms vai iebūvēts lietotnes pārlūks var neļaut vai dzēst).
 let storageOkCache;
@@ -110,9 +110,9 @@ function restoreLock() { try {
 }
 catch { } }
 function resetStudent() { if (lockedUntil > Date.now())
-    return; resumedAttempt = ''; name = ''; studentGroup = String(task().group || '').slice(0, 30); studentIns = ''; insOther = false; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startedAt = 0; timeExtra = 0; lockStart = 0; timeUpLogged = false; leaveCount = 0; hiddenAt = 0; workAway = false; touched = new Set(); visited = new Set(); startTutorial(); loadDraft(); restoreLock(); }
+    return; resumedAttempt = ''; name = ''; studentGroup = String(task().group || '').slice(0, 60); studentSchool = String(task().school || '').slice(0, 100); studentIns = ''; insOther = false; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startedAt = 0; timeExtra = 0; lockStart = 0; timeUpLogged = false; leaveCount = 0; hiddenAt = 0; workAway = false; touched = new Set(); visited = new Set(); startTutorial(); loadDraft(); restoreLock(); }
 async function violation(kind, { forced = false } = {}) { if (lockedUntil > Date.now() || (!forced && (page !== 'student' || !task().strict || subview === 'sent' || !tutorialDone)))
-    return; events.push({ time: dt(), type: kind }); violationCount = 1; lockedUntil = Date.now() + 86400000; lockStart = Date.now(); unlockCode = ''; incidentLink = ''; incident = { kind: 'incident', incidentId: id(), id: attempt, task: task().id, name: name.trim(), group: studentGroup.trim(), type: kind, time: dt(), until: lockedUntil, pos: seg(step, task().n), view: subview }; notice = ''; persistLock(); startAlarm(); render(); try {
+    return; events.push({ time: dt(), type: kind }); violationCount = 1; lockedUntil = Date.now() + 86400000; lockStart = Date.now(); unlockCode = ''; incidentLink = ''; incident = { kind: 'incident', incidentId: id(), id: attempt, task: task().id, name: name.trim(), group: studentGroup.trim(), ...(studentSchool.trim() ? { school: studentSchool.trim() } : {}), type: kind, time: dt(), until: lockedUntil, pos: seg(step, task().n), view: subview }; notice = ''; persistLock(); startAlarm(); render(); try {
     // Instruktora testa skats nepublicētam uzdevumam: bloķējums bez QR (atbloķē ar pogu „Atbloķēt testu”).
     if (!task().ek) { if (standalone) throw Error('Nav uzdevuma atslēgas.'); return; }
     incidentLink = await encryptPacket(incident);

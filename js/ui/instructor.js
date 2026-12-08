@@ -16,7 +16,7 @@ function home() {
     ];
     const now = steps.findIndex(s => !s[0]);
     return backupNote +
-        `<section class="hero"><div class="row">${st}${cfg.limit ? `<span class="chip">${cfg.limit} min</span>` : ''}${group ? `<span class="chip">${E(group)}</span>` : ''}</div><h1 class="mt-s">${E(title)}</h1><p class="meta">${refs.length} posmi, ${cfg.gradeMode === 'procenti' ? 'vērtējums procentos' : GRADE_MODES.find(m => m[0] === cfg.gradeMode)[1].replace(/^./, c => c.toLowerCase())}</p><div class="actions">${cta}</div></section>` +
+        `<section class="hero"><div class="row">${st}${cfg.limit ? `<span class="chip">${cfg.limit} min</span>` : ''}${[group, school].filter(Boolean).map(value => `<span class="chip">${E(value)}</span>`).join('')}</div><h1 class="mt-s">${E(title)}</h1><p class="meta">${refs.length} posmi, ${cfg.gradeMode === 'procenti' ? 'vērtējums procentos' : GRADE_MODES.find(m => m[0] === cfg.gradeMode)[1].replace(/^./, c => c.toLowerCase())}</p><div class="actions">${cta}</div></section>` +
         `<div class="stats"><div class="stat"><div class="v">${subs.length}</div><div class="l">saņemti darbi</div></div><div class="stat"><div class="v">${avg === null ? '–' : avg + '%'}</div><div class="l">vidējais rezultāts</div></div><div class="stat"><div class="v">${incidents.length}</div><div class="l">pārkāpumi</div></div>${levels ? `<div class="stat stat-wide"><div class="mark mt-s">${levels}</div><div class="l mt-s">apguves līmeņi</div></div>` : ''}</div>` +
         `<div class="grid2"><section class="card"><h2>Nodarbības gaita</h2><ol class="checklist mt">${steps.map(([d, t, s, b], i) => `<li class="${d ? 'done' : i === now ? 'now' : ''}"><div><b>${t}</b><span>${s}</span></div>${b}</li>`).join('')}</ol></section>` +
         `<section class="card"><div class="section-title"><h2>Pēdējie darbi</h2>${subs.length ? btn('Visi rezultāti', 'page', 'review', 'sm ghost') : ''}</div>${subs.length ? `<table class="results"><tbody>${subs.slice(-6).reverse().map(s => { const i = subs.indexOf(s), r = list[i]; return `<tr data-a="pickGo" data-v="${i}" tabindex="0"><td>${E(s.name)}<div class="muted small">${E(s.group)}</div></td><td class="pct">${r.pct}%</td><td>${markHtml(r.pct)}</td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">Kad noskenēsi pirmo iesniegumu, tas parādīsies šeit.</p>'}</section></div>`;
@@ -73,10 +73,12 @@ function settings() {
 }
 function confirmBtn(label, action, v, confirmLabel, cls = 'sm') { const key = action + ':' + v; return confirmAction === key ? btn(confirmLabel, action, v, 'danger ' + cls) + btn('Atcelt', 'cancelConfirm', '', cls + ' ghost') : btn(label, 'ask', key, cls + ' ghost'); }
 // Uzdevumu filtrs: grupa, instruktors (no saraksta vai saņemtajiem darbiem), nosaukums.
-let tf = { g: '', i: '', q: '' };
+let tf = { g: '', s: '', i: '', q: '' };
+const taskSchools = r => new Set([r.school || r.published?.school, ...(r.subs || []).map(s => s.school)].map(x => String(x || '').trim()).filter(Boolean));
 const taskIns = r => new Set([...(r.cfg?.instructors || []), ...(r.subs || []).map(x => (x.ins || '').trim()).filter(Boolean)]);
 function taskMatch(r) {
     if (tf.g && (r.group || '').trim() !== tf.g) return false;
+    if (tf.s && !taskSchools(r).has(tf.s)) return false;
     if (tf.i && !taskIns(r).has(tf.i)) return false;
     if (tf.q && !(r.title || '').toLocaleLowerCase('lv').includes(tf.q.toLocaleLowerCase('lv'))) return false;
     return true;
@@ -86,12 +88,12 @@ function taskFilterBar() {
     const uniq = a => [...new Set(a)].sort((x, y) => x.localeCompare(y, 'lv'));
     const groups = uniq(all.map(r => (r.group || '').trim()).filter(Boolean)), ins = uniq(all.flatMap(r => [...taskIns(r)]));
     const sel = (id, k, label, first, opts) => `<div><label for="${id}">${label}</label><select id="${id}" data-tf="${k}"><option value="">${first}</option>${opts.map(o => `<option ${o === tf[k] ? 'selected' : ''}>${E(o)}</option>`).join('')}</select></div>`;
-    const n = all.filter(taskMatch).length, on = tf.g || tf.i || tf.q;
-    return `<div class="filter-row mb">${sel('tfG', 'g', 'Grupa', 'Visas grupas', groups)}${ins.length ? sel('tfI', 'i', 'Instruktors', 'Visi instruktori', ins) : ''}<div><label for="tfQ">Meklēt uzdevumu</label><input id="tfQ" type="search" value="${E(tf.q)}" placeholder="Nosaukums" autocomplete="off"></div></div>${on ? `<div class="row mb"><span class="muted">Rāda ${n} no ${all.length}</span><span class="spacer"></span>${btn('Notīrīt filtrus', 'tfClear', '', 'sm ghost')}</div>` : ''}`;
+    const n = all.filter(taskMatch).length, on = tf.g || tf.s || tf.i || tf.q;
+    return `<div class="filter-row mb">${sel('tfG', 'g', 'Grupa', 'Visas grupas', groups)}${sel('tfS', 's', 'Skola', 'Visas skolas', uniq(all.flatMap(r => [...taskSchools(r)])))}${ins.length ? sel('tfI', 'i', 'Instruktors', 'Visi instruktori', ins) : ''}<div><label for="tfQ">Meklēt uzdevumu</label><input id="tfQ" type="search" value="${E(tf.q)}" placeholder="Nosaukums" autocomplete="off"></div></div>${on ? `<div class="row mb"><span class="muted">Rāda ${n} no ${all.length}</span><span class="spacer"></span>${btn('Notīrīt filtrus', 'tfClear', '', 'sm ghost')}</div>` : ''}`;
 }
 function tasksPage() {
     return header('Visi uzdevumi', 'Katram uzdevumam savas atbildes, atslēgas un rezultāti', btn(icon('plus') + 'Jauna kartīte', 'newTask', '', 'primary')) +
-        taskFilterBar() + `<div class="tasklist">${(sortedTasks().filter(taskMatch).length ? '' : '<p class="muted">Neviens uzdevums neatbilst filtram.</p>')}${sortedTasks().filter(taskMatch).map(r => { const on = r.id === workspace.activeId; return `<div class="taskrow ${on ? 'on' : ''}"><div><h3>${E(r.title)}</h3><div class="meta">${[r.group, r.refs.length + ' posmi', r.published ? 'publicēts' : 'melnraksts', (r.subs || []).length + ' darbi', (r.incidents || []).length ? r.incidents.length + ' pārkāpumi' : ''].filter(Boolean).map(E).join(', ')}</div></div><div class="row">${on ? '<span class="chip ok">Atvērts</span>' : btn('Atvērt', 'openTask', r.id, 'sm primary')}${btn('Kopēt', 'dupTask', r.id, 'sm')}${confirmBtn('Dzēst', 'delTask', r.id, 'Dzēst neatgriezeniski')}</div></div>`; }).join('')}</div>` +
+        taskFilterBar() + `<div class="tasklist">${(sortedTasks().filter(taskMatch).length ? '' : '<p class="muted">Neviens uzdevums neatbilst filtram.</p>')}${sortedTasks().filter(taskMatch).map(r => { const on = r.id === workspace.activeId; return `<div class="taskrow ${on ? 'on' : ''}"><div><h3>${E(r.title)}</h3><div class="meta">${[r.group, r.school || r.published?.school, r.refs.length + ' posmi', r.published ? 'publicēts' : 'melnraksts', (r.subs || []).length + ' darbi', (r.incidents || []).length ? r.incidents.length + ' pārkāpumi' : ''].filter(Boolean).map(E).join(', ')}</div></div><div class="row">${on ? '<span class="chip ok">Atvērts</span>' : btn('Atvērt', 'openTask', r.id, 'sm primary')}${btn('Kopēt', 'dupTask', r.id, 'sm')}${confirmBtn('Dzēst', 'delTask', r.id, 'Dzēst neatgriezeniski')}</div></div>`; }).join('')}</div>` +
         `<p class="note">Dzēšot uzdevumu, tiek dzēsti arī tā rezultāti un atslēga, un šī uzdevuma iesniegumus vairs nevarēs atšifrēt. Pirms dzēšanas lejupielādē rezultātus vai rezerves kopiju.</p>`;
 }
 function dataPage() {

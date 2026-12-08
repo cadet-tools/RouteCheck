@@ -24,7 +24,7 @@ function resCard() {
     const quick = groups.map(g => { const c = subs.filter(s => subIns(s) === g).length; return btn(`${E(g)} (${c})`, 'mvSelIns', g, 'sm'); }).join('');
     const list = [...subs].sort((a, b) => subIns(a).localeCompare(subIns(b), 'lv') || (a.name || '').localeCompare(b.name || '', 'lv')).map(s => {
         const a = assess(s), other = isOtherIns(s);
-        return `<label class="check mv-row"><input type="checkbox" data-mv="${E(s.id)}" ${mvSel.has(s.id) ? 'checked' : ''}><span><b>${E(s.name || '—')}</b> <span class="muted small">${E(s.group || '')}</span><br><span class="small ${other ? 'warn-t' : 'muted'}">Izvēlējās: ${E(s.ins || '—')}${other ? ' — cits instruktors' : ''}</span></span><span class="mv-pct">${a.pct}%</span></label>`;
+        return `<label class="check mv-row"><input type="checkbox" data-mv="${E(s.id)}" ${mvSel.has(s.id) ? 'checked' : ''}><span><b>${E(s.name || '—')}</b> <span class="muted small">${[s.group, s.school].filter(Boolean).map(E).join(' · ')}</span><br><span class="small ${other ? 'warn-t' : 'muted'}">Izvēlējās: ${E(s.ins || '—')}${other ? ' — cits instruktors' : ''}</span></span><span class="mv-pct">${a.pct}%</span></label>`;
     }).join('');
     return `<section class="card" id="mvRes"><h2>${icon('results')}Rezultātus citam instruktoram</h2><p class="muted">Atzīmē personas. Kolēģis saņem tikai to darbus ar rezultātiem — bez atslēgām, tāpēc viņš nevar saņemt citus darbus vai atbloķēt.</p>` +
         `<p class="mt"><b>Atzīmēt pēc izvēlētā instruktora:</b></p><div class="row mt-s">${quick}${btn('Notīrīt', 'mvSelNone', '', 'sm ghost')}</div>` +

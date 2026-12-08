@@ -27,7 +27,7 @@ async function makeContext(href = url, storage = new Map()) {
 const qrVersion = (run, data) => { const n = run(`(()=>{let q=new QRlib.QRCode(-1,QRlib.L);q.addData(${JSON.stringify(data)});q.make();return q.getModuleCount()})()`); return (n - 17) / 4; };
 async function student(taskLink, storage) {
   const c = await makeContext(taskLink, storage), s = c.run;
-  s('for (let i = 0; i < 20 && !tutorialDone; i++) { tutorialSolve(); tutorialNext(); }');
+  s("for (let i = 0; i < 20 && !tutorialDone; i++) { tutorialSolve(); tutorialNext(); } studentSchool ||= 'Testa skola';");
   return c;
 }
 (async () => {
@@ -172,6 +172,28 @@ async function student(taskLink, storage) {
     t2.run('subs.pop();saveWorkspace()');
   }
   pass('student result code: only own device opens it, shows deviation bands, no correct answers, expires');
+  {
+    const coach = await makeContext(), C = coach.run;
+    C("refs=sampleRefs();school='Testa sākumskola';group='A grupa'");
+    await C('publish(true)');
+    const pupil = await student(C('assignmentLink')), P = pupil.run;
+    assert.equal(P('studentSchool'), 'Testa sākumskola');
+    P("name='Testa Persona';studentIns='Testa instruktors';studentSchool=''");
+    assert.match(P('whoError()'), /skolas nosaukumu/);
+    await assert.rejects(P('submit()'), /skolas nosaukumu/);
+    P("studentSchool='Testa vidusskola';saveDraft()");
+    const reloaded = await makeContext(C('assignmentLink'), pupil.storage);
+    assert.equal(reloaded.run('studentSchool'), 'Testa vidusskola');
+    await P('submit()'); coach.ctx.packet = P('packetLink'); await C('importSubmission(packet)');
+    assert.equal(C('subs[0].school'), 'Testa vidusskola');
+    C("rf.s='Testa vidusskola'"); assert.equal(C('shownIdx().length'), 1);
+    C("rf.s='Cita skola'"); assert.equal(C('shownIdx().length'), 0);
+    C("rf.s='';delete subs[0].task;unpublish()");
+    assert.match(C('review()'), /Rādīt rezultātus prezentācijā/);
+    pupil.ctx.resultCode = await C('feedbackLink(subs[0])');
+    assert.equal((await P('openFeedback(resultCode)')).name, 'Testa Persona');
+    pass('school is prefilled when available, required, saved and filterable; unpublished results retain their original QR identity');
+  }
   {
     const previewStore = new Map(instrStore);
     const preview = await makeContext(url + '?preview=1&sc=sent', previewStore);
@@ -426,7 +448,7 @@ async function student(taskLink, storage) {
   assert.equal((await t2.run('importSubmission(p2,{quiet:true})')).kind, 'update'); assert.equal(t2.run('subs.length'), before + 1); assert.equal(t2.run("subs.find(s=>s.name==='Ilze Liepa').answers[0].angle"), '342');
   assert.equal((await t2.run('importSubmission(p2,{quiet:true})')).kind, 'dup'); pass('corrected resubmission replaces the old version; identical one is a duplicate');
   // Testa skats nepublicētam uzdevumam: uzreiz rezultāts, uzdevums netiek publicēts.
-  const pv = await makeContext(url, new Map()); pv.run("refs=sampleRefs();page='student';resetStudent();tutorialDone=true;subview='preview';name='Tests Testiņš';studentGroup='T';studentIns='A. Kalns';answers=demo()"); await pv.run('submit()');
+  const pv = await makeContext(url, new Map()); pv.run("refs=sampleRefs();page='student';resetStudent();tutorialDone=true;subview='preview';name='Tests Testiņš';studentGroup='T';studentSchool='Testa skola';studentIns='A. Kalns';answers=demo()"); await pv.run('submit()');
   assert.equal(pv.run('subview'), 'testResult'); assert.equal(pv.run('publicTask'), null); pass('instructor preview shows a test result without publishing');
   assert.ok(/class="rvt trt"/.test(pv.run('student()')) && /tr-tile/.test(pv.run('student()')) && /student wide/.test(pv.run('student()'))); pass('test result is a per-leg table with summary tiles and uses the full width');
 

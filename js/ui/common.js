@@ -5,6 +5,7 @@ const ICONS = {
     route: 'M5 19a2 2 0 1 0 0-.01M19 5a2 2 0 1 0 0-.01M7 18c6 0 4-6 8-7s4-4 4-4',
     sliders: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4',
     arrow: 'M5 12h14M13 6l6 6-6 6',
+    chevDown: 'M6 9l6 6 6-6',
     play: 'M8 5l11 7-11 7z',
     present: 'M3 5h18v11H3zM8 20h8M12 16v4',
     qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2M14 18h2v2h4',
@@ -41,13 +42,13 @@ function icon(n) { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentC
 const LOGO = `<svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="var(--accent)"/><path d="M8 25 13 16l5 5 8-12" fill="none" stroke="var(--accent-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="9" r="3" fill="none" stroke="var(--accent-ink)" stroke-width="2"/><path d="M5.5 25.5 8 21l2.5 4.5z" fill="var(--accent-ink)"/></svg>`;
 function presentationBrand() { return `<div class="pv-brand"><i class="cadet-mark" role="img" aria-label="${APP.developer}"></i><span class="brand">${LOGO}<b>Route<span>Check</span></b></span></div>`; }
 function btn(s, a, v = '', c = '') { return `<button class="${c}" data-a="${a}" data-v="${E(v)}">${s}</button>`; }
-function fileDrop(id, accept, label, action) {
-    return `<div class="file-drop" data-file-drop="${id}">${btn(label, action)}<span class="file-drop-hint">vai ievelc failu šeit</span><input id="${id}" type="file" accept="${accept}" hidden></div>`;
+function fileDrop(id, accept, label, action, buttonClass = '') {
+    return `<div class="file-drop" data-file-drop="${id}">${btn(label, action, '', buttonClass)}<span class="file-drop-hint">vai ievelc failu šeit</span><input id="${id}" type="file" accept="${accept}" hidden></div>`;
 }
 function input(k, v, attr = '', ph = '') { const c = k === 'from' || k === 'to'; return `<input class="${c ? 'mono' : ''}" value="${E(v)}" placeholder="${E(ph)}" ${c ? 'maxlength="8" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next"' : k === 'angle' || k === 'distance' ? 'inputmode="decimal" enterkeyhint="next"' : 'enterkeyhint="next"'} autocapitalize="off" autocorrect="off" spellcheck="false" ${attr}>`; }
 // Lapas virsraksts ar apakšvirsrakstu un darbībām labajā pusē.
 function header(t, s = '', action = '') { return `<div class="page-head"><div><h1>${t}</h1>${s ? `<p class="sub">${s}</p>` : ''}</div>${action ? `<div class="actions">${action}</div>` : ''}</div>`; }
-function sheet() { const n = task().n; return `<div class="sheet-wrap"><div class="sheet"><h2>Maršruta kartīņa</h2><div class="who-line">Vārds, uzvārds, kurss, grupa: ${E(name)}, ${E(studentGroup)}${studentIns.trim() ? `<br>Instruktors: ${E(studentIns)}` : ''}</div><table><colgroup><col style="width:5%"><col style="width:15%"><col style="width:15%"><col style="width:11%"><col style="width:11%"><col style="width:15%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th>N.<br>P.<br>K.</th>${fields.map(([k, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${answers.map((a, i) => `<tr><td>${i + 1}.</td>${fields.map(([k]) => `<td>${k === 'from' ? `<span class="tiny">${E(ptShort(ptNames(n)[i]))}</span>` : k === 'to' ? `<span class="tiny">${E(ptShort(ptNames(n)[i + 1]))}</span>` : ''}${String(a[k] ?? '').trim() ? `<span class="hw bl" data-peek>${E(a[k])}</span>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="watermark"><span>${E(name)} · ${E(attempt.slice(0, 6))} · PRIEKŠSKATĪJUMS</span></div></div></div>`; }
+function sheet() { const n = task().n; return `<div class="sheet-wrap"><div class="sheet"><h2>Maršruta kartīņa</h2><div class="who-line">Vārds, uzvārds, kurss, grupa: ${E(name)}, ${E(studentGroup)}${studentSchool.trim() ? ', ' + E(studentSchool) : ''}${studentIns.trim() ? `<br>Instruktors: ${E(studentIns)}` : ''}</div><table><colgroup><col style="width:5%"><col style="width:15%"><col style="width:15%"><col style="width:11%"><col style="width:11%"><col style="width:15%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th>N.<br>P.<br>K.</th>${fields.map(([k, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${answers.map((a, i) => `<tr><td>${i + 1}.</td>${fields.map(([k]) => `<td>${k === 'from' ? `<span class="tiny">${E(ptShort(ptNames(n)[i]))}</span>` : k === 'to' ? `<span class="tiny">${E(ptShort(ptNames(n)[i + 1]))}</span>` : ''}${String(a[k] ?? '').trim() ? `<span class="hw bl" data-peek>${E(a[k])}</span>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="watermark"><span>${E(name)} · ${E(attempt.slice(0, 6))} · PRIEKŠSKATĪJUMS</span></div></div></div>`; }
 const fmtTime = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 
 // Tēma un stils: js/core/theme.js.
