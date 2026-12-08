@@ -145,9 +145,10 @@ async function scanOwnFeedback() {
     });
 }
 function feedbackPage() {
-    if (!fbView) return unlockErrorPage();
+    const nextTask = leavingStudentQR() ? `<div class="unlock-actions mt">${btn('Sākt jaunu uzdevumu', 'studentTransitionAsk', 'new', 'primary')}</div>` : '';
+    if (!fbView) return unlockErrorPage() + nextTask;
     const o = fbView, left = Math.max(0, o.exp - now());
-    if (!left) { fbView = null; return `<section class="student card center"><h1>Skatīšanas laiks beidzies</h1><p class="lead" style="margin:10px auto 0">Ja vēlies apskatīt vēlreiz, lūdz instruktoram parādīt tavu rezultāta kodu.</p></section>`; }
+    if (!left) { fbView = null; return `<section class="student card center"><h1>Skatīšanas laiks beidzies</h1><p class="lead" style="margin:10px auto 0">Ja vēlies apskatīt vēlreiz, lūdz instruktoram parādīt tavu rezultāta kodu.</p>${nextTask}</section>`; }
     const lbl = k => k === 'angle' ? 'Direkcijas leņķis' : (fields.find(f => f[0] === k)?.[1] || k).replace(' (8 cipari)', '').replace(' (metri)', '');
     const tone = o.lv === 'AP' ? 'ok' : o.lv === 'DA' ? 'near' : o.lv === 'NA' ? 'bad' : o.pct >= 80 ? 'ok' : o.pct >= 50 ? 'near' : 'bad';
     // Kodi pa posmiem un laukiem. Savas atbildes netiek rādītas — citādi ekrānuzņēmums kļūtu par pareizo atbilžu lapu.
@@ -171,7 +172,7 @@ function feedbackPage() {
         (legs.length ? `<section class="card"><h2 class="fbx-h">Kur jāpārbauda</h2><p class="fbx-sub">Posmi, kuros ir kļūda vai pielaide. Pārējie lauki šajos posmos — precīzi.</p><div class="fbx-legs">${legHtml}</div></section>` : '') +
         (clean.length ? `<section class="card"><h2 class="fbx-h">Bez kļūdām</h2><div class="fbx-clean">${clean.map(x => `<span>${E(seg(x.i, n, o.pp || null))}</span>`).join('')}</div></section>` : '') +
         `<section class="card fbx-help"><h2 class="fbx-h">Ko nozīmē</h2><dl><dt><i class="ok"></i>Precīzi</dt><dd>Atbilde sakrīt ar pareizo.</dd><dt><i class="near"></i>Pielaidē</dt><dd>Atbilde nav gluži precīza, bet atšķirība ir tik maza, ka instruktors to pieļauj${o.nc != null && o.nc < 100 ? ` — par to saņem ${o.nc} % no punktiem` : ' — punkti tiek ieskaitīti'}.</dd><dt><i class="bad"></i>Kļūda</dt><dd>Atšķirība lielāka par pieļauto vai atbilde nav pareizā formā. Koordinātēm norādīts, kura daļa nepareiza (X — pirmie 4 cipari, Y — pēdējie 4), leņķim un attālumam — aptuvena novirze.</dd><dt><i class="empty"></i>Tukšs</dt><dd>Lauks nav aizpildīts.</dd></dl></section>` +
-        `<p class="fbx-note">Pareizās atbildes netiek rādītas. Skats pieejams vēl <b id="fbLeft">${Math.ceil(left / 60000)} min</b> un šajā ierīcē netiek saglabāts.<br>Jautājumus pārrunā ar instruktoru.</p></div>`;
+        `<p class="fbx-note">Pareizās atbildes netiek rādītas. Skats pieejams vēl <b id="fbLeft">${Math.ceil(left / 60000)} min</b> un šajā ierīcē netiek saglabāts.<br>Jautājumus pārrunā ar instruktoru.</p>${nextTask}</div>`;
 }
 
 // Rezultātu prezentācijas logs saņem tikai rādīšanai vajadzīgos datus no sava atvērēja.

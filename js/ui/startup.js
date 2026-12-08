@@ -42,7 +42,7 @@ function finishStartup(student) {
     }, Math.max(0, 2000 - (Date.now() - startupShownAt)));
 }
 // Tiešajām saitēm zīmols ir zināms uzreiz. Atsākot darbu no pamatsaites, to nosaka ielādētais skats.
-if (previewMode || /^#(?:task=|result=|unlock=|student$)/.test(location.hash)) showStartup(true);
+if (previewMode || /^#(?:task=|result=|unlock=|student$|scan-task$)/.test(location.hash)) showStartup(true);
 else if (presentWin || /[?&]feedbackPresent=1(&|$)/.test(location.search)) showStartup(false);
 else if (!location.hash) {
     try {
