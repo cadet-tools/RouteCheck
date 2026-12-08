@@ -285,8 +285,7 @@ body.present #layout{display:block}
  #layout{display:block}
  #nav{display:none}
  main{padding:18px 16px 96px}
- body.instructor .foot{padding-bottom:84px}
- .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ body.instructor .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:sticky;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
  .tabbar button{flex-direction:column;gap:2px;min-height:54px;padding:4px 2px;border:none;background:transparent;font-size:12px;color:var(--muted);border-radius:10px}
  .tabbar button svg{width:22px;height:22px}
  .tabbar button.active{color:var(--accent);background:var(--accent-soft)}
