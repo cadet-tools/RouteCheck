@@ -1,5 +1,11 @@
 # Izmaiņu vēsture
 
+## 6.15.1 — pamācība un skolēna skats
+- Noteikumu solī kalkulatora ikona pulsē dzeltenā krāsā. Kalkulatora paziņojumi pulsē sarkanā krāsā, un kalkulatoru atver no augšējās joslas.
+- Godīgas izpildes režīmā pārlūka paziņoto iziešanu ieskaita uzreiz. Viena pārslēgšanās tiek ieskaitīta vienreiz arī tad, ja pārlūks nosūta vairākus notikumus.
+- Uzdevuma QR pārslēdz jau atvērtu RouteCheck cilni uz skolēna skatu. Kolēģa kartītes saite instruktora paneli rāda pēc derīgas paroles ievades, un iesākts skolēna darbs paliek skolēna skatā.
+- Leņķa un attāluma paraugi redzami tieši pie ievades laukiem. Ja nepieciešams labojums, pamācība norāda konkrēto lauku un skaitli.
+
 ## 6.15 — nodarbības pārņemšana, skenēšana un skolēna skats
 - Skenējot vēlreiz pēc atslēgu ielādes, QR tiek pārbaudīts no jauna. Gaidošos kodus var apstrādāt ierīcē. Atkārtots imports pārņem tās pašas nodarbības pirmo laika logu, ja saņēmējam tā vēl nav.
 - Skenēšanas žurnālā var atvērt incidentu un pēc apstiprinājuma dzēst konkrētu rezultātu. Apturēta darba ekrānā redzams reģistrētais iemesls.

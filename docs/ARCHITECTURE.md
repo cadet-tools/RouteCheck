@@ -74,7 +74,7 @@ Pārnešana uz citu ierīci: `{format:'routecheck-handover', v:1, exp, tasks, in
 ## 6.8
 - 6.12: rezultāta kods `v: 2` — kodi rindā base36 (`r`), koordinātēm 10 X, 11 Y, 12 X un Y, 13 sajaukti vietām (v1 kodi 5–8 = nobīdes intervāls, joprojām nolasāmi); `c` = [precīzi, pielaidē, kļūdas, tukši], `nc` = pielaides punktu % , `dur` = darba ilgums s (ja zināms).
 - 6.11: `#submit=` skolēna ierīcē bloķē tikai, ja `draftActive(d, t)` — nav `packetLink`/`sent` un `now < end + timeExtra` (bez laika — 3 h no `startedAt`/`at`); citādi `foreignWarn` (brīdinājums). Simulācija: `?preview=1&sim=<wait|run|end>&sc=<situācija>`.
-- 6.10: melnrakstā arī `th` (uzdevuma saites #task=… daļa) un `at` (laiks). Pēc tiem `#submit=` saite skolēna ierīcē (ir melnraksts, nav darba vides ar atslēgām) atjauno pēdējo uzdevumu un izveido incidentu (`forceIncident`); vecie melnraksti bez `th` tiek ignorēti. Instruktora simulācija (`?preview=1`) bloķējumu nesaglabā.
+- 6.10: melnrakstā arī `th` (uzdevuma saites #task=… daļa) un `at` (laiks). Pēc tiem `#submit=` saite skolēna ierīcē (ir melnraksts, nav darba vides ar atslēgām) atjauno pēdējo uzdevumu un izveido incidentu (`violation` ar `forced: true`); vecie melnraksti bez `th` tiek ignorēti. Instruktora simulācija (`?preview=1`) bloķējumu nesaglabā.
 - Melnrakstā `routecheck:draft:<id>` papildus `fillMode` ('card'|'legs') un `colIdx`; atbildēs var būt palīglauki `_afrom`/`_ato` (automātiski aizpildītās vērtības), tie netiek iesniegti.
 
 
@@ -100,3 +100,10 @@ Papildinājumi saglabā atpakaļsaderību. Skolēna melnrakstā neobligātais `t
 2. **Kartīte, nodarbība un iesniegums.** Glabāt kartītes redakciju atsevišķi no nodarbības un tās starta laika. Sākta nodarbība piesaistīta vienai redakcijai un vienam QR. Iesniegumu unikālā atslēga datubāzē ir nodarbības ID kopā ar mēģinājuma ID. Atkārtotam pieprasījumam serveris atgriež jau saglabāto iznākumu. Labotam darbam saglabā redakciju, lai vecs QR to nevar pārrakstīt.
 3. **Atslēgas un skolēnu dati.** Pirms ieviešanas jāizvēlas, vai nodarbību privātās atslēgas glabā organizācijas pārvaldītā, šifrētā atslēgu krātuvē vai izsniedz tikai atļautām instruktora ierīcēm. Katram lēmumam ir atšķirīgas atkopšanas un piekļuves prasības. Dokumentē glabāšanas termiņus, piekļuves auditu, rezerves kopijas un atjaunošanu. Skolēnam Google konts nav nepieciešams šī piekļuves modeļa dēļ.
 4. **Droša pāreja.** Vispirms sinhronizē instruktoru kartītes un arhīvus un izmēģina ar izdomātiem datiem. Pēc tam ievieš aktīvas nodarbības koplietošanu, bezsaistes rindas un saņemšanas apstiprinājumus. Atzīmes ierakstam jābūt izsekojamam līdz konkrētai saglabātai iesnieguma redakcijai.
+
+
+## Skolēna darba iziešana un QR maršruti
+
+Godīgas izpildes režīmā `visibilitychange` un `pagehide` reģistrē iziešanu uzreiz, kad pārlūks tos piegādā. Telefonos par iziešanu uzskata arī loga fokusa zudumu. Vienu pārslēgšanos atzīmē vienreiz, līdz pārlūks paziņo, ka lapa atkal ir priekšplānā. `hiddenAt` vēl tiek nolasīts, lai atjaunotu agrāk saglabātu, neieskaitītu iziešanu.
+
+Uzdevuma QR, atbloķēšanas QR un rezultāta QR apstrādā arī jau atvērtā cilnē. Koplietošanas saite atver paroles skatu bez instruktora navigācijas. Instruktora darba vidi ielādē pēc koplietošanas datu atšifrēšanas un pārbaudes. Ja ierīcē ir iesākts skolēna darbs un nav instruktora atslēgu, arī lietotnes pamatsaite atjauno šo darbu. Šie skatu noteikumi neveido lietotāju autentifikāciju.
