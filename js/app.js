@@ -87,7 +87,7 @@ document.addEventListener('drop', e => {
     input.files = e.dataTransfer.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
 });
-document.addEventListener('change', async (e) => {
+document.addEventListener('change', trackUpdateAction(async (e) => {
     let t = e.target, d = t.dataset;
     if (d.qrDisplay !== undefined) {
         qrDisplay = ['normal', 'soft', 'auto'].includes(t.value) ? t.value : 'normal';
@@ -152,9 +152,11 @@ document.addEventListener('change', async (e) => {
     }
     else return;
     render();
-});
-document.addEventListener('click', async (e) => {
+}));
+document.addEventListener('click', trackUpdateAction(async (e) => {
     let el = e.target.closest('[data-a]'); if (!el) return;
+    if (el.dataset.a === 'toggleDesktopNav') { toggleDesktopNav(el); return; }
+    if (el.dataset.a === 'deviceInternet') { togglePreviewConnection(el); return; }
     let a = el.dataset.a, v = el.dataset.v; notice = ''; noticeTone = '';
     if (page === 'student' && lockedUntil > Date.now() && !['page', 'scanUnlock', 'demoUnlock', 'receiveIncident', 'testUnlock', 'retryIncident', 'theme'].includes(a)) return;
     if (!['ask', 'delTask', 'delSub', 'delScanned', 'delIncident', 'wipe', 'newAttempt', 'clearCard', 'sample', 'wipeCard'].includes(a)) confirmAction = '';
@@ -451,8 +453,16 @@ document.addEventListener('click', async (e) => {
         }
     }
     else if (['next', 'prev', 'step', 'preview', 'backForm', 'page', 'pickGo'].includes(a) || /^tutorial(Next|Back|Prev|Skip|Start|Help)/.test(a) || notice) try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { }
-});
+}));
 document.addEventListener('keydown', e => {
+    if (!e.defaultPrevented && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        const tableScroll = e.target.closest?.('.rs-scroll');
+        if (tableScroll && tableScroll.scrollWidth > tableScroll.clientWidth) {
+            e.preventDefault();
+            tableScroll.scrollLeft += e.key === 'ArrowRight' ? 100 : -100;
+            return;
+        }
+    }
     if (e.key === 'Enter' && ['pick', 'pickGo'].includes(e.target.dataset?.a)) e.target.click();
     if (e.key === 'Enter' && ['czX', 'czY'].includes(e.target.id)) { e.preventDefault(); if (czCheck()) czAdvance(); else { render(); setTimeout(() => $(e.target.id)?.focus(), 30); } return; }
     if (e.key === 'Escape' && submitAsk) { submitAsk = false; render(); return; }
@@ -469,7 +479,16 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 // Prezentācijas logs seko instruktora logam (uzdevums, grupa, laiks).
 if (presentWin) window.addEventListener('storage', async e => { if (e.key === WS_KEY) { await loadWorkspace(); page = 'qr'; presentMode = true; if (publicTask) await publish(true); render(); } });
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (themePref() === 'auto') { applyTheme(); } });
-setInterval(() => { if (page === 'result' && fbView) { const l = $('fbLeft'), m = fbView.exp - now(); if (m <= 0) render(); else if (l) l.textContent = Math.ceil(m / 60000) + ' min'; } tickTimer(); if (page === 'student' && Date.now() % 60000 < 1000) renderWatermark(); }, 1000);
+setInterval(() => {
+    if (page === 'result' && fbView) { const l = $('fbLeft'), m = fbView.exp - now(); if (m <= 0) render(); else if (l) l.textContent = Math.ceil(m / 60000) + ' min'; }
+    tickTimer();
+    const time = Date.now(), deviceClock = document.querySelector('#devClock');
+    if (deviceClock) {
+        const label = clockHM(time);
+        if (deviceClock.textContent !== label) deviceClock.textContent = label;
+    }
+    if (page === 'student' && time % 60000 < 1000) renderWatermark();
+}, 1000);
 
 // QR saites izvēlas skatu arī tad, ja pārlūks atver saiti esošajā cilnē.
 async function readTaskLink(hash) {
@@ -570,6 +589,7 @@ const appReady = (async () => {
     } catch (err) { qrRouteError(err); }
     render();
     finishStartup(page === 'student' && (standalone || previewMode) || ['result', 'unlockError'].includes(page));
+    startBackgroundUpdates();
 })();
 
 document.addEventListener('click', e => { if (e.target.closest?.('[data-calc-open]')) openCalc(); });

@@ -5,6 +5,16 @@ const NAV = () => [
     ['Vispārīgi', [['tasks', 'list', 'Visi uzdevumi', Object.keys(workspace.tasks).length], ['move', 'share', 'Pārsūtīšana'], ['data', 'data', 'Dati un kopija'], ['prefs', 'user', 'Iestatījumi'], ['help', 'book', 'Instrukcija'], ['about', 'info', 'Par rīku']]],
 ];
 const TABS = [['home', 'home', 'Pārskats'], ['editor', 'route', 'Kartīte'], ['transfer', 'scan', 'Saņemt'], ['review', 'results', 'Rezultāti'], ['menu', 'menu', 'Vairāk']];
+let navCollapsed = false;
+const navToggleLabel = () => navCollapsed ? 'Atvērt sānu navigāciju' : 'Sakļaut sānu navigāciju';
+function toggleDesktopNav(button) {
+    navCollapsed = !navCollapsed;
+    $('layout').classList.toggle('nav-collapsed', navCollapsed);
+    $('nav').inert = navCollapsed;
+    button.setAttribute('aria-expanded', String(!navCollapsed));
+    button.setAttribute('aria-label', navToggleLabel());
+    button.title = navToggleLabel();
+}
 function navButton([p, ic, l, count, alert]) { return `<button class="nav-item ${page === p ? 'active' : ''}" data-a="page" data-v="${p}" ${page === p ? 'aria-current="page"' : ''}>${icon(ic)}<span>${l}</span>${count !== undefined ? `<span class="count ${alert ? 'alert' : ''}">${count}</span>` : ''}</button>`; }
 function renderNav() {
     $('nav').innerHTML = standalone || previewMode ? '' : NAV().map(([g, items]) => `<div class="nav-title">${g}</div>` + items.map(navButton).join('')).join('');
@@ -40,7 +50,9 @@ function renderTop() {
     const brandControl = standalone || previewMode || presentWin
         ? `<div class="brand">${brand}</div>`
         : `<button type="button" class="brand brand-reload" data-a="reloadInstructor" aria-label="Pārlādēt RouteCheck">${brand}</button>`;
-    $('top').innerHTML = `${brandControl}<div class="spacer"></div>${newBtn}${mid}${calcBtn}${themeBtn}${(standalone || previewMode) ? '' : `<button class="profbtn" data-a="page" data-v="prefs" title="${profileName() ? E(profileName()) + ' — iestatījumi' : 'Iestatījumi: norādi savu vārdu'}" aria-label="Iestatījumi">${avatar()}</button>`}`;
+    const navToggle = standalone || previewMode || presentWin ? '' :
+        `<button type="button" class="iconbtn ghost nav-toggle" data-a="toggleDesktopNav" aria-controls="nav" aria-expanded="${!navCollapsed}" aria-label="${navToggleLabel()}" title="${navToggleLabel()}">${icon('sidebar')}</button>`;
+    $('top').innerHTML = `${navToggle}${brandControl}<div class="spacer"></div>${newBtn}${mid}${calcBtn}${themeBtn}${(standalone || previewMode) ? '' : `<button class="profbtn" data-a="page" data-v="prefs" title="${profileName() ? E(profileName()) + ' — iestatījumi' : 'Iestatījumi: norādi savu vārdu'}" aria-label="Iestatījumi">${avatar()}</button>`}`;
 }
 function installedApp() {
     return navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches === true;
@@ -58,7 +70,7 @@ function browserLabel() {
     return 'Pārlūks nav noteikts';
 }
 // Kājene ar izstrādātāja logo (arī skolēna skatā).
-function renderFoot() { $('foot').innerHTML = `<a class="dev-logo" href="${APP.url}" target="_blank" rel="noopener" aria-label="Izstrādātājs: ${APP.developer}"><span>Izstrādātājs: ${APP.developer}</span><i class="cadet-mark" role="img" aria-hidden="true"></i></a><span class="foot-meta"><span>RouteCheck ${VERSION}</span><span>Dati paliek tavā ierīcē</span><span>${browserLabel()}</span></span>`; }
+function renderFoot() { const f = $('foot'); f.classList?.toggle('stu', page === 'student'); f.innerHTML = `<a class="dev-logo" href="${APP.url}" target="_blank" rel="noopener" aria-label="Izstrādātājs: ${APP.developer}"><span>Izstrādātājs: ${APP.developer}</span><i class="cadet-mark" role="img" aria-hidden="true"></i></a><span class="foot-meta"><span>RouteCheck ${VERSION}</span><span>Dati paliek tavā ierīcē</span><span>${browserLabel()}</span></span>`; }
 // Ūdenszīme: skolēna vārds, darba kods un laiks pāri visam darbam — ekrānuzņēmumu var izsekot līdz konkrētam darbam.
 function renderWatermark() {
     const el = $('wm'); if (!el) return;
@@ -112,6 +124,7 @@ function render() {
             } catch { canvas.replaceWith(document.createTextNode('QR kodu neizdevās izveidot. Izmanto saites kopēšanu.')); }
         }
     }
+    $('devFrame')?.addEventListener?.('load', syncPreviewConnection, { once: true });
     renderWatermark(); tickTimer(); fitCourse(); fitDevice(); if (page === 'student' && fillMode === 'card' && subview === 'form') scrollCardCol();
     { const sl = document.querySelector?.('.rs-list .pp.sel'), L = sl?.parentElement; if (L && 'scrollTop' in L && (sl.offsetTop < L.scrollTop || sl.offsetTop + sl.offsetHeight > L.scrollTop + L.clientHeight)) L.scrollTop = sl.offsetTop - 8; }
     if (isStudent) { keepAwake(); armBackGuard(); if (standalone && !render.persisted) { render.persisted = true; askPersist(); } }

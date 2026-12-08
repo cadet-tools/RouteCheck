@@ -4,7 +4,7 @@ let clockOffset = 0, clockSource = 'device', clockSyncing = null;
 const now = () => Date.now() + clockOffset;
 async function syncClock() {
     if (clockSyncing) return clockSyncing;
-    if (typeof fetch !== 'function' || !/^https?:$/.test(location.protocol)) return;
+    if (typeof fetch !== 'function' || !/^https?:$/.test(location.protocol) || connectionUnavailable()) return;
     clockSyncing = (async () => {
         let best = null;
         for (let i = 0; i < 3; i++) {

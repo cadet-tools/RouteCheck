@@ -176,6 +176,18 @@ function toggleAnswers() {
 // ---------- Skolēna skats: simulēta ierīce ----------
 // Iekšā īsta skolēna lapa (iframe ar ?preview=1) dabiskajā izmērā, samazināta, lai ietilpst ekrānā.
 let previewDevice = 'phone';
+let previewOffline = false;
+const previewNetworkText = () => previewOffline ? 'Bezsaistē' : '5G ▮▮▮';
+function syncPreviewConnection() {
+    $('devFrame')?.contentWindow?.postMessage({ routeCheckOffline: previewOffline }, location.origin);
+}
+function togglePreviewConnection(button) {
+    previewOffline = !previewOffline;
+    button.setAttribute('aria-pressed', String(!previewOffline));
+    button.textContent = previewOffline ? 'Ieslēgt internetu' : 'Izslēgt internetu';
+    $('devNetwork').textContent = previewNetworkText();
+    syncPreviewConnection();
+}
 const DEVICES = { phone: { w: 390, h: 844, label: 'Telefons', note: 'iPhone, 390 × 844' }, desktop: { w: 1280, h: 800, label: 'Dators', note: 'Dators, 1280 × 800' } };
 // Skolēna skata simulācija: situācija nosaka arī simulēto laiku (sim=…), iframe to izspēlē (sc=…). Nekas netiek saglabāts.
 let previewScene = 'start';
@@ -195,16 +207,16 @@ const SCENES = {
 function devicePage() {
     const d = DEVICES[previewDevice], lim = +(publicTask?.limit || cfg.limit) || 0;
     if (!SCENES[previewScene] || (SCENES[previewScene][3] && !lim)) previewScene = 'start';
-    const sc = SCENES[previewScene], src = `${location.pathname}?preview=1&d=${previewDevice}&sim=${sc[2]}&sc=${previewScene}&t=${Date.now()}`;
+    const sc = SCENES[previewScene], src = `${location.pathname}?preview=1&d=${previewDevice}&sim=${sc[2]}&sc=${previewScene}&offline=${+previewOffline}&t=${Date.now()}`;
     const tog = Object.entries(DEVICES).map(([k, v]) => `<button type="button" class="${previewDevice === k ? 'on' : ''}" data-a="device" data-v="${k}" aria-pressed="${previewDevice === k}">${icon(k === 'phone' ? 'phone' : 'monitor')}${v.label}</button>`).join('');
     const chrome = previewDevice === 'phone'
-        ? `<div class="dev-status"><b>9:41</b><span class="dev-island"></span><span>5G ▮▮▮</span></div><div class="dev-url">🔒 ${E(location.host || 'cadet-tools.github.io')}</div>`
-        : `<div class="dev-bar"><span class="dots"><i></i><i></i><i></i></span><div class="dev-url">🔒 ${E((location.host || 'cadet-tools.github.io') + location.pathname)}#task=…</div></div>`;
+        ? `<div class="dev-status"><b id="devClock">${clockHM(Date.now())}</b><span class="dev-island"></span><span id="devNetwork">${previewNetworkText()}</span></div><div class="dev-url">🔒 ${E(location.host || 'cadet-tools.github.io')}</div>`
+        : `<div class="dev-bar"><span class="dots"><i></i><i></i><i></i></span><div class="dev-url">🔒 ${E((location.host || 'cadet-tools.github.io') + location.pathname)}#task=…</div><span id="devNetwork">${previewNetworkText()}</span><b id="devClock">${clockHM(Date.now())}</b></div>`;
     const groups = SCENE_GROUPS.map(([g, title]) => `<div class="sim-group"><h3>${title}</h3>${Object.entries(SCENES).filter(([, v]) => v[0] === g).map(([k, v]) => {
         const off = v[3] && !lim; return `<button type="button" class="sim-opt ${previewScene === k ? 'on' : ''}" data-a="scene" data-v="${k}" aria-pressed="${previewScene === k}" ${off ? 'disabled title="Kartītei nav darba laika"' : ''}>${E(v[1])}${off ? '<small>nav darba laika</small>' : ''}</button>`; }).join('')}</div>`).join('');
     const sound = ['incident', 'foreign'].includes(previewScene);
     return header('Skolēna skats', 'Izvēlies situāciju — ierīcē redzēsi tieši to, kas pēkšņi parādās skolēna ekrānā.',
-        `<div class="dev-toggle" role="group" aria-label="Ierīce">${tog}</div>` + btn(icon('refresh') + 'Sākt no jauna', 'deviceReload', '', '')) +
+        `<div class="dev-toggle" role="group" aria-label="Ierīce">${tog}</div><button type="button" data-a="deviceInternet" aria-pressed="${!previewOffline}">${previewOffline ? 'Ieslēgt internetu' : 'Izslēgt internetu'}</button>` + btn(icon('refresh') + 'Sākt no jauna', 'deviceReload', '', '')) +
         `<div class="sim ${previewDevice === 'desktop' ? 'desk' : ''}"><aside class="sim-panel" aria-label="Situācija">${groups}</aside>
         <div class="sim-side"><div class="sim-info"><h3>${E(sc[1])}</h3><dl><dt>Kad notiek</dt><dd>${sc[6]}</dd><dt>Skolēns redz</dt><dd>${sc[4]}</dd><dt>Tu dari</dt><dd>${sc[5]}</dd></dl>
         ${sound ? '<p class="muted small">Ja pārlūks bloķē incidenta skaņu, pieskaries simulētās ierīces ekrānam.</p>' : ''}

@@ -11,18 +11,18 @@ const url = 'https://example.test/RouteCheck/';
 let count = 0;
 function pass(name) { console.log('PASS ' + name); count++; }
 async function makeContext(href = url, storage = new Map()) {
-  const nodes = new Map();
+  const nodes = new Map(), documentListeners = new Map();
   const fake = () => ({ style: {}, classList: { toggle() {} }, hidden: false, textContent: '', innerHTML: '', replaceChildren() {}, getContext: () => ({ fillRect() {} }), replaceWith() {} });
   const loc = new URL(href);
   const sandbox = { console, crypto: webcrypto, TextEncoder, TextDecoder, Uint8Array, btoa, atob, URL, Blob, Response, CompressionStream, DecompressionStream,
     location: loc, navigator: {}, history: { replaceState() {} },
     localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k), get length() { return storage.size; }, key: i => [...storage.keys()][i] ?? null },
-    document: { body: fake(), getElementById(id) { if (id === 'qrcanvas') return null; if (!nodes.has(id)) nodes.set(id, fake()); return nodes.get(id); }, addEventListener() {}, createTextNode: x => x, querySelector: () => null, querySelectorAll: () => [], documentElement: { dataset: {} } },
+    document: { body: fake(), getElementById(id) { if (id === 'qrcanvas') return null; if (!nodes.has(id)) nodes.set(id, fake()); return nodes.get(id); }, addEventListener(type, handler) { documentListeners.set(type, [...(documentListeners.get(type) || []), handler]); }, createTextNode: x => x, querySelector: () => null, querySelectorAll: () => [], documentElement: { dataset: {} } },
     window: { addEventListener() {} }, requestAnimationFrame() {}, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {} };
   const ctx = vm.createContext(sandbox);
   for (const f of scripts) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   await vm.runInContext('appReady', ctx);
-  return { run: s => vm.runInContext(s, ctx), ctx, storage };
+  return { run: s => vm.runInContext(s, ctx), ctx, storage, documentListeners };
 }
 const qrVersion = (run, data) => { const n = run(`(()=>{let q=new QRlib.QRCode(-1,QRlib.L);q.addData(${JSON.stringify(data)});q.make();return q.getModuleCount()})()`); return (n - 17) / 4; };
 async function student(taskLink, storage) {
@@ -658,6 +658,106 @@ async function student(taskLink, storage) {
     assert.equal(invalidQR.run('page'), 'invalidLink');
     assert.equal(invalidQR.run('standalone'), true);
     pass('share and unknown QR links keep instructor navigation hidden and active student work is restored');
+  }
+  {
+    const keydown = t.documentListeners.get('keydown').at(-1);
+    const scroll = { scrollWidth: 960, clientWidth: 600, scrollLeft: 130 };
+    let prevented = false;
+    const event = { target: { closest: selector => selector === '.rs-scroll' ? scroll : null }, preventDefault() { prevented = true; } };
+    keydown({ ...event, key: 'ArrowRight' });
+    assert.equal(prevented, true);
+    assert.ok(scroll.scrollLeft > 130);
+    keydown({ ...event, key: 'ArrowLeft' });
+    assert.equal(scroll.scrollLeft, 130);
+    prevented = false;
+    keydown({ ...event, key: 'ArrowLeft', altKey: true });
+    keydown({ ...event, key: 'ArrowRight', target: {} });
+    scroll.clientWidth = scroll.scrollWidth;
+    keydown({ ...event, key: 'ArrowRight' });
+    assert.equal(prevented, false);
+    assert.equal(scroll.scrollLeft, 130);
+    pass('result table arrows scroll within the table and preserve shortcuts and page keys');
+  }
+  {
+    const attrs = new Map(), button = { dataset: { a: 'toggleDesktopNav' }, setAttribute: (name, value) => attrs.set(name, value) };
+    const clickToggle = async () => {
+      const event = { target: { closest: selector => selector === '[data-a]' ? button : null } };
+      for (const listener of t.documentListeners.get('click')) await listener(event);
+    };
+    await clickToggle();
+    assert.equal(attrs.get('aria-expanded'), 'false');
+    assert.equal(run("$('nav').inert"), true);
+    assert.match(run("renderTop(); $('top').innerHTML"), /aria-controls="nav" aria-expanded="false"/);
+    await clickToggle();
+    assert.equal(attrs.get('aria-expanded'), 'true');
+    assert.equal(run("$('nav').inert"), false);
+    pass('desktop navigation keeps its collapsed state across rendering and can reopen');
+  }
+  {
+    const attrs = new Map(), button = { setAttribute: (name, value) => attrs.set(name, value) };
+    t.ctx.internetButton = button;
+    assert.equal(run('connectionUnavailable()'), false);
+    assert.match(run('devicePage()'), /id="devClock">[0-9]{2}:[0-9]{2}/);
+    run('togglePreviewConnection(internetButton)');
+    assert.equal(attrs.get('aria-pressed'), 'false');
+    assert.match(run('devicePage()'), /offline=1/);
+    const preview = await makeContext(url + '?preview=1&offline=1');
+    assert.equal(preview.run('connectionUnavailable()'), true);
+    assert.match(preview.run("$('connectionNote').textContent"), /Bezsaistē/);
+    assert.equal(run('connectionUnavailable()'), false);
+    run('togglePreviewConnection(internetButton)');
+    assert.equal(attrs.get('aria-pressed'), 'true');
+    assert.match(run('devicePage()'), /offline=0/);
+    pass('preview connection can be switched independently of the instructor');
+  }
+  {
+    const handlers = new Map(), pending = [];
+    let online = true, body = '<html lang="lv">Aktuālā versija</html>';
+    const shellURL = url + 'index.html', files = new Map([[shellURL, new Response('<html lang="lv">Iepriekšējā versija</html>')]]);
+    const cache = { match: async key => files.get(key)?.clone(), addAll: async () => {}, put: async (key, value) => files.set(key, value) };
+    const self = { location: { href: url + 'sw.js' }, addEventListener: (type, handler) => handlers.set(type, handler) };
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), {
+      self, URL, Request, Response, Set, caches: { open: async () => cache },
+      fetch: async () => { if (!online) throw new Error('offline'); return new Response(body, { headers: { 'Content-Type': 'text/html' } }); }
+    });
+    let response;
+    const dispatch = (url, method = 'GET') => {
+      response = undefined;
+      handlers.get('fetch')({ request: { url, method, mode: 'navigate' }, respondWith: value => { response = value; }, waitUntil: promise => pending.push(promise) });
+      return response;
+    };
+    assert.match(await (await dispatch(url + '?preview=1')).text(), /Aktuālā versija/);
+    await Promise.all(pending);
+    online = false;
+    assert.match(await (await dispatch(url + '?present=1')).text(), /data-offline="true".*Aktuālā versija/);
+    assert.equal(dispatch(url + '?t=123', 'HEAD'), undefined);
+    assert.equal(dispatch('https://example.test/Other/'), undefined);
+    pass('offline shell uses the latest saved public app and never serves a server clock response');
+  }
+  {
+    const instructor = await makeContext(url);
+    const session = new Map();
+    let reloads = 0;
+    instructor.ctx.sessionStorage = { getItem: key => session.get(key), setItem: (key, value) => session.set(key, value) };
+    instructor.ctx.location.reload = () => { reloads++; };
+    const i = instructor.run;
+    assert.equal(html.match(/<meta name="routecheck-version" content="([^"]+)">/)[1], i('VERSION'));
+    i("readyUpdate = '9.0.0'; lastUpdateActivity = Date.now() - 16000; title = 'Jauna kartīte'");
+    i("page = 'editor'; applyReadyUpdate();");
+    i("page = 'home'; updateActions = 1; applyReadyUpdate(); updateActions = 0");
+    i("standalone = true; applyReadyUpdate(); standalone = false");
+    i("publicTask = { limit: 10, start: now() - 1000, end: now() + 10000 }; applyReadyUpdate(); publicTask = null");
+    assert.equal(reloads, 0);
+    const saved = instructor.storage.get(i('WS_KEY'));
+    instructor.storage.set(i('WS_KEY'), 'other tab');
+    i('applyReadyUpdate()');
+    assert.equal(reloads, 0);
+    assert.equal(instructor.storage.get(i('WS_KEY')), 'other tab');
+    instructor.storage.set(i('WS_KEY'), saved);
+    i('applyReadyUpdate(); applyReadyUpdate()');
+    assert.equal(reloads, 1);
+    assert.equal(i("JSON.parse(localStorage.getItem(WS_KEY)).tasks[workspace.activeId].title"), 'Jauna kartīte');
+    pass('background update waits for the idle instructor overview and saves before reloading once');
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

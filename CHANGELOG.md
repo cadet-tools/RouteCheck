@@ -1,5 +1,16 @@
 # Izmaiņu vēsture
 
+## 6.15.7 — rezultātu skats datorā
+- Pēc pirmās ielādes ar internetu RouteCheck un RouteWrite var atvērt bezsaistē. Augšā redzams savienojuma statuss, un, atverot bezsaistē, ielādes skatā redzams logotips un paziņojums par savienojumu. Ar internetu rīks vispirms ielādē aktuālo versiju.
+- Rīks lejupielādē jaunāku versiju fonā. Instruktora pārskatā pēc datu saglabāšanas jauno versiju var ielādēt automātiski, kad rīks netiek lietots.
+- Skolēna skata simulācijā var ieslēgt un izslēgt internetu, un simulētās ierīces joslā redzams pašreizējais laiks.
+- Datorā ritjoslas izmanto rīka tēmas krāsas. Telefonā un telefona simulācijā ritjoslas ir plānākas.
+- Plašā logā rezultātu skats ir centrēts ar atstarpēm gar malām.
+- Datorā sānu navigāciju var sakļaut un atvērt ar pogu blakus logotipam.
+- Datorā dalībnieku saraksts paliek blakus rezultātu tabulai arī šaurākā logā. Fokusētā tabulā ar kreiso un labo bultiņu var piekļūt pārējām kolonnām.
+- Atjaunots kājenes izkārtojums datorā un saglabāts centrējums telefonā.
+- Ielādes ekrānā norāde „Darbina RouteCheck” atrodas zem RouteWrite nosaukuma blakus ikonai.
+
 ## 6.15.6 — rezultātu tabula, atskaite un kājene
 - Rezultātu tabula izmanto pieejamo platumu. Ja darbu saraksts un visas tabulas kolonnas blakus neietilpst, saraksts pāriet virs tabulas.
 - Atskaites bloks pielāgojas uzraksta „Līdz nākamajam QR” platumam, lai teksts paliktu vienā rindā, kad tam ir pietiekami daudz vietas.
