@@ -39,8 +39,9 @@ async function student(taskLink, storage) {
     assert.match(presentation, /class="pv-brand".*class="cadet-mark".*<svg[^>]*>.*Route<span>Check/);
     assert.match(presentation, /id="qrcanvas"/);
     assert.doesNotMatch(presentation, /class="qr-display"/);
-    assert.match(run('qrCanvas()'), /class="qr-display"/);
-    pass('presentation shows both logos and the QR while other QR views keep their display control');
+    assert.match(run('qrCanvas()'), /id="qrcanvas"/);
+    assert.doesNotMatch(run('qrCanvas()'), /qr-display|data-qr-display/);
+    pass('presentation and regular QR views show the code without a display menu');
   }
   {
     const installIcon = /rel="apple-touch-icon".*?href="([^"]+)"/.exec(html)[1];
@@ -1070,7 +1071,10 @@ async function student(taskLink, storage) {
     assert.equal(P('whoError()'), '');
     P("subview = 'preview'");
     assert.doesNotMatch(P('student()'), /data-a="paperView"/);
-    assert.equal(await P('askSubmit()'), true);
+    assert.equal(await P('askSubmit()'), false);
+    assert.match(P('student()'), /data-slide="submitForce"/);
+    assert.equal(P('packetLink'), '');
+    assert.equal(await P('askSubmit(true)'), true);
     assert.equal(P('subview'), 'sent');
     assert.match(P('packetLink'), /#simwork=/);
     await assert.rejects(I('importSubmission(' + JSON.stringify(P('packetLink')) + ')'), /kods/);
@@ -1115,6 +1119,33 @@ async function student(taskLink, storage) {
     }
     assert.equal(C('subs.length'), 0);
     pass('real task practice enforces the full learner workflow in both simulator entry points without saving a result');
+  }
+  {
+    const coach = await makeContext(url);
+    const link = await coach.run("refs=sampleRefs().slice(0,3); publish(true).then(() => assignmentLink)");
+    const start = await makeContext(url + '#scan-task');
+    const R = start.run;
+    assert.match(R('studentStartPage()'), /Darbina[^]*id="assignmentEntry"/);
+    for (const [value, message] of [
+      ['', /Ielīmē uzdevuma saiti/], ['AB-123', /vēl nav pieejami/],
+      ['https://example.test/RouteCheck/#result=wrong', /Nederīga uzdevuma saite/]
+    ]) assert.throws(() => R(`assignmentEntryHash(${JSON.stringify(value)})`), message);
+    start.ctx.pasted = '  ' + link + '  ';
+    assert.equal(R('assignmentEntryHash(pasted)'), new URL(link).hash);
+    assert.equal(R('assignmentEntryHash(assignmentEntryHash(pasted))'), new URL(link).hash);
+    const input = R("$('assignmentEntryValue')"), button = {};
+    Object.assign(input, { value: start.ctx.pasted, removeAttribute() {} });
+    R('window.scrollTo = () => {}');
+    await start.documentListeners.get('submit')[0]({
+      target: { id: 'assignmentEntry', isConnected: true, querySelector: () => button },
+      preventDefault() {}
+    });
+    assert.equal(R('page'), 'student');
+    assert.equal(R('taskHash'), new URL(link).hash);
+    assert.equal(R('localStorage.getItem(draftKey()) !== null'), true);
+    const english = await makeContext(url+'#scan-task', new Map([['routecheck:language','en']]));
+    assert.match(english.run('studentStartPage()'), /Powered by[^]*Task link or code/);
+    pass('RouteWrite start screen opens pasted task links and explains the reserved short code format');
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

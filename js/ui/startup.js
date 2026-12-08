@@ -43,8 +43,7 @@ function showStartup(student) {
     const label = student ? 'Write' : 'Check';
     if (startupBrand === label) return;
     startupBrand = label; startupShownAt = Date.now();
-    const attribution = student ? `<small class="startup-attribution">${uiLanguage === 'en' ? 'Powered by' : 'Darbina'} <span class="startup-powered-brand">Route<span>Check</span></span></small>` : '';
-    content.innerHTML = uiText`<div class="brand">${LOGO}<div class="startup-wordmark"><b>Route<span>${label}</span></b>${attribution}</div></div><i class="cadet-mark" role="img" aria-label="CADET.LV"></i><p id="startupConnection" class="startup-connection" ${connectionUnavailable() ? '' : 'hidden'}>Pārbaudiet interneta savienojumu.<span>Rīks darbojas bezsaistē.</span></p>`;
+    content.innerHTML = uiText`${entryBrand(student)}<i class="cadet-mark" role="img" aria-label="CADET.LV"></i><p id="startupConnection" class="startup-connection" ${connectionUnavailable() ? '' : 'hidden'}>Pārbaudiet interneta savienojumu.<span>Rīks darbojas bezsaistē.</span></p>`;
     content.hidden = false;
 }
 function finishStartup(student) {

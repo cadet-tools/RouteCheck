@@ -1,4 +1,4 @@
-# RouteCheck 6.16.2 · CADET.LV
+# RouteCheck 6.16.3 · CADET.LV
 
 Digitāla topogrāfijas maršruta kartīšu aizpildīšana un automātiska vērtēšana. Strādā pārlūkā bez servera, konta un instalācijas. Nodarbību vadītājs un izglītojamie sazinās tikai ar QR kodiem.
 
@@ -11,7 +11,7 @@ Digitāla topogrāfijas maršruta kartīšu aizpildīšana un automātiska vērt
 ## Kā tas darbojas
 
 1. **Nodarbību vadītājs** atver rīku un ievada maršruta pareizās atbildes un pielaides. Tad viņš publicē uzdevumu, un rīks izveido uzdevuma QR.
-2. **Izglītojamais** noskenē QR ar telefonu. Viņš iziet obligāto pamācību un aizpilda kartīti pa posmiem. Beigās izglītojamais pārskata savas atbildes un iesniedz darbu.
+2. **Izglītojamais** noskenē QR ar telefonu vai ielīmē uzdevuma saiti RouteWrite sākuma ekrānā. Viņš iziet obligāto pamācību un aizpilda kartīti pa posmiem. Beigās izglītojamais pārskata savas atbildes un iesniedz darbu.
 3. Izglītojamā telefons parāda **šifrētu iesnieguma QR**. To var atšifrēt tikai tā nodarbību vadītāja ierīce, kurā uzdevums izveidots.
 4. **Nodarbību vadītājs** ieslēdz kameru un skenē iesniegumus pēc kārtas. Katrs darbs uzreiz tiek novērtēts un saglabāts. Rezultātus var lejupielādēt CSV failā (Excel) vai izdrukāt.
 5. **Godīgas izpildes režīms:** kopēšana, ielīmēšana vai drukāšana aptur izglītojamā darbu. Atbloķēt to var tikai ar nodarbību vadītāja parakstītu QR kodu.

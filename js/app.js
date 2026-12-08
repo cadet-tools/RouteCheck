@@ -93,12 +93,6 @@ document.addEventListener('drop', e => {
 });
 document.addEventListener('change', trackUpdateAction(async (e) => {
     let t = e.target, d = t.dataset;
-    if (d.qrDisplay !== undefined) {
-        qrDisplay = ['normal', 'soft', 'auto'].includes(t.value) ? t.value : 'normal';
-        document.documentElement.dataset.qrDisplay = qrDisplay;
-        document.querySelectorAll('[data-qr-display]').forEach(el => { el.value = qrDisplay; syncSelectMenu(el); });
-        return;
-    }
     if (d.cell) { const [k, j] = d.cell.split(':'); touched.add('c:' + k + ':' + j); cellError(k, +j); return; }
     if (d.answer) { touched.add(d.leg + ':' + d.answer); if (+d.leg === step) showFieldError(d.answer); return; }
     if (d.rf) { rf[d.rf] = t.value; active = -1; render(); return; }
@@ -567,6 +561,52 @@ function openStudentStart() {
     standalone = true;
     replaceRoute('#scan-task');
 }
+function assignmentEntryHash(value) {
+    const text = value.trim();
+    if (!text) throw Error(uiText('Ielīmē uzdevuma saiti vai ievadi kodu.'));
+    let fragment = text;
+    if (/^https?:\/\//i.test(text)) {
+        try { fragment = new URL(text).hash; }
+        catch { fragment = ''; }
+    }
+    const match = /^#?task=([A-Za-z0-9_-]+)(?:&[^\s]*)?$/.exec(fragment);
+    if (match) return '#task=' + match[1];
+    if (/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(text)) {
+        throw Error(uiText('Īsie uzdevuma kodi vēl nav pieejami. Izmanto uzdevuma saiti vai QR kodu.'));
+    }
+    throw Error(uiText('Nederīga uzdevuma saite. Ielīmē pilnu nodarbību vadītāja saiti.'));
+}
+async function openTaskFromStart(hash, assignment) {
+    if (previewMode) setSimulationTask({ ...assignment, id: 'DRAFT' });
+    else {
+        await openStudentTask(hash, assignment);
+        replaceRoute(hash);
+    }
+    render();
+    window.scrollTo(0, 0);
+}
+document.addEventListener('submit', trackUpdateAction(async e => {
+    const form = e.target;
+    if (form.id !== 'assignmentEntry') return;
+    e.preventDefault();
+    if (page !== 'studentStart') return;
+    const field = $('assignmentEntryValue'), error = $('assignmentEntryError'), button = form.querySelector('button');
+    if (button.disabled) return;
+    error.textContent = '';
+    field.removeAttribute('aria-invalid');
+    button.disabled = true;
+    try {
+        const hash = assignmentEntryHash(field.value);
+        const assignment = await readTaskLink(hash).catch(() => {
+            throw Error(uiText('Nederīga uzdevuma saite. Ielīmē pilnu nodarbību vadītāja saiti.'));
+        });
+        if (form.isConnected && page === 'studentStart') await openTaskFromStart(hash, assignment);
+    } catch (err) {
+        error.textContent = err.message;
+        field.setAttribute('aria-invalid', 'true');
+        field.focus();
+    } finally { button.disabled = false; }
+}));
 async function scanStudentTask() {
     if (previewMode) {
         page = 'student';
@@ -592,10 +632,7 @@ async function scanStudentTask() {
             }
             if (scanOv !== overlay || page !== 'studentStart') return;
             closeScanOverlay(false);
-            await openStudentTask(hash, assignment);
-            replaceRoute(hash);
-            render();
-            window.scrollTo(0, 0);
+            await openTaskFromStart(hash, assignment);
         }
     });
 }
@@ -714,7 +751,9 @@ window.addEventListener('hashchange', async () => {
 
 // Izglītojamā skata situāciju simulācija (iframe ?preview=1&sc=…). Nekas netiek saglabāts.
 async function loadPhoneSimulation() {
-    const t = validateStudentTask(await unpackObj(extract(location.hash, 'sim')));
+    setSimulationTask(validateStudentTask(await unpackObj(extract(location.hash, 'sim'))));
+}
+function setSimulationTask(t) {
     // QR satur tikai izglītojamajam redzamo kartīti. Testa vērtēšanai izmanto parauga atbildes.
     delete t.ek;
     delete t.vk;

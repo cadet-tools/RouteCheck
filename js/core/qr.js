@@ -8,18 +8,8 @@ function drawQR(text, canvas, size = 0) {
     let c = canvas.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, canvas.width, canvas.height); c.fillStyle = '#000';
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) c.fillRect(inset + x * scale, inset + y * scale, scale, scale);
 }
-let qrDisplay = 'normal';
-function qrDisplayControl() {
-    return uiText`<label class="qr-display">QR attēlojums
-        <select data-qr-display aria-label="QR attēlojums">
-            <option value="normal"${qrDisplay === 'normal' ? ' selected' : ''}>Augsts kontrasts</option>
-            <option value="soft"${qrDisplay === 'soft' ? ' selected' : ''}>Maigāks fons</option>
-            <option value="auto"${qrDisplay === 'auto' ? ' selected' : ''}>Mainīgs fons</option>
-        </select>
-    </label>`;
-}
-function qrCanvas({ displayControl = true } = {}) {
-    return uiText('<div class="qr"><canvas id="qrcanvas" aria-label="QR kods"></canvas></div>') + (displayControl ? qrDisplayControl() : '');
+function qrCanvas() {
+    return uiText('<div class="qr"><canvas id="qrcanvas" aria-label="QR kods"></canvas></div>');
 }
 
 let jsQRLoading = null;

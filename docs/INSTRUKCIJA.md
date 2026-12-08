@@ -14,7 +14,7 @@ Ja atvērtā cilnē pienāk jauna versija, tā tiek lejupielādēta fonā. Nodar
 
 Sadaļā **Izglītojamā skats** ar slēdzi ierīces statusa joslā (5G vai lidmašīnas ikona) var pārbaudīt, ko izglītojamais redz, kad savienojums pazūd un atjaunojas. Ar **Sākt no jauna** bezsaistes režīmā var apskatīt arī ielādes paziņojumu.
 
-Sadaļā **Izglītojamā skats** izvēlies **Simulācijas vide**, lai atvērtu konkrētu situāciju un izmēģinātu plūsmu ar izlaižamiem soļiem. Izvēlies **Reāla izpilde**, lai izietu pamācību, aizpildītu dalībnieka datus un iesniegtu darbu ar izglītojamā uzdevuma pārbaudēm. Reālās izpildes izmēģinājuma darbs netiek saglabāts nodarbības rezultātos.
+Sadaļā **Izglītojamā skats** izvēlies **Simulācijas vide**, lai atvērtu konkrētu situāciju un izmēģinātu plūsmu ar izlaižamiem soļiem. Izvēlies **Reāla izpilde**, lai izietu pamācību, aizpildītu dalībnieka datus un iesniegtu darbu ar izglītojamā uzdevuma pārbaudēm. Abos režīmos nepabeigtas kartītes iesniegšanu apstiprina ar slīdni. Reālās izpildes izmēģinājuma darbs netiek saglabāts nodarbības rezultātos.
 
 Poga **Simulācijas QR telefonam** izmanto aktīvo kartīti un atlasīto režīmu. Saite atver attiecīgās ierīces izkārtojumu. Pēc jauna uzdevuma apstiprināšanas atveras RouteWrite sākumlapa. Poga **Skenēt QR** izmēģinājumā atver kartīti atkārtoti.
 
@@ -65,7 +65,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 ## Pēc nodarbības
 
 - **Rezultāti:** tabulā ir punkti, procenti, izvēlētais vērtējums, darba laiks un pārkāpumi. Atlasi šūnu, lai salīdzinātu ievadīto vērtību ar pareizo atbildi. Rezultātu tabulā koordinātes lasa divās četrciparu grupās, piemēram, `0231 8901`. Ievades laukā raksti visus astoņus ciparus kopā.
-- Izglītojamais apstiprina ar slīdni, ja no iesnieguma QR atgriežas kartītes pārskatā vai sāk jaunu uzdevumu. Uzsākot citu uzdevumu, sākuma skatā izvēlas **Skenēt QR**. Ja izglītojamais aizver lapu pirms cita uzdevuma noskenēšanas, atkārtoti atverot RouteWrite tajā pašā pārlūkā, atkal redzams iesnieguma QR.
+- Izglītojamais apstiprina ar slīdni, ja no iesnieguma QR atgriežas kartītes pārskatā vai sāk jaunu uzdevumu. Uzsākot citu uzdevumu, sākuma skatā izvēlas **Skenēt QR** vai ielīmē pilnu uzdevuma saiti laukā **Uzdevuma saite vai kods** un spiež **Atvērt uzdevumu**. Īsie kodi būs pieejami vēlāk. Ja izglītojamais aizver lapu pirms cita uzdevuma atvēršanas, atkārtoti atverot RouteWrite tajā pašā pārlūkā, atkal redzams iesnieguma QR.
 - **Rezultāts izglītojamajam:** darba skatā **Rādīt rezultātu izglītojamajam** vai kopsavilkumā **Rezultāti izglītojamajiem** atver lielu QR ar izglītojamā vārdu. Izglītojamais to noskenē ar to pašu telefonu un pārlūku, kurā pildīja kartīti, un redz savu rezultātu un kurā posmā un laukā ir kļūda — koordinātēm, kura daļa nepareiza (X, Y, abi vai sajaukti vietām), leņķim un attālumam aptuvena novirze (piem., „novirze 10–30°”). Izglītojamais redz arī sadalījumu pa lauku veidiem un skaidrojumu, ko nozīmē „pielaidē”.
   - Pareizās atbildes un paša ievadītās vērtības netiek rādītas, tāpēc ekrānuzņēmums nekļūst par atbilžu lapu.
   - Kodu var atvērt tikai attiecīgā izglītojamā telefons — to droši var rādīt uz projektora visiem pēc kārtas (**Automātiski** pārslēdz ik pēc 6 s).

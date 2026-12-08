@@ -103,7 +103,7 @@ function presentView(st) {
         `${st ? `<div class="pv-session ${st.k}">${sessionPanel()}</div>` : ''}` +
         `<ol class="pv-steps">${steps.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol>` +
         `${presentationBrand()}</div>` +
-        `<div class="pv-qr">${st && st.k === 'ended' ? uiText('<p class="pv-ended">Šis kods vairs neļauj sākt darbu</p>') : ''}${qrCanvas({ displayControl: false })}</div></div>`;
+        `<div class="pv-qr">${st && st.k === 'ended' ? uiText('<p class="pv-ended">Šis kods vairs neļauj sākt darbu</p>') : ''}${qrCanvas()}</div></div>`;
 }
 
 // Kas pildīs: grupa tiek norādīta, dodot kodu (vienu kartīti var dot vairākām grupām). Izglītojamajiem tā būs jau ierakstīta.

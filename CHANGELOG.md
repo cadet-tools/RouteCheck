@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 6.16.3 — RouteWrite sākuma ekrāns
+- RouteWrite sākuma ekrānā var ielīmēt uzdevuma saiti vai skenēt QR. Ievades lauks ir sagatavots arī īsajiem uzdevuma kodiem.
+- Ielādes un sākuma ekrānā ir kopīgs animēts logotips ar norādi „Darbina RouteCheck”. Animāciju pielāgo ierīces samazinātu kustību iestatījumam.
+- Arī simulācijā nepabeigtas kartītes iesniegšana jāapstiprina ar slīdni. QR attēlojuma izvēlne ir noņemta visos skatos.
+
 ## 6.16.2 — iesniegšana datorā un atkārtoti punkti
 - Zem aizpildāmās tabulas datorā ir pilna platuma iesniegšanas poga. Nepabeigts darbs joprojām jāapstiprina.
 - Vienāda nosaukuma punktu koordinātes aizpildās arī citos maršruta posmos, piemēram, ja starts un finišs ir viens punkts.
