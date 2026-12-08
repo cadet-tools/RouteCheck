@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## Nākamajā laidienā
+- Instruktora skatā telefonā visu kājeni var aizritināt virs apakšējās navigācijas joslas. Josla ritinot paliek ekrāna apakšā un ņem vērā iPhone drošo zonu.
+
 ## 6.13 — slīdnis, instruktora izvēle, pāreja uz posmiem
 - Iesniegšanas slīdnī vairs nav pelēkā kvadrāta vidū (bija redzama slēptā darbības poga). Visā rīkā elementi ar `hidden` vairs netiek parādīti.
 - **Instruktora izvēle** skolēnam rīka stilā: katrs instruktors kā rinda ar apli, izvēlētais iezīmēts; „Cits — ierakstīt” atver lauku. Vairs nav telefona/datora noklusētā saraksta.
