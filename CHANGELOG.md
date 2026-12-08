@@ -1,6 +1,6 @@
 # Izmaiņu vēsture
 
-## Nākamajā laidienā
+## 6.14 — ierīces diagnostika un mobilais skats
 - Sadaļā „Par rīku” pēc pieciem pieskārieniem virsraksta pogai var ieslēgt izstrādātāja režīmu un lejupielādēt vietējo diagnostikas žurnālu bez skolēnu datiem vai atslēgām.
 - Rezultātos paziņojums par citu instruktoru un darba dati ietilpst kartītē arī telefonā. Poga „Nodot kolēģim” ir atsevišķi no paziņojuma teksta.
 - Instruktora maršruta kartītē telefonā var pārslēgties starp skatu pa posmiem un sāniski ritināmu tabulu. Vērtēšanas pogas ir sakārtotas pie atbilstošajiem laukiem, un ierīce atceras izvēlēto skatu.
