@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.15.1 — skaidrāks pamācības piemērs
+- Leņķa un attāluma paraugi redzami tieši pie ievades laukiem. Ja nepieciešams labojums, pamācība norāda konkrēto lauku un skaitli.
+
 ## 6.15 — nodarbības pārņemšana, skenēšana un skolēna skats
 - Skenējot vēlreiz pēc atslēgu ielādes, QR tiek pārbaudīts no jauna. Gaidošos kodus var apstrādāt ierīcē. Atkārtots imports pārņem tās pašas nodarbības pirmo laika logu, ja saņēmējam tā vēl nav.
 - Skenēšanas žurnālā var atvērt incidentu un pēc apstiprinājuma dzēst konkrētu rezultātu. Apturēta darba ekrānā redzams reģistrētais iemesls.

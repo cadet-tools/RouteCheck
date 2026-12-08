@@ -217,6 +217,9 @@ table.editor td.leg{font-weight:700;white-space:nowrap}
 .tutorial .tutorial-num{font-size:14px;color:var(--accent);font-weight:700}
 .tutorial h2{font-size:27px;line-height:1.2;margin:10px 0 6px}
 .tutorial .lead{margin-bottom:16px}
+.tutorial-measurements .row{gap:4px 8px;margin-bottom:6px}
+.tutorial-measurements label{margin:0}
+.tutorial-measurements .chip{background:var(--accent-soft);color:var(--ink)}
 .tutorial .tutorial-example{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:10px;padding:14px 16px;margin:14px 0}
 .tutorial .tutorial-example .mono{font-size:26px;display:block;margin:6px 0;color:var(--accent)}
 .tutorial .tutorial-example table{background:#fff;color:#18211C}

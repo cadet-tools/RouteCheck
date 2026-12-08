@@ -105,7 +105,12 @@ async function student(taskLink, storage) {
   const st = await student(taskLink); const s = st.run;
   assert.equal(s('standalone'), true); assert.equal(s('tutorialDone'), true); pass('standalone link opens tutorial and completes it');
   const bad = await makeContext(taskLink); const B = bad.run;
-  B('tutorialNext()'); assert.equal(B('tutorialKey()'), 'angle'); B('tutorialNext()'); assert.equal(B('tutorialKey()'), 'angle'); assert.ok(B('tutorialError'));
+  B('tutorialNext()'); assert.equal(B('tutorialKey()'), 'angle');
+  assert.match(B('tutorial()'), /aria-describedby="tutorialAngleSample"/);
+  assert.match(B('tutorial()'), /aria-describedby="tutorialDistanceSample"/);
+  B("tutorialAngle='126'; tutorialNext()");
+  assert.equal(B('tutorialKey()'), 'angle');
+  assert.equal(B('tutorialError'), 'Attāluma laukā ieraksti 350.');
   B("for (let i = 0; i < 20 && tutorialKey() !== 'rules'; i++) { tutorialSolve(); tutorialNext(); }"); B('tutorialNext()'); assert.equal(B('tutorialDone'), false); B('tutorialAgree=true;tutorialNext()'); assert.equal(B('tutorialDone'), false); assert.match(B('tutorialError'), /kalkulatoru/);
   B('openCalc(); closeCalc(); tutorialNext()'); assert.equal(B('tutorialDone'), true);
   pass('tutorial rejects invalid answers and requires opening the calculator and confirming the rules');
