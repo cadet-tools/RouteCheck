@@ -48,9 +48,10 @@ async function loadWorkspace() {
     await activate(id0);
 }
 async function createTask(sample = false) { const r = newRecord(sample); workspace.tasks[r.id] = r; await activate(r.id); }
-async function duplicateTask(taskId, opts = {}) {
+async function duplicateTask(taskId, { title, group = '', keepPlan = false } = {}) {
     captureActive(); const s = workspace.tasks[taskId], r = newRecord();
-    Object.assign(r, { title: opts.title ?? s.title + ' (kopija)', group: opts.group ?? s.group, refs: cp(s.refs), cfg: cp(s.cfg), given: cp(s.given), graded: cp(s.graded) });
+    Object.assign(r, { title: title ?? s.title + ' (kopija)', group, refs: cp(s.refs), cfg: cp(s.cfg), given: cp(s.given), graded: cp(s.graded) });
+    if (!keepPlan) delete r.cfg.plan;
     workspace.tasks[r.id] = r; await activate(r.id); logDiagnostic('copy', 'created');
 }
 async function deleteTask(taskId) {
@@ -61,6 +62,10 @@ async function deleteTask(taskId) {
 function hasSubmission(taskId, subId) {
     const list = taskId === workspace.activeId ? subs : workspace.tasks[taskId]?.subs;
     return !!list?.some(s => s.id === subId);
+}
+function hasIncident(taskId, incidentId) {
+    const list = taskId === workspace.activeId ? incidents : workspace.tasks[taskId]?.incidents;
+    return !!list?.some(record => record.incidentId === incidentId);
 }
 function removeSubmission(taskId, subId) {
     if (!hasSubmission(taskId, subId)) return false;
@@ -126,6 +131,7 @@ async function mergeTasks(tasks) {
         if (!r || typeof r.id !== 'string' || !Array.isArray(r.refs)) continue;
         const cur = workspace.tasks[r.id];
         if (!cur) { workspace.tasks[r.id] = r; added++; continue; }
+        if (!cur.retake && r.retake) cur.retake = r.retake;
         if (!cur.keys && r.keys) { cur.keys = r.keys; cur.published = r.published; }
         // Ja kolēģis saņēma šo pašu QR pirms nodarbības sākuma, pārņem tā pirmo laika logu.
         const existing = cur.published, incoming = r.published;
@@ -153,7 +159,7 @@ async function makeHandover({ ids = null } = {}) {
     captureActive();
     const r0 = activeRecord(); if (!r0) throw Error('Nav atvērta uzdevuma.');
     const r = cp(r0), kind = ids ? 'results' : 'device';
-    if (ids) { r.subs = (r.subs || []).filter(s => ids.includes(s.id)); if (!r.subs.length) throw Error('Atzīmē vismaz vienu personu.'); r.keys = null; r.incidents = []; }
+    if (ids) { r.subs = (r.subs || []).filter(s => ids.includes(s.id)); if (!r.subs.length) throw Error('Atzīmē vismaz vienu personu.'); r.keys = null; r.incidents = []; delete r.retake; }
     const pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
     const sealed = await sealWithPin({ format: 'routecheck-handover', v: 1, exp: Date.now() + HAND_TTL, tasks: { [r.id]: r }, insDefault: ids ? [] : workspace.insDefault || [], from: profileName(), kind }, pin);
     const sid = id().slice(0, 6), n = Math.ceil(sealed.length / HAND_CHUNK);

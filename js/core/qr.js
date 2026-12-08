@@ -1,10 +1,12 @@
 // QR zīmēšana un nolasīšana. Nolasīšana: BarcodeDetector, ja pārlūks to atbalsta, citādi jsQR (ielādē tikai pēc vajadzības).
-function drawQR(text, canvas) {
+function drawQR(text, canvas, size = 0) {
     const q = new QRlib.QRCode(-1, QRlib.L); q.addData(text); q.make();
-    let n = q.getModuleCount(), pad = 4, scale = Math.max(4, Math.ceil(480 / (n + 2 * pad)));
-    canvas.width = canvas.height = (n + 2 * pad) * scale;
+    const n = q.getModuleCount(), side = n + 8;
+    const scale = size ? Math.max(1, Math.floor(size / side)) : Math.max(4, Math.ceil(480 / side));
+    canvas.width = canvas.height = Math.max(size, side * scale);
+    const inset = Math.floor((canvas.width - n * scale) / 2);
     let c = canvas.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, canvas.width, canvas.height); c.fillStyle = '#000';
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) c.fillRect((x + pad) * scale, (y + pad) * scale, scale, scale);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) c.fillRect(inset + x * scale, inset + y * scale, scale, scale);
 }
 let qrDisplay = 'normal';
 function qrDisplayControl() {
@@ -16,7 +18,9 @@ function qrDisplayControl() {
         </select>
     </label>`;
 }
-function qrCanvas() { return '<div class="qr"><canvas id="qrcanvas" aria-label="QR kods"></canvas></div>' + qrDisplayControl(); }
+function qrCanvas({ displayControl = true } = {}) {
+    return '<div class="qr"><canvas id="qrcanvas" aria-label="QR kods"></canvas></div>' + (displayControl ? qrDisplayControl() : '');
+}
 
 let jsQRLoading = null;
 function loadJsQR() {
@@ -234,7 +238,7 @@ function scanLogHtml() {
     return scanLog.map(x => {
         const remove = x.submissionId && hasSubmission(x.taskId, x.submissionId)
             ? confirmBtn('Dzēst rezultātu', 'delScanned', x.id, 'Jā, dzēst rezultātu') : '';
-        const open = x.incidentId && workspace.tasks[x.taskId]
+        const open = x.incidentId && hasIncident(x.taskId, x.incidentId)
             ? btn('Atvērt incidentu', 'openScannedIncident', x.id, 'sm') : '';
         return `<div class="scanrow ${x.ok ? 'ok' : 'bad'}">
             <span class="muted">${E(x.time)}</span> ${E(x.text)}

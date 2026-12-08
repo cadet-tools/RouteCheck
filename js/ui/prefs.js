@@ -21,7 +21,7 @@ function shareCards() {
     return `<section class="card" id="mvCard"><h2>${icon('share')}Kartīti kolēģim (ar paroli)</h2><p class="muted">Kartīte „${E(title)}” tiek šifrēta ar paroli. Atvērt to var tikai RouteCheck, ievadot paroli.</p>${out}</section>`;
 }
 function shareOpenCard() {
-    return `<section class="card" id="shareInCard"><h2>${icon('share')}Atvērt kolēģa kartīti (ar paroli)</h2><p class="muted">Ielīmē saņemto saiti vai izvēlies failu un ievadi paroli.</p><textarea id="shareText" rows="2" class="mt" placeholder="https://…#share=…">${E(shareIn)}</textarea><div class="row mt-s">${btn('Izvēlēties failu', 'shareLoad', '', 'sm')}</div><input id="shareFileIn" type="file" accept=".json,.routecheck,application/json" hidden><div class="mt"><label for="shareOpenPw">Parole</label><input id="shareOpenPw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="row mt">${btn('Atvērt', 'shareOpen', '', 'primary')}</div></section>`;
+    return `<section class="card" id="shareInCard"><h2>${icon('share')}Atvērt kolēģa kartīti (ar paroli)</h2><p class="muted">Ielīmē saņemto saiti vai izvēlies failu un ievadi paroli.</p><textarea id="shareText" rows="2" class="mt" placeholder="https://…#share=…">${E(shareIn)}</textarea><div class="row mt-s">${fileDrop('shareFileIn', '.json,.routecheck,application/json', 'Izvēlēties failu', 'shareLoad')}</div><div class="mt"><label for="shareOpenPw">Parole</label><input id="shareOpenPw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="row mt">${btn('Atvērt', 'shareOpen', '', 'primary')}</div></section>`;
 }
 // Atverot saiti #share= — tikai paroles ievade.
 function shareOpenPage() {

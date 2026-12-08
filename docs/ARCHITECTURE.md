@@ -92,6 +92,10 @@ Ja importē tas pats publicētais ID ar vienādām publiskajām atslēgām, kura
 
 Papildinājumi saglabā atpakaļsaderību. Skolēna melnrakstā neobligātais `tut.calcOpened` atceras kalkulatora izmēģināšanu. Rezultāta QR v2 neobligātais `tl` satur pielaides katram posmam secībā X, Y, grādi un metri. Jaunie koordinātu kodi 14–17 atšķir sajauktu kilometra kvadrātu, sajauktu punkta daļu, kļūdu kvadrātā un kļūdu punkta daļā. Esošie kodi joprojām atveras.
 
+## Pārkārtošanas uzdevumi
+
+Atsevišķai kartītei ir neobligāts `retake` lauks ar sākotnējās kartītes ID, dalībniekiem un iepriekšējo vērtējumu izveides brīdī. Kartītei ir savs publicētais ID un atslēgas. Dalībnieku saraksts ir instruktora darba vidē. Saņemot iesniegumu, vārdu un grupu salīdzina ar sarakstu. Tā ir iesnieguma pārbaude bez skolēna autentifikācijas. Vecās kartītes darbojas bez šā lauka.
+
 ## Konts un glabāšana ārpus ierīces
 
 Šobrīd RouteCheck ir statiska lietotne. Google pierakstīšanās nodrošinātu instruktora identitāti. Uzdevumu glabāšanai un nodošanai atsevišķi jāizveido aizmugursistēma ar datubāzi.

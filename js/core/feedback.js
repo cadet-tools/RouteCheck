@@ -82,11 +82,13 @@ function feedbackData(s, pp = publicTask?.pts) {
 // Instruktora pusē: rezultāta saite konkrētam iesniegumam.
 async function feedbackLink(s) {
     if (!publicTask?.id || !s?.id) throw Error('Rezultāta kodu var izveidot tikai publicētam uzdevumam.');
-    const o = feedbackData(s);
-    const iv = crypto.getRandomValues(new Uint8Array(12)), key = await fbKey(publicTask.id, s.id);
-    const raw = enc.encode(JSON.stringify(o)), z = await zip(raw), body = z && z.length < raw.length ? new Uint8Array([1, ...z]) : new Uint8Array([0, ...raw]);
+    return encodeFeedback(publicTask.id, s.id, feedbackData(s));
+}
+async function encodeFeedback(taskId, attemptId, data) {
+    const iv = crypto.getRandomValues(new Uint8Array(12)), key = await fbKey(taskId, attemptId);
+    const raw = enc.encode(JSON.stringify(data)), z = await zip(raw), body = z && z.length < raw.length ? new Uint8Array([1, ...z]) : new Uint8Array([0, ...raw]);
     const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, body));
-    return link('result', publicTask.id + '.' + b64(new Uint8Array([...iv, ...ct])));
+    return link('result', taskId + '.' + b64(new Uint8Array([...iv, ...ct])));
 }
 // Skolēna pusē: atver saiti, izmantojot šajā pārlūkā saglabāto darbu.
 let fbView = null;
@@ -156,40 +158,94 @@ function feedbackPage() {
         `<p class="fbx-note">Pareizās atbildes netiek rādītas. Skats pieejams vēl <b id="fbLeft">${Math.ceil(left / 60000)} min</b> un šajā ierīcē netiek saglabāts.<br>Jautājumus pārrunā ar instruktoru.</p></div>`;
 }
 
-// Instruktora rādīšanas skats (ārpus #app): liels QR ar vārdu, pārslēgšana pa darbiem, automātiska rādīšana.
+// Rezultātu prezentācijas logs saņem tikai rādīšanai vajadzīgos datus no sava atvērēja.
+const feedbackPresent = /[?&]feedbackPresent=1(&|$)/.test(location.search);
+const FB_SLIDE_MS = 6000;
 let fbShow = null;
-async function openFeedbackShow(list, start = 0) {
-    if (!list.length) return;
-    closeFeedbackShow(false);
-    const el = document.createElement('div'); el.id = 'fbShow'; el.className = 'fbs'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Rezultāta kods skolēnam');
-    el.innerHTML = `<header class="fbs-top"><b>Rezultāts skolēnam</b><span class="spacer"></span><button type="button" class="fbs-btn" data-fb="auto" aria-pressed="false">Automātiski</button><button type="button" class="fbs-btn fbs-close" data-fb="close">Aizvērt</button></header>
-<div class="fbs-main"><div class="fbs-info"><p class="fbs-n" id="fbsN"></p><h1 id="fbsName"></h1><p class="fbs-hint">Skolēna iesnieguma skatā izvēlies „Skenēt rezultāta QR”. Vari izmantot arī telefona kameru, ja saiti atver tajā pašā vidē, kurā pildīji kartīti.</p><p class="fbs-hint">Pareizās atbildes netiek rādītas. Kods derīgs ${FB_MINUTES} minūtes.</p>${qrDisplayControl()}</div><div class="fbs-qr"><canvas id="fbsCanvas" aria-label="Rezultāta QR"></canvas></div></div>
-<footer class="fbs-foot"><button type="button" class="fbs-btn" data-fb="prev">← Iepriekšējais</button><div class="fbs-prog" aria-hidden="true"><i id="fbsProg"></i></div><button type="button" class="fbs-btn" data-fb="next">Nākamais →</button></footer>`;
-    document.body.append(el); document.body.classList.add('scan-open');
-    fbShow = { el, list, i: start, auto: 0 };
-    el.addEventListener('click', e => {
-        const a = e.target.closest('[data-fb]')?.dataset.fb; if (!a) return;
-        if (a === 'close') closeFeedbackShow();
-        if (a === 'prev') fbGo(fbShow.i - 1);
-        if (a === 'next') fbGo(fbShow.i + 1);
-        if (a === 'auto') { const on = !fbShow.auto; clearInterval(fbShow.auto); fbShow.auto = on ? setInterval(() => fbGo((fbShow.i + 1) % fbShow.list.length), 6000) : 0; e.target.closest('button').setAttribute('aria-pressed', on); }
+let feedbackReadyListener;
+function openFeedbackShow(list) {
+    if (!list.length || !publicTask?.id) return;
+    const origin = location.origin;
+    const popup = window.open(location.pathname + '?feedbackPresent=1', 'routecheck-feedback', 'popup=yes,width=1280,height=760');
+    if (!popup) {
+        notice = 'Rezultātu logs tika bloķēts. Atļauj uznirstošos logus šai lapai un mēģini vēlreiz.';
+        noticeTone = 'warn'; render(); return;
+    }
+    const taskId = publicTask.id;
+    const urlBase = base, offset = clockOffset;
+    const entries = list.map(i => {
+        const s = subs[i];
+        return { attemptId: s.id, name: s.name, group: s.group, result: feedbackData(s) };
     });
-    try { fbShow.wake = await navigator.wakeLock?.request('screen'); } catch { }
-    el.querySelector('.fbs-close').focus();
-    await fbGo(start);
+    if (feedbackReadyListener) window.removeEventListener('message', feedbackReadyListener);
+    const send = e => {
+        if (e.source !== popup || e.origin !== origin || e.data?.type !== 'routecheck:feedback-ready') return;
+        popup.postMessage({ type: 'routecheck:feedback-slides', taskId, entries, urlBase, offset }, origin);
+        window.removeEventListener('message', send);
+        feedbackReadyListener = null;
+    };
+    feedbackReadyListener = send;
+    window.addEventListener('message', send);
+    setTimeout(() => {
+        if (feedbackReadyListener !== send) return;
+        window.removeEventListener('message', send);
+        feedbackReadyListener = null;
+    }, 15000);
+    try { popup.focus(); } catch { }
+}
+function initFeedbackPresentation() {
+    document.title = 'Rezultāti skolēniem · RouteCheck';
+    if (!window.opener) return;
+    window.addEventListener('message', function receive(e) {
+        if (e.source !== window.opener || e.origin !== location.origin || e.data?.type !== 'routecheck:feedback-slides') return;
+        if (!e.data.taskId || !Array.isArray(e.data.entries) || !e.data.entries.length) return;
+        window.removeEventListener('message', receive);
+        base = e.data.urlBase;
+        clockOffset = e.data.offset;
+        fbShow = { taskId: e.data.taskId, entries: e.data.entries, i: 0, loading: false, auto: 0, nextAt: 0, code: '', error: '' };
+        fbGo(0);
+        navigator.wakeLock?.request('screen').catch(() => {});
+    });
+    window.opener.postMessage({ type: 'routecheck:feedback-ready' }, location.origin);
 }
 async function fbGo(i) {
-    if (!fbShow) return;
-    const n = fbShow.list.length; i = Math.max(0, Math.min(n - 1, i)); fbShow.i = i;
-    const s = subs[fbShow.list[i]];
-    $('fbsName').textContent = s.name || '—'; $('fbsN').textContent = `${i + 1} no ${n}${s.group ? ', ' + s.group : ''}`;
-    $('fbsProg').style.width = Math.round((i + 1) / n * 100) + '%';
-    fbShow.el.querySelector('[data-fb=prev]').disabled = i === 0; fbShow.el.querySelector('[data-fb=next]').disabled = i === n - 1 && !fbShow.auto;
-    try { drawQR(await feedbackLink(s), $('fbsCanvas')); } catch (e) { $('fbsName').textContent = e.message; }
+    if (!fbShow || fbShow.loading) return;
+    const show = fbShow;
+    const index = Math.max(0, Math.min(i, show.entries.length - 1));
+    const s = show.entries[index];
+    show.loading = true;
+    try {
+        show.code = await encodeFeedback(show.taskId, s.attemptId, { ...s.result, exp: now() + FB_MINUTES * 60000 });
+        show.error = '';
+    } catch (e) {
+        show.error = e.message; show.code = '';
+    }
+    show.i = index;
+    show.loading = false;
+    show.nextAt = Date.now() + FB_SLIDE_MS;
+    render();
 }
-function closeFeedbackShow(rerender = true) {
-    if (!fbShow) return;
-    const o = fbShow; fbShow = null; clearInterval(o.auto); try { o.wake?.release(); } catch { }
-    o.el.remove(); document.body.classList.remove('scan-open');
-    if (rerender) render();
+function feedbackCountdown() {
+    if (!fbShow?.auto) return;
+    const left = Math.max(0, Math.ceil((fbShow.nextAt - Date.now()) / 1000));
+    const el = $('feedbackCountdown');
+    if (el) el.textContent = fmtTime(left);
+    if (!left) fbGo((fbShow.i + 1) % fbShow.entries.length);
+}
+function toggleFeedbackAuto() {
+    if (!fbShow || fbShow.entries.length < 2) return;
+    if (fbShow.auto) { clearInterval(fbShow.auto); fbShow.auto = 0; }
+    else { fbShow.nextAt = Date.now() + FB_SLIDE_MS; fbShow.auto = setInterval(feedbackCountdown, 150); }
+    render();
+}
+function feedbackPresentationPage() {
+    const count = fbShow?.entries.length || 0, i = fbShow?.i || 0, s = fbShow?.entries[i], auto = !!fbShow?.auto;
+    const full = `<button class="pv-close" data-a="presentFull" type="button">${icon('present')}Pilnekrāns</button>`;
+    const autoButton = count > 1 ? `<button class="pv-close" data-a="feedbackAuto" type="button" aria-pressed="${auto}">${auto ? 'Apturēt' : 'Automātiski'}</button>` : '';
+    const close = `<button class="pv-close" data-a="feedbackClose" type="button">${icon('x')}Aizvērt</button>`;
+    const counter = count > 1 ? `<nav class="pv-feedback-nav" aria-label="Rezultātu pārslēgšana"><button type="button" data-a="feedbackPrev" ${i === 0 ? 'disabled' : ''}>← Iepriekšējais</button><span>${i + 1} no ${count}</span><button type="button" data-a="feedbackNext" ${i === count - 1 ? 'disabled' : ''}>Nākamais →</button></nav>` : '';
+    return `<div class="pv pv-feedback"><div class="pv-tools">${full}${autoButton}${close}</div><div class="pv-info"><p class="pv-kicker">Rezultāts skolēnam</p><h1>${s ? E(s.name || '—') : 'Rezultātu prezentācija'}</h1>${s?.group ? `<p class="pv-group">${E(s.group)}</p>` : ''}
+        <p class="pv-feedback-hint">${s ? 'Iesnieguma skatā izvēlies „Skenēt rezultāta QR”.' : window.opener ? 'Gaida rezultātus no instruktora loga.' : 'Atver šo logu no instruktora rezultātu skata.'}</p>
+        ${auto ? `<div class="pv-session"><div class="session before"><div><div class="muted">Līdz nākamajam QR</div><div id="feedbackCountdown" class="session-clock">${fmtTime(Math.ceil(Math.max(0, fbShow.nextAt - Date.now()) / 1000))}</div></div></div></div>` : ''}
+        ${presentationBrand()}</div><div class="pv-qr">${fbShow?.code ? qrCanvas({ displayControl: false }) : fbShow?.error ? `<p class="pv-ended">${E(fbShow.error)}</p>` : ''}</div>${counter}</div>`;
 }
