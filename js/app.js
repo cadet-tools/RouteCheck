@@ -444,7 +444,12 @@ document.addEventListener('click', async (e) => {
     refreshResume(); render();
     if (a === 'editorLayout') document.querySelector('[data-a="editorLayout"][aria-pressed="true"]')?.focus({ preventScroll: true });
     if (a === 'gradeToggle') document.querySelector(`[data-gcol="${v}"]`)?.focus({ preventScroll: true });
-    if (a === 'pick') { const d = $('subDetail'); if (d) try { if (matchMedia('(max-width: 999px)').matches || d.getBoundingClientRect().top < 0) d.scrollIntoView({ block: 'start', behavior: 'instant' }); } catch { } }
+    if (a === 'pick') {
+        const detail = $('subDetail');
+        if (detail && (getComputedStyle(detail.parentElement).display !== 'grid' || detail.getBoundingClientRect().top < 0)) {
+            detail.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+    }
     else if (['next', 'prev', 'step', 'preview', 'backForm', 'page', 'pickGo'].includes(a) || /^tutorial(Next|Back|Prev|Skip|Start|Help)/.test(a) || notice) try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { }
 });
 document.addEventListener('keydown', e => {

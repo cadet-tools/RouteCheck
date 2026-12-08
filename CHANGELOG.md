@@ -1,7 +1,9 @@
 # Izmaiņu vēsture
 
-## 6.15.6 — rezultātu prezentācijas atskaite
+## 6.15.6 — rezultātu tabula, atskaite un kājene
+- Rezultātu tabula izmanto pieejamo platumu. Ja darbu saraksts un visas tabulas kolonnas blakus neietilpst, saraksts pāriet virs tabulas.
 - Atskaites bloks pielāgojas uzraksta „Līdz nākamajam QR” platumam, lai teksts paliktu vienā rindā, kad tam ir pietiekami daudz vietas.
+- Kopīgā kājene ir centrēta visos skatos telefonā un datorā, tostarp saites kļūdas skatā.
 
 ## 6.15.5 — arhīva rezultātu prezentācija
 - Rezultāta QR var parādīt arī arhīva darbiem ar saglabātu mēģinājuma ID. Skolēna pārlūks pārbauda, vai tajā ir šis iesniegtais darbs.
