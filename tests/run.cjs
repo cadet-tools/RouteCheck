@@ -379,6 +379,18 @@ async function student(taskLink, storage) {
   R("tutorialCoord='47423757';tutorialNext()"); assert.equal(R('tutorialKey()'), 'point'); pass('game: tap the right cell, read and type X/Y yourself at km, 100 m and 10 m, then type 8 digits');
   R('game.pt=[20,20];tutorialNext()'); assert.equal(R('tutorialKey()'), 'point'); R('game.pt=SYMBOLS.tree.p.slice();tutorialNext()'); assert.equal(R('tutorialKey()'), 'rules'); pass('symbol point must be tapped at the right place');
   assert.ok(R("[1,2,3].every(n=>(game.stage=n, gameStep().includes('data-cell'))) && czSvg(2).includes('czMap') && pointStep().includes('svg')")); pass('game drawings render at every zoom level');
+  assert.match(R('czSvg(0)'), /data-terrain-level="1"[^>]+opacity="0"/);
+  assert.match(R('czSvg(1)'), /data-terrain-level="1"[^>]+opacity="1"/);
+  assert.match(R('czSvg(2)'), /data-terrain-level="2"[^>]+opacity="1"/);
+  const originOf = level => /data-local-terrain transform="([^"]+)"/.exec(R(`czSvg(${level})`))[1];
+  assert.equal(originOf(0), originOf(1));
+  assert.equal(originOf(1), originOf(2));
+  const midZoom = await makeContext(taskLink);
+  midZoom.run("tutorialStep=tutorialSteps().indexOf('game');game.got=1;game.busy=true;saveDraft()");
+  const resumedZoom = await makeContext(taskLink, midZoom.storage);
+  assert.equal(resumedZoom.run('game.stage'), 2);
+  assert.equal(resumedZoom.run('game.got'), 1);
+  pass('reopening during a completed coordinate zoom resumes at the next scale');
   run('cfg.coordReview=false'); assert.equal(run('draftTask().rev'), 0); run('cfg.coordReview=true'); pass('instructor can hide the coordinate review');
 
   // Skaņas signāls apturētam darbam.

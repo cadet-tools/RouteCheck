@@ -58,7 +58,7 @@ function refreshResume() { if (standalone && resumedAttempt === attempt && attem
 let draftSavedAt = 0, adoptingDraft = false;
 const draftKey = () => 'routecheck:draft:' + task().id;
 function saveDraft() { if (adoptingDraft || !standalone || page !== 'student' || !attempt || !task().ek) return; try {
-    localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, studentIns, insOther, answers, step, fillMode, colIdx, th: taskHash, at: Date.now(), events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, tut: tutorialDone ? null : { step: tutorialStep, ex: coordEx, g: game.stage, got: game.got || 0, agree: tutorialAgree, calcOpened: tutorialCalcOpened }, saved: Date.now() })); draftSavedAt = Date.now();
+    localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, studentIns, insOther, answers, step, fillMode, colIdx, th: taskHash, at: Date.now(), events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, tut: tutorialDone ? null : { step: tutorialStep, ex: coordEx, g: game.stage + Number(game.busy), got: game.got || 0, agree: tutorialAgree, calcOpened: tutorialCalcOpened }, saved: Date.now() })); draftSavedAt = Date.now();
 } catch { } }
 function loadDraft() { if (!standalone) return; try {
     const x = JSON.parse(localStorage.getItem(draftKey()) || 'null');

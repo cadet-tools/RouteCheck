@@ -492,8 +492,8 @@ table.editor td.rowtools{white-space:nowrap}
 .cg-slot.live.y,.cg-slot.y{border-color:var(--map-y);color:var(--map-y)}
 
 /* ===== Koordinātu tuvināšanas spēle (5.3.2) ===== */
-:root,[data-theme=light]{--cz-bg:#EEF1EA;--cz-forest:#CFE3C0;--cz-forest-line:#B5D3A2;--cz-water:#A8CEF0;--cz-river:#6EA8DE;--cz-road:#FFFFFF;--cz-road-case:#C8CDD2;--cz-house:#D9D4CB;--cz-contour:#D5B48E;--cz-km:rgba(28,58,92,.55);--cz-sub:rgba(28,58,92,.18);--cz-focus:rgba(255,255,255,.45);--cz-tag-bg:rgba(255,255,255,.92);--cz-tag-ink:#1B2420;--cz-x:#E0453A;--cz-y:#2F7BD8;--cz-ok:#2FA36B;--cz-obj:#E0453A;--cz-obj-fill:#FFFFFF;--cz-stage-shadow:0 10px 30px rgba(16,40,28,.14)}
-[data-theme=dark]{--cz-bg:#17201D;--cz-forest:#1F3328;--cz-forest-line:#28412F;--cz-water:#1B3550;--cz-river:#3A79B8;--cz-road:#3B4643;--cz-road-case:#26302D;--cz-house:#2E3835;--cz-contour:#5B4A36;--cz-km:rgba(170,205,240,.5);--cz-sub:rgba(170,205,240,.16);--cz-focus:rgba(255,255,255,.05);--cz-tag-bg:rgba(14,20,18,.88);--cz-tag-ink:#E8EFEA;--cz-x:#FF6A5C;--cz-y:#5EA6FF;--cz-ok:#45D08A;--cz-obj:#FF6A5C;--cz-obj-fill:#17201D;--cz-stage-shadow:0 10px 30px rgba(0,0,0,.45)}
+:root,[data-theme=light]{--cz-bg:#EEF1EA;--cz-forest:#CFE3C0;--cz-forest-line:#B5D3A2;--cz-water:#A8CEF0;--cz-river:#6EA8DE;--cz-road:#FFFFFF;--cz-road-case:#C8CDD2;--cz-house:#D9D4CB;--cz-contour:#D5B48E;--cz-km:rgba(28,58,92,.55);--cz-sub:rgba(28,58,92,.18);--cz-field:#E4E8CA;--cz-track:#92836D;--cz-feature:#727B72;--cz-tag-bg:rgba(255,255,255,.92);--cz-tag-ink:#1B2420;--cz-x:#E0453A;--cz-y:#2F7BD8;--cz-ok:#2FA36B;--cz-obj:#E0453A;--cz-obj-fill:#FFFFFF;--cz-stage-shadow:0 10px 30px rgba(16,40,28,.14)}
+[data-theme=dark]{--cz-bg:#17201D;--cz-forest:#1F3328;--cz-forest-line:#28412F;--cz-water:#1B3550;--cz-river:#3A79B8;--cz-road:#3B4643;--cz-road-case:#26302D;--cz-house:#2E3835;--cz-contour:#5B4A36;--cz-km:rgba(170,205,240,.5);--cz-sub:rgba(170,205,240,.16);--cz-field:#2B372B;--cz-track:#9A896E;--cz-feature:#9DA79D;--cz-tag-bg:rgba(14,20,18,.88);--cz-tag-ink:#E8EFEA;--cz-x:#FF6A5C;--cz-y:#5EA6FF;--cz-ok:#45D08A;--cz-obj:#FF6A5C;--cz-obj-fill:#17201D;--cz-stage-shadow:0 10px 30px rgba(0,0,0,.45)}
 .cz-head h2{margin:8px 0 4px;font-size:22px;letter-spacing:-.01em}
 .cz-head p{margin:0;color:var(--muted);line-height:1.45}
 .cz-pips{display:flex;gap:6px}
@@ -512,10 +512,19 @@ table.editor td.rowtools{white-space:nowrap}
 .cz-terrain .cz-house{fill:var(--cz-house)}
 .cz-terrain .cz-contour{fill:none;stroke:var(--cz-contour);stroke-width:1;vector-effect:non-scaling-stroke}
 .cz-terrain .cz-contour.thick{stroke-width:1.8}
+.cz-detail .cz-field{fill:var(--cz-field)}
+.cz-detail .cz-pond{fill:var(--cz-water);stroke:var(--cz-river);stroke-width:1;vector-effect:non-scaling-stroke}
+.cz-detail .cz-track,.cz-detail .cz-footpath{fill:none;stroke:var(--cz-track);stroke-width:2;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.cz-detail .cz-footpath{stroke-width:1.1;stroke-dasharray:3 2}
+.cz-detail .cz-house{stroke:var(--cz-feature);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.cz-detail .cz-fence,.cz-detail .cz-tree{fill:none;stroke:var(--cz-feature);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.cz-detail .cz-fence{stroke-dasharray:2 2}
+.cz-detail .cz-tree{stroke:var(--cz-feature);stroke-linejoin:round;fill:var(--cz-forest)}
+.cz-detail .cz-stone{fill:var(--cz-feature)}
 .cz-km{stroke:var(--cz-km);stroke-width:1.4;vector-effect:non-scaling-stroke}
 .cz-sub{stroke:var(--cz-sub);stroke-width:1;vector-effect:non-scaling-stroke}
 .cz-sub.mid{stroke-width:1.6}
-.cz-focus{fill:var(--cz-focus);stroke:var(--cz-km);stroke-width:2.4;vector-effect:non-scaling-stroke}
+.cz-focus{fill:none;stroke:var(--cz-km);stroke-width:2.4;vector-effect:non-scaling-stroke}
 .cz-cell{fill:transparent;cursor:pointer;transition:fill .15s}
 @media(hover:hover){.cz-cell:hover{fill:color-mix(in srgb,var(--cz-y) 14%,transparent)}}
 .cz-cell.wrong{fill:color-mix(in srgb,var(--cz-x) 30%,transparent);animation:czblink .5s 2}
@@ -533,7 +542,9 @@ table.editor td.rowtools{white-space:nowrap}
 .cz-badge circle{stroke:var(--cz-bg);stroke-width:2;vector-effect:non-scaling-stroke}
 .cz-badge.x circle{fill:var(--cz-x)}.cz-badge.y circle{fill:var(--cz-y)}
 .cz-badge text{fill:#fff;font-weight:800;text-anchor:middle}
-.cz-map.zooming .cz-overlay,.cz-map.zooming .cz-found,.cz-map.zooming .cz-obj{opacity:.0;transition:opacity .2s}
+.cz-map.zooming .cz-overlay,.cz-map.zooming .cz-lx,.cz-map.zooming .cz-ly{opacity:0;transition:opacity .28s}
+.cz-map.zooming .cz-pulse{display:none}
+.cz-map.zooming .cz-okcell{fill:transparent}
 .cz-overlay,.cz-obj{animation:czfade .35s ease-out}
 .cz-digits{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px auto 0;max-width:440px}
 .cz-grp{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
@@ -755,7 +766,7 @@ body.standalone #nav{display:none}
 
 /* Kalkulatora norādes skolēnam */
 .calc-top.calc-prompt{--calc-ring:var(--near);background:var(--near-soft);border-color:var(--near);color:var(--near);animation:calcAttention 1.4s ease-out infinite}
-.tutorial .calc-warning,.calc-tip.show{--calc-ring:var(--bad);animation:calcAttention 1.4s ease-out infinite}
+.calc-top.calc-prompt.missed{--calc-ring:var(--bad);background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
 @keyframes calcAttention{0%,100%{box-shadow:0 0 0 0 var(--calc-ring)}70%{box-shadow:0 0 0 6px transparent}}
 .calc-tip{position:fixed;z-index:150;top:72px;right:12px;left:12px;max-width:420px;margin-left:auto;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-radius:16px;background:var(--bad-soft);border:1px solid var(--bad);opacity:0;transform:translateY(-10px);transition:opacity .25s,transform .25s}
 .calc-tip.show{opacity:1;transform:none}
@@ -763,7 +774,7 @@ body.standalone #nav{display:none}
 .calc-tip span{display:block;color:var(--ink);font-size:13px;margin-top:2px}
 .calc-tip-x{width:44px;height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){
- .calc-top.calc-prompt,.tutorial .calc-warning,.calc-tip.show{animation:none;outline:2px solid var(--calc-ring)}
+ .calc-top.calc-prompt{animation:none;outline:2px solid var(--calc-ring)}
  .calc-tip{transition:none}
 }
 

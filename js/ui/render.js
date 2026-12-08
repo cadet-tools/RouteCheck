@@ -17,9 +17,12 @@ function renderTop() {
     if (!(standalone || previewMode)) mid = `<select class="taskswitch" id="taskSwitch" aria-label="Aktīvais uzdevums">${sortedTasks().map(r => `<option value="${E(r.id)}" ${r.id === workspace.activeId ? 'selected' : ''}>${E(r.title)}${r.group ? ' (' + E(r.group) + ')' : ''}</option>`).join('')}</select>`;
     const newBtn = (standalone || previewMode) ? '' : `<button class="newcard" data-a="newTask" title="Izveidot jaunu maršruta kartīti">${icon('plus')}<span>Jauna kartīte</span></button>`;
     const calcBtn = (standalone || previewMode) && page === 'student'
-        ? `<button class="calc-top${tutorialNeedsCalc() ? ' calc-prompt' : ''}" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`
+        ? `<button class="calc-top${tutorialNeedsCalc() ? ` calc-prompt${tutorialError ? ' missed' : ''}` : ''}" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`
         : `<button class="iconbtn ghost calc-open-btn" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`;
-    const brand = `${LOGO}<b>Route<span>Check</span><small>${(standalone || previewMode) ? 'maršruta kartīte' : 'instruktora darba vide'}</small></b>`;
+    const studentBrand = (standalone || previewMode) && ['student', 'result'].includes(page);
+    const brand = `${LOGO}${studentBrand
+        ? '<b>Route<span>Write</span></b>'
+        : `<b>Route<span>Check</span>${standalone || previewMode ? '' : '<small>instruktora darba vide</small>'}</b>`}`;
     const brandControl = standalone || previewMode || presentWin
         ? `<div class="brand">${brand}</div>`
         : `<button type="button" class="brand brand-reload" data-a="reloadInstructor" title="Pārlādēt RouteCheck" aria-label="Pārlādēt RouteCheck">${brand}</button>`;
