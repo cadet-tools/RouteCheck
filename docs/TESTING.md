@@ -2,11 +2,11 @@
 
 ## Automatizēti testi
 
-`node tests/run.cjs` izpilda 56 scenārijus ar imitētu DOM, Node Web Crypto un CompressionStream. Pārbauda vērtēšanu, publicēšanas validāciju, QR izmēru, darba vides saglabāšanu pēc pārlādes, skolēna melnrakstu, incidentu, bloķēšanu un atbloķēšanu, importu, dublikātus, iesnieguma piesaisti pareizajam uzdevumam, CSV, rezerves kopiju, uzdevuma dzēšanu un 3.4 saišu apstrādi.
+`node tests/run.cjs` izpilda 56 scenārijus ar imitētu DOM, Node Web Crypto un CompressionStream. Pārbauda vērtēšanu, publicēšanas validāciju, QR izmēru, darba vides saglabāšanu pēc pārlādes, izglītojamā melnrakstu, incidentu, bloķēšanu un atbloķēšanu, importu, dublikātus, iesnieguma piesaisti pareizajam uzdevumam, CSV, rezerves kopiju, uzdevuma dzēšanu un 3.4 saišu apstrādi.
 
 ## Pārlūka pārbaude (4.0)
 
-Chrome (headless) ar viltotu kameru (`--use-file-for-fake-video-capture`): instruktors publicē uzdevumu un pārlādē lapu; skolēns (Pixel 7 izmērs) iziet pamācību, pārlādē lapu darba vidū un iesniedz darbu; otrs skolēns (iPhone 13 izmērs) izraisa incidentu. Instruktors ar kameru noskenē abus QR (jsQR ceļš, jo Linux Chrome nav BarcodeDetector), lejupielādē CSV, izsniedz atbloķēšanas QR, un skolēns turpina darbu. Konsolē kļūdu nebija.
+Chrome (headless) ar viltotu kameru (`--use-file-for-fake-video-capture`): nodarbību vadītājs publicē uzdevumu un pārlādē lapu; izglītojamais (Pixel 7 izmērs) iziet pamācību, pārlādē lapu darba vidū un iesniedz darbu; otrs izglītojamais (iPhone 13 izmērs) izraisa incidentu. Nodarbību vadītājs ar kameru noskenē abus QR (jsQR ceļš, jo Linux Chrome nav BarcodeDetector), lejupielādē CSV, izsniedz atbloķēšanas QR, un izglītojamais turpina darbu. Konsolē kļūdu nebija.
 
 Fiziski telefoni (Android/iPhone) un īstas kameras ar šo versiju vēl nav pārbaudītas.
 
@@ -14,11 +14,11 @@ Fiziski telefoni (Android/iPhone) un īstas kameras ar šo versiju vēl nav pār
 
 - [ ] Atvērt datorā un telefonā; nav nepareizas ritināšanas vai pārklājošos pogu.
 - [ ] Mainīt kopējās un individuālās pielaides; pārbaudīt rezultāta krāsas.
-- [ ] Izveidot uzdevumu uz instruktora ierīces; skenēt QR ar Android un iPhone.
+- [ ] Izveidot uzdevumu uz nodarbību vadītāja ierīces; skenēt QR ar Android un iPhone.
 - [ ] Pabeigt pamācību, pārbaudīt kļūdainas ievades noraidīšanu, ievadīt nulli sākumā.
 - [ ] Pārskatīt pilno papīra kartīti un iesniegt; importēt skolotāja ierīcē.
 - [ ] Bloķēt testa mēģinājumu ar ielīmēšanas darbību; pārbaudīt lapas pārlādēšanu.
-- [ ] Importēt incidenta QR, ģenerēt atbloķēšanas QR; skenēt ar skolēna ierīci.
+- [ ] Importēt incidenta QR, ģenerēt atbloķēšanas QR; skenēt ar izglītojamā ierīci.
 - [ ] Pārbaudīt, ka nepareizs vai beidzies QR neatbloķē darbu; pareizais atjauno atbildes.
 - [ ] Pārbaudīt telefona sistēmas kameras alternatīvu pārlūkiem bez BarcodeDetector.
 - [ ] Pārbaudīt, ka ienākošs zvans/lapas paslēpšana nav automātisks pārkāpums.

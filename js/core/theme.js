@@ -4,12 +4,12 @@
 // Noklusējums (6.10): neitrāls grafīta zilganais fons ar zilu akcentu; gaišā versija — tā pati krāsu saime.
 const NEUTRAL_DARK = '#12151C', NEUTRAL_LIGHT = '#F4F6FA', NEUTRAL_HUE = 222;
 const STYLES = [
-    ['auto', 'Pēc ierīces', 'Neitrāls: gaišs dienā, tumšs naktī'],
-    ['light', 'Kartes papīrs', 'Gaišs'],
-    ['dark', 'Grafīts', 'Tumšs ar zaļu'],
-    ['true', 'Neitrāli tumšs', 'Pelēks, bez nokrāsas'],
-    ['oled', 'OLED melns', 'Pilnīgi melns fons'],
-    ['custom', 'Pielāgots', 'Sava fona krāsa']
+    ['auto', uiText('Pēc ierīces'), uiText('Neitrāls: gaišs dienā, tumšs naktī')],
+    ['light', uiText('Kartes papīrs'), uiText('Gaišs')],
+    ['dark', uiText('Grafīts'), uiText('Tumšs ar zaļu')],
+    ['true', uiText('Neitrāli tumšs'), uiText('Pelēks, bez nokrāsas')],
+    ['oled', 'OLED melns', uiText('Pilnīgi melns fons')],
+    ['custom', uiText('Pielāgots'), uiText('Sava fona krāsa')]
 ];
 function themePref() { try { return localStorage.getItem('routecheck:theme') || 'auto'; } catch { return 'auto'; } }
 function customBg() { try { const c = localStorage.getItem('routecheck:bg') || ''; return /^#[0-9a-f]{6}$/i.test(c) ? c : ''; } catch { return ''; } }
@@ -32,14 +32,14 @@ function paletteFrom(bg, hue) {
     return { dark, vars: { bg, ...p, accent: acc, 'accent-soft': mixHex(bg, acc, dark ? .2 : .14), focus: acc } };
 }
 const CUSTOM_VARS = ['bg', 'surface', 'surface-2', 'line', 'line-strong', 'ink', 'muted', 'accent', 'accent-hover', 'accent-ink', 'accent-soft', 'focus'];
-// Skolēna lapa: nosaka arī pirms app.js ielādes (pēc saites), lai pareizais stils ir jau no pirmā kadra.
+// Izglītojamā lapa: nosaka arī pirms app.js ielādes (pēc saites), lai pareizais stils ir jau no pirmā kadra.
 function studentTheme() {
     try { if (typeof standalone !== 'undefined' && (standalone || (typeof previewMode !== 'undefined' && previewMode))) return true; return /^#(?:task|submit|result|unlock)=/.test(location.hash) || /[?&]preview=1/.test(location.search); } catch { return false; }
 }
 function applyTheme() {
     try {
         const d = document.documentElement, bg = customBg();
-        // Skolēnam: tikai pēc ierīces (noklusējums), gaišs un OLED.
+        // Izglītojamajam: tikai pēc ierīces (noklusējums), gaišs un OLED.
         let p = themePref(); const stu = studentTheme();
         if (stu && !['auto', 'light', 'oled'].includes(p)) p = 'auto';
         CUSTOM_VARS.forEach(k => d.style?.removeProperty?.('--' + k));
@@ -59,6 +59,6 @@ function setStyle(p, bg) { try { localStorage.setItem('routecheck:theme', p); if
 function cycleTheme() {
     const stu = studentTheme();
     const order = stu ? ['auto', 'light', 'oled'] : ['auto', 'light', 'dark', 'true', 'oled', ...(customBg() ? ['custom'] : [])], i = order.indexOf(themePref()), n = order[(i + 1) % order.length];
-    setStyle(n); notice = 'Stils: ' + (STYLES.find(s => s[0] === n)?.[1] || n);
+    setStyle(n); notice = uiText('Stils: ') + (STYLES.find(s => s[0] === n)?.[1] || n);
 }
 applyTheme();

@@ -21,7 +21,7 @@ function enhanceSelectMenus() {
         trigger.setAttribute('role', 'combobox');
         trigger.setAttribute('aria-haspopup', 'listbox');
         trigger.setAttribute('aria-expanded', 'false');
-        trigger.setAttribute('aria-label', select.getAttribute('aria-label') || label?.textContent.trim() || 'Izvēlies');
+        trigger.setAttribute('aria-label', select.getAttribute('aria-label') || label?.textContent.trim() || uiText('Izvēlies'));
         trigger.innerHTML = '<span></span>' + icon('chevDown');
         if (label?.htmlFor === select.id && select.id) label.htmlFor = trigger.id;
         select.after(trigger);

@@ -4,7 +4,7 @@ const shell = new URL('index.html', root).href;
 const cacheName = 'routecheck-shell-v1:' + root.pathname;
 let shellUpdate = Promise.resolve();
 const isAsset = url => url.origin === root.origin && url.pathname.startsWith(root.pathname) &&
-    /^(?:js\/|css\/|assets\/|manifest\.webmanifest$|privatums\.html$)/.test(url.pathname.slice(root.pathname.length));
+    /^(?:js\/|css\/|assets\/|manifest\.webmanifest$|(?:privatums|privacy-en)\.html$)/.test(url.pathname.slice(root.pathname.length));
 
 async function saveShell(response) {
     const cache = await caches.open(cacheName);

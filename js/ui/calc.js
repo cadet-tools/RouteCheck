@@ -1,8 +1,8 @@
-// Kalkulators visā ekrānā — skolēnam un instruktoram, lai nav jāiziet no lapas (iziešana skolēnam būtu incidents).
+// Kalkulators visā ekrānā — izglītojamajam un nodarbību vadītājam, lai nav jāiziet no lapas (iziešana izglītojamajam būtu incidents).
 // Divas cilnes: parastais kalkulators un mēroga pārrēķins (mm/cm kartē ↔ m dabā). Vēsture saglabājas šajā ierīcē.
 const CALC_KEY = 'routecheck:calc';
 let calc = { open: false, tab: 'calc', expr: '', last: null, err: '', mm: '', m: '', unit: 'mm', scale: 0, custom: '' };
-// Mēroga pārrēķins ir tikai instruktoram — skolēniem attālumi jāprot izrēķināt pašiem.
+// Mēroga pārrēķins ir tikai nodarbību vadītājam — izglītojamajiem attālumi jāprot izrēķināt pašiem.
 const calcScaleAllowed = () => !standalone && !previewMode;
 const SCALE_KEY = 'routecheck:scales', BASE_SCALES = [10000, 25000, 50000, 100000];
 function savedScales() { try { const a = JSON.parse(localStorage.getItem(SCALE_KEY) || '[]'); return Array.isArray(a) ? a.map(Number).filter(n => n > 0 && !BASE_SCALES.includes(n)) : []; } catch { return []; } }
@@ -57,31 +57,42 @@ function scaleResult() {
 // ---------- Skats ----------
 function calcView() {
     if (!calcScaleAllowed()) calc.tab = 'calc';
-    const h = calcHistory(), tabs = (calcScaleAllowed() ? [['calc', 'Kalkulators'], ['scale', 'Mērogs']] : [['calc', 'Kalkulators']]).map(([k, l]) => `<button type="button" class="calc-tab ${calc.tab === k ? 'on' : ''}" data-calc="tab" data-v="${k}" aria-pressed="${calc.tab === k}">${l}</button>`).join('');
-    const hist = `<div class="calc-hist" aria-label="Vēsture">${h.length ? h.map((x, i) => `<button type="button" class="calc-hrow" data-calc="hist" data-v="${i}" data-tooltip="Ielikt rezultātu"><span>${E(x.line)}</span><b>${E(calcFmt(x.value))}</b></button>`).join('') : '<p class="muted calc-empty">Šeit parādīsies aprēķini. Pieskaries rindai, lai izmantotu rezultātu vēlreiz.</p>'}</div>${h.length ? `<div class="calc-hfoot"><button type="button" class="calc-link" data-calc="clearHist">Notīrīt vēsturi</button></div>` : ''}`;
+    const h = calcHistory(), tabs = (calcScaleAllowed() ? [['calc', uiText('Kalkulators')], ['scale', uiText('Mērogs')]] : [['calc', uiText('Kalkulators')]]).map(([k, l]) => `<button type="button" class="calc-tab ${calc.tab === k ? 'on' : ''}" data-calc="tab" data-v="${k}" aria-pressed="${calc.tab === k}">${l}</button>`).join('');
+    const hist = uiText`<div class="calc-hist" aria-label="Vēsture">${h.length ? h.map((x, i) => uiText`<button type="button" class="calc-hrow" data-calc="hist" data-v="${i}" data-tooltip="Ielikt rezultātu"><span>${E(x.line)}</span><b>${E(calcFmt(x.value))}</b></button>`).join('') : uiText('<p class="muted calc-empty">Šeit parādīsies aprēķini. Pieskaries rindai, lai izmantotu rezultātu vēlreiz.</p>')}</div>${h.length ? uiText`<div class="calc-hfoot"><button type="button" class="calc-link" data-calc="clearHist">Notīrīt vēsturi</button></div>` : ''}`;
     let body;
     if (calc.tab === 'scale') {
         const r = scaleResult(), mine = savedScales();
-        body = `<div class="calc-scale"><label>Kartes mērogs</label><div class="calc-scalesel">${BASE_SCALES.map(v => `<button type="button" class="${r.sc === v ? 'on' : ''}" data-calc="scale" data-v="${v}">${scaleLabel(v)}</button>`).join('')}</div>` +
-            (mine.length ? `<div class="calc-mine">${mine.map(v => `<div class="calc-chip ${r.sc === v ? 'on' : ''}"><button type="button" data-calc="scale" data-v="${v}" aria-pressed="${r.sc === v}">${scaleLabel(v)}</button><button type="button" class="x" data-calc="delScale" data-v="${v}" aria-label="Dzēst mērogu ${scaleLabel(v)}">${icon('x')}</button></div>`).join('')}</div>` : '') +
-            `<div class="calc-add"><label for="calcCustom">Pielāgots mērogs</label><div class="calc-scale-input"><span aria-hidden="true">1:</span><input id="calcCustom" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="20 000" value="${E(calc.custom)}"></div><button type="button" data-calc="addScale">Saglabāt</button></div>` +
+        body = uiText`<div class="calc-scale"><label>Kartes mērogs</label><div class="calc-scalesel">${BASE_SCALES.map(v => `<button type="button" class="${r.sc === v ? 'on' : ''}" data-calc="scale" data-v="${v}">${scaleLabel(v)}</button>`).join('')}</div>` +
+            (mine.length ? `<div class="calc-mine">${mine.map(v => uiText`<div class="calc-chip ${r.sc === v ? 'on' : ''}"><button type="button" data-calc="scale" data-v="${v}" aria-pressed="${r.sc === v}">${scaleLabel(v)}</button><button type="button" class="x" data-calc="delScale" data-v="${v}" aria-label="Dzēst mērogu ${scaleLabel(v)}">${icon('x')}</button></div>`).join('')}</div>` : '') +
+            uiText`<div class="calc-add"><label for="calcCustom">Pielāgots mērogs</label><div class="calc-scale-input"><span aria-hidden="true">1:</span><input id="calcCustom" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="20 000" value="${E(calc.custom)}"></div><button type="button" data-calc="addScale">Saglabāt</button></div>` +
             `<p class="calc-note">${scaleLabel(r.sc)}: ${scaleText(r.sc)}</p>` +
-            `<div class="calc-conv"><label for="calcMm">Kartē <span class="calc-unit">${['mm', 'cm'].map(u => `<button type="button" class="${calc.unit === u ? 'on' : ''}" data-calc="unit" data-v="${u}">${u}</button>`).join('')}</span></label><input id="calcMm" inputmode="decimal" autocomplete="off" value="${E(calc.mm)}" placeholder="piem., 12,5"><div class="calc-out">${r.toM != null ? `= <b>${calcFmt(r.toM)} m</b> dabā` : 'm dabā'}</div></div>` +
-            `<div class="calc-conv"><label for="calcM">Dabā (m)</label><input id="calcM" inputmode="decimal" autocomplete="off" value="${E(calc.m)}" placeholder="piem., 300"><div class="calc-out">${r.toMm != null ? `= <b>${calcFmt(r.toMm)} mm</b> kartē (${calcFmt(r.toMm / 10)} cm)` : 'mm kartē'}</div></div>` +
-            `<button type="button" class="calc-save" data-calc="saveScale">Saglabāt vēsturē</button></div>`;
+            uiText`<div class="calc-conv"><label for="calcMm">Kartē <span class="calc-unit">${['mm', 'cm'].map(u => `<button type="button" class="${calc.unit === u ? 'on' : ''}" data-calc="unit" data-v="${u}">${u}</button>`).join('')}</span></label><input id="calcMm" inputmode="decimal" autocomplete="off" value="${E(calc.mm)}" placeholder="piem., 12,5"><div class="calc-out">${r.toM != null ? uiText`= <b>${calcFmt(r.toM)} m</b> dabā` : uiText('m dabā')}</div></div>` +
+            uiText`<div class="calc-conv"><label for="calcM">Dabā (m)</label><input id="calcM" inputmode="decimal" autocomplete="off" value="${E(calc.m)}" placeholder="piem., 300"><div class="calc-out">${r.toMm != null ? uiText`= <b>${calcFmt(r.toMm)} mm</b> kartē (${calcFmt(r.toMm / 10)} cm)` : uiText('mm kartē')}</div></div>` +
+            uiText`<button type="button" class="calc-save" data-calc="saveScale">Saglabāt vēsturē</button></div>`;
     } else {
         const keys = [['C', 'clear', 'fn'], ['(', '(', 'fn'], [')', ')', 'fn'], ['÷', '/', 'op'], ['7', '7'], ['8', '8'], ['9', '9'], ['×', '*', 'op'], ['4', '4'], ['5', '5'], ['6', '6'], ['−', '-', 'op'], ['1', '1'], ['2', '2'], ['3', '3'], ['+', '+', 'op'], ['%', '%', 'fn'], ['0', '0'], [',', '.'], ['⌫', 'back', 'fn']];
         body = `<div class="calc-display" aria-live="polite"><div class="calc-expr">${E(calcShow(calc.expr)) || '<span class="muted">0</span>'}</div><div class="calc-prev ${calc.err ? 'err' : ''}">${calc.err ? E(calc.err) : calcPreview() ? '= ' + E(calcPreview()) : '&nbsp;'}</div></div>` +
-            `<div class="calc-keys">${keys.map(([l, v, c = '']) => `<button type="button" class="calc-key ${c}" data-calc="key" data-v="${E(v)}" aria-label="${E(l)}">${l}</button>`).join('')}<button type="button" class="calc-key eq" data-calc="key" data-v="=" aria-label="Vienāds">=</button></div>`;
+            uiText`<div class="calc-keys">${keys.map(([l, v, c = '']) => `<button type="button" class="calc-key ${c}" data-calc="key" data-v="${E(v)}" aria-label="${E(l)}">${l}</button>`).join('')}<button type="button" class="calc-key eq" data-calc="key" data-v="=" aria-label="Vienāds">=</button></div>`;
     }
-    return `<div class="calc-sheet" role="dialog" aria-modal="${calcMode() === 'full'}" aria-label="Kalkulators"><div class="calc-head" ${calcMode() === 'float' ? 'data-tooltip="Velc, lai pārvietotu"' : ''}>${calcMode() === 'float' ? `<span class="calc-grip" aria-hidden="true">${icon('grip')}</span>` : ''}${calcMode() !== 'full' ? '<b class="calc-wintitle">Kalkulators</b>' : calcScaleAllowed() ? `<div class="calc-tabs">${tabs}</div>` : '<h2 class="calc-title">Kalkulators</h2>'}${calcFloatAllowed() ? `<button type="button" class="calc-mode" data-calc="mode" data-v="${calcMode() === 'dock' ? 'float' : 'dock'}" data-tooltip="${calcMode() === 'dock' ? 'Atdalīt kā logu' : 'Piestiprināt sānā'}" aria-label="${calcMode() === 'dock' ? 'Atdalīt kā logu' : 'Piestiprināt sānā'}">${icon(calcMode() === 'dock' ? 'undock' : 'dock')}</button>` : ''}<button type="button" class="calc-close" data-calc="close">${icon('x')}<span>${calcMode() === 'full' ? 'Iziet' : 'Aizvērt'}</span></button></div>${calcMode() !== 'full' && calcScaleAllowed() ? `<div class="calc-tabs calc-tabs-row">${tabs}</div>` : ''}<div class="calc-main"><div class="calc-pad">${body}</div><aside class="calc-side"><h3>Vēsture</h3>${hist}</aside></div></div>`;
+    return uiText`<div class="calc-sheet" role="dialog" aria-modal="${calcMode() === 'full'}" aria-label="Kalkulators"><div class="calc-head" ${calcMode() === 'float' ? 'data-tooltip="Velc, lai pārvietotu"' : ''}>${calcMode() === 'float' ? `<span class="calc-grip" aria-hidden="true">${icon('grip')}</span>` : ''}${calcMode() !== 'full' ? uiText('<b class="calc-wintitle">Kalkulators</b>') : calcScaleAllowed() ? `<div class="calc-tabs">${tabs}</div>` : uiText('<h2 class="calc-title">Kalkulators</h2>')}${calcFloatAllowed() ? `<button type="button" class="calc-mode" data-calc="mode" data-v="${calcMode() === 'dock' ? 'float' : 'dock'}" data-tooltip="${calcMode() === 'dock' ? uiText('Atdalīt kā logu') : uiText('Piestiprināt sānā')}" aria-label="${calcMode() === 'dock' ? uiText('Atdalīt kā logu') : uiText('Piestiprināt sānā')}">${icon(calcMode() === 'dock' ? 'undock' : 'dock')}</button>` : ''}<button type="button" class="calc-close" data-calc="close">${icon('x')}<span>${calcMode() === 'full' ? uiText('Iziet') : uiText('Aizvērt')}</span></button></div>${calcMode() !== 'full' && calcScaleAllowed() ? `<div class="calc-tabs calc-tabs-row">${tabs}</div>` : ''}<div class="calc-main"><div class="calc-pad">${body}</div><aside class="calc-side"><h3>Vēsture</h3>${hist}</aside></div></div>`;
 }
-// Instruktoram datorā kalkulators ir pārvietojams logs vai piestiprināts sānā, lai var strādāt ar kartīti vienlaikus.
-// Skolēnam un šauros ekrānos — pilns ekrāns.
-const calcFloatAllowed = () => !standalone && !previewMode && typeof innerWidth !== 'undefined' && innerWidth >= 760;
+// Nodarbību vadītājam datorā kalkulators ir pārvietojams logs vai piestiprināts sānā, lai var strādāt ar kartīti vienlaikus.
+// Izglītojamajam datorā kalkulators ir sānā, bet tālrunī aizņem pilnu ekrānu.
+const calcWide = () => typeof innerWidth !== 'undefined' && innerWidth >= 760;
+const calcFloatAllowed = () => !standalone && !previewMode && calcWide();
 // 6.11: jauna atslēga — iepriekš saglabātā „logs” izvēle (vecais noklusējums) vairs neietekmē; noklusējums ir sānu panelis.
 try { localStorage.removeItem('routecheck:calcmode'); } catch { }
-function calcMode() { if (!calcFloatAllowed()) return 'full'; try { return localStorage.getItem('routecheck:calcmode2') === 'float' ? 'float' : 'dock'; } catch { return 'dock'; } }
+function calcMode() {
+    if (!calcWide()) return 'full';
+    if (!calcFloatAllowed()) {
+        const phone = previewMode
+            ? document.documentElement.classList?.contains('preview-phone')
+            : window.matchMedia?.('(hover:none) and (pointer:coarse)')?.matches;
+        return phone ? 'full' : 'dock';
+    }
+    try { return localStorage.getItem('routecheck:calcmode2') === 'float' ? 'float' : 'dock'; }
+    catch { return 'dock'; }
+}
 function calcPos() { try { const p = JSON.parse(localStorage.getItem('routecheck:calcpos') || 'null'); if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) return p; } catch { } return { x: innerWidth - 400, y: 84 }; }
 function calcClamp(p, el) { const w = el?.offsetWidth || 370, h = el?.offsetHeight || 500; return { x: Math.max(8, Math.min(innerWidth - w - 8, p.x)), y: Math.max(8, Math.min(innerHeight - 60, p.y)) }; }
 function calcRender() {
@@ -115,7 +126,7 @@ function calcKey(v) {
         if (!calc.expr) return;
         // Tikai skaitlis (piem., atkārtots „=” pēc rezultāta) — nav darbības, vēsturē neliek.
         if (/^-?[\d.]+%?$/.test(calc.expr.replace(/\s/g, '')) && !/%/.test(calc.expr)) return;
-        try { const r = calcEval(calc.expr); calcPush(calcShow(calc.expr), r); calc.last = r; calc.expr = String(r); } catch (e) { calc.err = e.message; }
+        try { const r = calcEval(calc.expr); calcPush(calcShow(calc.expr), r); calc.last = r; calc.expr = String(r); } catch (e) { calc.err = uiMessage(e.message); }
     } else {
         if (calc.expr.length >= 80) return;
         // Pēc rezultāta jauns cipars sāk jaunu aprēķinu, operators turpina ar rezultātu.
@@ -138,14 +149,14 @@ if (typeof document !== 'undefined' && document.addEventListener) {
         else if (a === 'addScale') { const v2 = Math.round(+String(calc.custom).replace(/\D/g, '')); if (v2 >= 100 && v2 <= 10000000) { if (!BASE_SCALES.includes(v2)) setSavedScales([...savedScales(), v2]); calc.scale = v2; calc.custom = ''; } calcRender(); }
         else if (a === 'delScale') { setSavedScales(savedScales().filter(x => x !== +v)); if (calc.scale === +v) calc.scale = 0; calcRender(); }
         else if (a === 'unit') { calc.unit = v; calcRender(); }
-        else if (a === 'saveScale') { const r = scaleResult(), s = `1:${r.sc.toLocaleString('lv-LV')}`; if (r.toM != null) calcPush(`${calcShow(calc.mm)} ${calc.unit} kartē (${s}) → m`, r.toM); if (r.toMm != null) calcPush(`${calcShow(calc.m)} m dabā (${s}) → mm`, r.toMm); calcRender(); }
+        else if (a === 'saveScale') { const r = scaleResult(), s = `1:${r.sc.toLocaleString('lv-LV')}`; if (r.toM != null) calcPush(uiText`${calcShow(calc.mm)} ${calc.unit} kartē (${s}) → m`, r.toM); if (r.toMm != null) calcPush(uiText`${calcShow(calc.m)} m dabā (${s}) → mm`, r.toMm); calcRender(); }
     });
     document.addEventListener('input', e => {
         const t = e.target; if (t.id === 'calcCustom') { t.value = t.value.replace(/\D/g, '').slice(0, 8); calc.custom = t.value; return; }
         if (t.id !== 'calcMm' && t.id !== 'calcM') return;
         t.value = t.value.replace(/[^0-9.,]/g, '').slice(0, 12); calc[t.id === 'calcMm' ? 'mm' : 'm'] = t.value;
         const r = scaleResult(), box = t.parentElement?.querySelector('.calc-out');
-        if (box) box.innerHTML = t.id === 'calcMm' ? (r.toM != null ? `= <b>${calcFmt(r.toM)} m</b> dabā` : 'm dabā') : (r.toMm != null ? `= <b>${calcFmt(r.toMm)} mm</b> kartē (${calcFmt(r.toMm / 10)} cm)` : 'mm kartē');
+        if (box) box.innerHTML = t.id === 'calcMm' ? (r.toM != null ? uiText`= <b>${calcFmt(r.toM)} m</b> dabā` : uiText('m dabā')) : (r.toMm != null ? uiText`= <b>${calcFmt(r.toMm)} mm</b> kartē (${calcFmt(r.toMm / 10)} cm)` : uiText('mm kartē'));
     });
     // Tastatūra datorā: cipari, + − * /, Enter, Backspace, Esc.
     document.addEventListener('keydown', e => {
@@ -161,7 +172,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     }, true);
 }
 
-// Īsi izceļ kalkulatoru, kamēr skolēns strādā ar leņķi vai attālumu.
+// Īsi izceļ kalkulatoru, kamēr izglītojamais strādā ar leņķi vai attālumu.
 let calcNudgeTimer = null;
 const canNudgeCalc = () => (standalone || previewMode) && page === 'student' && subview === 'form' &&
     lockedUntil <= Date.now() && !timeUp() && !calc.open && studentCalculatorAllowed();

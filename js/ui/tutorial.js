@@ -1,28 +1,28 @@
-// Pamācība pirms darba. Soļi: sākums, leņķis/attālums, iesniegšana, koordinātu atkārtojums (ja instruktors to rāda), noteikumi.
-const TUTORIAL_TITLES = { start: 'Darba sākšana', angle: 'Direkcijas leņķis un attālums', submit: 'Pārbaude un iesniegšana', game: 'Koordinātu spēle', point: 'Objekta punkts', rules: 'Godīga izpilde' };
+// Pamācība pirms darba. Soļi: sākums, leņķis/attālums, iesniegšana, koordinātu atkārtojums (ja nodarbību vadītājs to rāda), noteikumi.
+const TUTORIAL_TITLES = { start: uiText('Darba sākšana'), angle: uiText('Direkcijas leņķis un attālums'), submit: uiText('Pārbaude un iesniegšana'), game: uiText('Koordinātu spēle'), point: 'Objekta punkts', rules: uiText('Godīga izpilde') };
 function tutorialSteps(t = task()) { return ['start', 'angle', 'submit', ...(t.rev === 0 ? [] : ['game', 'point']), 'rules']; }
 const tutorialKey = () => tutorialSteps()[tutorialStep];
 const tutorialNeedsCalc = () => page === 'student' && subview === 'tutorial' &&
     tutorialKey() === 'rules' && !tutorialHelp && !tutorialCalcOpened && studentCalculatorAllowed();
 function tutorialRules(t, reminder = false) {
-    return `<div class="tutorial-example"><strong>Darba izpildes noteikumi</strong><p class="mt">Darbu izpildi patstāvīgi. Pārkāpumu gadījumā rīks reģistrē darbību un bloķē iespēju turpināt darba aizpildīšanu. Vērsies pie instruktora.</p>${t.leaves ? `<p class="mt-s"><b>Neizej no darba lapas</b>: neatver citas lietotnes, cilnes vai sākuma ekrānu. Pēc ${t.leaves}. iziešanas darbs tiks apturēts.</p>` : ''}${t.limit ? `<p class="mt-s"><b>Darba laiks: ${t.limit} min.</b>${reminder ? '' : ' Laiks sākas, kad nospied „Sākt darbu”.'} Kad laiks beidzas, atbildes vairs nevar mainīt.</p>` : ''}</div>`;
+    return uiText`<div class="tutorial-example"><strong>Darba izpildes noteikumi</strong><p class="mt">Darbu izpildi patstāvīgi. Pārkāpumu gadījumā rīks reģistrē darbību un bloķē iespēju turpināt darba aizpildīšanu. Vērsies pie nodarbību vadītāja.</p>${t.leaves ? uiText`<p class="mt-s"><b>Neizej no darba lapas</b>: neatver citas lietotnes, cilnes vai sākuma ekrānu. Pēc ${t.leaves}. iziešanas darbs tiks apturēts.</p>` : ''}${t.limit ? uiText`<p class="mt-s"><b>Darba laiks: ${t.limit} min.</b>${reminder ? '' : uiText(' Laiks sākas, kad nospied „Sākt darbu”.')} Kad laiks beidzas, atbildes vairs nevar mainīt.</p>` : ''}</div>`;
 }
 function showStudentReminder() {
     const dialog = $('studentReminder');
-    dialog.innerHTML = `<div class="section-title"><h2 id="studentReminderTitle">Pamācība</h2><form method="dialog"><button class="iconbtn ghost" aria-label="Aizvērt" autofocus>${icon('x')}</button></form></div>
-        ${tutorialRules(task(), true)}${studentCalculatorAllowed() ? '<h3>Kalkulators</h3><p>Aprēķiniem izmanto kalkulatora ikonu augšējā joslā.</p>' : ''}`;
+    dialog.innerHTML = uiText`<div class="section-title"><h2 id="studentReminderTitle">Pamācība</h2><form method="dialog"><button class="iconbtn ghost" aria-label="Aizvērt" autofocus>${icon('x')}</button></form></div>
+        ${tutorialRules(task(), true)}${studentCalculatorAllowed() ? uiText('<h3>Kalkulators</h3><p>Aprēķiniem izmanto kalkulatora ikonu augšējā joslā.</p>') : ''}`;
     dialog.showModal();
 }
 function tutorial() {
     const t = task(), keys = tutorialSteps(t), k = keys[tutorialStep], last = tutorialStep === keys.length - 1;
     let content = '';
-    const installTip = standalone && !tutorialHelp && !installedApp() ? `<details class="tutorial-example">
+    const installTip = standalone && !tutorialHelp && !installedApp() ? uiText`<details class="tutorial-example">
         <summary>Ērtākam darbam pievieno RouteCheck sākuma ekrānam</summary>
         <p class="mt-s">iPhone Safari izvēlnē „Kopīgot” izvēlies „Pievienot sākuma ekrānam”. Android Chrome izvēlnē izvēlies „Instalēt lietotni” vai „Pievienot sākuma ekrānam”. Atver uzdevumu tajā vidē, kurā pildīsi darbu un vēlāk skatīsi rezultātu.</p>
         <p class="mt-s">Dari to pirms darba sākuma. Iziešana no lapas pamācības laikā netiek skaitīta. Ja atver uzdevumu citā vidē, pamācība var sākties no jauna.</p>
     </details>` : '';
-    if (k === 'start') content = `<h2>Kā aizpildīt maršruta kartīti?</h2><p class="lead">Īsa praktiska pamācība pirms darba. Piemēri nav pārbaudes darba atbildes.</p><div class="tutorial-example"><strong>1. Sākumā norādi savu vārdu, uzvārdu un grupu.</strong><p class="mt">2. Aizpildi katru maršruta posmu secīgi: ${E(ptNames(t.n).slice(0, 2).join(' → '))} → … → ${E(ptNames(t.n)[t.n])}.</p><p class="mt">3. Laukus, kurus instruktors ir devis, nemaini.</p></div><p class="muted">Uzdevumā ir ${t.n} posmi. Vērtējamie lauki: ${E(fields.filter(([k]) => t.graded[k] && !t.given[k]).map(([, l]) => l).join(', ') || 'Instruktora norādītie lauki')}.</p>${installTip}`;
-    if (k === 'angle') content = `<h2>Ievadi leņķi un attālumu</h2>
+    if (k === 'start') content = uiText`<h2>Kā aizpildīt maršruta kartīti?</h2><p class="lead">Īsa praktiska pamācība pirms darba. Piemēri nav pārbaudes darba atbildes.</p><div class="tutorial-example"><strong>1. Sākumā norādi savu vārdu, uzvārdu un grupu.</strong><p class="mt">2. Aizpildi katru maršruta posmu secīgi: ${E(ptNames(t.n).slice(0, 2).join(' → '))} → … → ${E(ptNames(t.n)[t.n])}.</p><p class="mt">3. Laukus, kurus nodarbību vadītājs ir devis, nemaini.</p></div><p class="muted">Uzdevumā ir ${t.n} posmi. Vērtējamie lauki: ${E(fields.filter(([k]) => t.graded[k] && !t.given[k]).map(([, l]) => l).join(', ') || uiText('Nodarbību vadītāja norādītie lauki'))}.</p>${installTip}`;
+    if (k === 'angle') content = uiText`<h2>Ievadi leņķi un attālumu</h2>
         <p class="lead">Pārraksti abus parauga skaitļus bez mērvienībām un spied <b>Turpināt</b>.</p>
         <div class="grid2 tutorial-measurements">
             <div>
@@ -34,12 +34,12 @@ function tutorial() {
                 <input id="tDistance" inputmode="decimal" value="${E(tutorialDistance)}" placeholder="Ieraksti 350" aria-describedby="tutorialDistanceSample">
             </div>
         </div>`;
-    if (k === 'submit') content = `<h2>Pārskati un iesniedz</h2><p class="lead">Kad visi prasītie lauki aizpildīti, atver kartītes priekšskatījumu. Ja pamani kļūdu, atgriezies un izlabo.</p><h3 class="mt">Ko dari pēc darba iesniegšanas?</h3>${[['save', 'Saglabāju ekrānuzņēmumu un aizveru lapu'], ['qr', 'Parādu iesnieguma QR kodu instruktoram'], ['leave', 'Aizveru lapu bez iesniegšanas']].map(([v, l]) => btn(l, 'tutorialChoice', v, 'choice ' + (tutorialChoice === v ? 'picked' : ''))).join('')}<p class="muted mt">Sagaidi instruktora apstiprinājumu, ka darbs ir saņemts.</p>`;
-    if (['game', 'point'].includes(k)) content = (k === 'game' ? '<p class="chip ok">Atkārtojums pirms darba</p>' : '') + coordStep(k);
-    if (k === 'rules') content = `<h2>Godīga darba izpilde</h2><p class="lead">Pirms darba uzsākšanas iepazīsties ar noteikumiem.</p>${tutorialRules(t)}${!tutorialHelp && studentCalculatorAllowed(t) ? `<div class="tutorial-example mt"><strong>Izmēģini iebūvēto kalkulatoru</strong>
+    if (k === 'submit') content = uiText`<h2>Pārskati un iesniedz</h2><p class="lead">Kad visi prasītie lauki aizpildīti, atver kartītes priekšskatījumu. Ja pamani kļūdu, atgriezies un izlabo.</p><h3 class="mt">Ko dari pēc darba iesniegšanas?</h3>${[['save', uiText('Saglabāju ekrānuzņēmumu un aizveru lapu')], ['qr', uiText('Parādu iesnieguma QR kodu nodarbību vadītājam')], ['leave', uiText('Aizveru lapu bez iesniegšanas')]].map(([v, l]) => btn(l, 'tutorialChoice', v, 'choice ' + (tutorialChoice === v ? 'picked' : ''))).join('')}<p class="muted mt">Sagaidi nodarbību vadītāja apstiprinājumu, ka darbs ir saņemts.</p>`;
+    if (['game', 'point'].includes(k)) content = (k === 'game' ? uiText('<p class="chip ok">Atkārtojums pirms darba</p>') : '') + coordStep(k);
+    if (k === 'rules') content = uiText`<h2>Godīga darba izpilde</h2><p class="lead">Pirms darba uzsākšanas iepazīsties ar noteikumiem.</p>${tutorialRules(t)}${!tutorialHelp && studentCalculatorAllowed(t) ? uiText`<div class="tutorial-example mt"><strong>Izmēģini iebūvēto kalkulatoru</strong>
         <p class="mt-s">Pieskaries kalkulatora ikonai augšā un aizver kalkulatoru. Darba laikā izmanto to pašu ikonu.</p>
-    </div>` : ''}${!tutorialHelp ? `<label class="agree mt"><input type="checkbox" id="tAgree" ${tutorialAgree ? 'checked' : ''}><span>Esmu iepazinies ar pamācību un saprotu darba izpildes noteikumus.</span></label>` : ''}`;
-    return `<div class="tutorial"><div class="card"><div class="row between"><span class="tutorial-num">${E(t.title)}</span><span class="chip">${tutorialStep + 1}. solis no ${keys.length}</span></div><div class="tutorial-dots">${keys.map((_, i) => `<span class="${i <= tutorialStep ? 'on' : ''}"></span>`).join('')}</div>${content}${tutorialError ? `<div class="tutorial-error" role="alert">${E(tutorialError)}</div>` : ''}<div class="tutorial-nav ${last && !tutorialHelp ? 'is-last' : ''}">${tutorialStep ? btn('Atpakaļ', 'tutorialPrev') : tutorialHelp ? btn('Aizvērt', 'tutorialClose') : ''}${btn(last ? (tutorialHelp ? 'Atgriezties darbā' : 'Sākt darbu') : 'Turpināt', 'tutorialNext', '', 'primary')}</div>${previewMode && !tutorialHelp ? `<div class="sim-skip">${btn('Izlaist soli', 'tutorialSkip', '', 'sm ghost') + btn('Izlaist visu pamācību', 'tutorialSkipAll', '', 'sm ghost')}</div>` : ''}${tutorialHelp && tutorialStep > 0 ? `<div class="mt">${btn('Atgriezties darbā', 'tutorialClose')}</div>` : ''}</div><p class="muted center small mt">Pamācība pirms darba: ${E(TUTORIAL_TITLES[k])}</p></div>`;
+    </div>` : ''}${!tutorialHelp ? uiText`<label class="agree mt"><input type="checkbox" id="tAgree" ${tutorialAgree ? 'checked' : ''}><span>Esmu iepazinies ar pamācību un saprotu darba izpildes noteikumus.</span></label>` : ''}`;
+    return uiText`<div class="tutorial"><div class="card"><div class="row between"><span class="tutorial-num">${E(t.title)}</span><span class="chip">${uiLanguage === 'en' ? `Step ${tutorialStep + 1} of ${keys.length}` : `${tutorialStep + 1}. solis no ${keys.length}`}</span></div><div class="tutorial-dots">${keys.map((_, i) => `<span class="${i <= tutorialStep ? 'on' : ''}"></span>`).join('')}</div>${content}${tutorialError ? `<div class="tutorial-error" role="alert">${E(tutorialError)}</div>` : ''}<div class="tutorial-nav ${last && !tutorialHelp ? 'is-last' : ''}">${tutorialStep ? btn(uiText('Atpakaļ'), 'tutorialPrev') : tutorialHelp ? btn(uiText('Aizvērt'), 'tutorialClose') : ''}${btn(last ? (tutorialHelp ? uiText('Atgriezties darbā') : uiText('Sākt darbu')) : uiText('Turpināt'), 'tutorialNext', '', 'primary')}</div>${previewMode && !tutorialHelp ? `<div class="sim-skip">${btn(uiText('Izlaist soli'), 'tutorialSkip', '', 'sm ghost') + btn(uiText('Izlaist visu pamācību'), 'tutorialSkipAll', '', 'sm ghost')}</div>` : ''}${tutorialHelp && tutorialStep > 0 ? `<div class="mt">${btn(uiText('Atgriezties darbā'), 'tutorialClose')}</div>` : ''}</div><p class="muted center small mt">Pamācība pirms darba: ${E(TUTORIAL_TITLES[k])}</p></div>`;
 }
 function startTutorial(help = false) { tutorialHelp = help; tutorialReturn = subview === 'tutorial' ? 'form' : subview; tutorialStep = 0; tutorialCoord = ''; tutorialAngle = ''; tutorialDistance = ''; tutorialChoice = ''; tutorialAgree = false; tutorialCalcOpened = false; tutorialError = ''; subview = 'tutorial'; coordEx = newCoordEx(); coordTries = 0; coordShow = false; resetGame(); }
 // Pareizā atbilde pašreizējam solim (pārbaudei un testiem).
@@ -51,15 +51,15 @@ function tutorialNext() {
             const wrongAngle = Number(tutorialAngle.replace(',', '.')) !== 126;
             const wrongDistance = Number(tutorialDistance.replace(',', '.')) !== 350;
             tutorialError = [
-                wrongAngle ? 'Leņķa laukā ieraksti 126.' : '',
-                wrongDistance ? 'Attāluma laukā ieraksti 350.' : ''
+                wrongAngle ? uiText('Leņķa laukā ieraksti 126.') : '',
+                wrongDistance ? uiText('Attāluma laukā ieraksti 350.') : ''
             ].filter(Boolean).join(' ');
             if (tutorialError) return;
         }
-        if (k === 'submit' && tutorialChoice !== 'qr') { tutorialError = 'Izvēlies, kā instruktors saņem darbu. Mēģini vēlreiz.'; return; }
+        if (k === 'submit' && tutorialChoice !== 'qr') { tutorialError = uiText('Izvēlies, kā nodarbību vadītājs saņem darbu. Mēģini vēlreiz.'); return; }
         if (['game', 'point'].includes(k)) { const err = coordCheck(k); if (err) { tutorialError = err; return; } }
-        if (k === 'rules' && studentCalculatorAllowed() && !tutorialCalcOpened) { tutorialError = 'Atver kalkulatoru ar ikonu augšā un tad aizver to.'; return; }
-        if (k === 'rules' && !tutorialAgree) { tutorialError = 'Pirms darba uzsākšanas apstiprini, ka esi iepazinies ar noteikumiem.'; return; }
+        if (k === 'rules' && studentCalculatorAllowed() && !tutorialCalcOpened) { tutorialError = uiText('Atver kalkulatoru ar ikonu augšā un tad aizver to.'); return; }
+        if (k === 'rules' && !tutorialAgree) { tutorialError = uiText('Pirms darba uzsākšanas apstiprini, ka esi iepazinies ar noteikumiem.'); return; }
     }
     if (tutorialStep < keys.length - 1) { tutorialStep++; tutorialCoord = ''; tutorialChoice = ['point'].includes(keys[tutorialStep]) ? '' : tutorialChoice; coordTries = 0; coordShow = false; return; }
     if (tutorialHelp) { subview = tutorialReturn; tutorialHelp = false; return; }

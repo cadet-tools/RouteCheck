@@ -10,7 +10,7 @@ function drawQR(text, canvas, size = 0) {
 }
 let qrDisplay = 'normal';
 function qrDisplayControl() {
-    return `<label class="qr-display">QR attēlojums
+    return uiText`<label class="qr-display">QR attēlojums
         <select data-qr-display aria-label="QR attēlojums">
             <option value="normal"${qrDisplay === 'normal' ? ' selected' : ''}>Augsts kontrasts</option>
             <option value="soft"${qrDisplay === 'soft' ? ' selected' : ''}>Maigāks fons</option>
@@ -19,7 +19,7 @@ function qrDisplayControl() {
     </label>`;
 }
 function qrCanvas({ displayControl = true } = {}) {
-    return '<div class="qr"><canvas id="qrcanvas" aria-label="QR kods"></canvas></div>' + (displayControl ? qrDisplayControl() : '');
+    return uiText('<div class="qr"><canvas id="qrcanvas" aria-label="QR kods"></canvas></div>') + (displayControl ? qrDisplayControl() : '');
 }
 
 let jsQRLoading = null;
@@ -106,7 +106,7 @@ function beep(ok = true) {
     } catch { }
 }
 
-// Skolēnam atbloķēšanas un rezultāta kodi izmanto to pašu skenera logu.
+// Izglītojamajam atbloķēšanas un rezultāta kodi izmanto to pašu skenera logu.
 function stopUnlockCamera() {
     if (scanOv?.mode === 'unlock') closeScanOverlay(false);
 }
@@ -114,13 +114,13 @@ async function scanUnlockCamera() {
     if (scanOv || !alarmLocked()) return;
     await openScanOverlay({
         mode: 'unlock',
-        title: 'Skenēt instruktora QR',
-        hint: 'Ietver atbloķēšanas QR rāmī',
-        cameraHelp: 'Noskenē instruktora QR ar telefona kameru un atver saiti tajā pašā pārlūkā.',
+        title: uiText('Skenēt nodarbību vadītāja QR'),
+        hint: uiText('Ietver atbloķēšanas QR rāmī'),
+        cameraHelp: uiText('Noskenē nodarbību vadītāja QR ar telefona kameru un atver saiti tajā pašā pārlūkā.'),
         onCode: async value => {
             const overlay = scanOv;
             try { await verifyUnlock(extract(value, 'unlock')); }
-            catch (e) { if (scanOv === overlay) scanFlash('bad', 'Darbu nevar atbloķēt', e.message); return; }
+            catch (e) { if (scanOv === overlay) scanFlash('bad', uiText('Darbu nevar atbloķēt'), e.message); return; }
             render();
         },
         onClose: () => { if (alarmLocked()) setTimeout(startAlarm, 400); }
@@ -131,15 +131,15 @@ async function scanUnlockCamera() {
 let scanStop = null, scanLog = [], scanLogId = 0, scanOv = null;
 function stopScan() { try { scanStop?.(); } catch { } scanStop = null; }
 const SC_ICON = { ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', bad: '<path d="M6 6l12 12M18 6L6 18"/>', warn: '<path d="M12 5v9M12 18.5v.5"/>', info: '<path d="M12 11v7M12 6.5V7"/>' };
-function scanState(tone, text) { const el = $('scState'); if (!el) return; el.className = 'sc-state ' + (tone || ''); $('scStateTxt').textContent = text; }
+function scanState(tone, text) { const el = $('scState'); if (!el) return; el.className = 'sc-state ' + (tone || ''); $('scStateTxt').textContent = uiMessage(text); }
 function scanFlash(tone, head, sub = '') {
     if (!scanOv) return;
     const f = $('scFlash'), st = scanOv.el.querySelector('.sc-stage');
-    f.innerHTML = `<div class="sc-badge ${tone}"><svg viewBox="0 0 24 24" aria-hidden="true">${SC_ICON[tone] || SC_ICON.info}</svg></div><b>${E(head)}</b>${sub ? `<span>${E(sub)}</span>` : ''}`;
+    f.innerHTML = `<div class="sc-badge ${tone}"><svg viewBox="0 0 24 24" aria-hidden="true">${SC_ICON[tone] || SC_ICON.info}</svg></div><b>${E(uiMessage(head))}</b>${sub ? `<span>${E(uiMessage(sub))}</span>` : ''}`;
     f.className = 'sc-flash ' + tone; f.hidden = false; void f.offsetWidth; f.classList.add('on');
     st.dataset.hit = tone; clearTimeout(scanOv.ft);
     scanOv.ft = setTimeout(() => { if (!scanOv) return; f.classList.remove('on'); delete st.dataset.hit; }, tone === 'ok' ? 1600 : 2400);
-    const l = $('scList'); if (l) { l.insertAdjacentHTML('afterbegin', `<div class="sc-item ${tone}"><i></i><b>${E(head)}</b><span>${E(sub)}</span></div>`); while (l.children.length > 20) l.lastChild.remove(); }
+    const l = $('scList'); if (l) { l.insertAdjacentHTML('afterbegin', `<div class="sc-item ${tone}"><i></i><b>${E(uiMessage(head))}</b><span>${E(uiMessage(sub))}</span></div>`); while (l.children.length > 20) l.lastChild.remove(); }
 }
 // Jautājums skenera vidū (skenēšana gaida atbildi). Atgriež true/false.
 function scanAsk(tone, head, sub, yes, no) {
@@ -148,14 +148,14 @@ function scanAsk(tone, head, sub, yes, no) {
         clearTimeout(scanOv.ft); $('scFlash').classList.remove('on');
         const st = scanOv.el.querySelector('.sc-stage'), box = document.createElement('div');
         box.className = 'sc-ask'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-live', 'assertive');
-        box.innerHTML = `<div class="sc-badge ${tone}"><svg viewBox="0 0 24 24" aria-hidden="true">${SC_ICON[tone] || SC_ICON.info}</svg></div><b>${E(head)}</b><span>${E(sub)}</span><div class="sc-ask-btns"><button type="button" class="sc-tool" data-ask="0">${E(no)}</button><button type="button" class="sc-tool sc-yes" data-ask="1">${E(yes)}</button></div>`;
+        box.innerHTML = `<div class="sc-badge ${tone}"><svg viewBox="0 0 24 24" aria-hidden="true">${SC_ICON[tone] || SC_ICON.info}</svg></div><b>${E(uiMessage(head))}</b><span>${E(uiMessage(sub))}</span><div class="sc-ask-btns"><button type="button" class="sc-tool" data-ask="0">${E(no)}</button><button type="button" class="sc-tool sc-yes" data-ask="1">${E(yes)}</button></div>`;
         st.dataset.hit = tone; st.append(box); box.querySelector('[data-ask="0"]').focus();
         const done = v => { box.remove(); delete st.dataset.hit; scanOv && (scanOv.ask = null); res(v); };
         box.addEventListener('click', e => { const a = e.target.closest('[data-ask]')?.dataset.ask; if (a) done(a === '1'); });
         scanOv.ask = done;
     });
 }
-function scanCount(n) { const c = $('scCount'); if (c) { c.hidden = !n; c.textContent = `Saņemti: ${n}`; } }
+function scanCount(n) { const c = $('scCount'); if (c) { c.hidden = !n; c.textContent = uiText`Saņemti: ${n}`; } }
 function scanProgress(got, n) { const p = $('scProg'); if (!p) return; p.hidden = !n; p.firstChild.style.width = (n ? Math.round(got / n * 100) : 0) + '%'; }
 async function scanCamera() {
     const overlay = scanOv;
@@ -165,7 +165,7 @@ async function scanCamera() {
     const activeCamera = () => scanOv === overlay && overlay.camera === session;
     $('scRestart').hidden = true; $('scTorch').hidden = true; $('scTorch').setAttribute('aria-pressed', false);
     overlay.torch = false;
-    scanState('', 'Ieslēdz kameru…');
+    scanState('', uiText('Ieslēdz kameru…'));
     try {
         stopScan();
         const stop = await startScanner($('scVideo'), v => {
@@ -174,12 +174,12 @@ async function scanCamera() {
             return overlay.onCode(v);
         }, {
             onUnread: () => {
-                if (activeCamera()) scanState('live', 'Ietver visu QR un tā baltās malas rāmī. Pamēģini attālināt kameru un novērst atspīdumu.');
+                if (activeCamera()) scanState('live', uiText('Ietver visu QR un tā baltās malas rāmī. Pamēģini attālināt kameru un novērst atspīdumu.'));
             },
             onEnd: () => {
                 if (!activeCamera()) return;
                 overlay.camera = null; scanStop = null;
-                scanState('bad', 'Kamera tika apturēta — spied „Atsākt”.');
+                scanState('bad', uiText('Kamera tika apturēta — spied „Atsākt”.'));
                 $('scRestart').hidden = false; $('scTorch').hidden = true;
             }
         });
@@ -189,7 +189,7 @@ async function scanCamera() {
     } catch (e) {
         if (!activeCamera()) return;
         logDiagnostic(overlay.mode === 'unlock' ? 'unlock' : 'scanner', 'camera_unavailable');
-        scanState('bad', [e.message || 'Kamera nav pieejama.', overlay.cameraHelp].filter(Boolean).join(' '));
+        scanState('bad', [e.message || uiText('Kamera nav pieejama.'), overlay.cameraHelp].filter(Boolean).join(' '));
         $('scRestart').hidden = false;
     }
 }
@@ -197,7 +197,7 @@ async function openScanOverlay({ mode = 'instructor', title, hint, cameraHelp, o
     if (scanOv) return;
     const el = document.createElement('div'), label = mode === 'instructor' ? 'Check' : 'Write';
     el.id = 'scanner'; el.className = 'sc-ov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title);
-    el.innerHTML = `<header class="sc-top">
+    el.innerHTML = uiText`<header class="sc-top">
 <div class="sc-ttl">${LOGO}<div class="sc-heading"><b>Route<span>${label}</span></b>
 <div class="sc-context"><small>${E(title)}</small><span class="sc-count" id="scCount" hidden></span></div></div></div>
 <button type="button" class="sc-close" data-sc="close">Beigt</button></header>
@@ -237,46 +237,50 @@ function logScan(text, ok, { taskId, submissionId, incidentId } = {}) {
 function scanLogHtml() {
     return scanLog.map(x => {
         const remove = x.submissionId && hasSubmission(x.taskId, x.submissionId)
-            ? confirmBtn('Dzēst rezultātu', 'delScanned', x.id, 'Jā, dzēst rezultātu') : '';
+            ? confirmBtn(uiText('Dzēst rezultātu'), 'delScanned', x.id, uiText('Jā, dzēst rezultātu')) : '';
         const open = x.incidentId && hasIncident(x.taskId, x.incidentId)
-            ? btn('Atvērt incidentu', 'openScannedIncident', x.id, 'sm') : '';
+            ? btn(uiText('Atvērt incidentu'), 'openScannedIncident', x.id, 'sm') : '';
         return `<div class="scanrow ${x.ok ? 'ok' : 'bad'}">
             <span class="muted">${E(x.time)}</span> ${E(x.text)}
             ${remove || open ? `<div class="row mt-s">${remove}${open}</div>` : ''}
         </div>`;
-    }).join('') || '<p class="muted">Vēl nekas nav noskenēts.</p>';
+    }).join('') || uiText('<p class="muted">Vēl nekas nav noskenēts.</p>');
 }
-function markText(pct) { const m = cfg.gradeMode || 'apguve'; return m === 'apguve' ? levelOf(pct) : m === 'balles' ? gradeOf(pct) + ' balles' : m === 'abi' ? levelOf(pct) + ', ' + gradeOf(pct) + ' balles' : ''; }
-// Instruktora sērijveida skenēšana: katrs noskenētais iesniegums tiek uzreiz importēts.
+function markText(pct) {
+    const { level, grade } = markOf(pct);
+    const gradeText = grade === '' ? '' : uiLanguage === 'en' ? `Grade ${grade}` : `${grade} balles`;
+    return [level, gradeText].filter(Boolean).join(', ');
+}
+// Nodarbību vadītāja sērijveida skenēšana: katrs noskenētais iesniegums tiek uzreiz importēts.
 async function startBatchScan() {
     let n = 0; const declined = new Set();
-    await openScanOverlay({ title: 'Saņemt darbus un incidentus', hint: 'Ietver visu skolēna QR rāmī', onCode: async value => {
+    await openScanOverlay({ title: uiText('Saņemt darbus un incidentus'), hint: uiText('Ietver visu izglītojamā QR rāmī'), onCode: async value => {
         if (value.startsWith('RCH1:')) {
             const h = takeHandPart(value); if (!h) return;
-            scanProgress(h.got, h.n); scanState('live', `Pārnese no datora: ${h.got} no ${h.n} daļām`);
-            if (h.done) { beep(true); page = 'move'; notice = 'Visas daļas saņemtas. Ieraksti kodu no datora ekrāna.'; closeScanOverlay(); }
+            scanProgress(h.got, h.n); scanState('live', uiText`Pārnese no datora: ${h.got} no ${h.n} daļām`);
+            if (h.done) { beep(true); page = 'move'; notice = uiText('Visas daļas saņemtas. Ieraksti kodu no datora ekrāna.'); closeScanOverlay(); }
             return;
         }
-        if (!value.includes('submit=')) { beep(false); scanFlash('bad', 'Nav iesnieguma QR', 'Skenē skolēna iesnieguma vai incidenta QR.'); logScan('Tas nav iesnieguma vai incidenta QR.', false); return; }
-        if (declined.has(value)) { logDiagnostic('scanner', 'already_declined'); scanFlash('warn', 'Nav pieņemts', 'Šis darbs jānodod citam instruktoram.'); return; }
+        if (!value.includes('submit=')) { beep(false); scanFlash('bad', 'Nav iesnieguma QR', uiText('Skenē izglītojamā iesnieguma vai incidenta QR.')); logScan('Tas nav iesnieguma vai incidenta QR.', false); return; }
+        if (declined.has(value)) { logDiagnostic('scanner', 'already_declined'); scanFlash('warn', uiText('Nav pieņemts'), uiText('Šis darbs jānodod citam nodarbību vadītājam.')); return; }
         try {
             let r = await importSubmission(value, { quiet: true });
             if (r.kind === 'otherIns') {
                 beep(false);
-                const ok = await scanAsk('warn', r.name, `Izvēlējās instruktoru „${r.ins}”, nevis tevi (${profileName()}).`, 'Pieņemt tomēr', 'Atcelt');
-                if (!ok) { logDiagnostic('scanner', 'other_declined'); declined.add(value); logScan(`✗ ${r.name}: nav pieņemts — izvēlējās „${r.ins}”`, false); scanFlash('info', 'Atcelts', `Lai ${r.name} parāda QR instruktoram „${r.ins}”.`); return; }
+                const ok = await scanAsk('warn', r.name, uiText`Izvēlējās nodarbību vadītāju „${r.ins}”, nevis tevi (${profileName()}).`, uiText('Pieņemt tomēr'), uiText('Atcelt'));
+                if (!ok) { logDiagnostic('scanner', 'other_declined'); declined.add(value); logScan(uiText`✗ ${r.name}: nav pieņemts — izvēlējās „${r.ins}”`, false); scanFlash('info', 'Atcelts', uiText`Lai ${r.name} parāda QR nodarbību vadītājam „${r.ins}”.`); return; }
                 r = await importSubmission(value, { quiet: true, acceptOther: true });
             }
             if (r.kind === 'dup') {
-                scanFlash('info', r.name, `Jau saņemts uzdevumam „${title}”`);
-                logScan(`${r.name}: jau saņemts uzdevumam „${title}”`, true, r);
+                scanFlash('info', r.name, uiText`Jau saņemts uzdevumam „${title}”`);
+                logScan(uiText`${r.name}: jau saņemts uzdevumam „${title}”`, true, r);
                 return;
             }
-            if (r.kind === 'pendingDup') { scanFlash('info', 'Gaida apstrādi', 'Šajā ierīcē joprojām nav uzdevuma atslēgu.'); return; }
+            if (r.kind === 'pendingDup') { scanFlash('info', uiText('Gaida apstrādi'), uiText('Šajā ierīcē joprojām nav uzdevuma atslēgu.')); return; }
             beep(true);
             if (r.kind === 'pending') {
-                scanFlash('info', 'Saglabāts apstrādei', `Nav uzdevuma atslēgu. Gaida ${pendingList().length}`);
-                logScan('Kods saglabāts šifrēts. Gaida uzdevuma atslēgas.', true);
+                scanFlash('info', uiText('Saglabāts apstrādei'), uiText`Nav uzdevuma atslēgu. Gaida ${pendingList().length}`);
+                logScan(uiText('Kods saglabāts šifrēts. Gaida uzdevuma atslēgas.'), true);
                 return;
             }
             if (r.kind === 'incident') {
@@ -288,6 +292,6 @@ async function startBatchScan() {
             const mk = markText(r.pct);
             if (r.kind === 'update') { scanFlash('ok', r.name, `Labots darbs: ${r.pct}%${mk ? ', ' + mk : ''}`); logScan(`↻ ${r.name}: labots darbs, ${r.pct}% · ${title}`, true, r); return; }
             scanFlash('ok', r.name, `${r.pct}%${mk ? ', ' + mk : ''}`); logScan(`✓ ${r.name}: ${r.pct}% · ${title}`, true, r);
-        } catch (e) { beep(false); scanFlash('bad', 'Neizdevās', e.message); logScan(e.message, false); }
+        } catch (e) { beep(false); scanFlash('bad', uiText('Neizdevās'), e.message); logScan(e.message, false); }
     } });
 }

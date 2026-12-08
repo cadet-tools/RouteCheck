@@ -1,4 +1,4 @@
-// Lejupielādē izmaiņas fonā un gaida drošu brīdi instruktora pārskatā.
+// Lejupielādē izmaiņas fonā un gaida drošu brīdi nodarbību vadītāja pārskatā.
 let readyUpdate = '', lastUpdateActivity = Date.now(), updateActions = 0;
 const noteUpdateActivity = () => { lastUpdateActivity = Date.now(); };
 function trackUpdateAction(handler) {

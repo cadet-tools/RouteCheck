@@ -166,6 +166,12 @@ main{padding:28px 32px 60px;min-width:0;max-width:1240px;width:100%;margin:0 aut
 .tabbar{display:none}
 
 .privacy-page{max-width:880px}
+.language-options{justify-content:flex-start}
+.privacy-trigger{min-height:44px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-decoration:underline}
+.privacy-trigger:hover{background:transparent;color:var(--link)}
+.privacy-dialog[open]{display:flex;flex-direction:column;width:min(720px,calc(100% - 32px));overflow:hidden}
+.privacy-dialog .section-title{align-items:center;flex-wrap:nowrap}
+.privacy-dialog-content{min-height:0;overflow:auto;overscroll-behavior:contain}
 .privacy-policy{line-height:1.55}
 .privacy-policy section+section,.privacy-policy>section:first-of-type{margin-top:20px}
 .privacy-policy h2+p,.privacy-policy h2+ul,.privacy-policy p+p{margin-top:8px}
@@ -267,7 +273,7 @@ table.editor td.leg{font-weight:700;white-space:nowrap}
 .course .kp.finish.active{box-shadow:0 0 0 3px var(--surface),0 0 0 5.5px var(--accent)}
 .course .kp.miss{border-color:var(--near)}
 
-/* Skolēns */
+/* Izglītojamais */
 .student{max-width:600px;margin:0 auto}
 .stu-top{position:sticky;top:64px;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);margin:0 -16px 8px;padding:8px 16px 4px;border-bottom:1px solid var(--line)}
 .stu-top .row{justify-content:space-between}
@@ -285,7 +291,7 @@ table.editor td.leg{font-weight:700;white-space:nowrap}
 .done-mark{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;margin:0 auto 12px;background:var(--accent-soft);color:var(--accent);font-size:32px;font-weight:700}
 .locked-mark{background:var(--bad-soft);color:var(--bad)}
 
-/* Ūdenszīme skolēna darbam (izsekojamība ekrānuzņēmumos) */
+/* Ūdenszīme izglītojamā darbam (izsekojamība ekrānuzņēmumos) */
 .wm{position:fixed;inset:0;z-index:25;pointer-events:none;background-repeat:repeat;opacity:1}
 .protected{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .protected input,.protected textarea{-webkit-user-select:text;user-select:text}
@@ -396,6 +402,7 @@ body.present #layout{display:block}
 @media print{
  body.student-protected>*{display:none!important}
  body.student-protected::after{content:'Drukāšana nav atļauta';color:#000}
+ html[lang=en] body.student-protected::after{content:'Printing is not allowed'}
  body:not(.student-protected){background:#fff!important;color:#000!important}
  .top,#nav-panel,.tabbar,.foot,.no-print,.notice,.note,.wm{display:none!important}
  #layout{display:block}
@@ -487,7 +494,7 @@ table.editor td.rowtools button{min-height:36px;width:36px;padding:0}
 .scale .band .range{margin-top:6px;min-height:20px}
 .scale .band.off{opacity:.6}
 .scale{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
-/* Skolēna skats: viss kartītēs, augšējā josla kā noapaļota josla */
+/* Izglītojamā skats: viss kartītēs, augšējā josla kā noapaļota josla */
 .stu-top{margin:0 0 12px;padding:10px 14px 6px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface) 94%,transparent);top:72px;box-shadow:var(--shadow)}
 .student .card{margin-bottom:12px}
 .leg-card .leg-head{margin-top:0;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:12px}
@@ -811,7 +818,7 @@ body.calc-open{overflow:hidden}
 @media(max-width:360px){.brand{gap:6px}.brand b{font-size:18px}}
 .calc-top{width:44px;min-height:44px;justify-content:center;padding:0;margin-right:0}
 
-/* ===== Skolēna skats: simulēta ierīce ===== */
+/* ===== Izglītojamā skats: simulēta ierīce ===== */
 body.preview #nav-panel,body.preview #tabbar{display:none!important}
 .dev-toggle{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
 .dev-toggle button{display:inline-flex;align-items:center;gap:6px;height:38px;min-height:0;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:700;cursor:pointer}
@@ -843,11 +850,11 @@ body.preview #nav-panel,body.preview #tabbar{display:none!important}
 [data-theme=dark] .device.phone .dev-screen,[data-theme=dark] .dev-status{background:#1c1c1e;color:#f2f2f2}
 [data-theme=dark] .device.phone .dev-url{background:#2c2c2e;color:#ddd}
 [data-theme=dark] .dev-bar{background:#2b2b2b;border-color:#3a3a3a}[data-theme=dark] .dev-bar .dev-url{background:#3a3a3a;color:#ddd}
-/* Skolēna lapa (arī datorā): bez instruktora sānjoslas kolonnas, saturs centrā */
+/* Izglītojamā lapa (arī datorā): bez nodarbību vadītāja sānjoslas kolonnas, saturs centrā */
 body.standalone #layout{display:block}
 body.standalone #nav-panel{display:none}
 
-/* Kalkulatora norādes skolēnam */
+/* Kalkulatora norādes izglītojamām */
 .calc-top:is(.calc-prompt,.calc-nudge){--calc-ring:var(--near);background:var(--near-soft);border-color:var(--near);color:var(--near);animation:calcAttention 1.4s ease-out infinite}
 .calc-top.calc-prompt.missed{--calc-ring:var(--bad);background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
 @keyframes calcAttention{0%,100%{box-shadow:0 0 0 0 var(--calc-ring)}70%{box-shadow:0 0 0 6px transparent}}
@@ -855,7 +862,7 @@ body.standalone #nav-panel{display:none}
  .calc-top:is(.calc-prompt,.calc-nudge){animation:none;outline:2px solid var(--calc-ring)}
 }
 
-/* Kalkulators kā logs (instruktors) vai piestiprināts sānā */
+/* Kalkulators kā logs (nodarbību vadītājs) vai piestiprināts sānā */
 .calc.float,.calc.dock{inset:auto;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
 .calc.float{position:fixed;width:370px;max-height:calc(100vh - 16px);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.28);display:flex;flex-direction:column}
 .calc.dock{position:fixed;top:64px;right:0;bottom:0;width:380px;border-width:0 0 0 1px;box-shadow:-12px 0 30px rgba(0,0,0,.08);overflow:auto}
@@ -1046,7 +1053,7 @@ body.scan-open{overflow:hidden}
 .rs-more[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 @media(min-width:621px){.rs-more>summary{display:none}.rs-more{margin-top:0}}
 
-/* ===== Rezultāts skolēnam (6.3) ===== */
+/* ===== Rezultāts izglītojamām (6.3) ===== */
 .fb .card{margin-bottom:12px}
 .fb-top h1{margin:2px 0 8px}
 .fb-score{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -1226,7 +1233,7 @@ body.present main{max-width:none;margin:0;padding:0;border:0}
 @keyframes czTapHand{0%,60%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(3px) scale(.9)}}
 .cz-snap path{stroke:var(--ok);stroke-width:2.5;stroke-linecap:round}
 @media(prefers-reduced-motion:reduce){.cz-taphint svg{animation:none}}
-/* ===== Skolēna forma (6.7) ===== */
+/* ===== Izglītojamā forma (6.7) ===== */
 .actionbar.full{grid-template-columns:1fr}
 .tutorial .tutorial-nav.is-last>button:last-child{flex:1}
 .tutorial .tutorial-nav.is-last>button:only-child{width:100%}
@@ -1321,7 +1328,7 @@ body.hide-ans input[data-ref]:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .cf-table td.cur{background:var(--accent-soft)}
 .cf-table input{min-width:90px}
 .cf-table td input[aria-invalid=true],.cf-row input[aria-invalid=true]{border-color:var(--bad)}
-/* Skolēna aizpildītie lauki aizmiglojas (ekrānuzņēmumam); redzams tikai rakstāmais vai pieskartais */
+/* Izglītojamā aizpildītie lauki aizmiglojas (ekrānuzņēmumam); redzams tikai rakstāmais vai pieskartais */
 body.standalone input[data-answer]:not([data-given]):not(:focus):not(:placeholder-shown),body.preview input[data-answer]:not([data-given]):not(:focus):not(:placeholder-shown){color:transparent!important;text-shadow:0 0 10px color-mix(in srgb,var(--ink) 85%,transparent);background-image:var(--eye-ico);background-repeat:no-repeat;background-position:right 10px center;background-size:18px;padding-right:34px}
 .bl{filter:blur(6px);cursor:pointer;transition:filter .15s;user-select:none;-webkit-user-select:none}
 .bl.peek{filter:none}
@@ -1340,7 +1347,7 @@ body.standalone input[data-answer]:not([data-given]):not(:focus):not(:placeholde
 .rv-h .chip{order:3}
 .rv-h button{order:4;margin-left:auto}
 .rv-f.mono span{font-family:inherit;letter-spacing:0}
-/* Instruktoru saraksts — katrs savā lauciņā (6.8) */
+/* Nodarbību vadītāju saraksts — katrs savā lauciņā (6.8) */
 .ins-ed{display:grid;gap:6px}
 .ins-top{display:flex;align-items:center;gap:8px}
 .ins-list{display:grid;gap:8px;margin-top:4px}
@@ -1403,9 +1410,9 @@ body.calc-docked #layout,body.calc-docked .foot{margin-right:min(380px,42vw)}
 .session-times{grid-template-columns:auto auto;column-gap:12px;align-items:baseline}
 .session-times div{display:contents}
 .session-times span{text-align:left}
-/* 6.11: brīdinājums par cita skolēna QR ārpus darba laika */
+/* 6.11: brīdinājums par cita izglītojamā QR ārpus darba laika */
 .warn-mark{background:var(--near-soft);color:var(--near)}
-/* 6.11: skolēna skata simulācija — situāciju panelis pa kreisi, ierīce pa labi */
+/* 6.11: izglītojamā skata simulācija — situāciju panelis pa kreisi, ierīce pa labi */
 .sim{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:24px;align-items:start}
 .sim-panel{position:sticky;top:80px;display:grid;gap:14px}
 .sim-group{display:grid;gap:6px}
@@ -1431,7 +1438,7 @@ body.calc-docked #layout,body.calc-docked .foot{margin-right:min(380px,42vw)}
 @media(max-width:1300px){.sim{grid-template-columns:minmax(220px,300px) minmax(0,1fr);grid-template-areas:"list dev" "side dev"}.sim-side{position:static}}
 @media(max-width:900px){.sim{grid-template-columns:1fr;grid-template-areas:"side" "list" "dev"}.sim-panel{max-height:none;overflow:visible}}
 @media(max-width:900px){.sim{grid-template-areas:"list" "side" "dev"}.sim-group{display:flex;flex-wrap:wrap;gap:6px}.sim-group h3{flex-basis:100%}.sim-opt{width:auto;padding:8px 12px}.sim-panel{gap:10px}}
-/* 6.11: datorā skolēna kartīte, pārskats un testa rezultāts izmanto ekrāna platumu */
+/* 6.11: datorā izglītojamā kartīte, pārskats un testa rezultāts izmanto ekrāna platumu */
 @media(min-width:1000px){.student.wide{max-width:min(1160px,100%)}}
 /* 6.11: testa rezultāts — kopsavilkums un tabula pa posmiem */
 .tr-sum{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px}
@@ -1488,8 +1495,9 @@ body.calc-docked #layout,body.calc-docked .foot{margin-right:min(380px,42vw)}
 .cf-nav{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
 .cf-nav.one{grid-template-columns:1fr}
 .cf-nav button,.cf-nav button.primary{width:100%;max-width:none;margin:0;justify-content:center}
-/* Skolēna lapā kājene uzreiz aiz satura, bez tukšas atstarpes */
-body.standalone #layout,body.preview #layout{flex:0 0 auto}
+/* Izglītojamā lapā kājene uzreiz aiz satura, bez tukšas atstarpes */
+@media(hover:none) and (pointer:coarse){body.standalone #layout{flex:0 0 auto}}
+html.preview-phone body.preview #layout{flex:0 0 auto}
 body.standalone main,body.preview main{padding-bottom:28px}
 /* Apturēta darba zīme pulsē (bez kustības, ja ierīcē tā izslēgta) */
 @keyframes rcPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 55%,transparent);transform:scale(1)}50%{transform:scale(1.06)}70%{box-shadow:0 0 0 18px transparent}100%{box-shadow:0 0 0 0 transparent;transform:scale(1)}}
@@ -1502,7 +1510,7 @@ body.standalone main>.notice,body.preview main>.notice{max-width:600px;margin:0 
 main:has(.student.wide)>.notice{max-width:min(1160px,100%)}
 .student>.row.between{justify-content:center;margin-bottom:12px}
 .student>.row.between .timer{display:flex;justify-content:center;width:100%;padding:10px 14px;font-size:18px;border-radius:12px}
-/* Skolēna rezultāta skats (6.12) — vienots, centrēts, vienādi bloki */
+/* Izglītojamā rezultāta skats (6.12) — vienots, centrēts, vienādi bloki */
 .fbx{display:grid;gap:12px}
 .fbx .card{margin:0}
 .fbx-hero{text-align:center;display:grid;justify-items:center;gap:10px;padding-top:22px}
