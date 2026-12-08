@@ -1,5 +1,5 @@
 // ROUTECHECK 4 kodējums un šifrēšana.
-// Iesniegums: ECDH P-256 (vienreizēja skolēna atslēga) + HKDF-SHA-256 + AES-GCM-256, saturs saspiests ar deflate-raw.
+// Iesniegums: ECDH P-256 (vienreizēja izglītojamā atslēga) + HKDF-SHA-256 + AES-GCM-256, saturs saspiests ar deflate-raw.
 // Atbloķēšana: ECDSA P-256 paraksts. Publiskās atslēgas QR kodā glabā kā 65 baitu "raw" formātu.
 function b64(bytes) { let s = ''; for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function unb64(s) { let b = atob(String(s).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
@@ -33,17 +33,17 @@ async function importTaskKeys(k) {
         sign: await crypto.subtle.importKey('jwk', k.signPriv, SIG, false, ['sign'])
     };
 }
-// salt = skolēna vienreizējā publiskā atslēga (abās pusēs vienāda).
+// salt = izglītojamā vienreizējā publiskā atslēga (abās pusēs vienāda).
 async function aesFromShared(priv, pubRaw, salt) {
     const pub = await crypto.subtle.importKey('raw', pubRaw, EC, false, []);
     const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: pub }, priv, 256);
     const hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
     return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt, info: HKDF_INFO }, hk, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
-// Šifrē datus konkrētā uzdevuma instruktoram. Rezultāts: saite vai "submit=…" kods.
+// Šifrē datus konkrētā uzdevuma nodarbību vadītājam. Rezultāts: saite vai "submit=…" kods.
 async function encryptPacket(data) {
     const t = task();
-    if (!t.ek) throw Error('Uzdevumam nav instruktora publiskās atslēgas.');
+    if (!t.ek) throw Error('Uzdevumam nav nodarbību vadītāja publiskās atslēgas.');
     const eph = await crypto.subtle.generateKey(EC, true, ['deriveBits']);
     const ephRaw = new Uint8Array(await crypto.subtle.exportKey('raw', eph.publicKey));
     const key = await aesFromShared(eph.privateKey, unb64(t.ek), ephRaw);
@@ -56,7 +56,7 @@ async function encryptPacket(data) {
 }
 // Mēģina atšifrēt ar konkrētu uzdevuma privāto atslēgu. Nepareiza atslēga → izņēmums.
 async function decryptPacket(token, encPrivKey) {
-    if (token.includes('.')) throw Error('Šis kods ir no ROUTECHECK 3.4. Lūdz skolēnu atvērt jauno uzdevuma QR.');
+    if (token.includes('.')) throw Error('Šis kods ir no ROUTECHECK 3.4. Lūdz izglītojamo atvērt jauno uzdevuma QR.');
     const b = unb64(token);
     if (b[0] !== PACKET_VERSION || b.length < 2 + 65 + 12 + 16) throw Error('Nederīgs vai bojāts iesnieguma kods.');
     const ephRaw = b.slice(2, 67), iv = b.slice(67, 79), cipher = b.slice(79);
@@ -102,13 +102,13 @@ async function verifyUnlock(code, { persist = true } = {}) {
         logDiagnostic('unlock', failure);
         throw Error('Nederīgs vai beidzies atbloķēšanas kods.');
     }
-    lockedUntil = 0; violationCount = 0; stopAlarm(); if (lockStart) { timeExtra += Date.now() - lockStart; lockStart = 0; } events.push({ time: dt(), type: 'Instruktors atbloķēja darbu' });
+    lockedUntil = 0; violationCount = 0; stopAlarm(); if (lockStart) { timeExtra += Date.now() - lockStart; lockStart = 0; } events.push({ time: dt(), type: 'Nodarbību vadītājs atbloķēja darbu' });
     incident = null; incidentLink = ''; unlockCode = ''; resumedAttempt = attempt; stopUnlockCamera();
     if (persist && standalone) persistResume(raw);
     else if (persist) { try { localStorage.removeItem(lockKey()); } catch { } }
     saveDraft();
     logDiagnostic('unlock', 'unlocked');
-    notice = 'Darbs atbloķēts. Atbildes saglabātas.';
+    notice = uiText('Darbs atbloķēts. Atbildes saglabātas.');
 }
 
 // Darba vides pārnešana uz citu ierīci: saturs šifrēts ar vienreizēju 6 ciparu kodu (PBKDF2-SHA-256 → AES-GCM).

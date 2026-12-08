@@ -54,7 +54,7 @@ function persistResume(token) { try {
 catch { } }
 function refreshResume() { if (standalone && resumedAttempt === attempt && attempt && lockedUntil === 0 && subview !== 'sent')
     persistResume(); saveDraft(); }
-// Skolēna melnraksts: atbildes pārdzīvo lapas pārlādi vai nejaušu aizvēršanu.
+// Izglītojamā melnraksts: atbildes pārdzīvo lapas pārlādi vai nejaušu aizvēršanu.
 let draftSavedAt = 0, adoptingDraft = false;
 const draftKey = () => 'routecheck:draft:' + task().id;
 const LAST_STUDENT_TASK = 'routecheck:student-task';
@@ -80,10 +80,10 @@ function loadDraft() { if (!standalone) return; try {
     if (!x || !Array.isArray(x.answers) || x.answers.length !== task().n || typeof x.attempt !== 'string') return;
     ({ attempt, name, studentGroup, answers, step } = x); fillMode = x.fillMode === 'legs' ? 'legs' : 'card'; colIdx = Math.max(0, +x.colIdx || 0); studentSchool = String(x.studentSchool ?? task().school ?? '').trim().slice(0, 100); studentIns = String(x.studentIns || ''); insOther = !!x.insOther; startedAt = +x.startedAt || 0; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || 0; hiddenAt = +x.hiddenAt || 0; events = Array.isArray(x.events) ? x.events : []; packetLink = x.packetLink || '';
     if (x.tutorialDone) { tutorialDone = true; tutorialHelp = false; subview = x.subview === 'sent' && packetLink ? 'sent' : x.subview === 'preview' ? 'preview' : 'form'; if (subview !== 'sent') events.push({ time: dt(), type: 'Darbs atvērts no jauna; atbildes atjaunotas no ierīces' }); }
-    // Pamācības vieta: skolēnam nav jāsāk no sākuma.
+    // Pamācības vieta: izglītojamajam nav jāsāk no sākuma.
     if (!tutorialDone && Number.isInteger(x.tut?.step)) restoreTutorialDraft(x.tut);
     const filled = name || answers.some(a => Object.values(a).some(v => String(v || '').trim()));
-    if (subview !== 'sent' && (filled || tutorialStep > 0)) { notice = 'Tavs darbs atjaunots šajā telefonā — turpini, kur paliki.'; noticeTone = ''; }
+    if (subview !== 'sent' && (filled || tutorialStep > 0)) { notice = uiText('Tavs darbs atjaunots šajā telefonā — turpini, kur paliki.'); noticeTone = ''; }
     // Vecajās versijās iziešanu ieskaitīja tikai pēc atgriešanās.
     if (hiddenAt && tutorialDone && subview !== 'sent') {
         hiddenAt = 0;
@@ -142,7 +142,7 @@ function resetStudent() { if (lockedUntil > Date.now())
     return; resumedAttempt = ''; name = ''; studentGroup = String(task().group || '').slice(0, 60); studentSchool = String(task().school || '').slice(0, 100); studentIns = ''; insOther = false; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startedAt = 0; timeExtra = 0; lockStart = 0; timeUpLogged = false; leaveCount = 0; hiddenAt = 0; workAway = false; touched = new Set(); visited = new Set(); startTutorial(); loadDraft(); restoreLock(); }
 async function violation(kind, { forced = false } = {}) { if (lockedUntil > Date.now() || (!forced && (page !== 'student' || !task().strict || subview === 'sent' || !tutorialDone)))
     return; events.push({ time: dt(), type: kind }); violationCount = 1; lockedUntil = Date.now() + 86400000; lockStart = Date.now(); unlockCode = ''; incidentLink = ''; incident = { kind: 'incident', incidentId: id(), id: attempt, task: task().id, name: name.trim(), group: studentGroup.trim(), ...(studentSchool.trim() ? { school: studentSchool.trim() } : {}), type: kind, time: dt(), until: lockedUntil, pos: seg(step, task().n), view: subview }; notice = ''; persistLock(); startAlarm(); render(); try {
-    // Instruktora testa skats nepublicētam uzdevumam: bloķējums bez QR (atbloķē ar pogu „Atbloķēt testu”).
+    // Nodarbību vadītāja testa skats nepublicētam uzdevumam: bloķējums bez QR (atbloķē ar pogu „Atbloķēt testu”).
     if (!task().ek) { if (standalone) throw Error('Nav uzdevuma atslēgas.'); return; }
     incidentLink = await encryptPacket(incident);
     persistLock();
@@ -150,7 +150,7 @@ async function violation(kind, { forced = false } = {}) { if (lockedUntil > Date
     render();
 }
 catch (err) {
-    noticeTone = 'bad'; notice = 'Incidenta QR neizdevās izveidot. Spied „Izveidot QR vēlreiz” vai vērsies pie instruktora.';
+    noticeTone = 'bad'; notice = uiText('Incidenta QR neizdevās izveidot. Spied „Izveidot QR vēlreiz” vai vērsies pie nodarbību vadītāja.');
     render();
 } }
 for (const event of ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'])
@@ -179,7 +179,7 @@ function countLeave() {
     leaveCount++;
     if (leaveCount >= lim) { violation(`Izgāja no darba lapas ${leaveCount} reizes`); return; }
     events.push({ time: dt(), type: `Izgāja no darba lapas (${leaveCount}. reize no ${lim})` });
-    noticeTone = 'warn'; notice = `Tu izgāji no darba lapas: ${leaveCount}. reize no ${lim}. Pēc ${lim}. reizes darbs tiks apturēts.`;
+    noticeTone = 'warn'; notice = uiText`Tu izgāji no darba lapas: ${leaveCount}. reize no ${lim}. Pēc ${lim}. reizes darbs tiks apturēts.`;
     saveDraft(); render();
 }
 function markWorkAway() {
@@ -209,7 +209,7 @@ let backGuard = false;
 function armBackGuard() { if (backGuard || !standalone || !guarding()) return; try { history.pushState({ rc: 1 }, ''); backGuard = true; } catch { } }
 window.addEventListener('popstate', () => {
     if (!backGuard) return; backGuard = false;
-    if (guarding()) { armBackGuard(); noticeTone = 'warn'; notice = 'Darba laikā atpakaļ iet nevar. Ja vajag, izmanto pogas „Iepriekšējais” un „Pārskatīt kartīti”.'; render(); }
+    if (guarding()) { armBackGuard(); noticeTone = 'warn'; notice = uiText('Darba laikā atpakaļ iet nevar. Ja vajag, izmanto pogas „Iepriekšējais” un „Pārskatīt kartīti”.'); render(); }
 });
 function confirmWorkExit(e) {
     if (!standalone || page !== 'student' || !tutorialDone || subview === 'sent' ||
@@ -230,9 +230,9 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 window.addEventListener('beforeprint', () => { if (page === 'student' && task().strict) { $('blackout').hidden = false; violation('Drukāšanas mēģinājums'); } });
 window.addEventListener('afterprint', () => $('blackout').hidden = true);
 
-// ---------- Cita skolēna iesnieguma QR skolēna ierīcē (6.10) ----------
-// Ja šajā pārlūkā ir skolēna darbs (melnraksts) un nav instruktora darba vides ar atslēgām, iesnieguma saite (#submit=)
-// nozīmē, ka skolēns atvēra cita (vai sava) darba QR. Darba laikā (6.11) — incidents: ierīce bloķēta, atbloķē tikai instruktora QR.
+// ---------- Cita izglītojamā iesnieguma QR izglītojamā ierīcē (6.10) ----------
+// Ja šajā pārlūkā ir izglītojamā darbs (melnraksts) un nav nodarbību vadītāja darba vides ar atslēgām, iesnieguma saite (#submit=)
+// nozīmē, ka izglītojamais atvēra cita (vai sava) darba QR. Darba laikā (6.11) — incidents: ierīce bloķēta, atbloķē tikai nodarbību vadītāja QR.
 // Ārpus darba laika (iesniegts, laiks beidzies, cita diena) — tikai brīdinājums, nekas netiek bloķēts.
 let taskHash = '', foreignWarn = false;
 const SESSION_OPEN_MS = 3 * 3600000;
@@ -247,7 +247,7 @@ function studentDrafts() {
     return out.sort((a, b) => (b.at || 0) - (a.at || 0));
 }
 function instructorDevice() { try { const w = JSON.parse(localStorage.getItem(WS_KEY) || 'null'); return !!w && Object.values(w.tasks || {}).some(r => r?.keys); } catch { return false; } }
-// Atgriež true, ja šī ir skolēna ierīce un iesniegums apstrādāts (bloķēts vai paziņots).
+// Atgriež true, ja šī ir izglītojamā ierīce un iesniegums apstrādāts (bloķēts vai paziņots).
 async function foreignSubmission(value) {
     if (instructorDevice()) return false;
     const d = latestStudentDraft(); if (!d) return false;
@@ -256,8 +256,8 @@ async function foreignSubmission(value) {
     publicTask = t; standalone = true; page = 'student'; taskHash = d.th;
     try { history.replaceState(null, '', location.pathname + location.search + d.th); } catch { }
     loadDraft(); restoreLock();
-    if (tok && String(d.packetLink || '').includes(tok)) { subview = 'sent'; notice = 'Tas ir tavs iesniegums — parādi QR instruktoram.'; return true; }
+    if (tok && String(d.packetLink || '').includes(tok)) { subview = 'sent'; notice = uiText('Tas ir tavs iesniegums — parādi QR nodarbību vadītājam.'); return true; }
     if (!draftActive(d, t)) { foreignWarn = true; return true; }
-    await violation('Atvērts cita skolēna iesnieguma QR kods (darba laikā)', { forced: true });
+    await violation('Atvērts cita izglītojamā iesnieguma QR kods (darba laikā)', { forced: true });
     return true;
 }

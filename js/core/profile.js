@@ -1,4 +1,4 @@
-// Instruktora profils (6.5): vārds šajā ierīcē, iestatījumi un kartītes koplietošana ar citu instruktoru.
+// Nodarbību vadītāja profils (6.5): vārds šajā ierīcē, iestatījumi un kartītes koplietošana ar citu nodarbību vadītāju.
 // Profils glabājas darba vidē (routecheck:v4:workspace → profile) un pāriet uz citu ierīci ar „Pārsūtīšana” → „Uz savu citu ierīci”.
 let profileSuggest = '';
 const profile = () => (workspace.profile ||= { name: '', check: true, sound: true });
@@ -17,21 +17,21 @@ function sameInstructor(a, b) {
     if (x.length > 1 && y.length > 1 && x[0] === y.at(-1) && y[0] === x.at(-1)) return true;
     return false;
 }
-// Vai darbs jāpārbauda: profila vārds ir, pārbaude ieslēgta, skolēns izvēlējies kādu citu.
+// Vai darbs jāpārbauda: profila vārds ir, pārbaude ieslēgta, izglītojamais izvēlējies kādu citu.
 const wrongInstructor = ins => !!(profile().check !== false && profileName() && String(ins || '').trim() && !sameInstructor(ins, profileName()));
 
-// Darbi, kas izvēlējušies citu instruktoru un gaida lēmumu (ielīmēti vai no faila).
+// Darbi, kas izvēlējušies citu nodarbību vadītāju un gaida lēmumu (ielīmēti vai no faila).
 let otherQueue = [];
 function queueOther(value, s) { const t = String(value).match(/submit=([A-Za-z0-9_-]+)/)?.[1] || String(value); if (!otherQueue.some(x => x.t === t)) otherQueue.push({ t, name: String(s.name || '—'), ins: String(s.ins || ''), task: workspace.activeId }); }
 async function decideOther(t, accept) {
     const i = otherQueue.findIndex(x => x.t === t); if (i < 0) return; const x = otherQueue[i]; otherQueue.splice(i, 1);
-    if (!accept) { logDiagnostic('submission', 'other_declined'); notice = `${x.name} darbs nav pieņemts — lai skolēns to parāda instruktoram „${x.ins}”.`; return; }
-    await importSubmission('submit=' + t, { quiet: true, acceptOther: true }); notice = `${x.name} darbs pieņemts ar atzīmi „cits instruktors”.`;
+    if (!accept) { logDiagnostic('submission', 'other_declined'); notice = uiText`${x.name} darbs nav pieņemts — lai izglītojamais to parāda nodarbību vadītājam „${x.ins}”.`; return; }
+    await importSubmission('submit=' + t, { quiet: true, acceptOther: true }); notice = uiText`${x.name} darbs pieņemts ar atzīmi „cits nodarbību vadītājs”.`;
 }
 
-// ---------- Koplietošana ar citu instruktoru ----------
+// ---------- Koplietošana ar citu nodarbību vadītāju ----------
 // mode 'card' — tikai kartīte (atbildes un vērtēšana); saņēmējs to publicē pats ar savu QR un rezultātiem.
-// mode 'session' — kopīga nodarbība: tas pats uzdevums ar atslēgām (tas pats skolēnu QR), bez saņemtajiem darbiem.
+// mode 'session' — kopīga nodarbība: tas pats uzdevums ar atslēgām (tas pats izglītojamo QR), bez saņemtajiem darbiem.
 // Šifrēts ar paroli (PBKDF2 + AES-GCM); bez paroles saturu nevar atvērt arī rīkā.
 const SHARE_MIN = 6;
 async function makeShare(mode, password) {
@@ -72,11 +72,11 @@ async function openShare(token, password, { directLink = false } = {}) {
             (publicTask?.start !== x.record.published.start || publicTask?.end !== x.record.published.end)) {
             logDiagnostic('share', 'session_timing_unchanged');
         }
-        return `Kopīga nodarbība „${x.record.title}” atvērta${x.from ? ' (no ' + x.from + ')' : ''}${res.merged ? ' un apvienota ar esošo' : ''}. Skolēni izmanto to pašu QR; darbus saņem katrs instruktors pats.`;
+        return uiText`Kopīga nodarbība „${x.record.title}” atvērta${x.from ? ' (no ' + x.from + ')' : ''}${res.merged ? uiText(' un apvienota ar esošo') : ''}. Izglītojamie izmanto to pašu QR; darbus saņem katrs nodarbību vadītājs pats.`;
     }
     const r = newRecord();
-    Object.assign(r, { title: String(x.record.title || 'Kartīte'), refs: cp(x.record.refs), cfg: { ...defaultCfg(), ...cp(x.record.cfg || {}) }, given: { ...defaultGiven(), ...(x.record.given || {}) }, graded: { ...defaultGraded(), ...(x.record.graded || {}) } });
+    Object.assign(r, { title: String(x.record.title || uiText('Kartīte')), refs: cp(x.record.refs), cfg: { ...defaultCfg(), ...cp(x.record.cfg || {}) }, given: { ...defaultGiven(), ...(x.record.given || {}) }, graded: { ...defaultGraded(), ...(x.record.graded || {}) } });
     workspace.tasks[r.id] = r; await activate(r.id);
     logDiagnostic('share', 'card_opened');
-    return `Kartīte „${r.title}” pievienota${x.from ? ' (no ' + x.from + ')' : ''}. Pārbaudi to un publicē ar savu QR.`;
+    return uiText`Kartīte „${r.title}” pievienota${x.from ? ' (no ' + x.from + ')' : ''}. Pārbaudi to un publicē ar savu QR.`;
 }

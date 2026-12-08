@@ -1,5 +1,5 @@
 // Pasaules pulkstenis: laiku nolasa no servera atbildes „Date” galvenes (GitHub Pages), nevis no ierīces pulksteņa.
-// Visiem skolēniem un instruktoram sākuma un beigu laiks ir vienāds, pat ja telefona pulkstenis ir nepareizs.
+// Visiem izglītojamajiem un nodarbību vadītājam sākuma un beigu laiks ir vienāds, pat ja telefona pulkstenis ir nepareizs.
 let clockOffset = 0, clockSource = 'device', clockSyncing = null;
 const now = () => Date.now() + clockOffset;
 async function syncClock() {
@@ -21,6 +21,6 @@ async function syncClock() {
 }
 const clockTime = ms => new Date(ms).toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const clockHM = ms => new Date(ms).toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' });
-// Uzdevuma laika logs (ja instruktors to sācis): sākums un beigas pēc pasaules pulksteņa.
+// Uzdevuma laika logs (ja nodarbību vadītājs to sācis): sākums un beigas pēc pasaules pulksteņa.
 const windowOf = t => t && t.limit && t.start && t.end ? { start: +t.start, end: +t.end } : null;
 function phaseOf(t) { const w = windowOf(t); if (!w) return 'open'; const n = now(); return n < w.start ? 'before' : n < w.end ? 'running' : 'ended'; }

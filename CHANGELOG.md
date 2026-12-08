@@ -1,5 +1,11 @@
 # Izmaiņu vēsture
 
+## 6.16.0 — darba vides valoda, privātums un kājene
+- RouteWrite atver privātuma politiku virs aktīvā darba. RouteCheck to rāda ar ierasto navigāciju, galveni un kājeni.
+- Pievienota angļu saskarne un angļu privātuma politika. Latviskajā vidē lietoti apzīmējumi „nodarbību vadītājs” un „izglītojamais”.
+- Datora RouteWrite īsajos skatos kājene sniedzas līdz ekrāna apakšai, un kalkulators atveras sānā.
+- Simulācijā pēc jauna uzdevuma apstiprināšanas atveras RouteWrite sākumlapa ar QR skenēšanas pogu.
+
 ## 6.15.12 — vērtēšana katrai kartītei
 - Pārskatā un Rezultātos redzams 10 ballu sadalījums, ja kartītei izvēlētas balles. Izvēloties abus vērtēšanas veidus, redzams arī AP, DA un NA sadalījums.
 - No vērtēšanas iestatījumiem var koplietot kartīti ar tās skalu, sliekšņiem un punktiem.

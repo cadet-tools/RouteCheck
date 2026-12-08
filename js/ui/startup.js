@@ -5,7 +5,7 @@ if (previewMode && !/[?&]d=desktop(?:&|$)/.test(location.search)) document.docum
 const connectionUnavailable = () => openedFromCache || navigator.onLine === false || simulatedOffline;
 function updateConnectionStatus() {
     const offline = connectionUnavailable();
-    $('connectionNote').textContent = offline ? 'Bezsaistē. Pārbaudiet interneta savienojumu.' : 'Tiešsaistē';
+    $('connectionNote').textContent = offline ? uiText('Bezsaistē. Pārbaudiet interneta savienojumu.') : uiText('Tiešsaistē');
     for (const id of ['top', 'calc']) $(id).classList.toggle('connection-offline', offline);
     const startupNote = $('startupConnection');
     if (startupNote) startupNote.hidden = !offline;
@@ -22,14 +22,24 @@ if (navigator.serviceWorker && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
 updateConnectionStatus();
+if (uiLanguage === 'en') {
+    document.title = 'RouteCheck — route cards';
+    $('startup').setAttribute?.('aria-label', 'Loading');
+    $('nav').setAttribute?.('aria-label', 'Session leader menu');
+    $('tabbar').setAttribute?.('aria-label', 'Main menu');
+    $('studentPrivacyTitle').textContent = 'Privacy policy';
+    $('studentPrivacyBody').setAttribute?.('aria-label', 'Privacy policy text');
+    $('studentPrivacy').querySelector?.('button').replaceChildren('Close');
+    $('blackout').textContent = 'Content hidden. Return to your task.';
+}
 function showStartup(student) {
     const content = $('startupContent');
     if (!content?.querySelector) return;
     const label = student ? 'Write' : 'Check';
     if (startupBrand === label) return;
     startupBrand = label; startupShownAt = Date.now();
-    const attribution = student ? '<small class="startup-attribution">Darbina <span class="startup-powered-brand">Route<span>Check</span></span></small>' : '';
-    content.innerHTML = `<div class="brand">${LOGO}<div class="startup-wordmark"><b>Route<span>${label}</span></b>${attribution}</div></div><i class="cadet-mark" role="img" aria-label="CADET.LV"></i><p id="startupConnection" class="startup-connection" ${connectionUnavailable() ? '' : 'hidden'}>Pārbaudiet interneta savienojumu.<span>Rīks darbojas bezsaistē.</span></p>`;
+    const attribution = student ? `<small class="startup-attribution">${uiLanguage === 'en' ? 'Powered by' : 'Darbina'} <span class="startup-powered-brand">Route<span>Check</span></span></small>` : '';
+    content.innerHTML = uiText`<div class="brand">${LOGO}<div class="startup-wordmark"><b>Route<span>${label}</span></b>${attribution}</div></div><i class="cadet-mark" role="img" aria-label="CADET.LV"></i><p id="startupConnection" class="startup-connection" ${connectionUnavailable() ? '' : 'hidden'}>Pārbaudiet interneta savienojumu.<span>Rīks darbojas bezsaistē.</span></p>`;
     content.hidden = false;
 }
 function finishStartup(student) {

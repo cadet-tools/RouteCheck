@@ -1,17 +1,17 @@
-// Rezultāta kods skolēnam (6.3).
-// Instruktors parāda QR; skolēns to atver savā telefonā tajā pašā pārlūkā, kurā pildīja darbu.
+// Rezultāta kods izglītojamajam (6.3).
+// Nodarbību vadītājs parāda QR; izglītojamais to atver savā telefonā tajā pašā pārlūkā, kurā pildīja darbu.
 // Saturs: kopējais rezultāts un katram laukam — precīzi / pielaidē / kļūda ar aptuvenu novirzi (intervālā, bez zīmes).
 // Pareizās atbildes netiek iekļautas, un no intervāla tās nevar atjaunot.
-// Šifrēts ar atslēgu no uzdevuma ID un skolēna mēģinājuma ID — atvērt var tikai skolēna paša ierīce.
-// Derīgs FB_MINUTES minūtes; skolēna ierīcē nekas netiek saglabāts.
+// Šifrēts ar atslēgu no uzdevuma ID un izglītojamā mēģinājuma ID — atvērt var tikai izglītojamā paša ierīce.
+// Derīgs FB_MINUTES minūtes; izglītojamā ierīcē nekas netiek saglabāts.
 const FB_MINUTES = 20, FB_INFO = 'routecheck-fb1|';
 // Kodi: 0 nevērtē, 1 precīzi, 2 pielaidē, 3 nav atbildes, 4 nepareizs formāts, 5–8 novirzes intervāls (leņķis, attālums), 9 atšķirīgs teksts.
 // 6.12 (v: 2): koordinātēm — kura daļa nepareiza (10 X, 11 Y, 12 X un Y, 13 X un Y sajaukti vietām), jo rīks salīdzina ciparus.
 // Kodi rindā glabājas kā base36 zīmes (v1 — cipari 0–9, saderīgi).
 const FB_BANDS = {
-    coord: ['nobīde līdz 100 m', 'nobīde 100–300 m', 'nobīde 300 m – 1 km', 'nobīde vairāk nekā 1 km'],
-    angle: ['novirze līdz 10°', 'novirze 10–30°', 'novirze 30–90°', 'novirze vairāk nekā 90°'],
-    distance: ['novirze līdz 10 %', 'novirze 10–25 %', 'novirze 25–50 %', 'novirze vairāk nekā 50 %']
+    coord: [uiText('nobīde līdz 100 m'), uiText('nobīde 100–300 m'), uiText('nobīde 300 m – 1 km'), uiText('nobīde vairāk nekā 1 km')],
+    angle: [uiText('novirze līdz 10°'), 'novirze 10–30°', 'novirze 30–90°', uiText('novirze vairāk nekā 90°')],
+    distance: [uiText('novirze līdz 10 %'), 'novirze 10–25 %', 'novirze 25–50 %', uiText('novirze vairāk nekā 50 %')]
 };
 const fbKind = k => k === 'from' || k === 'to' ? 'coord' : k === 'angle' || k === 'distance' ? k : '';
 function band(x, lims) { let i = 0; while (i < lims.length && x > lims[i]) i++; return i; }
@@ -41,28 +41,28 @@ function fbCode(c, k) {
     return 5 + band(pN > 0 ? Math.abs(vN - pN) / pN * 100 : 100, [10, 25, 50]);
 }
 const FB_COORD = {
-    10: 'Pārbaudi X (pirmos 4 ciparus)',
-    11: 'Pārbaudi Y (pēdējos 4 ciparus)',
-    12: 'Pārbaudi X un Y koordinātes',
-    13: 'X un Y sajaukti vietām',
-    14: 'Kvadrāta X un Y sajaukti vietām',
-    15: 'Punkta X un Y kvadrātā sajaukti vietām',
-    16: 'Pārbaudi kilometra kvadrāta koordinātes',
-    17: 'Kvadrāts sakrīt. Pārbaudi punkta koordinātes tajā'
+    10: uiText('Pārbaudi X (pirmos 4 ciparus)'),
+    11: uiText('Pārbaudi Y (pēdējos 4 ciparus)'),
+    12: uiText('Pārbaudi X un Y koordinātes'),
+    13: uiText('X un Y sajaukti vietām'),
+    14: uiText('Kvadrāta X un Y sajaukti vietām'),
+    15: uiText('Punkta X un Y kvadrātā sajaukti vietām'),
+    16: uiText('Pārbaudi kilometra kvadrāta koordinātes'),
+    17: uiText('Kvadrāts sakrīt. Pārbaudi punkta koordinātes tajā')
 };
 function fbText(code, k, limits) {
     const kind = fbKind(k), tolerance = k === 'angle' ? limits?.[2] : limits?.[3];
     if (code >= 5 && code <= 8 && (kind === 'angle' || kind === 'distance') && Number.isFinite(tolerance)) {
         const unit = kind === 'angle' ? '°' : ' m';
-        return `Ārpus pielaides ±${fmtNum(tolerance)}${unit} (${FB_BANDS[kind][code - 5]})`;
+        return uiText`Ārpus pielaides ±${fmtNum(tolerance)}${unit} (${FB_BANDS[kind][code - 5]})`;
     }
     if (FB_COORD[code]) {
         const [x, y] = Array.isArray(limits) ? limits : [];
-        const limit = Number.isFinite(x) && Number.isFinite(y) ? ` · ārpus pielaides (X ±${fmtNum(x)}, Y ±${fmtNum(y)})` : '';
+        const limit = Number.isFinite(x) && Number.isFinite(y) ? uiText` · ārpus pielaides (X ±${fmtNum(x)}, Y ±${fmtNum(y)})` : '';
         return FB_COORD[code] + limit;
     }
-    if (code === 4 && fbKind(k) === 'coord') return 'Jābūt 8 cipariem';
-    return ['', 'Precīzi', 'Pielaidē', 'Nav atbildes', 'Nepareizs formāts', ...[0, 1, 2, 3].map(i => FB_BANDS[fbKind(k)]?.[i] || 'Kļūda'), 'Neatbilst'][code] || '';
+    if (code === 4 && fbKind(k) === 'coord') return uiText('Jābūt 8 cipariem');
+    return ['', uiText('Precīzi'), uiText('Pielaidē'), uiText('Nav atbildes'), uiText('Nepareizs formāts'), ...[0, 1, 2, 3].map(i => FB_BANDS[fbKind(k)]?.[i] || uiText('Kļūda')), 'Neatbilst'][code] || '';
 }
 const fbDecode = (o, ch) => o.v >= 2 ? parseInt(ch, 36) || 0 : +ch || 0;
 const fbTone = code => code === 1 ? 'ok' : code === 2 ? 'near' : code ? 'bad' : 'off';
@@ -70,7 +70,7 @@ async function fbKey(taskId, attemptId) {
     const h = await crypto.subtle.digest('SHA-256', enc.encode(FB_INFO + taskId + '|' + attemptId));
     return crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['encrypt', 'decrypt']);
 }
-// Rezultāta saturs (bez pareizajām atbildēm). Izmanto arī instruktora simulācija.
+// Rezultāta saturs (bez pareizajām atbildēm). Izmanto arī nodarbību vadītāja simulācija.
 function feedbackData(s, pp = publicTask?.pts) {
     const r = assess(s), mk = markOf(r.pct), codes = r.rows.map(row => fields.map(([k]) => fbCode(row[k], k))), empty = codes.flat().filter(c => c === 3).length;
     const limits = refs.map(ref => {
@@ -85,7 +85,7 @@ const isArchiveAttempt = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1
 const feedbackTaskId = s => s?.id && (s.task || (isArchiveAttempt(s.id) ? FB_ARCHIVE : publicTask?.id));
 async function feedbackLink(s) {
     const taskId = feedbackTaskId(s);
-    if (!taskId) throw Error('Darbam trūkst datu, kas ļauj to sasaistīt ar skolēna ierīcē saglabāto mēģinājumu.');
+    if (!taskId) throw Error('Darbam trūkst datu, kas ļauj to sasaistīt ar izglītojamā ierīcē saglabāto mēģinājumu.');
     return encodeFeedback(taskId, s.id, feedbackData(s));
 }
 async function encodeFeedback(taskId, attemptId, data) {
@@ -94,7 +94,7 @@ async function encodeFeedback(taskId, attemptId, data) {
     const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, body));
     return link('result', taskId + '.' + b64(new Uint8Array([...iv, ...ct])));
 }
-// Skolēna pusē: atver saiti, izmantojot šajā pārlūkā saglabāto darbu.
+// Izglītojamā pusē: atver saiti, izmantojot šajā pārlūkā saglabāto darbu.
 let fbView = null;
 function savedFeedbackAttempts(taskId, fromScanner) {
     const archived = taskId === FB_ARCHIVE;
@@ -111,7 +111,7 @@ function savedFeedbackAttempts(taskId, fromScanner) {
 }
 async function openFeedback(value, { fromScanner = false } = {}) {
     const raw = extract(value, 'result'), dot = raw.lastIndexOf('.'), taskId = raw.slice(0, dot), data = unb64(raw.slice(dot + 1));
-    if (dot < 1 || data.length < 30) throw Error('Rezultāta kods ir bojāts. Lūdz instruktoram parādīt to vēlreiz.');
+    if (dot < 1 || data.length < 30) throw Error('Rezultāta kods ir bojāts. Lūdz nodarbību vadītājam parādīt to vēlreiz.');
     const attempts = savedFeedbackAttempts(taskId, fromScanner);
     if (!attempts.length) throw Error('Šajā pārlūkā nav tava darba šim uzdevumam. Atver kodu tajā pašā telefonā un pārlūkā, kurā pildīji kartīti.');
     let body;
@@ -121,23 +121,23 @@ async function openFeedback(value, { fromScanner = false } = {}) {
             break;
         } catch { }
     }
-    if (!body) throw Error('Šis rezultāts nav tavs vai ir no cita mēģinājuma. Pagaidi, kad instruktors parāda tavu kodu.');
+    if (!body) throw Error('Šis rezultāts nav tavs vai ir no cita mēģinājuma. Pagaidi, kad nodarbību vadītājs parāda tavu kodu.');
     const o = JSON.parse(dec.decode(body[0] === 1 ? await unzip(body.slice(1)) : body.slice(1)));
     if (![1, 2].includes(o.v) || !Array.isArray(o.r) || !Array.isArray(o.f)) throw Error('Nederīgs rezultāta kods.');
-    if (now() > o.exp + 120000) throw Error('Šis rezultāta kods vairs nav derīgs. Lūdz instruktoram parādīt to vēlreiz.');
+    if (now() > o.exp + 120000) throw Error('Šis rezultāta kods vairs nav derīgs. Lūdz nodarbību vadītājam parādīt to vēlreiz.');
     fbView = { ...o };
     return fbView;
 }
 async function scanOwnFeedback() {
     await openScanOverlay({
         mode: 'result',
-        title: 'Skenēt rezultāta QR',
-        hint: 'Ietver savu rezultāta QR rāmī',
-        cameraHelp: standalone ? 'Ja kamera nav pieejama, atver instruktora rezultāta saiti tajā pašā pārlūkā, kur pildīji darbu.' : '',
+        title: uiText('Skenēt rezultāta QR'),
+        hint: uiText('Ietver savu rezultāta QR rāmī'),
+        cameraHelp: standalone ? uiText('Ja kamera nav pieejama, atver nodarbību vadītāja rezultāta saiti tajā pašā pārlūkā, kur pildīji darbu.') : '',
         onCode: async value => {
             const overlay = scanOv;
             try { await openFeedback(value, { fromScanner: true }); }
-            catch (e) { if (scanOv === overlay) scanFlash('bad', 'Rezultātu nevar atvērt', e.message); return; }
+            catch (e) { if (scanOv === overlay) scanFlash('bad', uiText('Rezultātu nevar atvērt'), e.message); return; }
             if (scanOv !== overlay) return;
             page = 'result'; notice = ''; noticeTone = '';
             closeScanOverlay();
@@ -145,34 +145,34 @@ async function scanOwnFeedback() {
     });
 }
 function feedbackPage() {
-    const nextTask = leavingStudentQR() ? `<div class="unlock-actions mt">${btn('Sākt jaunu uzdevumu', 'studentTransitionAsk', 'new', 'primary')}</div>` : '';
+    const nextTask = leavingStudentQR() ? `<div class="unlock-actions mt">${btn(uiText('Sākt jaunu uzdevumu'), 'studentTransitionAsk', 'new', 'primary')}</div>` : '';
     if (!fbView) return unlockErrorPage() + nextTask;
     const o = fbView, left = Math.max(0, o.exp - now());
-    if (!left) { fbView = null; return `<section class="student card center"><h1>Skatīšanas laiks beidzies</h1><p class="lead" style="margin:10px auto 0">Ja vēlies apskatīt vēlreiz, lūdz instruktoram parādīt tavu rezultāta kodu.</p>${nextTask}</section>`; }
-    const lbl = k => k === 'angle' ? 'Direkcijas leņķis' : (fields.find(f => f[0] === k)?.[1] || k).replace(' (8 cipari)', '').replace(' (metri)', '');
+    if (!left) { fbView = null; return uiText`<section class="student card center"><h1>Skatīšanas laiks beidzies</h1><p class="lead" style="margin:10px auto 0">Ja vēlies apskatīt vēlreiz, lūdz nodarbību vadītājam parādīt tavu rezultāta kodu.</p>${nextTask}</section>`; }
+    const lbl = k => k === 'angle' ? uiText('Direkcijas leņķis') : (fields.find(f => f[0] === k)?.[1] || k).replace(' (8 cipari)', '').replace(' (metri)', '');
     const tone = o.lv === 'AP' ? 'ok' : o.lv === 'DA' ? 'near' : o.lv === 'NA' ? 'bad' : o.pct >= 80 ? 'ok' : o.pct >= 50 ? 'near' : 'bad';
     // Kodi pa posmiem un laukiem. Savas atbildes netiek rādītas — citādi ekrānuzņēmums kļūtu par pareizo atbilžu lapu.
     const grid = o.r.map(row => o.f.map((k, j) => [k, fbDecode(o, row[j])]));
     const n = o.r.length, okN = o.c[0], nearN = o.c[1], empty = o.c[3] ?? 0, badN = o.c[3] == null ? o.c[2] : o.c[2];
     // Pa lauku veidiem: cik precīzi / pielaidē / kļūdas.
     const byField = o.f.map((k, j) => { const cs = grid.map(r => r[j][1]).filter(Boolean); return { k, n: cs.length, ok: cs.filter(c => c === 1).length, near: cs.filter(c => c === 2).length, bad: cs.filter(c => c > 2).length }; }).filter(x => x.n);
-    const bars = byField.map(x => `<div class="fbx-f"><div class="fbx-fh"><span>${E(lbl(x.k))}</span><b>${x.ok + x.near} / ${x.n}</b></div><div class="fbx-bar" role="img" aria-label="${x.ok} precīzi, ${x.near} pielaidē, ${x.bad} kļūdas no ${x.n}"><i class="ok" style="flex:${x.ok}"></i><i class="near" style="flex:${x.near}"></i><i class="bad" style="flex:${x.bad}"></i></div></div>`).join('');
+    const bars = byField.map(x => uiText`<div class="fbx-f"><div class="fbx-fh"><span>${E(lbl(x.k))}</span><b>${x.ok + x.near} / ${x.n}</b></div><div class="fbx-bar" role="img" aria-label="${x.ok} precīzi, ${x.near} pielaidē, ${x.bad} kļūdas no ${x.n}"><i class="ok" style="flex:${x.ok}"></i><i class="near" style="flex:${x.near}"></i><i class="bad" style="flex:${x.bad}"></i></div></div>`).join('');
     const legs = grid.map((items, i) => ({ i, miss: items.filter(([, c]) => c > 1) })).filter(x => x.miss.length);
     const legHtml = legs.map(({ i, miss }) => { const bad = miss.filter(([, c]) => c > 2).length;
-        return `<div class="fbx-leg ${bad ? 'bad' : 'near'}"><div class="fbx-legh"><b>${E(seg(i, n, o.pp || null))}</b><span class="fbx-tag ${bad ? 'bad' : 'near'}">${bad ? `${bad} ${bad === 1 ? 'kļūda' : 'kļūdas'}` : 'pielaidē'}</span></div>${miss.map(([k, c]) => `<div class="fbx-row"><span>${E(lbl(k))}</span><em class="${fbTone(c)}">${E(fbText(c, k, o.tl?.[i]))}</em></div>`).join('')}</div>`; }).join('');
+        return `<div class="fbx-leg ${bad ? 'bad' : 'near'}"><div class="fbx-legh"><b>${E(seg(i, n, o.pp || null))}</b><span class="fbx-tag ${bad ? 'bad' : 'near'}">${bad ? `${bad} ${bad === 1 ? uiText('kļūda') : uiText('kļūdas')}` : uiText('pielaidē')}</span></div>${miss.map(([k, c]) => `<div class="fbx-row"><span>${E(lbl(k))}</span><em class="${fbTone(c)}">${E(fbText(c, k, o.tl?.[i]))}</em></div>`).join('')}</div>`; }).join('');
     const clean = grid.map((items, i) => ({ i, ok: !items.some(([, c]) => c > 1) })).filter(x => x.ok);
     const tile = (v, l, c) => `<div class="fbx-tile ${c}"><b>${v}</b><span>${l}</span></div>`;
     const mins = o.dur ? Math.max(1, Math.round(o.dur / 60)) : 0;
-    return `<div class="student fbx"><section class="card fbx-hero"><p class="fbx-k">Tavs rezultāts</p><h1>${E(o.name || '—')}</h1>` +
-        `<div class="fbx-ring ${tone}" style="--p:${o.pct}"><div><b>${o.pct}%</b><span>${pts(o.pt[0])} no ${pts(o.pt[1])} p.</span></div></div>` +
-        `<div class="fbx-mark">${o.lv ? `<span class="lvl lvl-${o.lv}">${o.lv}</span><span class="muted">${E(LEVELS[o.lv] || '')}</span>` : ''}${o.gr !== '' && o.gr != null ? `<span class="fbx-grade">${o.gr} balles</span>` : ''}</div>` +
-        `<div class="fbx-tiles">${tile(okN, 'precīzi', 'ok')}${tile(nearN, 'pielaidē', 'near')}${tile(badN, 'kļūdas', 'bad')}${tile(empty, 'tukši', 'empty')}</div>` +
-        `<p class="fbx-meta">${n} ${n === 1 ? 'posms' : 'posmi'} · ${okN + nearN + badN + empty} vērtēti lauki${mins ? ` · darbs ${mins} min` : ''}</p></section>` +
+    return uiText`<div class="student fbx"><section class="card fbx-hero"><p class="fbx-k">Tavs rezultāts</p><h1>${E(o.name || '—')}</h1>` +
+        uiText`<div class="fbx-ring ${tone}" style="--p:${o.pct}"><div><b>${o.pct}%</b><span>${pts(o.pt[0])} no ${pts(o.pt[1])} p.</span></div></div>` +
+        `<div class="fbx-mark">${o.lv ? `<span class="lvl lvl-${o.lv}">${o.lv}</span><span class="muted">${E(LEVELS[o.lv] || '')}</span>` : ''}${o.gr !== '' && o.gr != null ? uiText`<span class="fbx-grade">${o.gr} balles</span>` : ''}</div>` +
+        `<div class="fbx-tiles">${tile(okN, uiText('precīzi'), 'ok')}${tile(nearN, uiText('pielaidē'), 'near')}${tile(badN, uiText('kļūdas'), 'bad')}${tile(empty, uiText('tukši'), 'empty')}</div>` +
+        uiText`<p class="fbx-meta">${n} ${n === 1 ? 'posms' : uiText('posmi')} · ${okN + nearN + badN + empty} vērtēti lauki${mins ? ` · darbs ${mins} min` : ''}</p></section>` +
         `<section class="card"><h2 class="fbx-h">Pa lauku veidiem</h2><div class="fbx-fields">${bars}</div></section>` +
-        (legs.length ? `<section class="card"><h2 class="fbx-h">Kur jāpārbauda</h2><p class="fbx-sub">Posmi, kuros ir kļūda vai pielaide. Pārējie lauki šajos posmos — precīzi.</p><div class="fbx-legs">${legHtml}</div></section>` : '') +
-        (clean.length ? `<section class="card"><h2 class="fbx-h">Bez kļūdām</h2><div class="fbx-clean">${clean.map(x => `<span>${E(seg(x.i, n, o.pp || null))}</span>`).join('')}</div></section>` : '') +
-        `<section class="card fbx-help"><h2 class="fbx-h">Ko nozīmē</h2><dl><dt><i class="ok"></i>Precīzi</dt><dd>Atbilde sakrīt ar pareizo.</dd><dt><i class="near"></i>Pielaidē</dt><dd>Atbilde nav gluži precīza, bet atšķirība ir tik maza, ka instruktors to pieļauj${o.nc != null && o.nc < 100 ? ` — par to saņem ${o.nc} % no punktiem` : ' — punkti tiek ieskaitīti'}.</dd><dt><i class="bad"></i>Kļūda</dt><dd>Atšķirība lielāka par pieļauto vai atbilde nav pareizā formā. Koordinātēm norādīts, kura daļa nepareiza (X — pirmie 4 cipari, Y — pēdējie 4), leņķim un attālumam — aptuvena novirze.</dd><dt><i class="empty"></i>Tukšs</dt><dd>Lauks nav aizpildīts.</dd></dl></section>` +
-        `<p class="fbx-note">Pareizās atbildes netiek rādītas. Skats pieejams vēl <b id="fbLeft">${Math.ceil(left / 60000)} min</b> un šajā ierīcē netiek saglabāts.<br>Jautājumus pārrunā ar instruktoru.</p>${nextTask}</div>`;
+        (legs.length ? uiText`<section class="card"><h2 class="fbx-h">Kur jāpārbauda</h2><p class="fbx-sub">Posmi, kuros ir kļūda vai pielaide. Pārējie lauki šajos posmos — precīzi.</p><div class="fbx-legs">${legHtml}</div></section>` : '') +
+        (clean.length ? uiText`<section class="card"><h2 class="fbx-h">Bez kļūdām</h2><div class="fbx-clean">${clean.map(x => `<span>${E(seg(x.i, n, o.pp || null))}</span>`).join('')}</div></section>` : '') +
+        uiText`<section class="card fbx-help"><h2 class="fbx-h">Ko nozīmē</h2><dl><dt><i class="ok"></i>Precīzi</dt><dd>Atbilde sakrīt ar pareizo.</dd><dt><i class="near"></i>Pielaidē</dt><dd>Atbilde nav gluži precīza, bet atšķirība ir tik maza, ka nodarbību vadītājs to pieļauj${o.nc != null && o.nc < 100 ? uiText` — par to saņem ${o.nc} % no punktiem` : uiText(' — punkti tiek ieskaitīti')}.</dd><dt><i class="bad"></i>Kļūda</dt><dd>Atšķirība lielāka par pieļauto vai atbilde nav pareizā formā. Koordinātēm norādīts, kura daļa nepareiza (X — pirmie 4 cipari, Y — pēdējie 4), leņķim un attālumam — aptuvena novirze.</dd><dt><i class="empty"></i>Tukšs</dt><dd>Lauks nav aizpildīts.</dd></dl></section>` +
+        uiText`<p class="fbx-note">Pareizās atbildes netiek rādītas. Skats pieejams vēl <b id="fbLeft">${Math.ceil(left / 60000)} min</b> un šajā ierīcē netiek saglabāts.<br>Jautājumus pārrunā ar nodarbību vadītāju.</p>${nextTask}</div>`;
 }
 
 // Rezultātu prezentācijas logs saņem tikai rādīšanai vajadzīgos datus no sava atvērēja.
@@ -187,7 +187,7 @@ function openFeedbackShow(list, selectedIndex) {
     const origin = location.origin;
     const popup = window.open(location.pathname + '?feedbackPresent=1', 'routecheck-feedback', 'popup=yes,width=1280,height=760');
     if (!popup) {
-        notice = 'Rezultātu logs tika bloķēts. Atļauj uznirstošos logus šai lapai un mēģini vēlreiz.';
+        notice = uiText('Rezultātu logs tika bloķēts. Atļauj uznirstošos logus šai lapai un mēģini vēlreiz.');
         noticeTone = 'warn'; render(); return;
     }
     const urlBase = base, offset = clockOffset;
@@ -213,7 +213,7 @@ function openFeedbackShow(list, selectedIndex) {
     try { popup.focus(); } catch { }
 }
 function initFeedbackPresentation() {
-    document.title = 'Rezultāti skolēniem · RouteCheck';
+    document.title = uiText('Rezultāti izglītojamajiem · RouteCheck');
     if (!window.opener) return;
     window.addEventListener('message', function receive(e) {
         if (e.source !== window.opener || e.origin !== location.origin || e.data?.type !== 'routecheck:feedback-slides') return;
@@ -259,12 +259,12 @@ function toggleFeedbackAuto() {
 }
 function feedbackPresentationPage() {
     const count = fbShow?.entries.length || 0, i = fbShow?.i || 0, s = fbShow?.entries[i], auto = !!fbShow?.auto;
-    const full = `<button class="pv-close" data-a="presentFull" type="button">${icon('present')}Pilnekrāns</button>`;
-    const autoButton = count > 1 ? `<button class="pv-close" data-a="feedbackAuto" type="button" aria-pressed="${auto}">${auto ? 'Apturēt' : 'Automātiski'}</button>` : '';
-    const close = `<button class="pv-close" data-a="feedbackClose" type="button">${icon('x')}Aizvērt</button>`;
-    const counter = count > 1 ? `<nav class="pv-feedback-nav" aria-label="Rezultātu pārslēgšana"><button type="button" data-a="feedbackPrev" ${i === 0 ? 'disabled' : ''}>← Iepriekšējais</button><span>${i + 1} no ${count}</span><button type="button" data-a="feedbackNext" ${i === count - 1 ? 'disabled' : ''}>Nākamais →</button></nav>` : '';
-    return `<div class="pv pv-feedback"><div class="pv-tools">${full}${autoButton}${close}</div><div class="pv-info"><p class="pv-kicker">Rezultāts skolēnam</p><h1>${s ? E(s.name || '—') : 'Rezultātu prezentācija'}</h1>${s?.group ? `<p class="pv-group">${E(s.group)}</p>` : ''}
-        <p class="pv-feedback-hint">${s ? 'Iesnieguma skatā izvēlies „Skenēt rezultāta QR”.' : window.opener ? 'Gaida rezultātus no instruktora loga.' : 'Atver šo logu no instruktora rezultātu skata.'}</p>
-        ${auto ? `<div class="pv-session"><div class="session before"><div><div class="muted">Līdz nākamajam QR</div><div id="feedbackCountdown" class="session-clock">${fmtTime(Math.ceil(Math.max(0, fbShow.nextAt - Date.now()) / 1000))}</div></div></div></div>` : ''}
+    const full = uiText`<button class="pv-close" data-a="presentFull" type="button">${icon('present')}Pilnekrāns</button>`;
+    const autoButton = count > 1 ? `<button class="pv-close" data-a="feedbackAuto" type="button" aria-pressed="${auto}">${auto ? uiText('Apturēt') : uiText('Automātiski')}</button>` : '';
+    const close = uiText`<button class="pv-close" data-a="feedbackClose" type="button">${icon('x')}Aizvērt</button>`;
+    const counter = count > 1 ? uiText`<nav class="pv-feedback-nav" aria-label="Rezultātu pārslēgšana"><button type="button" data-a="feedbackPrev" ${i === 0 ? 'disabled' : ''}>← Iepriekšējais</button><span>${i + 1} no ${count}</span><button type="button" data-a="feedbackNext" ${i === count - 1 ? 'disabled' : ''}>Nākamais →</button></nav>` : '';
+    return uiText`<div class="pv pv-feedback"><div class="pv-tools">${full}${autoButton}${close}</div><div class="pv-info"><p class="pv-kicker">Rezultāts izglītojamajam</p><h1>${s ? E(s.name || '—') : uiText('Rezultātu prezentācija')}</h1>${s?.group ? `<p class="pv-group">${E(s.group)}</p>` : ''}
+        <p class="pv-feedback-hint">${s ? uiText('Iesnieguma skatā izvēlies „Skenēt rezultāta QR”.') : window.opener ? uiText('Gaida rezultātus no nodarbību vadītāja loga.') : uiText('Atver šo logu no nodarbību vadītāja rezultātu skata.')}</p>
+        ${auto ? uiText`<div class="pv-session"><div class="session before"><div><div class="muted">Līdz nākamajam QR</div><div id="feedbackCountdown" class="session-clock">${fmtTime(Math.ceil(Math.max(0, fbShow.nextAt - Date.now()) / 1000))}</div></div></div></div>` : ''}
         ${presentationBrand()}</div><div class="pv-qr">${fbShow?.code ? qrCanvas({ displayControl: false }) : fbShow?.error ? `<p class="pv-ended">${E(fbShow.error)}</p>` : ''}</div>${counter}</div>`;
 }

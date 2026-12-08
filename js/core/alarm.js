@@ -1,5 +1,5 @@
 // Skaņas signāls apturētam darbam: trauksme uzreiz, pēc tam maigi pīkstieni līdz atbloķēšanai,
-// lai instruktors klasē pamana, ka kāda skolēna darbs ir apturēts.
+// lai nodarbību vadītājs klasē pamana, ka kāda izglītojamā darbs ir apturēts.
 // Pieskāriens sagatavo WebAudio klusumā. Atskaņošanu pieprasa, kad redzams apturēts darbs.
 let alarmCtx = null, alarmTimer = null, alarmEls = null, alarmGeneration = 0;
 const alarmVoices = new Set();
@@ -79,7 +79,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     if (typeof addEventListener === 'function') addEventListener('pageshow', () => { if (alarmLocked()) setTimeout(startAlarm, 250); });
 }
 
-// Instruktora poga „Pārbaudīt skaņas signālu” — atskaņo trauksmi šajā logā (pieskāriens jau ir).
+// Nodarbību vadītāja poga „Pārbaudīt skaņas signālu” — atskaņo trauksmi šajā logā (pieskāriens jau ir).
 function alarmTest() {
     try { if (!alarmCtx) { const A = window.AudioContext || window.webkitAudioContext; if (A) alarmCtx = new A(); } } catch { }
     alarmPlay('alarm', true);

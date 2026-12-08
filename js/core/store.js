@@ -1,11 +1,11 @@
-// Instruktora darba vide: vairāki uzdevumi, katram savas atslēgas, iesniegumi un incidenti.
-// Glabājas tikai šajā pārlūkā (localStorage). Rezerves kopija — JSON fails, ko instruktors lejupielādē.
+// Nodarbību vadītāja darba vide: vairāki uzdevumi, katram savas atslēgas, iesniegumi un incidenti.
+// Glabājas tikai šajā pārlūkā (localStorage). Rezerves kopija — JSON fails, ko nodarbību vadītājs lejupielādē.
 const WS_KEY = 'routecheck:v4:workspace';
 let workspace = { v: 4, activeId: '', tasks: {}, base: '' }, activeKeys = null, lastSaved = '', storageError = '';
 const keyCache = new Map();
 
 function newRecord(sample = false) {
-    return { id: id(), title: sample ? 'Parauga maršruts' : 'Jauna maršruta kartīte', group: '', school: '', refs: sample ? sampleRefs() : [blankLeg(), blankLeg(), blankLeg()], cfg: { ...defaultCfg(), instructors: [...(workspace.insDefault || [])] }, given: defaultGiven(), graded: defaultGraded(), published: null, keys: null, subs: [], incidents: [], created: Date.now() };
+    return { id: id(), title: sample ? uiText('Parauga maršruts') : uiText('Jauna maršruta kartīte'), group: '', school: '', refs: sample ? sampleRefs() : [blankLeg(), blankLeg(), blankLeg()], cfg: { ...defaultCfg(), instructors: [...(workspace.insDefault || [])] }, given: defaultGiven(), graded: defaultGraded(), published: null, keys: null, subs: [], incidents: [], created: Date.now() };
 }
 function activeRecord() { return workspace.tasks[workspace.activeId]; }
 function captureActive() {
@@ -18,7 +18,7 @@ function saveWorkspace() {
     const s = JSON.stringify(workspace);
     if (s === lastSaved) return;
     try { localStorage.setItem(WS_KEY, s); lastSaved = s; storageError = ''; }
-    catch { storageError = 'Neizdevās saglabāt datus šajā pārlūkā (pilna atmiņa vai privātais režīms). Lejupielādē rezerves kopiju!'; }
+    catch { storageError = uiText('Neizdevās saglabāt datus šajā pārlūkā (pilna atmiņa vai privātais režīms). Lejupielādē rezerves kopiju!'); }
 }
 async function encKeyFor(r) {
     if (!r?.keys) return null;
@@ -122,7 +122,7 @@ async function importBackup(text) {
     if (!tasks || typeof tasks !== 'object') throw Error('Fails nav ROUTECHECK 4 rezerves kopija.');
     const { added, merged } = await mergeTasks(tasks);
     logDiagnostic('copy', 'backup_imported');
-    return `Rezerves kopija ielādēta: ${added} jauni uzdevumi, ${merged} apvienoti.`;
+    return uiText`Rezerves kopija ielādēta: ${added} jauni uzdevumi, ${merged} apvienoti.`;
 }
 // Apvieno uzdevumus no citas ierīces: jauns uzdevums tiek pievienots, esošajam pievieno trūkstošos darbus un incidentus.
 async function mergeTasks(tasks) {
@@ -158,7 +158,7 @@ function storageSize() { try { return Math.round((localStorage.getItem(WS_KEY) |
 // Šifrētais teksts tiek sadalīts QR daļās „RCH1:<sesija>:<nr>:<kopā>:<dati>”, ko telefons noskenē; kodu ieraksta ar roku.
 const HAND_CHUNK = 650, HAND_TTL = 30 * 60000;
 let handOut = null, handIn = { sid: '', n: 0, parts: [], pin: '' };
-// ids — tikai šo personu darbi citam instruktoram (bez atslēgām un incidentiem); bez ids — viss uzdevums savai citai ierīcei.
+// ids — tikai šo personu darbi citam nodarbību vadītājam (bez atslēgām un incidentiem); bez ids — viss uzdevums savai citai ierīcei.
 async function makeHandover({ ids = null } = {}) {
     captureActive();
     const r0 = activeRecord(); if (!r0) throw Error('Nav atvērta uzdevuma.');
@@ -199,7 +199,7 @@ async function openHandover(sealed, pin) {
         handIn = { sid: '', n: 0, parts: [], pin: '' };
         const got = (workspace.tasks[r.id]?.subs.length || 0) - before;
         logDiagnostic('transfer', 'results_opened');
-        return `Saņemti ${got} darbi${x.from ? ' no ' + x.from : ''} uzdevumam „${r.title}”${got < (r.subs || []).length ? ` (${(r.subs || []).length - got} jau bija)` : ''}.${had?.keys ? '' : ' Šajā ierīcē uzdevumam nav atslēgu — jaunus darbus te saņemt nevar, bet rezultātus var skatīt.'}`;
+        return uiText`Saņemti ${got} darbi${x.from ? uiText(' no ') + x.from : ''} uzdevumam „${r.title}”${got < (r.subs || []).length ? ` (${(r.subs || []).length - got} jau bija)` : ''}.${had?.keys ? '' : uiText(' Šajā ierīcē uzdevumam nav atslēgu — jaunus darbus te saņemt nevar, bet rezultātus var skatīt.')}`;
     }
     // Profils: ja šajā ierīcē vārds vēl nav norādīts, piedāvā sūtītāja vārdu (savam telefonam), bet ļauj ierakstīt citu.
     if (!profileName()) profileSuggest = String(x.from || '').slice(0, 60);
@@ -207,5 +207,5 @@ async function openHandover(sealed, pin) {
     if (r?.id && workspace.tasks[r.id]) await activate(r.id);
     handIn = { sid: '', n: 0, parts: [], pin: '' };
     logDiagnostic('transfer', res.merged ? 'device_merged' : 'device_opened');
-    return `Uzdevums „${r?.title || ''}” pārnests uz šo ierīci${res.merged ? ' (apvienots ar esošo)' : ''}. Tagad šeit var saņemt, vērtēt darbus un atbloķēt.`;
+    return uiText`Uzdevums „${r?.title || ''}” pārnests uz šo ierīci${res.merged ? uiText(' (apvienots ar esošo)') : ''}. Tagad šeit var saņemt, vērtēt darbus un atbloķēt.`;
 }

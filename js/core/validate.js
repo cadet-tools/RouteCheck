@@ -1,4 +1,4 @@
-// Skolēna ievades pārbaude: ko un cik daudz drīkst ievadīt katrā laukā.
+// Izglītojamā ievades pārbaude: ko un cik daudz drīkst ievadīt katrā laukā.
 const TEXT_MAX = { legend: 120, notes: 200, mark: 20 };
 function cleanNumber(v, max) { let s = String(v).replace(/[^\d.,]/g, ''); const i = s.search(/[.,]/); if (i >= 0) s = s.slice(0, i + 1) + s.slice(i + 1).replace(/[.,]/g, ''); return s.slice(0, max); }
 // Ievadot atļauj tikai derīgas zīmes un garumu.
@@ -12,23 +12,23 @@ function sanitizeField(k, v) {
 function fieldError(k, v, t = task()) {
     if (t.given[k]) return '';
     v = String(v ?? '').trim();
-    if (!v) return t.graded[k] ? 'Aizpildi šo lauku' : '';
-    if (k === 'from' || k === 'to') { const d = v.replace(/\D/g, '').length; return /^\d{8}$/.test(v) ? '' : `Vajag tieši 8 ciparus (tagad ${d})`; }
-    if (k === 'angle') return isNum(v, 360) ? '' : 'Ievadi grādus no 0 līdz 360, bez °';
-    if (k === 'distance') return isNum(v, 100000) && Number(v.replace(',', '.')) > 0 ? '' : 'Ievadi metrus (skaitlis lielāks par 0), bez m';
-    if (TEXT_MAX[k] && v.length > TEXT_MAX[k]) return `Ne vairāk kā ${TEXT_MAX[k]} zīmes`;
+    if (!v) return t.graded[k] ? uiText('Aizpildi šo lauku') : '';
+    if (k === 'from' || k === 'to') { const d = v.replace(/\D/g, '').length; return /^\d{8}$/.test(v) ? '' : uiText`Vajag tieši 8 ciparus (tagad ${d})`; }
+    if (k === 'angle') return isNum(v, 360) ? '' : uiText('Ievadi grādus no 0 līdz 360, bez °');
+    if (k === 'distance') return isNum(v, 100000) && Number(v.replace(',', '.')) > 0 ? '' : uiText('Ievadi metrus (skaitlis lielāks par 0), bez m');
+    if (TEXT_MAX[k] && v.length > TEXT_MAX[k]) return uiText`Ne vairāk kā ${TEXT_MAX[k]} zīmes`;
     return '';
 }
 function legErrors(a, t = task()) { return fields.map(([k, l]) => [k, l, fieldError(k, a?.[k], t)]).filter(x => x[2]); }
-function nameError() { const n = name.trim(); if (!n) return 'Ieraksti vārdu un uzvārdu'; if (n.length < 3 || !/\p{L}{2}/u.test(n)) return 'Ieraksti pilnu vārdu un uzvārdu'; return ''; }
-function groupError() { return studentGroup.trim() ? '' : 'Ieraksti kursu vai grupu'; }
-function insError() { return studentIns.trim() ? '' : (task().ins?.length && !insOther ? 'Izvēlies instruktoru' : 'Ieraksti instruktora vārdu'); }
-function schoolError() { return studentSchool.trim() ? '' : 'Ieraksti skolas nosaukumu'; }
-// Skolēna datu pārbaude kopā.
+function nameError() { const n = name.trim(); if (!n) return uiText('Ieraksti vārdu un uzvārdu'); if (n.length < 3 || !/\p{L}{2}/u.test(n)) return uiText('Ieraksti pilnu vārdu un uzvārdu'); return ''; }
+function groupError() { return studentGroup.trim() ? '' : uiText('Ieraksti kursu vai grupu'); }
+function insError() { return studentIns.trim() ? '' : (task().ins?.length && !insOther ? uiText('Izvēlies nodarbību vadītāju') : uiText('Ieraksti nodarbību vadītāja vārdu')); }
+function schoolError() { return studentSchool.trim() ? '' : uiText('Ieraksti skolas nosaukumu'); }
+// Izglītojamā datu pārbaude kopā.
 function whoError() { return previewMode ? '' : nameError() || groupError() || schoolError() || insError(); }
 // Visas kartītes pārbaude pirms pārskata: atgriež kļūdu sarakstu [posms, lauks, teksts].
 function cardErrors(t = task()) { const out = []; answers.forEach((a, i) => legErrors(a, t).forEach(([k, l, e]) => out.push([i, k, l, e]))); return out; }
-// Lauki, no kuriem skolēns jau izgājis (kļūdas rāda tikai tiem, lai netraucētu rakstīšanas laikā).
+// Lauki, no kuriem izglītojamais jau izgājis (kļūdas rāda tikai tiem, lai netraucētu rakstīšanas laikā).
 let touched = new Set(), visited = new Set();
 function showFieldError(k) {
     const msg = touched.has(step + ':' + k) || visited.has(step) ? fieldError(k, answers[step]?.[k]) : '';

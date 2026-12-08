@@ -7,22 +7,22 @@
 | `js/core/state.js` | Kopīgs stāvoklis, noklusējumi, parauga maršruts |
 | `js/core/diagnostics.js` | Ierīces diagnostikas žurnāls un izstrādātāja režīms |
 | `js/core/clock.js` | Pasaules pulkstenis (servera Date galvene), grupas laika logs |
-| `js/core/store.js` | Instruktora darba vide localStorage (`routecheck:v4:workspace`), uzdevumu bibliotēka, rezerves kopija |
+| `js/core/store.js` | Nodarbību vadītāja darba vide localStorage (`routecheck:v4:workspace`), uzdevumu bibliotēka, rezerves kopija |
 | `js/core/grading.js` | Koordinātu, leņķu, attālumu un teksta vērtēšana |
 | `js/core/tasks.js` | Uzdevuma modelis, tukšas kartītes, testa atbildes |
 | `js/core/crypto.js` | ECDH P-256 + HKDF + AES-GCM, ECDSA, deflate-raw saspiešana, kodējums |
 | `js/core/qr.js` | QR zīmēšana, skeneris (BarcodeDetector/jsQR), sērijveida skenēšana |
 | `js/core/theme.js` | Stili (ielādējas `<head>`): `routecheck:theme`, `routecheck:bg`, palete no fona krāsas |
 | `js/ui/move.js` | Pārsūtīšanas lapa: sava ierīce, rezultāti kolēģim, saņemšana |
-| `js/core/profile.js` | Instruktora profils, skolēna izvēlētā instruktora pārbaude, kartītes koplietošana ar paroli |
-| `js/ui/prefs.js` | Iestatījumi, koplietošanas un „cits instruktors” kartes |
-| `js/core/feedback.js` | Rezultāta kods skolēnam (`#result=`): šifrēts kopsavilkums ar novirzes intervāliem, instruktora rādīšanas skats |
+| `js/core/profile.js` | Nodarbību vadītāja profils, izglītojamā izvēlētā nodarbību vadītāja pārbaude, kartītes koplietošana ar paroli |
+| `js/ui/prefs.js` | Iestatījumi, koplietošanas un „cits nodarbību vadītājs” kartes |
+| `js/core/feedback.js` | Rezultāta kods izglītojamajam (`#result=`): šifrēts kopsavilkums ar novirzes intervāliem, nodarbību vadītāja rādīšanas skats |
 | `js/core/submissions.js` | Uzdevuma publicēšana, iesniegšana un imports |
-| `js/core/security.js` | Incidenti, bloķējums, skolēna melnraksts (`routecheck:draft:<id>`) |
+| `js/core/security.js` | Incidenti, bloķējums, izglītojamā melnraksts (`routecheck:draft:<id>`) |
 | `js/ui/common.js` | UI palīgfunkcijas |
 | `js/ui/render.js` | Skatu izvēle, navigācija un QR renderēšana |
 | `js/ui/instructor.js` | Pārskats, kartīte, iestatījumi |
-| `js/ui/student.js` | Skolēna ievade, papīra skats, iesniegšana |
+| `js/ui/student.js` | Izglītojamā ievade, papīra skats, iesniegšana |
 | `js/ui/tutorial.js` | Piecu soļu pamācība |
 | `js/ui/review.js` | Rezultātu salīdzināšana |
 | `js/ui/transfer.js` | Uzdevuma QR, incidentu un pārsūtīšanas skati |
@@ -30,15 +30,15 @@
 
 ## Datu plūsma
 
-1. Instruktors publicē uzdevumu: rīks ģenerē ECDH un ECDSA atslēgu pārus, kas tiek saglabāti uzdevuma ierakstā.
-2. `#task=` = `z` + base64url(deflate-raw(JSON)): `{v,id,title,group,n,values,graded,given,strict,rev,alarm,leaves,limit,ins,sc,start,end,ek,vk}` (`sc` — kartes mērogs tūkstošos, piem. 25 = 1:25 000; `ins` — instruktoru saraksts skolēna izvēlnei, var nebūt; iesniegumā lauks `ins` — skolēna norādītais instruktors, vecos iesniegumos nav) (`start`/`end` — grupas kopīgā laika logs ms, pēc servera pulksteņa; nav, ja laiks nav ierobežots). `ek`/`vk` ir 65 baitu publiskās atslēgas. Slepenās atbildes tajā netiek ievietotas.
-3. `#submit=` = base64url(`[2][flags][skolēna vienreizējā ECDH atslēga 65 B][iv 12 B][AES-GCM šifrteksts]`). Atslēga = HKDF-SHA-256(ECDH, salt=vienreizējā atslēga, info=`routecheck-v4-submit`). `flags&1` = saspiests saturs. Saturs ir darbs vai incidents.
+1. Nodarbību vadītājs publicē uzdevumu: rīks ģenerē ECDH un ECDSA atslēgu pārus, kas tiek saglabāti uzdevuma ierakstā.
+2. `#task=` = `z` + base64url(deflate-raw(JSON)): `{v,id,title,group,n,values,graded,given,strict,rev,alarm,leaves,limit,ins,sc,start,end,ek,vk}` (`sc` — kartes mērogs tūkstošos, piem. 25 = 1:25 000; `ins` — nodarbību vadītāju saraksts izglītojamā izvēlnei, var nebūt; iesniegumā lauks `ins` — izglītojamā norādītais nodarbību vadītājs, vecos iesniegumos nav) (`start`/`end` — grupas kopīgā laika logs ms, pēc servera pulksteņa; nav, ja laiks nav ierobežots). `ek`/`vk` ir 65 baitu publiskās atslēgas. Slepenās atbildes tajā netiek ievietotas.
+3. `#submit=` = base64url(`[2][flags][izglītojamā vienreizējā ECDH atslēga 65 B][iv 12 B][AES-GCM šifrteksts]`). Atslēga = HKDF-SHA-256(ECDH, salt=vienreizējā atslēga, info=`routecheck-v4-submit`). `flags&1` = saspiests saturs. Saturs ir darbs vai incidents.
 4. Importējot rīks mēģina atšifrēt ar katra šīs ierīces uzdevuma atslēgu (vispirms ar aktīvā uzdevuma) un pārslēdzas uz uzdevumu, kuram kods pieder.
 5. `#unlock=` = base64url(JSON) + `.` + ECDSA P-256 paraksts. Saturs: uzdevums, mēģinājums, incidents, derīguma termiņš (15 min).
 
 ## Iespējamie nākamie soļi
 
-- Darba vides šifrēšana ar instruktora paroli.
+- Darba vides šifrēšana ar nodarbību vadītāja paroli.
 - Rezultātu atzīme 10 ballu skalā pēc konfigurējamas tabulas.
 - PWA/offline kešošana.
 - ES moduļu arhitektūra.
@@ -47,16 +47,16 @@
 `workspace.pending` — iesniegumu tokeni, ko šī ierīce nevar atšifrēt (uzdevums citā ierīcē): `[{t, at}]`. Tie paliek šifrēti. Pārsūtīšanas fails: `{format:'routecheck-packets', v:1, exported, packets:[saites]}`; dators importē visas `submit=` saites no faila vai teksta (`importMany`).
 Pārnešana uz citu ierīci: `{format:'routecheck-handover', v:1, exp, tasks, insDefault}` → PBKDF2-SHA-256 (250 000, sāls 16 B) + AES-GCM ar vienreizēju 6 ciparu kodu; QR daļas `RCH1:<sesija>:<nr>:<kopā>:<dati>` (≤650 rakstzīmes). Fails: `{format:'routecheck-handover-file', v:1, sealed}`. Saņemot uzdevumi tiek apvienoti (`mergeTasks`).
 
-## Rezultāta kods skolēnam (6.3)
+## Rezultāta kods izglītojamajam (6.3)
 
-- Saite `#result=<uzdevuma ID>.<b64(iv ‖ AES-GCM)>`. Atslēga = SHA-256(`routecheck-fb1|` + uzdevuma ID + `|` + mēģinājuma ID). Mēģinājuma ID ir nejaušs un zināms tikai skolēna pārlūkam (`routecheck:draft:<id>`) un instruktoram (iesniegumā), tāpēc atvērt var tikai skolēna paša ierīce.
-- Saturs (JSON, saspiests): vārds, %, līmenis/balles, punkti, skaiti, laiku lauki un katram posmam ciparu virkne: 0 nevērtē, 1 precīzi, 2 pielaidē, 3 nav atbildes, 4 formāts, 5–8 novirzes intervāls (koordinātes 100 m / 300 m / 1 km; leņķis 10° / 30° / 90°; attālums 10 % / 25 % / 50 %), 9 atšķirīgs teksts. Pareizās atbildes, skolēna atbildes un novirzes zīme netiek iekļautas.
-- `exp` = izveide + 20 min (pēc `now()`); skolēna ierīcē nekas netiek saglabāts, saite tiek noņemta no adreses joslas.
+- Saite `#result=<uzdevuma ID>.<b64(iv ‖ AES-GCM)>`. Atslēga = SHA-256(`routecheck-fb1|` + uzdevuma ID + `|` + mēģinājuma ID). Mēģinājuma ID ir nejaušs un zināms tikai izglītojamā pārlūkam (`routecheck:draft:<id>`) un nodarbību vadītājam (iesniegumā), tāpēc atvērt var tikai izglītojamā paša ierīce.
+- Saturs (JSON, saspiests): vārds, %, līmenis/balles, punkti, skaiti, laiku lauki un katram posmam ciparu virkne: 0 nevērtē, 1 precīzi, 2 pielaidē, 3 nav atbildes, 4 formāts, 5–8 novirzes intervāls (koordinātes 100 m / 300 m / 1 km; leņķis 10° / 30° / 90°; attālums 10 % / 25 % / 50 %), 9 atšķirīgs teksts. Pareizās atbildes, izglītojamā atbildes un novirzes zīme netiek iekļautas.
+- `exp` = izveide + 20 min (pēc `now()`); izglītojamā ierīcē nekas netiek saglabāts, saite tiek noņemta no adreses joslas.
 
 ## Profils un koplietošana (6.5)
 
 - `workspace.profile = { name, check, sound }` (atpakaļsaderīgi: ja nav — tukšs). Pārneses (`routecheck-handover`) datos `from` = sūtītāja vārds.
-- Iesniegumam, kas pieņemts no cita instruktora skolēna, `sub.otherIns = <profila vārds>`.
+- Iesniegumam, kas pieņemts no cita nodarbību vadītāja izglītojamā, `sub.otherIns = <profila vārds>`.
 - Koplietošana: `#share=<sealWithPin(obj, parole)>` vai fails `{format:'routecheck-share-file', v:1, share}`. `obj = {format:'routecheck-share', v:1, mode:'card'|'session', from, made, record}`. `card` — tikai `title, refs, cfg, given, graded` (saņēmējs veido jaunu uzdevumu); `session` — viss uzdevums ar atslēgām, bez `subs` un `incidents` (apvieno ar `mergeTasks`).
 
 ## Pārsūtīšana un stili (6.6)
@@ -66,18 +66,18 @@ Pārnešana uz citu ierīci: `{format:'routecheck-handover', v:1, exp, tasks, in
 
 ## 6.7
 - `?present=1` — prezentācijas logs: ielādē darba vidi, pats neko nesaglabā (`presentWin`), pārzīmē pēc `storage` notikuma.
-- `?preview=1&sim=real|wait|run|end` — skolēna skata laika simulācija (tikai iframe kopijā).
+- `?preview=1&sim=real|wait|run|end` — izglītojamā skata laika simulācija (tikai iframe kopijā).
 - Uzdevuma QR laukā `pts` (neobligāts): punktu nosaukumi, `n + 1` virknes ≤ 10 zīmes; nav — S, KP1 … F. Rezultāta kodā `pp`.
 - `cfg.ptMode` (kp|abc|num|custom), `cfg.ptCustom`, `cfg.plan = [{ g, prep, limit, used }]` (netiek ielikti QR).
 - `manifest.webmanifest`, `assets/icon-*.png`.
 
 ## 6.8
 - 6.12: rezultāta kods `v: 2` — kodi rindā base36 (`r`), koordinātēm 10 X, 11 Y, 12 X un Y, 13 sajaukti vietām (v1 kodi 5–8 = nobīdes intervāls, joprojām nolasāmi); `c` = [precīzi, pielaidē, kļūdas, tukši], `nc` = pielaides punktu % , `dur` = darba ilgums s (ja zināms).
-- 6.11: `#submit=` skolēna ierīcē bloķē tikai, ja `draftActive(d, t)` — nav `packetLink`/`sent` un `now < end + timeExtra` (bez laika — 3 h no `startedAt`/`at`); citādi `foreignWarn` (brīdinājums). Simulācija: `?preview=1&sim=<wait|run|end>&sc=<situācija>`.
-- 6.10: melnrakstā arī `th` (uzdevuma saites #task=… daļa) un `at` (laiks). Pēc tiem `#submit=` saite skolēna ierīcē (ir melnraksts, nav darba vides ar atslēgām) atjauno pēdējo uzdevumu un izveido incidentu (`violation` ar `forced: true`); vecie melnraksti bez `th` tiek ignorēti. Instruktora simulācija (`?preview=1`) bloķējumu nesaglabā.
+- 6.11: `#submit=` izglītojamā ierīcē bloķē tikai, ja `draftActive(d, t)` — nav `packetLink`/`sent` un `now < end + timeExtra` (bez laika — 3 h no `startedAt`/`at`); citādi `foreignWarn` (brīdinājums). Simulācija: `?preview=1&sim=<wait|run|end>&sc=<situācija>`.
+- 6.10: melnrakstā arī `th` (uzdevuma saites #task=… daļa) un `at` (laiks). Pēc tiem `#submit=` saite izglītojamā ierīcē (ir melnraksts, nav darba vides ar atslēgām) atjauno pēdējo uzdevumu un izveido incidentu (`violation` ar `forced: true`); vecie melnraksti bez `th` tiek ignorēti. Nodarbību vadītāja simulācija (`?preview=1`) bloķējumu nesaglabā.
 - Melnrakstā `routecheck:draft:<id>` papildus `fillMode` ('card'|'legs') un `colIdx`; atbildēs var būt palīglauki `_afrom`/`_ato` (automātiski aizpildītās vērtības), tie netiek iesniegti.
 - `routecheck:student-task` norāda pēdējo atvērto uzdevumu, lai vecākas cilnes autosaglabāšana to neaizstātu. Bez šīs norādes izmanto jaunāko melnrakstu. Melnraksta `tut` papildus var saturēt daļēji ievadītos pamācības laukus un izvēlēto kartes punktu.
-- Kartītes `cfg.allowCalculator` pēc noklusējuma ir ieslēgts. Uzdevuma QR neobligātais `calc: 0` izslēdz kalkulatoru skolēna skatā. Vecākiem kodiem bez šī lauka kalkulators ir pieejams. Tāpat kartītes `cfg.showPaperCard` pēc noklusējuma ir ieslēgts. Neobligātais `paper: 0` uzdevuma un simulācijas QR paslēpj papīra kartīti un skatu pārslēgu atbilžu pārskatā.
+- Kartītes `cfg.allowCalculator` pēc noklusējuma ir ieslēgts. Uzdevuma QR neobligātais `calc: 0` izslēdz kalkulatoru izglītojamā skatā. Vecākiem kodiem bez šī lauka kalkulators ir pieejams. Tāpat kartītes `cfg.showPaperCard` pēc noklusējuma ir ieslēgts. Neobligātais `paper: 0` uzdevuma un simulācijas QR paslēpj papīra kartīti un skatu pārslēgu atbilžu pārskatā.
 - Telefona simulācijas saite izmanto `?preview=1&demo=1#sim=…` ar saspiestiem publiskajiem kartītes datiem. Parauga iesnieguma QR izmanto `#simwork=` un neietilpst reālā iesnieguma protokolā.
 
 
@@ -93,30 +93,30 @@ Meklējot iesniegumu, jāatšifrē pakete ar uzdevuma atslēgu un jāpārbauda t
 
 Ja importē tas pats publicētais ID ar vienādām publiskajām atslēgām, kura saņēmēja kopijai trūkst starta laika, mēģina pārņemt saņemto derīgo laika logu. Jau pieņemtu laika logu un saņemtos darbus imports nepārraksta. Vienā nodarbībā laiku vada viena ierīce.
 
-Papildinājumi saglabā atpakaļsaderību. Skolēna melnrakstā neobligātais `tut.calcOpened` atceras kalkulatora izmēģināšanu. Rezultāta QR v2 neobligātais `tl` satur pielaides katram posmam secībā X, Y, grādi un metri. Jaunie koordinātu kodi 14–17 atšķir sajauktu kilometra kvadrātu, sajauktu punkta daļu, kļūdu kvadrātā un kļūdu punkta daļā. Esošie kodi joprojām atveras.
+Papildinājumi saglabā atpakaļsaderību. Izglītojamā melnrakstā neobligātais `tut.calcOpened` atceras kalkulatora izmēģināšanu. Rezultāta QR v2 neobligātais `tl` satur pielaides katram posmam secībā X, Y, grādi un metri. Jaunie koordinātu kodi 14–17 atšķir sajauktu kilometra kvadrātu, sajauktu punkta daļu, kļūdu kvadrātā un kļūdu punkta daļā. Esošie kodi joprojām atveras.
 
 ## Pārkārtošanas uzdevumi
 
-Atsevišķai kartītei ir neobligāts `retake` lauks ar sākotnējās kartītes ID, dalībniekiem un iepriekšējo vērtējumu izveides brīdī. Kartītei ir savs publicētais ID un atslēgas. Dalībnieku saraksts ir instruktora darba vidē. Saņemot iesniegumu, vārdu un grupu salīdzina ar sarakstu. Tā ir iesnieguma pārbaude bez skolēna autentifikācijas. Vecās kartītes darbojas bez šā lauka.
+Atsevišķai kartītei ir neobligāts `retake` lauks ar sākotnējās kartītes ID, dalībniekiem un iepriekšējo vērtējumu izveides brīdī. Kartītei ir savs publicētais ID un atslēgas. Dalībnieku saraksts ir nodarbību vadītāja darba vidē. Saņemot iesniegumu, vārdu un grupu salīdzina ar sarakstu. Tā ir iesnieguma pārbaude bez izglītojamā autentifikācijas. Vecās kartītes darbojas bez šā lauka.
 
 ## Skolas nosaukums un arhivētie rezultāti
 
-Neobligātais `school` lauks kartītēs un uzdevuma QR paredz skolas ieteikumu. Skolēna ievade `studentSchool` glabājas melnrakstā un apturētā darba datos. Iesniegumā un incidentā skola ietilpst šifrētajos datos. Agrākie uzdevumi un līdzšinējie iesniegumi var būt bez skolas.
+Neobligātais `school` lauks kartītēs un uzdevuma QR paredz skolas ieteikumu. Izglītojamā ievade `studentSchool` glabājas melnrakstā un apturētā darba datos. Iesniegumā un incidentā skola ietilpst šifrētajos datos. Agrākie uzdevumi un līdzšinējie iesniegumi var būt bez skolas.
 
 Saglabātais iesnieguma `task` lauks satur sākotnējo publicētā uzdevuma ID. Parastā rezultāta QR atslēgu atvasina no tā un iesnieguma mēģinājuma ID. Agrākiem iesniegumiem bez `task` atjaunošanai izmanto `~archive` rezultāta prefiksu un jau esošo 72 bitu nejaušo mēģinājuma ID. Lietotnes skeneris pārbauda ekrānā atvērto iesniegto mēģinājumu. Atverot saiti no kameras, pārlūks mēģina atšifrēt rezultātu ar saviem saglabātajiem iesniegtajiem mēģinājumiem. Parastie rezultātu QR paliek saderīgi.
 
 ## Konts un glabāšana ārpus ierīces
 
-Šobrīd RouteCheck ir statiska lietotne. Google pierakstīšanās nodrošinātu instruktora identitāti. Uzdevumu glabāšanai un nodošanai atsevišķi jāizveido aizmugursistēma ar datubāzi.
+Šobrīd RouteCheck ir statiska lietotne. Google pierakstīšanās nodrošinātu nodarbību vadītāja identitāti. Uzdevumu glabāšanai un nodošanai atsevišķi jāizveido aizmugursistēma ar datubāzi.
 
 1. **Identitāte un piekļuve.** Pieslēgt Google ar OpenID Connect. Serveris pārbauda identitāti un pārvalda organizācijas dalību un tiesības konkrētai nodarbībai. Kolēģi uzaicina nodarbībai ar konkrētu lomu, piemēram, saņemt iesniegumus vai arī atbloķēt.
 2. **Kartīte, nodarbība un iesniegums.** Glabāt kartītes redakciju atsevišķi no nodarbības un tās starta laika. Sākta nodarbība piesaistīta vienai redakcijai un vienam QR. Iesniegumu unikālā atslēga datubāzē ir nodarbības ID kopā ar mēģinājuma ID. Atkārtotam pieprasījumam serveris atgriež jau saglabāto iznākumu. Labotam darbam saglabā redakciju, lai vecs QR to nevar pārrakstīt.
-3. **Atslēgas un skolēnu dati.** Pirms ieviešanas jāizvēlas, vai nodarbību privātās atslēgas glabā organizācijas pārvaldītā, šifrētā atslēgu krātuvē vai izsniedz tikai atļautām instruktora ierīcēm. Katram lēmumam ir atšķirīgas atkopšanas un piekļuves prasības. Dokumentē glabāšanas termiņus, piekļuves auditu, rezerves kopijas un atjaunošanu. Skolēnam Google konts nav nepieciešams šī piekļuves modeļa dēļ.
-4. **Droša pāreja.** Vispirms sinhronizē instruktoru kartītes un arhīvus un izmēģina ar izdomātiem datiem. Pēc tam ievieš aktīvas nodarbības koplietošanu, bezsaistes rindas un saņemšanas apstiprinājumus. Atzīmes ierakstam jābūt izsekojamam līdz konkrētai saglabātai iesnieguma redakcijai.
+3. **Atslēgas un izglītojamo dati.** Pirms ieviešanas jāizvēlas, vai nodarbību privātās atslēgas glabā organizācijas pārvaldītā, šifrētā atslēgu krātuvē vai izsniedz tikai atļautām nodarbību vadītāja ierīcēm. Katram lēmumam ir atšķirīgas atkopšanas un piekļuves prasības. Dokumentē glabāšanas termiņus, piekļuves auditu, rezerves kopijas un atjaunošanu. Izglītojamajam Google konts nav nepieciešams šī piekļuves modeļa dēļ.
+4. **Droša pāreja.** Vispirms sinhronizē nodarbību vadītāju kartītes un arhīvus un izmēģina ar izdomātiem datiem. Pēc tam ievieš aktīvas nodarbības koplietošanu, bezsaistes rindas un saņemšanas apstiprinājumus. Atzīmes ierakstam jābūt izsekojamam līdz konkrētai saglabātai iesnieguma redakcijai.
 
 
-## Skolēna darba iziešana un QR maršruti
+## Izglītojamā darba iziešana un QR maršruti
 
 Godīgas izpildes režīmā `visibilitychange` un `pagehide` reģistrē iziešanu uzreiz, kad pārlūks tos piegādā. Telefonos par iziešanu uzskata arī loga fokusa zudumu. Vienu pārslēgšanos atzīmē vienreiz, līdz pārlūks paziņo, ka lapa atkal ir priekšplānā. `hiddenAt` vēl tiek nolasīts, lai atjaunotu agrāk saglabātu, neieskaitītu iziešanu.
 
-Uzdevuma QR, atbloķēšanas QR un rezultāta QR apstrādā arī jau atvērtā cilnē. Koplietošanas saite atver paroles skatu bez instruktora navigācijas. Instruktora darba vidi ielādē pēc koplietošanas datu atšifrēšanas un pārbaudes. Ja ierīcē ir iesākts skolēna darbs un nav instruktora atslēgu, arī lietotnes pamatsaite atjauno šo darbu. Šie skatu noteikumi neveido lietotāju autentifikāciju.
+Uzdevuma QR, atbloķēšanas QR un rezultāta QR apstrādā arī jau atvērtā cilnē. Koplietošanas saite atver paroles skatu bez nodarbību vadītāja navigācijas. Nodarbību vadītāja darba vidi ielādē pēc koplietošanas datu atšifrēšanas un pārbaudes. Ja ierīcē ir iesākts izglītojamā darbs un nav nodarbību vadītāja atslēgu, arī lietotnes pamatsaite atjauno šo darbu. Šie skatu noteikumi neveido lietotāju autentifikāciju.
