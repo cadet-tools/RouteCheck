@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.15.8 — savienojuma indikators
+- Zem augšējās joslas pulsē savienojuma līnija. Zaļa nozīmē tiešsaisti, sarkana — bezsaisti. Skaidrojums ir sadaļā „Par rīku”.
+
 ## 6.15.7 — rezultātu skats datorā
 - Pēc pirmās ielādes ar internetu RouteCheck un RouteWrite var atvērt bezsaistē. Augšā redzams savienojuma statuss, un, atverot bezsaistē, ielādes skatā redzams logotips un paziņojums par savienojumu. Ar internetu rīks vispirms ielādē aktuālo versiju.
 - Rīks lejupielādē jaunāku versiju fonā. Instruktora pārskatā pēc datu saglabāšanas jauno versiju var ielādēt automātiski, kad rīks netiek lietots.

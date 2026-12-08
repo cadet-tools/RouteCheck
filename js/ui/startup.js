@@ -6,9 +6,8 @@ const connectionUnavailable = () => openedFromCache || navigator.onLine === fals
 const connectionMessage = 'Pārbaudiet interneta savienojumu. Rīks darbojas bezsaistē.';
 function updateConnectionStatus() {
     const offline = connectionUnavailable();
-    const note = $('connectionNote');
-    note.textContent = offline ? 'Bezsaistē · Pārbaudiet interneta savienojumu.' : 'Tiešsaistē';
-    note.classList.toggle('offline', offline);
+    $('connectionNote').textContent = offline ? 'Bezsaistē. Pārbaudiet interneta savienojumu.' : 'Tiešsaistē';
+    $('top').classList.toggle('connection-offline', offline);
     const startupNote = $('startupConnection');
     if (startupNote) startupNote.hidden = !offline;
 }
