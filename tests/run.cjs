@@ -47,6 +47,21 @@ async function student(taskLink, storage) {
     assert.ok(manifest.icons.some(icon => icon.purpose.split(' ').includes('maskable')));
     pass('home screen icons have their declared sizes');
   }
+  {
+    const inputPattern = /<input[^>]*data-ref="0" data-k="legend"[^>]*>/g;
+    const legs = await makeContext();
+    const posmi = legs.run("refs[0].legend = 'Tilts'; editor()");
+    assert.match(posmi, /data-v="legs" aria-pressed="true"/);
+    const saved = new Map([['routecheck:editor-layout', 'table']]);
+    const table = await makeContext(url, saved);
+    const tabula = table.run("refs[0].legend = 'Tilts'; editor()");
+    assert.match(tabula, /data-v="table" aria-pressed="true"/);
+    assert.match(tabula, /<table class="editor editor-table">/);
+    const inputs = [...tabula.matchAll(inputPattern)];
+    assert.equal(inputs.length, 1);
+    assert.equal(inputs[0][0], [...posmi.matchAll(inputPattern)][0][0]);
+    pass('editor restores its layout preference and both layouts render the same route fields once');
+  }
   await assert.rejects(run('publish(true)'), /vismaz vienu/); pass('publishing an empty card is rejected with a clear message');
   run('refs[0].from="0215"'); await assert.rejects(run('publish(true)'), /8 cipariem/); pass('partial coordinates are rejected');
   run('refs=[blankLeg(),blankLeg()];refs[0].mark="A1";autoGraded()'); assert.equal(run('graded.mark'), true); assert.equal(run('graded.from'), false); assert.equal(run('maxPoints()'), 1);

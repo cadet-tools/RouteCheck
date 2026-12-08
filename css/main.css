@@ -155,19 +155,10 @@ table.results .pct{font-weight:700;font-variant-numeric:tabular-nums}
 .grade{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:8px;background:var(--surface-2);font-weight:700}
 .grade.hi{background:var(--ok-soft);color:var(--ok)}.grade.lo{background:var(--bad-soft);color:var(--bad)}
 
-/* Redaktors: datorā tabula, telefonā katrs posms kā bloks */
+/* Posmu redaktors */
 table.editor th:first-child{width:90px}
 table.editor td.leg{font-weight:700;white-space:nowrap}
-@media(max-width:900px){
- table.editor thead{display:none}
- table.editor,table.editor tbody,table.editor tr,table.editor td{display:block;width:100%}
- table.editor tr{border:1px solid var(--line);border-radius:12px;padding:6px 12px 12px;margin-bottom:12px;background:var(--surface)}
- table.editor td{border:none;padding:6px 0;display:grid;grid-template-columns:44% 1fr;align-items:center;gap:10px}
- table.editor td::before{content:attr(data-label);font-size:14px;color:var(--muted);font-weight:600}
- table.editor td.leg{display:block;font-size:18px;padding:6px 0 4px}
- table.editor td.leg::before{content:none}
- table.editor .scroll{overflow:visible}
-}
+.editor-layout,.editor-swipe{display:none}
 
 /* Vērtējuma šūnas */
 .cell{border-radius:9px;padding:8px 10px;cursor:pointer;min-width:96px;border:1px solid transparent}
@@ -354,7 +345,6 @@ html{touch-action:manipulation}
 table.editor{table-layout:fixed;min-width:980px;width:100%}
 table.editor td.rowtools{white-space:nowrap;text-align:right}
 table.editor td.rowtools button{min-height:36px;width:36px;padding:0}
-@media(max-width:900px){table.editor{min-width:0;table-layout:auto}table.editor colgroup{display:none}table.editor td.rowtools{display:flex;justify-content:flex-end;gap:6px}table.editor td.rowtools::before{content:none}table.editor td.rowtools button{width:auto;padding:0 12px}}
 .coord-parts{display:flex;gap:12px}
 .coord-parts div{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;align-items:baseline;gap:10px}
 .coord-parts b{font-size:24px;color:var(--ink)}
@@ -469,7 +459,6 @@ table.editor td.rowtools .rt{width:36px;height:36px;min-height:0;padding:0;borde
 .rt:disabled{opacity:.3}
 button.add-btn{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:var(--ok-soft)}
 button.del-btn.ghost{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:var(--bad-soft)}
-@media(max-width:900px){table.editor td.rowtools{display:flex;justify-content:flex-end;gap:8px}table.editor td.rowtools .rt{width:44px;height:40px;margin:0}}
 .gtag{display:flex;align-items:center;gap:6px;width:max-content;min-height:0;height:26px;margin:6px 0 0;padding:0 10px 0 8px;border-radius:99px;font:600 12px/1 inherit;white-space:nowrap;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);cursor:pointer;box-shadow:none}
 .gtag .gdot{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.55}
 .gtag.on{color:var(--ok);background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
@@ -480,10 +469,8 @@ button.del-btn.ghost{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 
 .gtag:disabled{cursor:not-allowed;opacity:.7}
 @media(hover:hover){.gtag:not(:disabled):not(.given):hover{border-color:var(--accent)}}
 .gtag.wide{margin:0}
-@media(max-width:900px){table.editor thead{display:table-header-group}table.editor thead tr{display:flex;flex-wrap:wrap;gap:6px 14px;border:none;padding:0 0 8px;margin:0;background:none}table.editor thead th{border:none;padding:0;background:none}table.editor thead th:first-child,table.editor thead th:last-child{display:none}table.editor thead th small{display:none}}
 
 table.editor td.rowtools{white-space:nowrap}
-@media(max-width:900px){table.editor .gtag{display:inline-flex;margin:0 0 0 4px;vertical-align:middle}}
 .cg-ruler{cursor:pointer}
 .cg-line{cursor:grab}
 .cg-slot.live.y,.cg-slot.y{border-color:var(--map-y);color:var(--map-y)}
@@ -1415,24 +1402,45 @@ main:has(.student.wide)>.notice{max-width:min(1160px,100%)}
 }
 @media(max-width:900px){.sim.desk .sim-info,.sim.desk .sim-info dl{grid-template-columns:1fr}.sim.desk .sim-info dl dt,.sim.desk .sim-info dl dd{grid-row:auto}}
 .sim:not(.desk) .sim-info>button{align-self:flex-start}
-/* Redaktora tabula (6.12): kolonnu virsraksti vienā līmenī, lauki visā kolonnas platumā, rindas pogas vienādas */
-@media(min-width:901px){
- table.editor{min-width:900px}
- table.editor thead th{vertical-align:top;text-align:left;padding:10px 8px 12px;border-bottom:1px solid var(--line-strong)}
- table.editor .eh-l{display:block;font-size:14px;font-weight:700;color:var(--ink);line-height:1.2;min-height:32px}
- table.editor .eh-l small{display:block;margin-top:2px;font-size:12px;font-weight:500;color:var(--muted);opacity:1}
- table.editor thead .gtag{margin:8px 0 0}
- table.editor tbody td{padding:8px;vertical-align:middle}
- table.editor tbody td input,table.editor tbody td textarea{width:100%;min-width:0;box-sizing:border-box}
- table.editor td.leg{padding-left:8px}
- table.editor th.eh-tools{text-align:right}
- table.editor th.eh-tools small{text-align:right}
- table.editor td.rowtools{text-align:right;white-space:nowrap}
- table.editor td.rowtools .rt{width:44px;height:44px;margin-left:6px;border-radius:10px}
+/* Posmu tabula un mobilais skats pa posmiem */
+table.editor{min-width:900px}
+table.editor thead th{vertical-align:top;text-align:left;padding:10px 8px 12px;border-bottom:1px solid var(--line-strong)}
+table.editor .eh-l{display:block;font-size:14px;font-weight:700;color:var(--ink);line-height:1.2;min-height:32px}
+table.editor .eh-l small{display:block;margin-top:2px;font-size:12px;font-weight:500;color:var(--muted);opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.editor thead .gtag{margin:8px 0 0;padding:0 8px 0 7px}
+table.editor tbody td{padding:8px;vertical-align:middle}
+table.editor tbody td input,table.editor tbody td textarea{width:100%;min-width:0;box-sizing:border-box}
+table.editor tbody td input{padding-left:10px;padding-right:8px;font-size:16px!important;letter-spacing:0}
+table.editor th.eh-tools,table.editor th.eh-tools small,table.editor td.rowtools{text-align:right}
+table.editor td.rowtools .rt{width:44px;height:44px;margin-left:6px;border-radius:10px}
+
+@media(max-width:900px){
+ .editor-layout{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+ .editor-layout button{flex:1}
+ .editor-swipe{display:inline}
+ .editor-scroll{overscroll-behavior-x:contain}
+ table.editor.editor-table{min-width:1120px}
+ table.editor.editor-table td.rowtools{position:static;box-shadow:none}
+ table.editor .gtag:not(.given){min-height:44px}
+
+ table.editor:not(.editor-table){min-width:0;table-layout:auto}
+ table.editor:not(.editor-table),table.editor:not(.editor-table) thead,table.editor:not(.editor-table) tbody{display:block;width:100%}
+ table.editor:not(.editor-table) colgroup{display:none}
+ table.editor:not(.editor-table) thead tr{display:grid;margin-bottom:12px}
+ table.editor:not(.editor-table) thead th{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:8px;padding:4px 0}
+ table.editor:not(.editor-table) thead th:first-child,table.editor:not(.editor-table) th.eh-tools{display:none}
+ table.editor:not(.editor-table) .eh-l{min-height:0}
+ table.editor:not(.editor-table) .eh-l small{white-space:normal}
+ table.editor:not(.editor-table) thead .gtag{margin:0;min-width:92px;justify-content:center}
+
+ table.editor:not(.editor-table) tbody tr{display:block;border:1px solid var(--line);border-radius:12px;padding:6px 12px 12px;margin-bottom:12px;background:var(--surface)}
+ table.editor:not(.editor-table) tbody td{display:grid;grid-template-columns:44% minmax(0,1fr);align-items:center;gap:10px;border:none;padding:6px 0}
+ table.editor:not(.editor-table) td::before{content:attr(data-label);font-size:14px;color:var(--muted);font-weight:600}
+ table.editor:not(.editor-table) td.leg{display:block;font-size:18px;padding:6px 0 4px}
+ table.editor:not(.editor-table) td.leg::before,table.editor:not(.editor-table) td.rowtools::before{content:none}
+ table.editor:not(.editor-table) td.rowtools{display:flex;justify-content:flex-end;gap:8px;position:static;box-shadow:none}
+ table.editor:not(.editor-table) td.rowtools .rt{margin:0}
 }
-@media(max-width:900px){table.editor th.eh-tools{display:none}table.editor .eh-l small{display:inline;margin-left:4px}}
-@media(min-width:901px){table.editor tbody td input{padding-left:10px;padding-right:8px;font-size:16px!important;letter-spacing:0}}
-@media(min-width:901px){table.editor .eh-l small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}table.editor thead .gtag{padding:0 8px 0 7px}}
 /* Slīdņa slēptā darbības poga nedrīkst būt redzama (vispārējais button stils pārrakstīja [hidden]) */
 .slide button[hidden]{display:none!important}
 
