@@ -1,6 +1,7 @@
 # Izmaiņu vēsture
 
 ## 6.15.11 — skolēna rīki un simulācija
+- Instruktora sānjoslai ir virsraksts „Izvēlne” un sakļaušanas poga augšējā labajā stūrī. Sakļautajā sānjoslā paliek pieejamas navigācijas ikonas.
 - Kartītes iestatījumos instruktors var izslēgt skolēna kalkulatoru. Šajā uzdevumā vairs nerāda kalkulatora pogu, izmēģinājumu pamācībā un norādi pie attāluma laukiem.
 - Kartītes iestatījumos var izslēgt papīra kartītes skatu. Tad pirms iesniegšanas skolēns redz tikai atbilžu sarakstu.
 - Situācijā „Iesniegts” redzams iesnieguma QR arī nepublicētai testa kartītei. Aktīvo kartīti var atvērt telefonā ar simulācijas QR. Simulācijā ievades lauki ir neobligāti un pamācību var izlaist.

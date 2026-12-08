@@ -700,11 +700,14 @@ async function student(taskLink, storage) {
     };
     await clickToggle();
     assert.equal(attrs.get('aria-expanded'), 'false');
-    assert.equal(run("$('nav').inert"), true);
-    assert.match(run("renderTop(); $('top').innerHTML"), /aria-controls="nav" aria-expanded="false"/);
+    assert.doesNotMatch(run("renderTop(); $('top').innerHTML"), /toggleDesktopNav/);
+    const sidebar = run("renderNav(); $('navControls').innerHTML");
+    assert.ok(sidebar.includes('>Izvēlne</h2>'));
+    assert.match(sidebar, /aria-controls="nav" aria-expanded="false"/);
+    assert.match(run("$('nav').innerHTML"), /title="Pārskats"/);
     await clickToggle();
     assert.equal(attrs.get('aria-expanded'), 'true');
-    assert.equal(run("$('nav').inert"), false);
+    assert.equal(run('navCollapsed'), false);
     pass('desktop navigation keeps its collapsed state across rendering and can reopen');
   }
   {

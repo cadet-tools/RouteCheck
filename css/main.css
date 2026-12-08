@@ -145,8 +145,11 @@ label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bot
 .student-about .section-title{margin:0 0 10px}
 .student-about h3,.student-about p+p{margin-top:12px}
 #layout{--nav-width:240px;flex:1;display:grid;grid-template-columns:var(--nav-width) minmax(0,1fr)}
-.nav-toggle{display:none}
-#nav{border-right:1px solid var(--line);padding:18px 12px 30px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto}
+#nav-panel{position:sticky;top:64px;height:calc(100vh - 64px);min-width:0;display:flex;flex-direction:column}
+#navControls{display:flex;align-items:center;justify-content:space-between;padding:6px 12px}
+.nav-heading{min-width:0;margin:0 0 0 12px;white-space:nowrap;font-size:16px}
+.nav-toggle{flex:none}
+#nav{flex:1;min-height:0;padding:4px 12px 30px;overflow:auto}
 .nav-title{font-size:13px;color:var(--muted);font-weight:600;margin:18px 12px 6px}
 .nav-title:first-child{margin-top:0}
 .nav-item{width:100%;justify-content:flex-start;border-color:transparent;background:transparent;font-weight:600;color:var(--ink);min-height:42px;padding:8px 12px;gap:10px}
@@ -322,7 +325,7 @@ table.editor td.leg{font-weight:700;white-space:nowrap}
 }
 @keyframes qr-display-tone{from{filter:none}to{filter:brightness(.85) sepia(.12) hue-rotate(155deg)}}
 .qr-meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-body.present .top,body.present #nav,body.present .foot,body.present .tabbar,body.present .no-present{display:none!important}
+body.present .top,body.present #nav-panel,body.present .foot,body.present .tabbar,body.present .no-present{display:none!important}
 body.present #layout{display:block}
 
 /* Skenēšana */
@@ -353,7 +356,7 @@ body.present #layout{display:block}
  body.instructor .taskswitch{order:1;flex:0 0 100%;max-width:none;min-height:44px}
  body.instructor .rs-det,body.instructor section[id^=mv]{scroll-margin-top:118px}
  #layout{display:block}
- #nav{display:none}
+ #nav-panel{display:none}
  main{padding:18px 16px 96px}
  body.instructor .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:sticky;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
  .tabbar button{flex-direction:column;gap:2px;min-height:54px;padding:4px 2px;border:none;background:transparent;font-size:12px;color:var(--muted);border-radius:10px}
@@ -382,7 +385,7 @@ body.present #layout{display:block}
  body.student-protected>*{display:none!important}
  body.student-protected::after{content:'Drukāšana nav atļauta';color:#000}
  body:not(.student-protected){background:#fff!important;color:#000!important}
- .top,#nav,.tabbar,.foot,.no-print,.notice,.note,.wm{display:none!important}
+ .top,#nav-panel,.tabbar,.foot,.no-print,.notice,.note,.wm{display:none!important}
  #layout{display:block}
  main{padding:0;max-width:none}
  .card,.stats,.hero{background:#fff!important;border-color:#999!important;break-inside:avoid;box-shadow:none}
@@ -479,18 +482,18 @@ table.editor td.rowtools button{min-height:36px;width:36px;padding:0}
 .actionbar{margin-top:8px}
 @media(max-width:900px){.stu-top{top:64px;margin:0 -4px 10px}}
 /* Dators: sānjoslas līnija visā augstumā */
-#nav{border-right:none}
 #layout{background-image:linear-gradient(var(--line),var(--line));background-size:1px 100%;background-position:var(--nav-width) 0;background-repeat:no-repeat}
 @media(max-width:900px){#layout{background:none}}
 @media screen and (min-width:901px){
- .nav-toggle{display:inline-flex;flex-shrink:0}
- #layout.nav-collapsed{--nav-width:0px}
- #nav{width:240px}
- .nav-collapsed #nav{transform:translateX(-100%)}
+ #layout.nav-collapsed{--nav-width:64px}
+ .nav-collapsed .nav-heading,.nav-collapsed .nav-title{display:none}
+ .nav-collapsed #navControls{justify-content:center}
+ .nav-collapsed .nav-title:not(:first-child)+.nav-item{margin-top:12px}
+ .nav-collapsed .nav-item{justify-content:center;padding-inline:0}
+ .nav-collapsed .nav-item span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 @media screen and (min-width:901px) and (prefers-reduced-motion:no-preference){
  #layout{transition:grid-template-columns .24s ease,background-position .24s ease}
- #nav{transition:transform .24s ease}
 }
 /* Vērtēšanas bloku galva: viena augstuma, teksts var lauzties */
 .scale .band .band-head{white-space:normal;min-height:40px;line-height:1.2}
@@ -797,7 +800,7 @@ body.calc-open{overflow:hidden}
 .calc-top{width:44px;min-height:44px;justify-content:center;padding:0;margin-right:0}
 
 /* ===== Skolēna skats: simulēta ierīce ===== */
-body.preview #nav,body.preview #tabbar{display:none!important}
+body.preview #nav-panel,body.preview #tabbar{display:none!important}
 .dev-toggle{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
 .dev-toggle button{display:inline-flex;align-items:center;gap:6px;height:38px;min-height:0;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:700;cursor:pointer}
 .dev-toggle button svg{width:18px;height:18px}
@@ -830,7 +833,7 @@ body.preview #nav,body.preview #tabbar{display:none!important}
 [data-theme=dark] .dev-bar{background:#2b2b2b;border-color:#3a3a3a}[data-theme=dark] .dev-bar .dev-url{background:#3a3a3a;color:#ddd}
 /* Skolēna lapa (arī datorā): bez instruktora sānjoslas kolonnas, saturs centrā */
 body.standalone #layout{display:block}
-body.standalone #nav{display:none}
+body.standalone #nav-panel{display:none}
 
 /* Kalkulatora norādes skolēnam */
 .calc-top:is(.calc-prompt,.calc-nudge){--calc-ring:var(--near);background:var(--near-soft);border-color:var(--near);color:var(--near);animation:calcAttention 1.4s ease-out infinite}

@@ -10,13 +10,14 @@ const navToggleLabel = () => navCollapsed ? 'Atvērt sānu navigāciju' : 'Sakļ
 function toggleDesktopNav(button) {
     navCollapsed = !navCollapsed;
     $('layout').classList.toggle('nav-collapsed', navCollapsed);
-    $('nav').inert = navCollapsed;
     button.setAttribute('aria-expanded', String(!navCollapsed));
     button.setAttribute('aria-label', navToggleLabel());
     button.title = navToggleLabel();
 }
-function navButton([p, ic, l, count, alert]) { return `<button class="nav-item ${page === p ? 'active' : ''}" data-a="page" data-v="${p}" ${page === p ? 'aria-current="page"' : ''}>${icon(ic)}<span>${l}</span>${count !== undefined ? `<span class="count ${alert ? 'alert' : ''}">${count}</span>` : ''}</button>`; }
+function navButton([p, ic, l, count, alert]) { return `<button class="nav-item ${page === p ? 'active' : ''}" title="${E(l)}" data-a="page" data-v="${p}" ${page === p ? 'aria-current="page"' : ''}>${icon(ic)}<span>${l}</span>${count !== undefined ? `<span class="count ${alert ? 'alert' : ''}">${count}</span>` : ''}</button>`; }
 function renderNav() {
+    $('navControls').innerHTML = standalone || previewMode || presentWin ? '' :
+        `<h2 class="nav-heading">Izvēlne</h2><button type="button" class="iconbtn ghost nav-toggle" data-a="toggleDesktopNav" aria-controls="nav" aria-expanded="${!navCollapsed}" aria-label="${navToggleLabel()}" title="${navToggleLabel()}">${icon('sidebar')}</button>`;
     $('nav').innerHTML = standalone || previewMode ? '' : NAV().map(([g, items]) => `<div class="nav-title">${g}</div>` + items.map(navButton).join('')).join('');
     const tb = $('tabbar'); if (tb) tb.innerHTML = standalone || previewMode ? '' : TABS.map(([p, ic, l]) => `<button class="${page === p || (p === 'menu' && !TABS.some(t => t[0] === page)) ? 'active' : ''}" data-a="page" data-v="${p}">${icon(ic)}<span>${l}</span></button>`).join('');
 }
@@ -51,9 +52,7 @@ function renderTop() {
     const brandControl = standalone || previewMode || presentWin
         ? `<div class="brand">${brand}</div>`
         : `<button type="button" class="brand brand-reload" data-a="reloadInstructor" aria-label="Pārlādēt RouteCheck">${brand}</button>`;
-    const navToggle = standalone || previewMode || presentWin ? '' :
-        `<button type="button" class="iconbtn ghost nav-toggle" data-a="toggleDesktopNav" aria-controls="nav" aria-expanded="${!navCollapsed}" aria-label="${navToggleLabel()}" title="${navToggleLabel()}">${icon('sidebar')}</button>`;
-    $('top').innerHTML = `${navToggle}${brandControl}<div class="spacer"></div>${newBtn}${mid}${calcBtn}${infoBtn}${themeBtn}${(standalone || previewMode) ? '' : `<button class="profbtn" data-a="page" data-v="prefs" title="${profileName() ? E(profileName()) + ' — iestatījumi' : 'Iestatījumi: norādi savu vārdu'}" aria-label="Iestatījumi">${avatar()}</button>`}`;
+    $('top').innerHTML = `${brandControl}<div class="spacer"></div>${newBtn}${mid}${calcBtn}${infoBtn}${themeBtn}${(standalone || previewMode) ? '' : `<button class="profbtn" data-a="page" data-v="prefs" title="${profileName() ? E(profileName()) + ' — iestatījumi' : 'Iestatījumi: norādi savu vārdu'}" aria-label="Iestatījumi">${avatar()}</button>`}`;
 }
 function showStudentAbout() {
     if (!(standalone || previewMode) || !['student', 'result'].includes(page)) return;
