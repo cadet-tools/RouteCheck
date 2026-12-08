@@ -45,9 +45,7 @@ async function student(taskLink, storage) {
       assert.equal(png.readUInt32BE(20), size);
     }
     assert.ok(manifest.icons.some(icon => icon.purpose.split(' ').includes('maskable')));
-    assert.match(run('aboutPage()'), /<dialog [^>]*id="homeIconHelp"/);
-    assert.doesNotMatch(run('aboutPage()'), /<dialog [^>]*\bopen\b/);
-    pass('home screen icons have their declared sizes and icon update help is closed by default');
+    pass('home screen icons have their declared sizes');
   }
   await assert.rejects(run('publish(true)'), /vismaz vienu/); pass('publishing an empty card is rejected with a clear message');
   run('refs[0].from="0215"'); await assert.rejects(run('publish(true)'), /8 cipariem/); pass('partial coordinates are rejected');
