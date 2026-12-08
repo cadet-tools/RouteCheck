@@ -14,7 +14,7 @@ Ja atvērtā cilnē pienāk jauna versija, tā tiek lejupielādēta fonā. Nodar
 
 Sadaļā **Izglītojamā skats** ar slēdzi ierīces statusa joslā (5G vai lidmašīnas ikona) var pārbaudīt, ko izglītojamais redz, kad savienojums pazūd un atjaunojas. Ar **Sākt no jauna** bezsaistes režīmā var apskatīt arī ielādes paziņojumu.
 
-Sadaļā **Izglītojamā skats** poga **Simulācijas QR telefonam** atver aktīvās kartītes simulāciju citā ierīcē. Simulācijā var izlaist visu pamācību, pārslēgt posmus ar tukšiem laukiem un izmēģināt iesnieguma QR. Telefona simulācija izmanto izglītojamajam redzamo kartīti un neieraksta testa darbus nodarbības rezultātos. Apstiprinot jauna uzdevuma sākšanu, atveras RouteWrite sākumlapa. Poga **Skenēt QR** simulācijā atver kartīti atkārtoti.
+Sadaļā **Izglītojamā skats** poga **Simulācijas QR telefonam** parāda aktīvās kartītes QR simulācijai. Atverot tur redzamo saiti datorā, izmanto datora skatu. Noskenējot QR telefonā, izmanto telefona skatu. Simulācijā var izlaist visu pamācību, pārslēgt posmus ar tukšiem laukiem un izmēģināt iesnieguma QR. Telefona simulācija izmanto izglītojamajam redzamo kartīti un neieraksta testa darbus nodarbības rezultātos. Apstiprinot jauna uzdevuma sākšanu, atveras RouteWrite sākumlapa. Poga **Skenēt QR** simulācijā atver kartīti atkārtoti.
 
 ## Pirms nodarbības
 
@@ -45,7 +45,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
    - Pirms iesniegšanas pārskatā šos datus var pārbaudīt un labot, arī pēc laika beigām.
    - Kas noskenē vēlāk, tam paliek mazāk laika. Pēc beigām ar šo kodu darbu sākt vairs nevar.
    - Kad laiks beidzas, atbildes vairs nevar mainīt, un izglītojamais iesniedz darbu.
-   - Datora kartītē koordinātes ievada kolonnās **Koordinātes no** un **Koordinātes uz**. Nākamā posma sākuma koordinātes tiek aizpildītas automātiski. Telefonā koordinātes ievada vienu reizi katram punktam.
+   - Datora kartītē koordinātes ievada kolonnās **Koordinātes no** un **Koordinātes uz**. Nākamā posma sākuma koordinātes tiek aizpildītas automātiski. Telefonā koordinātes ievada vienu reizi katram punktam. Telefonā kolonnas var pārslēgt ar pogām virs un zem kartītes, bet datorā redzamas visas tabulas kolonnas.
    - Darba laikā poga **Pamācība** atver noteikumu un kalkulatora atgādni. Zem attāluma lauka ir norāde izmantot rīka kalkulatoru.
 4. Izglītojamais parāda **iesnieguma QR**. **Saņemt darbus → Sākt skenēšanu**: kamera atveras pa visu ekrānu, un izglītojamie pēc kārtas pietuvina telefonus. Pēc katra darba ekrānā uz brīdi redzams liels zaļš apstiprinājums ar vārdu un rezultātu (sarkans — ja kods nav derīgs), atskan signāls. **Beigt** vai Esc aizver kameru. Rezultātos personu atrod meklēšanas laukā (garumzīmes nav jāraksta) un sarakstu var kārtot.
 5. **Nākamā grupa:** Uzdevuma QR lapā ieraksti grupas nosaukumu un nospied **Izveidot kodu nākamajai grupai**. Tiek izveidots jauns kods ar jaunu laiku, un rezultāti katrai grupai glabājas atsevišķi. Grupu pārslēdz augšējā joslā.

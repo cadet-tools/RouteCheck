@@ -200,12 +200,11 @@ function reviewList(t = task(), up = timeUp()) {
 // ---------- Pildīšana „Kartīte” (6.9): kā papīra kartītē ----------
 // Telefonā koordinātes ievada katram punktam. Datorā tabulas rinda atbilst vienam posmam.
 let fillMode = 'card', colIdx = 0;
-const isWide = () => { try { return matchMedia('(min-width: 760px)').matches && !matchMedia('(hover:none) and (pointer:coarse)').matches; } catch { return false; } };
 const ptTitle = (j, n) => { const p = ptNames(n)[j]; return j === 0 ? (p === 'S' ? uiText('Starts (S)') : 'Starts — ' + p) : j === n ? (p === 'F' ? uiText('Finišs (F)') : uiText('Finišs — ') + p) : p; };
 // Kolonnas papīra kartītes secībā. 'pt' — punkta koordinātes (aizpilda posma „No” un iepriekšējā posma „Uz”).
 function cardCols(t = task()) {
     const out = [];
-    if (isWide()) {
+    if (learnerDesktopLayout()) {
         if (!t.given.from) out.push({ k: 'from', label: uiText('Koordinātes no'), hint: uiText('8 cipari posma sākuma punktam') });
         if (!t.given.to) out.push({ k: 'to', label: uiText('Koordinātes uz'), hint: '8 cipari posma beigu punktam' });
     } else if (!(t.given.from && t.given.to)) out.push({ k: 'pt', label: uiText('Koordinātes'), hint: '8 cipari katram punktam' });
@@ -245,21 +244,21 @@ function modeSwitch() {
 }
 function colDone(k) { const n = task().n, r = cellRows(k, n); let c = 0; for (let j = 0; j < r; j++) if (String(cellGet(k, j)).trim()) c++; return [c, r]; }
 function cardForm(t = task()) {
-    const cols = cardCols(t), n = t.n; colIdx = Math.max(0, Math.min(colIdx, cols.length - 1));
+    const n = t.n;
+    if (learnerDesktopLayout()) {
+        const head = fields.map(([k, label]) => {
+            const lab = label.replace(/ \(8 (?:cipari|digits)\)$/, '');
+            return `<th scope="col">${E(lab)}${t.given[k] ? `<small>${E(uiText('Dots uzdevumā'))}</small>` : ''}</th>`;
+        }).join('');
+        const rows = answers.map((row, i) => `<tr><th scope="row">${E(seg(i, n))}</th>${fields.map(([k]) => `<td>${t.given[k] ? `<span class="muted">${E(row[k] ?? '')}</span>` : cellInput(k, i)}</td>`).join('')}</tr>`).join('');
+        return uiText`<section class="card cf"><div class="cf-table-wrap"><table class="cf-table"><thead><tr><th scope="col">Posms</th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="hint">Ievadot posma beigu koordinātes, tās aizpilda arī nākamā posma sākumu. Ar Enter pārej uz nākamo rindu.</p></section>`;
+    }
+    const cols = cardCols(t);
     if (!cols.length) return '';
+    colIdx = Math.max(0, Math.min(colIdx, cols.length - 1));
     const last = colIdx >= cols.length - 1;
     const nav = `<div class="cf-nav ${colIdx === 0 ? 'one' : ''}">${colIdx === 0 ? '' : btn(uiText('← Iepriekšējā'), 'colStep', '-1', 'ghost')}${last ? btn(uiText('Pārskatīt kartīti'), 'preview', '', 'primary') : btn(uiText('Nākamā kolonna →'), 'colStep', '1', 'primary')}</div>`;
     const pips = uiText`<div class="cf-pips" role="tablist" aria-label="Kolonnas">${cols.map((c, j) => { const [d, r] = colDone(c.k); return `<button type="button" role="tab" class="cf-pip ${j === colIdx ? 'on' : ''} ${d === r ? 'full' : ''}" data-a="col" data-v="${j}" aria-selected="${j === colIdx}" data-tooltip="${E(c.label)}"><span>${E(COL_SHORT[c.k])}</span><i data-colc="${c.k}">${d}/${r}</i></button>`; }).join('')}</div>`;
-    const cur = cols[colIdx];
-    if (isWide()) {
-        const ks = fields.map(([k]) => k);
-        const head = fields.map(([k, label]) => {
-            const j = cols.findIndex(c => c.k === k), lab = label.replace(/ \(8 (?:cipari|digits)\)$/, '');
-            return `<th scope="col" class="${j === colIdx ? 'cur' : ''}">${j >= 0 ? `<button type="button" data-a="col" data-v="${j}">${E(lab)}</button>` : `${E(lab)}<small>dots</small>`}</th>`;
-        }).join('');
-        const rows = answers.map((row, i) => `<tr><th scope="row">${E(seg(i, n))}</th>${ks.map(k => `<td class="${cur.k === k ? 'cur' : ''}">${t.given[k] ? `<span class="muted">${E(row[k] ?? '')}</span>` : cellInput(k, i)}</td>`).join('')}</tr>`).join('');
-        return uiText`<section class="card cf"><div class="cf-head"><h2>${E(cur.label)}</h2><span class="muted">${E(cur.hint)}</span></div>${pips}<div class="cf-table-wrap"><table class="cf-table"><thead><tr><th scope="col">Posms</th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="hint">Ievadot posma beigu koordinātes, tās aizpilda arī nākamā posma sākumu. Ar Enter pārej uz nākamo rindu.</p></section>${nav}`;
-    }
     const slides = cols.map((c, ci) => `<div class="cf-slide" data-col="${ci}"><div class="cf-head"><h2>${E(c.label)}</h2><span class="muted">${E(c.hint)}</span></div>${Array.from({ length: cellRows(c.k, n) }, (_, j) => `<div class="cf-row"><label for="c-${c.k}-${j}">${E(rowLabel(c.k, j, n))}</label>${cellInput(c.k, j)}</div>`).join('')}</div>`).join('');
     return `<section class="card cf cf-phone">${pips}<div class="cf-slides" id="cfSlides">${slides}</div></section>${nav}`;
 }
@@ -267,7 +266,8 @@ function cellError(k, j) { const el = $(`c-${k}-${j}`); if (el?.setAttribute) el
 function updateCardProgress() { document.querySelectorAll?.('[data-colc]').forEach(i => { const [d, r] = colDone(i.dataset.colc); i.textContent = `${d}/${r}`; i.closest('.cf-pip')?.classList.toggle('full', d === r); }); }
 function scrollCardCol(focus = false) {
     const s = $('cfSlides');
-    if (s?.scrollTo) s.scrollTo({ left: colIdx * s.clientWidth, behavior: 'instant' });
+    if (!s?.scrollTo) return;
+    s.scrollTo({ left: colIdx * s.clientWidth, behavior: 'instant' });
     if (focus) { try { const c = document.querySelector('.cf'), top = document.querySelector('.stu-top'), off = (top?.getBoundingClientRect().bottom || 0) + 8; if (c) window.scrollBy({ top: c.getBoundingClientRect().top - off, behavior: 'instant' }); } catch { } setTimeout(() => { const c = cardCols()[colIdx]; if (!c) return; const r = cellRows(c.k, task().n); let j = 0; while (j < r - 1 && String(cellGet(c.k, j)).trim()) j++; $(`c-${c.k}-${j}`)?.focus?.({ preventScroll: true }); }, 60); }
 }
 if (typeof document !== 'undefined' && document.addEventListener) {
@@ -280,9 +280,9 @@ if (typeof document !== 'undefined' && document.addEventListener) {
         const t = e.target; if (e.key !== 'Enter' || !t?.dataset?.cell) return;
         e.preventDefault(); const [k, j] = t.dataset.cell.split(':'), n = task().n;
         if (+j < cellRows(k, n) - 1) { $(`c-${k}-${+j + 1}`)?.focus?.(); return; }
-        if (colIdx < cardCols().length - 1) { colIdx++; saveDraft(); render(); scrollCardCol(true); }
+        if (!learnerDesktopLayout() && colIdx < cardCols().length - 1) { colIdx++; saveDraft(); render(); scrollCardCol(true); }
     });
-    let wide = null; window.addEventListener?.('resize', () => { const w = isWide(); if (wide !== null && w !== wide && page === 'student' && fillMode === 'card' && subview === 'form' && !document.activeElement?.dataset?.cell) render(); wide = w; });
+    let wide = learnerDesktopLayout(); window.addEventListener?.('resize', () => { const w = learnerDesktopLayout(); if (w !== wide && page === 'student' && fillMode === 'card' && subview === 'form' && !document.activeElement?.dataset?.cell) render(); wide = w; });
 }
 
 // Viens punkts — divi lauki: posma „Uz” = nākamā posma „No”. Ierakstot vienu, otrs aizpildās pats

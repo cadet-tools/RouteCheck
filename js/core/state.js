@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id), E = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), cp = x => JSON.parse(JSON.stringify(x));
-const VERSION = '6.16.0';
+const VERSION = '6.16.1';
 // Rīka un izstrādātāja informācija (rāda kājenē un sadaļā „Par rīku”).
 const APP = { name: 'RouteCheck', developer: 'cadet.lv', url: 'https://cadet.lv' };
 // Atzīmju skala: minimālais procents atzīmei 1…10 (nodarbību vadītājs var mainīt).
@@ -23,6 +23,10 @@ let violationCount = 0, incident = null, incidentLink = "", incidents = [], sign
 // Nodarbību vadītāja „Izglītojamā skata” ierīces simulācija (iframe ar ?preview=1): izglītojamā izskats, nodarbību vadītāja testa loģika, nekas netiek saglabāts.
 const previewMode = typeof location !== 'undefined' && /[?&]preview=1(&|$)/.test(location.search || '');
 const phoneSimulation = previewMode && /[?&]demo=1(&|$)/.test(location.search || '');
+const simulatedDevice = previewMode ? location.search.match(/[?&]d=(phone|desktop)(?:&|$)/)?.[1] : undefined;
+const learnerDesktopLayout = () => simulatedDevice === 'desktop' ||
+    (simulatedDevice !== 'phone' && typeof innerWidth !== 'undefined' && innerWidth >= 760 &&
+        !window.matchMedia?.('(hover:none) and (pointer:coarse)')?.matches);
 // Prezentācijas logs (projektoram): tikai QR un laiks; seko nodarbību vadītāja logam caur localStorage, pats neko nesaglabā.
 const presentWin = typeof location !== 'undefined' && /[?&]present=1(&|$)/.test(location.search || '');
 let page = 'home', subview = 'form', notice = '', step = 0, name = '', studentGroup = '', studentSchool = '', studentIns = '', insOther = false, attempt = '', lockedUntil = 0, events = [], unlockCode = '', rowIndex = 0, active = 0, answers = [], subs = [], publicTask = null, encPrivate = null, packetLink = '', assignmentLink = '', transfer = '', standalone = false, qrText = '', qrRender = false, qrLabel = '', importText = '', base = location.protocol === 'http:' || location.protocol === 'https:' ? location.href.split('#')[0].split('?')[0] : '', camera = null, confirmAction = '';

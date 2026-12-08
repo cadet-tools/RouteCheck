@@ -709,13 +709,11 @@ table.editor td.rowtools{white-space:nowrap}
 .about-logo{display:block;margin:4px 0 14px}
 .dev-logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--muted)}
 .dev-logo:hover .cadet-mark{opacity:.85}
-.foot-meta{display:flex;gap:6px 18px;flex-wrap:wrap}
-.foot.stu{flex-direction:column;justify-content:center;gap:6px;padding:22px 16px 28px;text-align:center}
-.foot.stu .foot-meta{justify-content:center;font-size:13px}
-@media(max-width:900px){
- .foot{flex-direction:column;justify-content:center;gap:6px;padding:22px 16px 28px;text-align:center}
- .foot .dev-logo,.foot-meta{justify-content:center;flex-wrap:wrap}
- .foot-meta{font-size:13px}
+.foot-meta{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap}
+@media(max-width:900px), (hover:none) and (pointer:coarse){
+ :is(html:not(.learner-desktop),body.instructor) .foot{flex-direction:column;justify-content:center;gap:6px;padding:22px 16px 28px;text-align:center}
+ :is(html:not(.learner-desktop),body.instructor) .foot :is(.dev-logo,.foot-meta){justify-content:center;flex-wrap:wrap}
+ :is(html:not(.learner-desktop),body.instructor) .foot-meta{font-size:13px}
 }
 
 
@@ -1321,11 +1319,8 @@ body.hide-ans input[data-ref]:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .cf-table{border-collapse:collapse;min-width:900px;width:100%}
 .cf-table th,.cf-table td{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .cf-table thead th{font-size:13px;color:var(--muted);white-space:nowrap}
-.cf-table thead th button{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;min-height:36px;padding:0 6px;border-radius:8px;cursor:pointer}
-.cf-table thead th.cur button{background:var(--accent);color:var(--accent-ink)}
 .cf-table thead th small{display:block;font-weight:500}
 .cf-table tbody th{position:sticky;left:0;background:var(--surface);z-index:1;white-space:nowrap;font-size:15px;padding-right:12px}
-.cf-table td.cur{background:var(--accent-soft)}
 .cf-table input{min-width:90px}
 .cf-table td input[aria-invalid=true],.cf-row input[aria-invalid=true]{border-color:var(--bad)}
 /* Izglītojamā aizpildītie lauki aizmiglojas (ekrānuzņēmumam); redzams tikai rakstāmais vai pieskartais */
@@ -1496,8 +1491,10 @@ body.calc-docked #layout,body.calc-docked .foot{margin-right:min(380px,42vw)}
 .cf-nav.one{grid-template-columns:1fr}
 .cf-nav button,.cf-nav button.primary{width:100%;max-width:none;margin:0;justify-content:center}
 /* Izglītojamā lapā kājene uzreiz aiz satura, bez tukšas atstarpes */
-@media(hover:none) and (pointer:coarse){body.standalone #layout{flex:0 0 auto}}
+@media(hover:none) and (pointer:coarse){html:not(.learner-desktop) :is(body.standalone,body.preview) #layout{flex:0 0 auto}}
 html.preview-phone body.preview #layout{flex:0 0 auto}
+html:not(.learner-desktop) .stu-foot button,
+html:not(.learner-desktop) .student .actionbar button[data-a=preview]{min-height:44px;padding:6px 12px;font-size:16px;align-self:center}
 body.standalone main,body.preview main{padding-bottom:28px}
 /* Apturēta darba zīme pulsē (bez kustības, ja ierīcē tā izslēgta) */
 @keyframes rcPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 55%,transparent);transform:scale(1)}50%{transform:scale(1.06)}70%{box-shadow:0 0 0 18px transparent}100%{box-shadow:0 0 0 0 transparent;transform:scale(1)}}

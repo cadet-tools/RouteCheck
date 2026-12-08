@@ -1,7 +1,12 @@
 let startupShownAt = 0, startupBrand = '';
 let openedFromCache = document.documentElement.dataset.offline === 'true';
 let simulatedOffline = previewMode && /[?&]offline=1(?:&|$)/.test(location.search);
-if (previewMode && !/[?&]d=desktop(?:&|$)/.test(location.search)) document.documentElement.classList?.add('preview-phone');
+if (simulatedDevice === 'phone') document.documentElement.classList?.add('preview-phone');
+function syncLearnerLayout() {
+    document.documentElement.classList?.toggle('learner-desktop', learnerDesktopLayout());
+}
+syncLearnerLayout();
+window.addEventListener('resize', syncLearnerLayout);
 const connectionUnavailable = () => openedFromCache || navigator.onLine === false || simulatedOffline;
 function updateConnectionStatus() {
     const offline = connectionUnavailable();
