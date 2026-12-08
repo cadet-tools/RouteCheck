@@ -12,12 +12,12 @@ function toggleDesktopNav(button) {
     $('layout').classList.toggle('nav-collapsed', navCollapsed);
     button.setAttribute('aria-expanded', String(!navCollapsed));
     button.setAttribute('aria-label', navToggleLabel());
-    button.title = navToggleLabel();
+    button.setAttribute('data-tooltip', navToggleLabel());
 }
-function navButton([p, ic, l, count, alert]) { return `<button class="nav-item ${page === p ? 'active' : ''}" title="${E(l)}" data-a="page" data-v="${p}" ${page === p ? 'aria-current="page"' : ''}>${icon(ic)}<span>${l}</span>${count !== undefined ? `<span class="count ${alert ? 'alert' : ''}">${count}</span>` : ''}</button>`; }
+function navButton([p, ic, l, count, alert]) { return `<button class="nav-item ${page === p ? 'active' : ''}" data-tooltip="${E(l)}" data-a="page" data-v="${p}" ${page === p ? 'aria-current="page"' : ''}>${icon(ic)}<span>${l}</span>${count !== undefined ? `<span class="count ${alert ? 'alert' : ''}">${count}</span>` : ''}</button>`; }
 function renderNav() {
     $('navControls').innerHTML = standalone || previewMode || presentWin ? '' :
-        `<h2 class="nav-heading">Izvēlne</h2><button type="button" class="iconbtn ghost nav-toggle" data-a="toggleDesktopNav" aria-controls="nav" aria-expanded="${!navCollapsed}" aria-label="${navToggleLabel()}" title="${navToggleLabel()}">${icon('sidebar')}</button>`;
+        `<h2 class="nav-heading">Izvēlne</h2><button type="button" class="iconbtn ghost nav-toggle" data-a="toggleDesktopNav" aria-controls="nav" aria-expanded="${!navCollapsed}" aria-label="${navToggleLabel()}" data-tooltip="${navToggleLabel()}">${icon('sidebar')}</button>`;
     $('nav').innerHTML = standalone || previewMode ? '' : NAV().map(([g, items]) => `<div class="nav-title">${g}</div>` + items.map(navButton).join('')).join('');
     const tb = $('tabbar'); if (tb) tb.innerHTML = standalone || previewMode ? '' : TABS.map(([p, ic, l]) => `<button class="${page === p || (p === 'menu' && !TABS.some(t => t[0] === page)) ? 'active' : ''}" data-a="page" data-v="${p}">${icon(ic)}<span>${l}</span></button>`).join('');
 }
@@ -37,22 +37,22 @@ function taskSwitcher() {
 }
 function renderTop() {
     const tp = themePref();
-    const themeBtn = `<button class="iconbtn ghost" data-a="theme" title="Stils: ${E(STYLES.find(x => x[0] === tp)?.[1] || '')}" aria-label="Mainīt stilu">${icon(tp === 'auto' ? 'auto' : document.documentElement.dataset.theme === 'light' ? 'sun' : 'moon')}</button>`;
+    const themeBtn = `<button class="iconbtn ghost" data-a="theme" data-tooltip="Stils: ${E(STYLES.find(x => x[0] === tp)?.[1] || '')}" aria-label="Mainīt stilu">${icon(tp === 'auto' ? 'auto' : document.documentElement.dataset.theme === 'light' ? 'sun' : 'moon')}</button>`;
     let mid = '';
     if (!(standalone || previewMode)) mid = taskSwitcher();
-    const newBtn = (standalone || previewMode) ? '' : `<button class="newcard" data-a="newTask" title="Izveidot jaunu maršruta kartīti">${icon('plus')}<span>Jauna kartīte</span></button>`;
+    const newBtn = (standalone || previewMode) ? '' : `<button class="newcard" data-a="newTask" data-tooltip="Izveidot jaunu maršruta kartīti">${icon('plus')}<span>Jauna kartīte</span></button>`;
     const calcBtn = !calculatorAvailable() ? '' : (standalone || previewMode) && page === 'student'
-        ? `<button class="calc-top${tutorialNeedsCalc() ? ` calc-prompt${tutorialError ? ' missed' : ''}` : calcNudgeTimer && canNudgeCalc() ? ' calc-nudge' : ''}" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`
-        : `<button class="iconbtn ghost calc-open-btn" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`;
+        ? `<button class="calc-top${tutorialNeedsCalc() ? ` calc-prompt${tutorialError ? ' missed' : ''}` : calcNudgeTimer && canNudgeCalc() ? ' calc-nudge' : ''}" data-calc-open="1" data-tooltip="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`
+        : `<button class="iconbtn ghost calc-open-btn" data-calc-open="1" data-tooltip="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`;
     const studentBrand = (standalone || previewMode) && ['student', 'result', 'studentStart'].includes(page);
-    const infoBtn = studentBrand && page !== 'studentStart' ? `<button type="button" class="iconbtn ghost student-info" data-a="studentAbout" aria-label="Par rīku" aria-haspopup="dialog" aria-controls="studentAbout" title="Par rīku">${icon('info')}</button>` : '';
+    const infoBtn = studentBrand && page !== 'studentStart' ? `<button type="button" class="iconbtn ghost student-info" data-a="studentAbout" aria-label="Par rīku" aria-haspopup="dialog" aria-controls="studentAbout" data-tooltip="Par rīku">${icon('info')}</button>` : '';
     const brand = `${LOGO}${studentBrand
         ? '<b>Route<span>Write</span></b>'
         : `<b>Route<span>Check</span>${standalone || previewMode ? '' : '<small>instruktora darba vide</small>'}</b>`}`;
     const brandControl = standalone || previewMode || presentWin
         ? `<div class="brand">${brand}</div>`
         : `<button type="button" class="brand brand-reload" data-a="reloadInstructor" aria-label="Pārlādēt RouteCheck">${brand}</button>`;
-    $('top').innerHTML = `${brandControl}<div class="spacer"></div>${newBtn}${mid}${calcBtn}${infoBtn}${themeBtn}${(standalone || previewMode) ? '' : `<button class="profbtn" data-a="page" data-v="prefs" title="${profileName() ? E(profileName()) + ' — iestatījumi' : 'Iestatījumi: norādi savu vārdu'}" aria-label="Iestatījumi">${avatar()}</button>`}`;
+    $('top').innerHTML = `${brandControl}<div class="spacer"></div>${newBtn}${mid}${calcBtn}${infoBtn}${themeBtn}${(standalone || previewMode) ? '' : `<button class="profbtn" data-a="page" data-v="prefs" data-tooltip="${profileName() ? E(profileName()) + ' — iestatījumi' : 'Iestatījumi: norādi savu vārdu'}" aria-label="Iestatījumi">${avatar()}</button>`}`;
 }
 function showStudentAbout() {
     if (!(standalone || previewMode) || !['student', 'result'].includes(page)) return;

@@ -411,6 +411,17 @@ async function student(taskLink, storage) {
 
   const csv = t2.run("resultsCSV('summary')"); assert.ok(csv.startsWith('﻿')); assert.ok(csv.includes('Testa skolēns;TEST;')); assert.ok(t2.run("resultsCSV('detail')").split('\r\n').length > 70);
   assert.equal(t2.run("csvCell('=1+1')"), "'=1+1"); pass('CSV export (Excel LV, formula injection guarded)');
+  {
+    const example = await makeContext(url);
+    const R = example.run;
+    R("refs = [blankLeg('00010002')]; subs = [{ id: 'test', name: 'Testa Skolēns', answers: [{ from: '00010003' }] }]; active = 0");
+    example.ctx.cell = { setAttribute() {} };
+    assert.match(R('review()'), /0001\u00a00003/);
+    assert.match(R("showResultDetail('0:from', cell); $('detail').innerHTML"), /<dt>Ievadīts<\/dt>.*0001\u00a00003[\s\S]*<dt>Pareizi<\/dt>.*0001\u00a00002/);
+    assert.match(R("resultsCSV('detail')"), /;00010003;00010002;/);
+    assert.equal(R("resultValue('notes', '<piemērs>')"), '&lt;piemērs&gt;');
+    pass('result comparison groups coordinate digits and preserves leading zeros and raw CSV values');
+  }
 
   const backup = t2.run('backupJSON()'); const fresh = await makeContext(url, new Map()); fresh.ctx.b = backup; await fresh.run('importBackup(b)');
   await fresh.run(`activate(${JSON.stringify(t2.run('workspace.activeId'))})`); fresh.ctx.packet = packet; assert.equal(fresh.run('subs.length'), 2);
@@ -700,13 +711,16 @@ async function student(taskLink, storage) {
     };
     await clickToggle();
     assert.equal(attrs.get('aria-expanded'), 'false');
+    assert.equal(attrs.get('data-tooltip'), 'Atvērt sānu navigāciju');
     assert.doesNotMatch(run("renderTop(); $('top').innerHTML"), /toggleDesktopNav/);
     const sidebar = run("renderNav(); $('navControls').innerHTML");
     assert.ok(sidebar.includes('>Izvēlne</h2>'));
     assert.match(sidebar, /aria-controls="nav" aria-expanded="false"/);
-    assert.match(run("$('nav').innerHTML"), /title="Pārskats"/);
+    assert.match(run("$('nav').innerHTML"), /data-tooltip="Pārskats"/);
+    assert.doesNotMatch(run("$('top').innerHTML + $('nav').innerHTML + $('navControls').innerHTML"), /\stitle=/);
     await clickToggle();
     assert.equal(attrs.get('aria-expanded'), 'true');
+    assert.equal(attrs.get('data-tooltip'), 'Sakļaut sānu navigāciju');
     assert.equal(run('navCollapsed'), false);
     pass('desktop navigation keeps its collapsed state across rendering and can reopen');
   }

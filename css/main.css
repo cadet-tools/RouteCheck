@@ -138,6 +138,8 @@ label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bot
 .spacer{flex:1}
 .taskswitch{max-width:340px;min-height:40px;padding:6px 10px;font-weight:600;background:var(--surface-2)}
 .iconbtn{min-height:40px;width:40px;padding:0;border-radius:10px}
+.app-tooltip{position:fixed;inset:auto;z-index:600;margin:0;width:max-content;max-width:min(280px,calc(100vw - 20px));padding:6px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface-2);color:var(--ink);box-shadow:var(--shadow);font:600 13px/1.35 Barlow,system-ui,sans-serif;overflow-wrap:anywhere}
+.app-tooltip[hidden]{display:none}
 .student-info,.student-about .iconbtn{width:44px;min-width:44px;min-height:44px}
 @media(max-width:360px){.top:has(.student-info){column-gap:5px}}
 .student-about{width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:16px 20px 20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
@@ -994,7 +996,19 @@ body.scan-open{overflow:hidden}
 .rs-scroll:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .rs-table :is(th,td){padding-inline:clamp(6px,.75cqi,10px)}
 .rs-table th{white-space:normal}
-.rs-table .cell{overflow-wrap:anywhere}
+.rs-table .cell{display:block;width:100%;text-align:left;overflow-wrap:anywhere}
+.rs-table .cell:has(.rs-coordinate){min-width:108px}
+.rs-table .cell:is(:hover,[aria-current="true"]){border-color:currentColor}
+.rs-compare{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.rs-compare-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.rs-compare-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin:12px 0 0}
+.rs-compare-values>div{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.rs-compare-values dt{color:var(--muted);font-size:13px;font-weight:600}
+.rs-compare-values dd{margin:2px 0 0;font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.rs-compare-values .rs-compare-status{font-size:16px}
+.rs-compare-status.ok{color:var(--ok)}
+.rs-compare-status.near{color:var(--near)}
+.rs-compare-status.bad{color:var(--bad)}
 .rs-detail-actions{display:grid;gap:10px}
 .rs-detail-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:8px;text-align:center}
 .rs-detail-nav>span{align-self:center;white-space:nowrap;font-variant-numeric:tabular-nums}

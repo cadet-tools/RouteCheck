@@ -447,11 +447,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'wipe':
                 try { localStorage.removeItem(WS_KEY); } catch { }
                 workspace = { v: 4, activeId: '', tasks: {}, base: '' }; lastSaved = ''; keyCache.clear(); await createTask(); page = 'home'; confirmAction = ''; notice = 'Visi dati no šīs ierīces dzēsti.'; break;
-            case 'detail': {
-                let [i, k] = v.split(':'), c = evaluate(refs[+i], subs[active].answers[+i] || {}, k);
-                $('detail').innerHTML = `<strong>${E(seg(+i))} · ${E(fields.find(f => f[0] === k)[1])}</strong><div class="grid2 mt"><div><label>Ievadīts</label><h2 class="mono">${E(c.v || '—')}</h2></div><div><label>Pareizi</label><h2 class="mono">${E(c.p || '—')}</h2></div></div><p class="mt">${E(c.why)}</p>`;
-                return;
-            }
+            case 'detail': showResultDetail(v, el); return;
         }
     } catch (err) { notice = err.message || 'Darbība neizdevās.'; noticeTone = 'bad'; }
     refreshResume(); render();

@@ -15,6 +15,7 @@
 <dialog id="studentReminder" class="student-about no-print" aria-labelledby="studentReminderTitle"></dialog>
 <dialog id="phoneSimulationQR" class="student-about no-print" aria-labelledby="phoneSimulationTitle"></dialog>
 <nav class="tabbar" id="tabbar" aria-label="Galvenā izvēlne"></nav>
+<div id="appTooltip" class="app-tooltip no-print" role="tooltip" popover="manual" hidden></div>
 <div class="wm" id="wm" hidden></div>
 <div class="blackout" id="blackout" hidden>Saturs paslēpts. Atgriezies darbā.</div>
 
@@ -23,10 +24,11 @@
 <script src="js/core/diagnostics.js?v=6.15"></script>
 <script src="js/core/clock.js?v=6.15.7"></script>
 <script src="js/core/store.js?v=6.15.4"></script>
-<script src="js/core/grading.js?v=6.15"></script>
+<script src="js/core/grading.js?v=6.15.11"></script>
 <script src="js/core/tasks.js?v=6.15.11"></script>
 <script src="js/ui/common.js?v=6.15.10"></script>
 <script src="js/ui/startup.js?v=6.15.10"></script>
+<script src="js/ui/tooltips.js?v=6.15.11"></script>
 <script src="js/ui/select-menu.js?v=6.15.4"></script>
 <script src="js/ui/calc.js?v=6.15.11"></script>
 <script src="js/ui/render.js?v=6.15.11"></script>
@@ -34,8 +36,8 @@
 <script src="js/ui/student.js?v=6.15.11"></script>
 <script src="js/ui/coordtrain.js?v=6.15.10"></script>
 <script src="js/ui/tutorial.js?v=6.15.11"></script>
-<script src="js/ui/review.js?v=6.15.7"></script>
-<script src="js/ui/prefs.js?v=6.15.3"></script>
+<script src="js/ui/review.js?v=6.15.11"></script>
+<script src="js/ui/prefs.js?v=6.15.11"></script>
 <script src="js/ui/move.js?v=6.15.4"></script>
 <script src="js/core/crypto.js?v=6.15"></script>
 <script src="js/core/qr.js?v=6.15.3"></script>
