@@ -103,9 +103,6 @@ main{padding:28px 32px 60px;min-width:0;max-width:1240px;width:100%;margin:0 aut
 /* Virsmas */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
 .card>h2+p,.card>h2+.muted{margin-top:4px}
-.home-icon{border-radius:11px}
-.home-icon-help{width:min(440px,calc(100% - 32px));margin:auto;color:var(--ink)}
-.home-icon-help::backdrop{background:color-mix(in srgb,var(--ink) 45%,transparent)}
 .card.quiet{background:transparent;border-style:dashed}
 .section-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:600;background:var(--surface-2);color:var(--muted);white-space:nowrap}
