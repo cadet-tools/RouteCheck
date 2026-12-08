@@ -1111,7 +1111,7 @@ body.present main{max-width:none;margin:0;padding:0;border:0}
 }
 .pv-feedback{grid-template-rows:auto minmax(min-content,1fr) auto}
 .pv-feedback-hint{margin-top:clamp(10px,2.4vh,24px);font-size:clamp(16px,min(2vw,3vh),25px);max-width:38ch;color:var(--muted)}
-.pv-feedback .pv-session .session{grid-template-columns:1fr;width:min(100%,240px)}
+.pv-feedback .pv-session .session{grid-template-columns:1fr;container-type:normal;width:fit-content;max-width:100%}
 .pv-feedback .session-clock{font-size:clamp(28px,min(6vw,9vh),64px)}
 .pv-feedback-nav{grid-column:1/-1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px clamp(8px,2vw,24px);font-weight:700}
 .pv-tools [aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:transparent}

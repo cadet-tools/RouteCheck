@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.15.6 — rezultātu prezentācijas atskaite
+- Atskaites bloks pielāgojas uzraksta „Līdz nākamajam QR” platumam, lai teksts paliktu vienā rindā, kad tam ir pietiekami daudz vietas.
+
 ## 6.15.5 — arhīva rezultātu prezentācija
 - Rezultāta QR var parādīt arī arhīva darbiem ar saglabātu mēģinājuma ID. Skolēna pārlūks pārbauda, vai tajā ir šis iesniegtais darbs.
 - Poga „Rādīt rezultātu skolēnam” atver prezentāciju pie izvēlētā skolēna. Logā var pārslēgties starp sarakstā redzamajiem skolēniem.
