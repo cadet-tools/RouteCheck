@@ -76,7 +76,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 1. Datorā izveido un publicē uzdevumu, parādi QR skolēniem.
 2. Telefonā atver RouteCheck → **Saņemt** → **Sākt skenēšanu** un noskenē skolēnu darbus. Tā kā uzdevums ir datorā, telefons darbus saglabā šifrētus sadaļā **Pārsūtīt uz datoru** (saturu redzēt nevar).
 3. Pārsūti uz datoru:
-   - **Rādīt QR datoram** — datorā atver **Saņemt darbus** → **Sākt skenēšanu** un pavērs telefonu pret datora kameru; kodi mainās paši;
+   - **Pārsūtīt ar QR** — datorā atver **Saņemt darbus** → **Sākt skenēšanu** un pavērs telefonu pret datora kameru; kodi mainās paši;
    - vai **Sūtīt failu** (AirDrop, e-pasts) → datorā **Ielādēt failu**;
    - vai **Kopēt visus** → datorā ielīmē laukā **Ielīmēt saiti vai kodu**.
 4. Kad dators darbus saņēmis, telefonā spied **Notīrīt pārsūtītos**.
@@ -84,14 +84,49 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 ## Pārsūtīšana — kas, kam un kā
 Visas iespējas ir vienā vietā: **Pārsūtīšana** (sānu izvēlnē; telefonā **Vairāk**).
 
-| Ko vajag | Ko izvēlēties | Kas tiek nosūtīts |
+| Ko vēlies darīt | Ko izvēlēties | Kas pāriet uz otru ierīci |
 |---|---|---|
-| Strādāt ar to pašu uzdevumu citā savā ierīcē (dators → telefons vai telefons → dators) | **Uz savu citu ierīci** | Viss uzdevums: atbildes, atslēgas, visi darbi. Darbi tiek apvienoti, nekas netiek dzēsts. |
-| Nodot kolēģim tos skolēnus, kas izvēlējās viņu | **Rezultātus citam instruktoram** → „Atzīmēt pēc izvēlētā instruktora” | Tikai atzīmēto personu darbi, bez atslēgām. Pēc nodošanas vari tos dzēst pie sevis. |
-| Iedot kolēģim kartīti viņa nodarbībai | **Kartīti kolēģim (ar paroli)** → „Tikai kartīti” | Atbildes un vērtēšana; kolēģis publicē ar savu QR. |
-| Vadīt nodarbību kopā ar kolēģi | **Kartīti kolēģim (ar paroli)** → „Kopīgu nodarbību” | Uzdevums ar atslēgām, bez darbiem; viens QR skolēniem. |
+| Turpināt to pašu nodarbību savā telefonā vai datorā | **Uz savu citu ierīci** | Kartīte, esošais uzdevuma QR un laiks, atslēgas, jau saņemtie darbi un incidenti. |
+| Saņemt jaunus iesniegumus un incidentus kopā ar kolēģi | **Kartīti kolēģim (ar paroli) → Kopīgu nodarbību** | Tas pats uzdevuma QR, laiks un abas atslēgas. Kolēģis sāk ar tukšu darbu un incidentu sarakstu, ja šī nodarbība pie viņa vēl nebija ielādēta. |
+| Iedot kolēģim paraugu citai nodarbībai | **Kartīti kolēģim (ar paroli) → Tikai kartīti** | Atbildes un vērtēšanas iestatījumi. Publicējot kopiju, izveidojas jauns uzdevums, jauns QR un jaunas atslēgas. |
+| Nodot jau savāktos rezultātus | **Rezultātus citam instruktoram** | Izvēlētie darbi un informācija to novērtēšanai. Atslēgas komplektā neietilpst. |
 
-Saņemšana: **Pārsūtīšana → Saņemt** → **Skenēt QR** vai **Ielādēt failu**, tad 6 ciparu kods no otras ierīces ekrāna (derīgs 30 min). Kartīti ar paroli atver ar saiti vai **Atvērt kolēģa kartīti**. QR ar atbildēm nerādi, kad skolēni redz ekrānu.
+Poga **Kopēt** uzdevumu sarakstā izveido jaunu melnrakstu tikai tavā ierīcē. Tās ir tās pašas pareizās atbildes un iestatījumi, bet publicējot būs jauns QR.
+
+### Aktīvas nodarbības nodošana
+
+1. Izveido kartīti ar pareizajām atbildēm. Publicē un, ja uzdevumam ir kopīgs laiks, sāc nodarbību. Skolēni atver šo uzdevuma QR.
+2. Kamēr skolēni pilda, atstāj sākotnējo QR publicētu. Uzticamam kolēģim nosūti **Kopīgu nodarbību**. Uz savu telefonu sūti **Uz savu citu ierīci**. Kolēģa saiti vai failu atver ar paroli. Savu ierīču pārnesi atver ar pievienoto sešu ciparu kodu 30 minūšu laikā.
+3. Saņēmējs pārbauda kartītes nosaukumu, grupu un sākuma/beigu laiku. Skolēni turpina jau atvērto darbu ar sākotnējo QR. Kopijas sagatavošana un nosūtīšana skolēnu darbu nemaina.
+4. Uz abām ierīcēm var saņemt jaunus iesniegumus un incidentus. Saņemtie darbi paliek ierīcē, kas tos pieņēma. Lai savāktu visus rezultātus vienviet, pēc nodarbības pārsūti savāktos darbus uz galveno ierīci un salīdzini darbu skaitu, pirms kaut ko dzēs.
+
+### Kā rīks atpazīst darbu
+
+- **Uzdevuma QR** identificē publicēto nodarbību un satur publiskās atslēgas. Tas ļauj skolēna ierīcei šifrēt iesnieguma vai incidenta QR. Pareizās atbildes QR nav, izņemot laukus, ko instruktors atzīmējis kā dotus.
+- **Saņemt darbus** vispirms atšifrē QR un atrod tā uzdevumu starp ierīcē pieejamajām kartītēm. Aktīvā kartīte var automātiski pārslēgties uz atrasto. Vārds un uzvārds dublikātu nenosaka. “Jau saņemts” attiecas uz to pašu saglabāto mēģinājumu attiecīgajā uzdevumā ar tām pašām atbildēm. Iepriekšējs citas kartītes darbs to neietekmē.
+- Ja trūkst atslēgu, kods paliek sadaļā **Gaida apstrādi**. Ielādē tieši šo nodarbību ar atslēgām un izvēlies **Apstrādāt šeit**, vai pārsūti kodu uz ierīci, kam ir atslēgas. Atkārtoti noskenēt drīkst arī pēc importa.
+- **Kopiju veidi ir momentuzņēmumi.** Ierīces viena otras rezultātus neredz, kamēr tos pārnes. Importējot tās pašas nodarbības jau saņemtu darbu, esošais ieraksts paliek. Ja tā pati nodarbība iepriekš saņemta pirms starta, atkārtots imports var pievienot tās sākuma un beigu laiku. Startu nosaka viena ierīce. Vērtēšanas labojumus veic galvenajā kartītē, kurā apkopoti visi darbi.
+- Ja nejauši pieņemts nepareizais darbs, pabeidz skenēšanu un žurnālā ver vaļā **Dzēst rezultātu**. Pēc apstiprināšanas konkrētais rezultāts tiek dzēsts no norādītā uzdevuma un to var noskenēt vēlreiz. **Notīrīt žurnālu** noņem ekrānā redzamo skenējumu vēsturi. Rezultāti paliek.
+- Tālrunī aktīvais uzdevums redzams izvēlnē zem augšējās joslas. Ar to var pārslēgties arī tūlīt pēc **+** nospiešanas. Instruktora RouteCheck logotips pārlādē lapu pēc darba vides saglabāšanas.
+
+### Ja skolēna darbs apturēts
+
+1. Skolēna ekrānā zem **Darbs apturēts** ir reģistrētais iemesls. Ja darba laikā atvērts cita skolēna iesnieguma QR, apstrādā tieši jaunizveidoto incidenta QR no apturētā ekrāna.
+2. Instruktors skenē to ar to pašu skeneri **Saņemt darbus → Sākt skenēšanu**. Kad skeneris aizvērts, žurnālā izvēlies **Atvērt incidentu** vai dodies uz **Pārkāpumi** attiecīgajā uzdevumā.
+3. Izvērtē iemeslu, spied **Atļaut turpināt** un parādi atbloķēšanas QR tieši šim skolēnam. Šis kods ir derīgs 15 minūtes un paredzēts vienam incidentam. Skolēns to skenē ar **Skenēt instruktora QR** apturētajā skatā. Katram skolēnam jāskenē sava incidenta un atbloķēšanas QR pāris.
+4. Ja QR neizdodas nolasīt, ietver rāmī visu kodu ar gaišajām malām, attālini kameru un novērs atspīdumu. Var pārslēgt QR attēlojumu vai izmantot **Nolasīt no attēla** instruktora panelī. Vairāku daļu pārneses QR skeneris rāda, cik pilnu daļu ir saņemts. Viena QR daļēji nolasīta attēla procentu pārlūka lasītājs nedod.
+
+### Skolēna ierīce un rezultāts
+
+- Sākuma pamācībā var apskatīt tīmekļa lietotnes uzstādīšanas soļus un izmēģināt RouteCheck kalkulatoru. Kalkulators jāatver pirms darba sākšanas. Pēc tam tas ir pieejams ar ikonu augšējā joslā.
+- Uzstādīšanu veic pirms darba. Pārlūks un sākuma ekrānā uzstādītā lietotne var glabāt atsevišķus melnrakstus. Atgriezies tajā pašā vidē, kurā sāki. Tās nosaukums ir redzams kājenē, ciktāl to var noteikt pēc pārlūka sniegtās informācijas.
+- Ja mēģini pārlādēt vai aizvērt neiesniegtu darbu, atbalstīts pārlūks rāda savu apstiprinājumu. Izvēlies palikt lapā, lai turpinātu. Tālrunis šo apstiprinājumu dažās situācijās var izlaist.
+- Pēc iesniegšanas spied **Skenēt rezultāta QR** tajā pašā skatā. Rezultāts atveras tajā pašā pārlūkā vai instalētajā lietotnē, kur pildīji darbu. Iebūvētam QR lasītājam vai citam pārlūkam var būt cita glabātuve. Rezultāts ir sasaistīts ar konkrēto mēģinājumu.
+- Rezultātā redzams, ko pārbaudīt koordinātēs un cik liela pielaide bija leņķim vai attālumam. Pareizās atbildes rezultāta kodā netiek iekļautas.
+
+### Ja pārnese vai skenēšana neizdodas
+
+Tajā pašā ierīcē, kurā kļūda notika, atver **Par rīku** un piecas reizes pieskaries pogai ar šo nosaukumu lapas augšā. Izvēlies **Lejupielādēt darbību žurnālu**. Problēmas aprakstam pievieno šo JSON, aptuveno laiku un izmantoto pārsūtīšanas veidu. Rezerves kopiju, iesnieguma QR un skolēnu informāciju atbalsta sarakstē nesūti.
 
 ## Kartīte un grupas
 - Kartīte nav piesaistīta grupai. Grupu ieraksti, kad rādi uzdevuma QR (**Kas pildīs — kurss vai grupa**); skolēniem tā būs jau ierakstīta.

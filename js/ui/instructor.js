@@ -127,10 +127,14 @@ function helpPage() {
             `<b>Skolēni noskenē QR</b>, iziet pamācību un ieraksta vārdu. Sākuma brīdī kartīte atveras visiem. Kas noskenē vēlāk, tam paliek mazāk laika.`,
             `<b>Saņem darbus.</b> Ieslēdz kameru, un skolēni pēc kārtas parāda iesnieguma QR. Katrs darbs uzreiz parādās sarakstā ar rezultātu. ${go('transfer', 'Saņemt darbus')}`,
             `<b>Nākamā grupa:</b> Uzdevuma QR lapā ieraksti grupas nosaukumu un spied „Izveidot kodu nākamajai grupai”. Jauns kods, jauns laiks, atsevišķi rezultāti.`]) +
+        sec('Pārņem aktīvu nodarbību', [
+            `Kolēģim sūti „Kartīti kolēģim” → „Kopīgu nodarbību”. Savai ierīcei izmanto „Uz savu citu ierīci”. Skolēni turpina ar to pašu uzdevuma QR. „Tikai kartīti” izmanto, lai sagatavotu citu nodarbību. ${go('move', 'Pārsūtīšana')}`,
+            `Uzdevuma QR un atslēgas identificē nodarbību. Ja kods gaida apstrādi, pēc atslēgu ielādes sadaļā „Saņemt darbus” spied „Apstrādāt šeit”.`,
+            `Rezultāti katrā ierīcē tiek saglabāti atsevišķi. Pēc nodarbības savāc abas rezultātu kopas galvenajā ierīcē. Skenēšanas žurnālā „Dzēst rezultātu” pēc apstiprināšanas ļauj noņemt konkrēto darbu un to noskenēt vēlreiz.`]) +
         sec('Ja darbs tiek apturēts', [
             `Kopēšana, ielīmēšana, drukāšana, ekrānuzņēmuma taustiņš datorā vai pārāk daudz iziešanu no lapas aptur skolēna darbu. Skolēna telefons atskaņo trauksmes signālu un pēc tam maigus pīkstienus, līdz tu darbu atbloķē — tā apturētu darbu var sadzirdēt klasē.`,
-            `Noskenē skolēna incidenta QR tāpat kā iesniegumu, atver ${go('incidents', 'Pārkāpumi')} un izvērtē situāciju.`,
-            `Ja atļauj turpināt, spied „Atļaut turpināt” un parādi QR skolēnam. Atbildes saglabājas, bloķējuma laiks tiek pieskaitīts.`]) +
+            `Apturētā skatā redzams iemesls. Noskenē skolēna incidenta QR sadaļā „Saņemt darbus”. Skenēšanas žurnālā spied „Atvērt incidentu” vai atver ${go('incidents', 'Pārkāpumi')}.`,
+            `Ja atļauj turpināt, spied „Atļaut turpināt” un parādi QR tieši šim skolēnam. Katram incidentam vajag savu atbloķēšanas QR. Atbildes saglabājas, bloķējuma laiks tiek pieskaitīts.`]) +
         sec('Pēc nodarbības', [
             `<b>Rezultāti:</b> punkti, procenti, vērtējums, darba laiks, iziešanas un pārkāpumi. Lejupielādē CSV (atveras Excel) vai drukā. ${go('review', 'Rezultāti')}`,
             `<b>Rezerves kopija:</b> lejupielādē pēc katras nodarbības. Ar to var atjaunot datus vai pārnest uz citu datoru. ${go('data', 'Dati un kopija')}`]) +

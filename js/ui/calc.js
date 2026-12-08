@@ -94,7 +94,13 @@ function calcRender() {
     if (calc.open && mode === 'float') { const p = calcClamp(calcPos(), el); el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } else { el.style.left = el.style.top = ''; }
     if (typeof fitDevice === 'function') fitDevice();
 }
-function openCalc(tab) { calc.open = true; if (tab) calc.tab = tab; calc.err = ''; calcRender(); }
+function openCalc(tab) {
+    calc.open = true; if (tab) calc.tab = tab; calc.err = ''; calcRender();
+    if (page === 'student' && subview === 'tutorial' && !tutorialHelp) {
+        tutorialCalcOpened = true;
+        saveDraft();
+    }
+}
 function closeCalc() { calc.open = false; calcRender(); }
 function calcKey(v) {
     calc.err = '';
@@ -157,7 +163,7 @@ function calcTip() {
     document.body.classList.add('calc-hint');
     let el = document.getElementById('calcTip');
     if (!el) { el = document.createElement('div'); el.id = 'calcTip'; el.className = 'calc-tip'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-    el.innerHTML = `<div class="calc-tip-ic">${icon('calc')}</div><div><b>Attālumam vari lietot kalkulatoru</b><span>Poga „Kalkulators” ir augšā. Lapa netiek pamesta.</span></div><button type="button" data-calc-open="1" class="calc-tip-go">Atvērt</button><button type="button" class="calc-tip-x" aria-label="Aizvērt">×</button>`;
+    el.innerHTML = `<div class="calc-tip-ic">${icon('calc')}</div><div><b>Attālumam vari lietot kalkulatoru</b><span>Kalkulatora ikona ir augšā. Lapa netiek pamesta.</span></div><button type="button" data-calc-open="1" class="calc-tip-go">Atvērt</button><button type="button" class="calc-tip-x" aria-label="Aizvērt">×</button>`;
     el.hidden = false; requestAnimationFrame?.(() => el.classList.add('show'));
     const hide = () => { el.classList.remove('show'); document.body.classList.remove('calc-hint'); setTimeout(() => { el.hidden = true; }, 300); };
     el.querySelector('.calc-tip-x').onclick = hide; el.querySelector('.calc-tip-go').addEventListener('click', hide);

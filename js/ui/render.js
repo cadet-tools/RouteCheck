@@ -16,12 +16,32 @@ function renderTop() {
     let mid = '';
     if (!(standalone || previewMode)) mid = `<select class="taskswitch" id="taskSwitch" aria-label="Aktīvais uzdevums">${sortedTasks().map(r => `<option value="${E(r.id)}" ${r.id === workspace.activeId ? 'selected' : ''}>${E(r.title)}${r.group ? ' (' + E(r.group) + ')' : ''}</option>`).join('')}</select>`;
     const newBtn = (standalone || previewMode) ? '' : `<button class="newcard" data-a="newTask" title="Izveidot jaunu maršruta kartīti">${icon('plus')}<span>Jauna kartīte</span></button>`;
-    // Skolēnam kalkulators skaidri redzams augšā ar uzrakstu; instruktoram — ikona.
-    const calcBtn = (standalone || previewMode) && page === 'student' ? `<button class="calc-top" data-calc-open="1" aria-label="Atvērt kalkulatoru">${icon('calc')}<span>Kalkulators</span></button>` : `<button class="iconbtn ghost calc-open-btn" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`;
-    $('top').innerHTML = `<div class="brand">${LOGO}<b>Route<span>Check</span><small>${(standalone || previewMode) ? 'maršruta kartīte' : 'instruktora darba vide'}</small></b></div><div class="spacer"></div>${newBtn}${mid}${calcBtn}${themeBtn}${(standalone || previewMode) ? '' : `<button class="profbtn" data-a="page" data-v="prefs" title="${profileName() ? E(profileName()) + ' — iestatījumi' : 'Iestatījumi: norādi savu vārdu'}" aria-label="Iestatījumi">${avatar()}</button>`}`;
+    const calcBtn = (standalone || previewMode) && page === 'student'
+        ? `<button class="calc-top" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`
+        : `<button class="iconbtn ghost calc-open-btn" data-calc-open="1" title="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`;
+    const brand = `${LOGO}<b>Route<span>Check</span><small>${(standalone || previewMode) ? 'maršruta kartīte' : 'instruktora darba vide'}</small></b>`;
+    const brandControl = standalone || previewMode || presentWin
+        ? `<div class="brand">${brand}</div>`
+        : `<button type="button" class="brand brand-reload" data-a="reloadInstructor" title="Pārlādēt RouteCheck" aria-label="Pārlādēt RouteCheck">${brand}</button>`;
+    $('top').innerHTML = `${brandControl}<div class="spacer"></div>${newBtn}${mid}${calcBtn}${themeBtn}${(standalone || previewMode) ? '' : `<button class="profbtn" data-a="page" data-v="prefs" title="${profileName() ? E(profileName()) + ' — iestatījumi' : 'Iestatījumi: norādi savu vārdu'}" aria-label="Iestatījumi">${avatar()}</button>`}`;
+}
+function installedApp() {
+    return navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches === true;
+}
+function browserLabel() {
+    const ua = navigator.userAgent || '';
+    if (installedApp()) return 'Tīmekļa lietotne';
+    if (/Edg(?:A|iOS)?\//.test(ua)) return 'Edge';
+    if (/FxiOS|Firefox\//.test(ua)) return 'Firefox';
+    if (/SamsungBrowser/.test(ua)) return 'Samsung Internet';
+    if (/; wv\)|Instagram|FBAN|FBAV|MicroMessenger|Line\//i.test(ua)) return 'Iebūvēts pārlūks';
+    if (/CriOS|Chrome\//.test(ua)) return 'Chrome';
+    if (/Version\/.+Safari\//.test(ua)) return 'Safari';
+    if (/iPad|iPhone|iPod/.test(ua)) return 'Iebūvēts pārlūks';
+    return 'Pārlūks nav noteikts';
 }
 // Kājene ar izstrādātāja logo (arī skolēna skatā).
-function renderFoot() { const f = $('foot'); f.classList?.toggle('stu', page === 'student'); f.innerHTML = `<a class="dev-logo" href="${APP.url}" target="_blank" rel="noopener" aria-label="Izstrādātājs: ${APP.developer}"><span>Izstrādātājs: ${APP.developer}</span><i class="cadet-mark" role="img" aria-hidden="true"></i></a><span class="foot-meta"><span>RouteCheck ${VERSION}</span><span>Dati paliek tavā ierīcē</span></span>`; }
+function renderFoot() { const f = $('foot'); f.classList?.toggle('stu', page === 'student'); f.innerHTML = `<a class="dev-logo" href="${APP.url}" target="_blank" rel="noopener" aria-label="Izstrādātājs: ${APP.developer}"><span>Izstrādātājs: ${APP.developer}</span><i class="cadet-mark" role="img" aria-hidden="true"></i></a><span class="foot-meta"><span>RouteCheck ${VERSION}</span><span>Dati paliek tavā ierīcē</span><span>${browserLabel()}</span></span>`; }
 // Ūdenszīme: skolēna vārds, darba kods un laiks pāri visam darbam — ekrānuzņēmumu var izsekot līdz konkrētam darbam.
 function renderWatermark() {
     const el = $('wm'); if (!el) return;
