@@ -10,7 +10,7 @@ Pirmoreiz atver rīku ar internetu. Pēc ielādes to var atvērt arī bezsaistē
 
 Ja atvērtā cilnē pienāk jauna versija, tā tiek lejupielādēta fonā. Instruktora pārskatā rīks pārslēdzas uz jauno versiju pēc datu saglabāšanas, kad pārskats netiek lietots un nodarbības taimeris nav aktīvs. Skolēna darbs turpinās līdz galam ar ielādēto versiju. Jaunā versija ielādējas nākamajā atvēršanas reizē.
 
-Sadaļā **Skolēna skats** ar pogām **Izslēgt internetu** un **Ieslēgt internetu** var pārbaudīt, ko skolēns redz, kad savienojums pazūd un atjaunojas. Ar **Sākt no jauna** bezsaistes režīmā var apskatīt arī ielādes paziņojumu.
+Sadaļā **Skolēna skats** ar slēdzi ierīces statusa joslā (5G vai lidmašīnas ikona) var pārbaudīt, ko skolēns redz, kad savienojums pazūd un atjaunojas. Ar **Sākt no jauna** bezsaistes režīmā var apskatīt arī ielādes paziņojumu.
 
 ## Pirms nodarbības
 

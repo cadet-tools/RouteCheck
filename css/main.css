@@ -795,6 +795,14 @@ body.preview #nav,body.preview #tabbar{display:none!important}
 .device.phone{width:calc(var(--dw) + 28px);height:calc(var(--dh) + 28px);padding:14px;border-radius:62px;background:#111;box-shadow:0 0 0 2px #2b2b2b,0 30px 70px rgba(0,0,0,.35)}
 .device.phone .dev-screen{width:var(--dw);height:var(--dh);border-radius:48px;overflow:hidden;background:#f2f2f2;display:flex;flex-direction:column}
 .dev-status{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 36px;font:600 15px system-ui,sans-serif;color:#111;background:#f2f2f2;position:relative}
+.dev-network,.dev-network:hover{width:80px;min-height:44px;flex-shrink:0;padding:0;border:0;background:transparent}
+.dev-network-track{position:relative;display:grid;grid-template-columns:repeat(2,1fr);align-items:center;width:100%;height:34px;padding:2px;border:1px solid var(--line);border-radius:18px;background:var(--surface-2);color:var(--muted);font:700 13px system-ui,sans-serif}
+.dev-network-track::before{content:'';position:absolute;inset:2px auto 2px 2px;width:calc(50% - 2px);border-radius:inherit;background:var(--accent)}
+.dev-network[aria-checked=false] .dev-network-track::before{transform:translateX(100%);background:var(--ink)}
+.dev-network-track>span{position:relative;display:grid;place-items:center}
+.dev-network[aria-checked=true] .dev-network-track>span:first-child{color:var(--accent-ink)}
+.dev-network[aria-checked=false] .dev-network-track>span:last-child{color:var(--bg)}
+@media(prefers-reduced-motion:no-preference){.dev-network-track::before{transition:transform .18s ease,background-color .18s ease}}
 .dev-island{position:absolute;left:50%;top:11px;width:122px;height:34px;margin-left:-61px;border-radius:20px;background:#000}
 .device.phone .dev-url{height:44px;display:flex;align-items:center;justify-content:center;margin:0 14px;border-radius:12px;background:#e4e4e4;color:#333;font:500 14px system-ui,sans-serif}
 .device.desktop{width:calc(var(--dw) + 16px);height:calc(var(--dh) + 16px);padding:8px;border-radius:14px;background:#2a2d2f;box-shadow:0 24px 60px rgba(0,0,0,.3)}
