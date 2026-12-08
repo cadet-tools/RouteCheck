@@ -2,6 +2,7 @@
 
 ## 6.15.8 — savienojuma indikators
 - Zem augšējās joslas pulsē savienojuma līnija. Zaļa nozīmē tiešsaisti, sarkana — bezsaisti. Skaidrojums ir sadaļā „Par rīku”.
+- Ielādes ekrāns ir redzams vismaz divas sekundes. Tā apakšā centrēts mazāks CADET.LV logotips neitrālā tonī.
 
 ## 6.15.7 — rezultātu skats datorā
 - Pēc pirmās ielādes ar internetu RouteCheck un RouteWrite var atvērt bezsaistē. Augšā redzams savienojuma statuss, un, atverot bezsaistē, ielādes skatā redzams logotips un paziņojums par savienojumu. Ar internetu rīks vispirms ielādē aktuālo versiju.
