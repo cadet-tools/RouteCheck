@@ -66,6 +66,34 @@ function czTerrain(e = coordEx) {
     for (let i = 0; i < 6; i++) { const bx = 300 + rnd() * 4400, by = ry0 + (rnd() > .5 ? 90 : -150); if (far(bx, by, 400)) out += `<rect class="cz-house" x="${bx}" y="${Y(by) - 60}" width="70" height="50" rx="6"/>`; }
     return `<g class="cz-terrain" pointer-events="none">${out}</g>`;
 }
+// Vietējās detaļas metros no 100 m kvadrāta augšējā kreisā stūra.
+// Orientieri saglabā savas kartes koordinātes visos mērogos.
+function czTerrainDetail(level, e) {
+    const [x0, y0, size] = czFocus(2, e);
+    const origin = `translate(${x0} ${CZ - y0 - size})`;
+    return `<g class="cz-terrain cz-detail" data-local-terrain transform="${origin}" pointer-events="none">
+        <path class="cz-field" d="M-715 160Q-420 20 -250 38Q-76 52 12 86Q162 76 274 116L374 382Q155 475 -60 351Q-344 387 -715 335Z"/>
+        <path class="cz-forest" d="M-620 -350Q-320 -458 -142 -274Q-72 -199 -87 -113Q-79 -59 -28 -45Q30 -25 36 -1Q42 22 22 33Q4 44 -18 31Q-52 27 -80 60Q-151 131 -233 75Q-349 82 -428 -21Q-528 -29 -620 -107Z"/>
+        <path class="cz-forest" d="M152 -392Q324 -495 498 -332Q608 -284 554 -130Q527 -33 418 -8Q345 13 277 -47Q150 -40 143 -129Q94 -244 152 -392Z"/>
+        <path class="cz-pond" d="M259 -116C291 -174 391 -180 431 -155S470 -79 422 -66S294 -41 267 -72Q248 -92 259 -116Z"/>
+        <path class="cz-track" d="M-695 185C-403 164 -238 126 -171 96S-37 74 7 68C42 58 76 81 110 68S261 64 342 117S526 190 698 101"/>
+        <g data-terrain-level="1" opacity="${level >= 1 ? 1 : 0}">
+            ${[0, 24, 48, 72].map(dy => `<path class="cz-contour" transform="translate(0 ${dy})" d="M-336 -177C-237 -135 -217 -51 -125 -33S-11 -3 47 -26S130 -65 218 -40"/>`).join('')}
+            <rect class="cz-house" x="-185" y="115" width="30" height="19" transform="rotate(-16 -170 124)"/>
+            <rect class="cz-house" x="-147" y="104" width="22" height="14" transform="rotate(-16 -136 111)"/>
+            <rect class="cz-house" x="170" y="40" width="26" height="15" transform="rotate(18 183 48)"/>
+        </g><g data-terrain-level="2" opacity="${level >= 2 ? 1 : 0}">
+            <path class="cz-pond" d="M69 12Q76 5 88 8Q104 10 101 19Q99 26 88 26Q79 29 73 23Q63 20 69 12Z"/>
+            <path class="cz-footpath" d="M14 66Q14 50 21 41T28 28M58 69Q65 57 74 46L86 29"/>
+            <path class="cz-fence" d="M55 92L59 82H88L91 94Z"/>
+            <rect class="cz-house" x="69" y="83" width="11" height="7" transform="rotate(-9 74 86)"/>
+            <rect class="cz-house" x="80" y="86" width="6" height="4"/>
+            <path class="cz-stone" d="M35 88l4 -3l3 2l-1 3h-5z"/>
+            ${[[7, 9], [19, 16], [11, 27], [28, 5], [90, 40], [96, 48], [16, 86]].map(([x, y]) =>
+                `<path class="cz-tree" transform="translate(${x} ${y})" d="M0 -3.2L2.6 1.8H-2.6ZM0 1.8V3.5"/>`).join('')}
+        </g>
+    </g>`;
+}
 // Režģis un uzraksti konkrētajam līmenim (izmēri pielāgoti tuvinājumam, lai teksts vienmēr ir vienāda lieluma).
 function czOverlay(level, e = coordEx) {
     const [x0, y0, s, step] = czFocus(level, e), V = czView(level, e), u = V[2] / 340, Y = y => CZ - y;
@@ -112,14 +140,14 @@ function czLines(level, e = coordEx, anim = false) {
 function czObject(level, e = coordEx) {
     const o = objM(e), u = czView(level, e)[2] / 340, x = o.x, y = CZ - o.y;
     const s = level === 0 ? 30 * u : (level === 1 ? 100 : 10) * 0.9, up = 0.36 * s, dn = 0.18 * s, hw = 0.3 * s, sw = level === 0 ? 2.4 * u : 0.045 * s, r = level === 0 ? 2.6 * u : 0.06 * s;
-    return `<g class="cz-obj" pointer-events="none">${level === 0 ? `<circle cx="${x}" cy="${y}" r="${16 * u}" class="cz-pulse"><animate attributeName="r" values="${8 * u};${30 * u}" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="1.8s" repeatCount="indefinite"/></circle>` : ''}<path d="M${x} ${y - up}L${x + hw} ${y + dn}H${x - hw}Z" class="cz-tri" stroke-width="${sw}"/><circle cx="${x}" cy="${y}" r="${r}" class="cz-dot"/></g>`;
+    return `<g class="cz-obj" pointer-events="none">${level === 0 && !czReduceMotion() ? `<circle cx="${x}" cy="${y}" r="${16 * u}" class="cz-pulse"><animate attributeName="r" values="${8 * u};${30 * u}" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="1.8s" repeatCount="indefinite"/></circle>` : ''}<path d="M${x} ${y - up}L${x + hw} ${y + dn}H${x - hw}Z" class="cz-tri" stroke-width="${sw}"/><circle cx="${x}" cy="${y}" r="${r}" class="cz-dot"/></g>`;
 }
 const czWant = (level, e = coordEx) => level === 0 ? [czE(e).kx, czE(e).ky] : level === 1 ? [e.cx, e.cy] : [e.fx, e.fy];
 // Animācija tikai pirmajā zīmējumā pēc pieskāriena (ne katrā pārzīmēšanā).
 function czFresh() { const f = !!game.fresh && game.found && !game.busy; game.fresh = false; return f; }
 function czSvg(level = czLevel(), e = coordEx) {
     const V = czView(level, e), done = game.stage > level + 1 || game.busy || game.found;
-    return `<svg class="cz-map" id="czMap" viewBox="${V.map(n => +n.toFixed(2)).join(' ')}" role="img" aria-label="Karte ar koordinātu tīklu; pieskaries šūnai, kurā ir objekts" data-level="${level}" font-family="Barlow,system-ui,sans-serif"><rect x="-2000" y="-2000" width="${CZ + 4000}" height="${CZ + 4000}" class="cz-bg"/>${czTerrain(e)}${czOverlay(level, e)}${done ? czLines(level, e, czFresh()) : ''}${czObject(level, e)}</svg>`;
+    return `<svg class="cz-map" id="czMap" viewBox="${V.map(n => +n.toFixed(2)).join(' ')}" role="img" aria-label="Karte ar koordinātu tīklu; pieskaries šūnai, kurā ir objekts" data-level="${level}" font-family="Barlow,system-ui,sans-serif"><rect x="-2000" y="-2000" width="${CZ + 4000}" height="${CZ + 4000}" class="cz-bg"/>${czTerrain(e)}${czTerrainDetail(level, e)}${czOverlay(level, e)}${done ? czLines(level, e, czFresh() && !czReduceMotion()) : ''}${czObject(level, e)}</svg>`;
 }
 
 // ---------- Cipari ----------
@@ -141,7 +169,7 @@ function gameStep() {
     if (st <= 3) {
         const [t, lead, read] = CZ_TEXT[st - 1], n = st === 1 ? 2 : 1;
         const form = game.found && !game.busy ? `<div class="cz-read"><label class="x" for="czX">X<input id="czX" class="mono" inputmode="numeric" maxlength="${n}" autocomplete="off" placeholder="${'·'.repeat(n)}" value="${E(game.inX)}"></label><label class="y" for="czY">Y<input id="czY" class="mono" inputmode="numeric" maxlength="${n}" autocomplete="off" placeholder="${'·'.repeat(n)}" value="${E(game.inY)}"></label>${btn('Pārbaudīt', 'czCheck', '', 'primary')}</div>` : '';
-        return `<div class="cz"><div class="cz-head"><div class="cz-pips">${steps}</div><h2>${t}</h2><p>${game.found ? read : lead}</p></div><div class="cz-stage">${czSvg()}${game.found || game.busy ? '' : tapHint(st === 1 ? 'Pieskaries kvadrātam ar objektu' : 'Pieskaries daļai ar objektu')}</div>${form}${czDigits()}${game.msg ? `<div class="cz-msg" role="alert">${E(game.msg)}</div>` : ''}</div>`;
+        return `<div class="cz"><div class="cz-head"><div class="cz-pips">${steps}</div><h2>${t}</h2><p>${game.busy ? 'Pietuvina izvēlēto kvadrātu…' : game.found ? read : lead}</p></div><div class="cz-stage">${czSvg()}${game.found || game.busy ? '' : tapHint(st === 1 ? 'Pieskaries kvadrātam ar objektu' : 'Pieskaries daļai ar objektu')}</div>${form}${czDigits()}${game.msg ? `<div class="cz-msg" role="alert">${E(game.msg)}</div>` : ''}</div>`;
     }
     return `<div class="cz"><div class="cz-head"><div class="cz-pips">${steps}</div><h2>8 ciparu koordinātes</h2><p>Tā tās raksta maršruta kartītē: 8 cipari bez atstarpēm — vispirms X, tad Y.</p></div><div class="cz-stage">${czSvg(2)}</div>${czDigits()}<label for="tCoord" class="mt">Ieraksti koordinātes</label><input id="tCoord" class="mono cz-in" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="8 cipari" value="${E(tutorialCoord)}"></div>`;
 }
@@ -155,13 +183,31 @@ function gameTap(i, j) {
     game.msg = `Objekts nav šeit — tas ir ${dx > 0 ? 'vairāk pa kreisi' : dx < 0 ? 'vairāk pa labi' : ''}${dx && dy ? ' un ' : ''}${dy > 0 ? 'zemāk' : dy < 0 ? 'augstāk' : ''}.${game.miss >= 2 ? ' Pareizā šūna iezīmēta.' : ''}`;
     return false;
 }
-// Plūstoša tuvināšana: viewBox interpolācija.
-function czZoom(from, to, done) {
-    const svg = document.getElementById?.('czMap'); if (!svg || typeof requestAnimationFrame === 'undefined' || matchMedia?.('(prefers-reduced-motion: reduce)').matches) { done(); return; }
-    svg.classList.add('zooming'); const t0 = performance.now(), D = 750, ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    // Logaritmiska interpolācija mērogam izskatās dabiskāk.
-    const step = now => { const t = Math.min(1, (now - t0) / D), k = ease(t), sz = Math.exp(Math.log(from[2]) + (Math.log(to[2]) - Math.log(from[2])) * k), r = (from[2] - sz) / (from[2] - to[2] || 1);
-        const x = from[0] + (to[0] - from[0]) * r, y = from[1] + (to[1] - from[1]) * r; svg.setAttribute('viewBox', `${x} ${y} ${sz} ${sz}`); t < 1 ? requestAnimationFrame(step) : done(); };
+const CZ_ZOOM_MS = 1400, CZ_ZOOM_PAUSE_MS = 250;
+function czReduceMotion() { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; }
+// Mērogs mainās vienmērīgi, objekta punkts paliek atskaites vietā un parādās smalkākās detaļas.
+function czZoom(level, done) {
+    const svg = $('czMap');
+    if (!svg || typeof requestAnimationFrame === 'undefined' || czReduceMotion()) { done(); return; }
+    const from = czView(level), to = czView(level + 1), { x, y } = objM(), cy = CZ - y;
+    const detail = svg.querySelector(`[data-terrain-level="${level + 1}"]`);
+    const marker = svg.querySelector('.cz-obj');
+    const sizeRatio = to[2] / from[2], started = performance.now();
+    const startX = (x - from[0]) / from[2], endX = (x - to[0]) / to[2];
+    const startY = (cy - from[1]) / from[2], endY = (cy - to[1]) / to[2];
+    svg.classList.add('zooming');
+    const step = frame => {
+        if (!svg.isConnected) { done(); return; }
+        const t = Math.max(0, Math.min(1, (frame - started) / CZ_ZOOM_MS)), k = t * t * (3 - 2 * t);
+        const ratio = sizeRatio ** k, size = from[2] * ratio;
+        const left = x - size * (startX + (endX - startX) * k);
+        const top = cy - size * (startY + (endY - startY) * k);
+        svg.setAttribute('viewBox', `${left} ${top} ${size} ${size}`);
+        marker?.setAttribute('transform', `translate(${x} ${cy}) scale(${ratio}) translate(${-x} ${-cy})`);
+        detail?.setAttribute('opacity', String(Math.max(0, (k - .25) / .75)));
+        if (t < 1) requestAnimationFrame(step);
+        else done();
+    };
     requestAnimationFrame(step);
 }
 // Skolēna nolasīto ciparu pārbaude pēc atrastās šūnas.
@@ -176,10 +222,26 @@ function czCheck() {
     return false;
 }
 function czAdvance() {
-    const level = czLevel();
-    game.got = level + 1; game.found = false; game.busy = true; game.inX = ''; game.inY = ''; render(); try { navigator.vibrate?.(25); } catch { }
-    if (level === 2) { game.busy = false; game.stage = 4; render(); setTimeout(() => $('tCoord')?.focus?.(), 60); return; }
-    setTimeout(() => czZoom(czView(level), czView(level + 1), () => { game.busy = false; if (game.stage === level + 1) game.stage++; render(); }), 450);
+    const current = game, level = czLevel();
+    current.got = level + 1; current.found = false; current.inX = ''; current.inY = '';
+    try { navigator.vibrate?.(25); } catch { }
+    const finish = () => {
+        if (game !== current || current.stage !== level + 1) return;
+        current.busy = false; current.stage++;
+        if (subview === 'tutorial' && tutorialKey() === 'game') render();
+    };
+    if (level === 2 || czReduceMotion()) {
+        finish();
+        if (level === 2) setTimeout(() => $('tCoord')?.focus?.(), 60);
+        return;
+    }
+    current.busy = true;
+    render();
+    setTimeout(() => {
+        if (game !== current || current.stage !== level + 1) return;
+        if (subview === 'tutorial' && tutorialKey() === 'game') czZoom(level, finish);
+        else finish();
+    }, CZ_ZOOM_PAUSE_MS);
 }
 
 // ---------- Objekta noteikšanas punkts ----------

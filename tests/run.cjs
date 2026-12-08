@@ -68,7 +68,7 @@ async function student(taskLink, storage) {
   assert.equal(run("evaluate(refs[1],{mark:'x'},'mark').score"), null); pass('only fields with an entered answer are graded (per cell)');
   run("cfg.gradeOff={mark:true};autoGraded()"); assert.equal(run('graded.mark'), false); assert.equal(run('maxPoints()'), 0); assert.ok(run("gtag('mark')").includes('nevērtē')); run("cfg.gradeOff={};autoGraded()"); assert.equal(run('graded.mark'), true);
   pass('instructor can switch a column off even when answers are entered');
-  run('audioUnlock()'); assert.equal(run('alarmPrimed'), false); pass('instructor side never primes alarm audio (it can interrupt the camera on iPhone)');
+  run('audioUnlock()'); assert.equal(run('alarmCtx'), null); pass('instructor side never primes alarm audio (it can interrupt the camera on iPhone)');
   { const h = run("previewDevice='desktop'; devicePage()"); assert.ok(h.includes('preview=1') && h.includes('1280px') && h.includes('<iframe')); run("previewDevice='phone'"); assert.ok(run('devicePage()').includes('390px'));
     pass('student view is a simulated phone or computer with the real student page inside'); }
   { const ed = await makeContext(url, new Map()); ed.run('refs=sampleRefs()'); await ed.run('publish(true)'); assert.ok(ed.run('!!publicTask'));
@@ -121,7 +121,13 @@ async function student(taskLink, storage) {
   const tu2 = await makeContext(taskLink, tu.storage); assert.equal(tu2.run('tutorialStep'), 2); assert.equal(tu2.run('tutorialDone'), false); assert.equal(tu2.run('coordEx.sx'), ex); assert.equal(tu2.run('game.stage'), 2); assert.match(tu2.run('notice'), /atjaunots/);
   pass('reopening mid-tutorial continues at the same step and coordinate exercise');
 
+  s(`var alarmPlays = 0; Audio = class { setAttribute() {} play() { alarmPlays++; return Promise.resolve(); } pause() {} };
+     audioUnlock(); startAlarm();`);
+  assert.equal(s('alarmPlays'), 0);
   await s('violation("Testa ielīmēšanas mēģinājums")'); assert.ok(s('lockedUntil>Date.now()')); const incidentLink = s('incidentLink'); assert.ok(incidentLink.includes('#submit=')); pass('first incident immediately locks and encrypts report');
+  assert.equal(s('alarmPlays'), 1);
+  s('startAlarm()'); assert.equal(s('alarmPlays'), 1);
+  pass('student entry is silent and an active incident starts audio without another gesture');
   const reopened = await makeContext(taskLink, st.storage); const r = reopened.run; assert.ok(r('lockedUntil>Date.now()')); assert.equal(r('answers[0].from'), '02178934'); pass('lock and answers restored after reload');
   t.ctx.packet = incidentLink; await run('importSubmission(packet)'); assert.equal(run('incidents.length'), 1); await run('makeUnlock()'); const token = run('unlockToken'); pass('instructor decrypts incident and signs QR permission');
   reopened.ctx.token = token; await assert.rejects(r("verifyUnlock(token.slice(0,-5)+'XXXXX')")); assert.ok(r('lockedUntil>Date.now()')); pass('tampered permission rejected');
@@ -152,11 +158,29 @@ async function student(taskLink, storage) {
     const flat = JSON.stringify({ ...v, answers: null }); const correct = t2.run('refs.map(r=>r.from)'); assert.ok(!correct.some(c => flat.includes(c)), 'no correct answers in feedback');
     assert.equal(v.r[0][1 + 1], '6'); assert.equal(v.r[1][0], '3'); assert.equal(st3.run("fbText(6,'angle')"), 'novirze 10–30°');
     assert.ok(st3.run('feedbackPage()').includes('Ārpus pielaides ±2° (novirze 10–30°)'));
+    assert.match(st3.run('student()'), /data-a="scanFeedback"/);
     const other3 = await student(taskLink); other3.ctx.fl = fl; other3.run("saveDraft()"); await assert.rejects(other3.run('openFeedback(fl)'), /nav tavs|nav tava darba/);
     st3.run('fbView.exp = now() - 1'); assert.ok(st3.run('feedbackPage()').includes('beidzies'));
     t2.run('subs.pop();saveWorkspace()');
   }
   pass('student result code: only own device opens it, shows deviation bands, no correct answers, expires');
+  {
+    const previewStore = new Map(instrStore);
+    const preview = await makeContext(url + '?preview=1&sc=sent', previewStore);
+    assert.equal(preview.run('subview'), 'sent');
+    assert.match(preview.run('student()'), /data-a="scanFeedback"/);
+    assert.equal(preview.run('localStorage.getItem(draftKey())'), null);
+    t2.ctx.previewPacket = preview.run('packetLink');
+    assert.equal((await t2.run('importSubmission(previewPacket,{quiet:true})')).kind, 'submission');
+    preview.ctx.previewResult = await t2.run('feedbackLink(subs.at(-1))');
+    preview.ctx.otherResult = await t2.run('feedbackLink(subs[0])');
+    await assert.rejects(preview.run('openFeedback(previewResult)'), /nav tava darba/);
+    await assert.rejects(preview.run('openFeedback(otherResult,{fromScanner:true})'), /nav tavs/);
+    const result = await preview.run('openFeedback(previewResult,{fromScanner:true})');
+    assert.equal(result.name, 'Testa Skolēns');
+    t2.run('subs.pop();saveWorkspace()');
+    pass('preview can scan feedback for its own submitted attempt without saving a draft');
+  }
   {
     const fx = await student(taskLink); const R = fx.run;
     assert.equal(R("fbCode({s:'bad',v:'12349999',p:'12345678'},'from')"), 11); assert.equal(R("fbCode({s:'bad',v:'99995678',p:'12345678'},'to')"), 10);
@@ -379,6 +403,18 @@ async function student(taskLink, storage) {
   R("tutorialCoord='47423757';tutorialNext()"); assert.equal(R('tutorialKey()'), 'point'); pass('game: tap the right cell, read and type X/Y yourself at km, 100 m and 10 m, then type 8 digits');
   R('game.pt=[20,20];tutorialNext()'); assert.equal(R('tutorialKey()'), 'point'); R('game.pt=SYMBOLS.tree.p.slice();tutorialNext()'); assert.equal(R('tutorialKey()'), 'rules'); pass('symbol point must be tapped at the right place');
   assert.ok(R("[1,2,3].every(n=>(game.stage=n, gameStep().includes('data-cell'))) && czSvg(2).includes('czMap') && pointStep().includes('svg')")); pass('game drawings render at every zoom level');
+  assert.match(R('czSvg(0)'), /data-terrain-level="1"[^>]+opacity="0"/);
+  assert.match(R('czSvg(1)'), /data-terrain-level="1"[^>]+opacity="1"/);
+  assert.match(R('czSvg(2)'), /data-terrain-level="2"[^>]+opacity="1"/);
+  const originOf = level => /data-local-terrain transform="([^"]+)"/.exec(R(`czSvg(${level})`))[1];
+  assert.equal(originOf(0), originOf(1));
+  assert.equal(originOf(1), originOf(2));
+  const midZoom = await makeContext(taskLink);
+  midZoom.run("tutorialStep=tutorialSteps().indexOf('game');game.got=1;game.busy=true;saveDraft()");
+  const resumedZoom = await makeContext(taskLink, midZoom.storage);
+  assert.equal(resumedZoom.run('game.stage'), 2);
+  assert.equal(resumedZoom.run('game.got'), 1);
+  pass('reopening during a completed coordinate zoom resumes at the next scale');
   run('cfg.coordReview=false'); assert.equal(run('draftTask().rev'), 0); run('cfg.coordReview=true'); pass('instructor can hide the coordinate review');
 
   // Skaņas signāls apturētam darbam.

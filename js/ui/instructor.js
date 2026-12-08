@@ -205,10 +205,10 @@ function devicePage() {
         `<div class="dev-toggle" role="group" aria-label="Ierīce">${tog}</div>` + btn(icon('refresh') + 'Sākt no jauna', 'deviceReload', '', '')) +
         `<div class="sim ${previewDevice === 'desktop' ? 'desk' : ''}"><aside class="sim-panel" aria-label="Situācija">${groups}</aside>
         <div class="sim-side"><div class="sim-info"><h3>${E(sc[1])}</h3><dl><dt>Kad notiek</dt><dd>${sc[6]}</dd><dt>Skolēns redz</dt><dd>${sc[4]}</dd><dt>Tu dari</dt><dd>${sc[5]}</dd></dl>
-        ${sound ? '<p class="muted small">Simulētajā ierīcē signāls sāksies, kad tai pieskarsies — pārlūks skaņu atļauj tikai pēc pieskāriena. Skolēna telefonā tas jau ir atļauts.</p>' : ''}
+        ${sound ? '<p class="muted small">Ja pārlūks bloķē incidenta skaņu, pieskaries simulētās ierīces ekrānam.</p>' : ''}
         ${btn(icon('bell') + 'Pārbaudīt skaņas signālu', 'alarmTest', '', 'sm')}
         <p class="muted small sim-note">${d.note}. ${lim ? `Darba laiks ${lim} min; simulācija nemaina īsto QR un laiku.` : 'Kartītei nav darba laika.'} Testa darbs netiek saglabāts. ${publicTask ? '' : 'Uzdevums vēl nav publicēts — skolēni to redzēs pēc QR parādīšanas.'}</p></div></div>` +
-        `<div class="dev-stage" id="devStage"><div class="device ${previewDevice}" id="devBox" style="--dw:${d.w}px;--dh:${d.h}px"><div class="dev-screen">${chrome}<div class="dev-view"><iframe id="devFrame" allow="autoplay" src="${src}" title="Skolēna skats: ${d.label}" style="width:${d.w}px;height:${d.h - (previewDevice === 'phone' ? 98 : 44)}px"></iframe></div></div></div></div></div>`;
+        `<div class="dev-stage" id="devStage"><div class="device ${previewDevice}" id="devBox" style="--dw:${d.w}px;--dh:${d.h}px"><div class="dev-screen">${chrome}<div class="dev-view"><iframe id="devFrame" allow="autoplay; camera" src="${src}" title="Skolēna skats: ${d.label}" style="width:${d.w}px;height:${d.h - (previewDevice === 'phone' ? 98 : 44)}px"></iframe></div></div></div></div></div>`;
 }
 // Mērogo ierīci, lai tā ietilpst pieejamajā platumā un ekrāna augstumā.
 function fitDevice() {

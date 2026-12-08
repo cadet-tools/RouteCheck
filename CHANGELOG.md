@@ -1,5 +1,13 @@
 # Izmaiņu vēsture
 
+## 6.15.2 — kartes tuvinājumi un skolēna skats
+- Koordinātu pamācībā tuvinājumos parādās mežmalas, takas, ūdenstilpes, ēkas un citi vietējie orientieri. Lēnākā pāreja ved uz to pašu sākumā ģenerēto objektu, saglabājot orientieru atrašanās vietas.
+- Noteikumu solī kalkulatora ikona sākumā pulsē dzeltena. Ja mēģina sākt darbu, pirms kalkulators izmēģināts, tā pati ikona pulsē sarkana.
+- Skolēna augšējā joslā rīku sauc „RouteWrite”.
+- Darbu, pārneses, atbloķēšanas un rezultātu QR skeneriem ir vienāds pilnekrāna izkārtojums un animācija. Instruktora skenerī redzams „RouteCheck”, skolēna skenerī — „RouteWrite”.
+- Poga „Skenēt rezultāta QR” pieejama arī pēc darba iesniegšanas instruktora testa skatā. Kods atver konkrētā darba mēģinājuma rezultātu.
+- Skaņas trauksmi pieprasa automātiski aktīva incidenta brīdī un aptur pēc atbloķēšanas vai kameras atvēršanas.
+
 ## 6.15.1 — pamācība un skolēna skats
 - Noteikumu solī kalkulatora ikona pulsē dzeltenā krāsā. Kalkulatora paziņojumi pulsē sarkanā krāsā, un kalkulatoru atver no augšējās joslas.
 - Godīgas izpildes režīmā pārlūka paziņoto iziešanu ieskaita uzreiz. Viena pārslēgšanās tiek ieskaitīta vienreiz arī tad, ja pārlūks nosūta vairākus notikumus.

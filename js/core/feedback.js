@@ -90,13 +90,19 @@ async function feedbackLink(s) {
 }
 // Skolēna pusē: atver saiti, izmantojot šajā pārlūkā saglabāto darbu.
 let fbView = null;
-async function openFeedback(value) {
+async function openFeedback(value, { fromScanner = false } = {}) {
     const raw = extract(value, 'result'), dot = raw.lastIndexOf('.'), taskId = raw.slice(0, dot), data = unb64(raw.slice(dot + 1));
     if (dot < 1 || data.length < 30) throw Error('Rezultāta kods ir bojāts. Lūdz instruktoram parādīt to vēlreiz.');
-    let draft = null; try { draft = JSON.parse(localStorage.getItem('routecheck:draft:' + taskId) || 'null'); } catch { }
-    if (!draft?.attempt) throw Error('Šajā pārlūkā nav tava darba šim uzdevumam. Atver kodu tajā pašā telefonā un pārlūkā, kurā pildīji kartīti.');
+    let resultAttempt;
+    if (fromScanner && previewMode && !standalone) {
+        // Testa darbs paliek priekšskatījuma atmiņā.
+        if (page === 'student' && subview === 'sent' && packetLink && taskId === task().id) resultAttempt = attempt;
+    } else {
+        try { resultAttempt = JSON.parse(localStorage.getItem('routecheck:draft:' + taskId) || 'null')?.attempt; } catch { }
+    }
+    if (!resultAttempt) throw Error('Šajā pārlūkā nav tava darba šim uzdevumam. Atver kodu tajā pašā telefonā un pārlūkā, kurā pildīji kartīti.');
     let body;
-    try { body = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12) }, await fbKey(taskId, draft.attempt), data.slice(12))); }
+    try { body = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12) }, await fbKey(taskId, resultAttempt), data.slice(12))); }
     catch { throw Error('Šis rezultāts nav tavs vai ir no cita mēģinājuma. Pagaidi, kad instruktors parāda tavu kodu.'); }
     const o = JSON.parse(dec.decode(body[0] === 1 ? await unzip(body.slice(1)) : body.slice(1)));
     if (![1, 2].includes(o.v) || !Array.isArray(o.r) || !Array.isArray(o.f)) throw Error('Nederīgs rezultāta kods.');
@@ -106,11 +112,15 @@ async function openFeedback(value) {
 }
 async function scanOwnFeedback() {
     await openScanOverlay({
+        mode: 'result',
         title: 'Skenēt rezultāta QR',
         hint: 'Ietver savu rezultāta QR rāmī',
+        cameraHelp: standalone ? 'Ja kamera nav pieejama, atver instruktora rezultāta saiti tajā pašā pārlūkā, kur pildīji darbu.' : '',
         onCode: async value => {
-            try { await openFeedback(value); }
-            catch (e) { scanFlash('bad', 'Rezultātu nevar atvērt', e.message); return; }
+            const overlay = scanOv;
+            try { await openFeedback(value, { fromScanner: true }); }
+            catch (e) { if (scanOv === overlay) scanFlash('bad', 'Rezultātu nevar atvērt', e.message); return; }
+            if (scanOv !== overlay) return;
             page = 'result'; notice = ''; noticeTone = '';
             closeScanOverlay();
         }
