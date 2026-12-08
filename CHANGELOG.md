@@ -1,5 +1,14 @@
 # Izmaiņu vēsture
 
+## 6.16.2 — iesniegšana datorā un atkārtoti punkti
+- Zem aizpildāmās tabulas datorā ir pilna platuma iesniegšanas poga. Nepabeigts darbs joprojām jāapstiprina.
+- Vienāda nosaukuma punktu koordinātes aizpildās arī citos maršruta posmos, piemēram, ja starts un finišs ir viens punkts.
+- Norāde lietot kalkulatoru pie attāluma lauka parādās tikai telefona skatā.
+- Katrā kartītē var izvēlēties 4, 6, 8, 10 vai 12 koordinātu ciparus. Ievades laukos un rezultātos tiek izmantots izvēlētais garums.
+- Palielināts RouteWrite taimeris un aizpildīto posmu skaitītājs.
+- Kartītes gaitas josla un skaitītājs atjaunojas pēc ievades vērtējamajos laukos. Datorā punkti ir statusa atzīmes.
+- Izglītojamā skatā var pārslēgties starp simulāciju ar izlaižamiem soļiem un reālās izpildes izmēģinājumu. Režīms tiek iekļauts arī telefona testa QR.
+
 ## 6.16.1 — RouteWrite datora un telefona skati
 - Simulācijas saite izmanto tās ierīces izkārtojumu, kurā to atver. Datorā kājene ir izkārtota kā nodarbību vadītāja panelī.
 - Datora kartītē ir vieni tabulas kolonnu virsraksti. Telefonā pogas „Pārskatīt kartīti” un „Pamācība” ir kompaktākas.

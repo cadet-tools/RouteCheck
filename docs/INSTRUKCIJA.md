@@ -14,14 +14,17 @@ Ja atvērtā cilnē pienāk jauna versija, tā tiek lejupielādēta fonā. Nodar
 
 Sadaļā **Izglītojamā skats** ar slēdzi ierīces statusa joslā (5G vai lidmašīnas ikona) var pārbaudīt, ko izglītojamais redz, kad savienojums pazūd un atjaunojas. Ar **Sākt no jauna** bezsaistes režīmā var apskatīt arī ielādes paziņojumu.
 
-Sadaļā **Izglītojamā skats** poga **Simulācijas QR telefonam** parāda aktīvās kartītes QR simulācijai. Atverot tur redzamo saiti datorā, izmanto datora skatu. Noskenējot QR telefonā, izmanto telefona skatu. Simulācijā var izlaist visu pamācību, pārslēgt posmus ar tukšiem laukiem un izmēģināt iesnieguma QR. Telefona simulācija izmanto izglītojamajam redzamo kartīti un neieraksta testa darbus nodarbības rezultātos. Apstiprinot jauna uzdevuma sākšanu, atveras RouteWrite sākumlapa. Poga **Skenēt QR** simulācijā atver kartīti atkārtoti.
+Sadaļā **Izglītojamā skats** izvēlies **Simulācijas vide**, lai atvērtu konkrētu situāciju un izmēģinātu plūsmu ar izlaižamiem soļiem. Izvēlies **Reāla izpilde**, lai izietu pamācību, aizpildītu dalībnieka datus un iesniegtu darbu ar izglītojamā uzdevuma pārbaudēm. Reālās izpildes izmēģinājuma darbs netiek saglabāts nodarbības rezultātos.
+
+Poga **Simulācijas QR telefonam** izmanto aktīvo kartīti un atlasīto režīmu. Saite atver attiecīgās ierīces izkārtojumu. Pēc jauna uzdevuma apstiprināšanas atveras RouteWrite sākumlapa. Poga **Skenēt QR** izmēģinājumā atver kartīti atkārtoti.
 
 ## Pirms nodarbības
 
 1. Atver adresi datorā, kuram ir kamera (ieteicams Chrome vai Edge). Strādāt var arī telefonā vai planšetē.
 2. **Visi uzdevumi → Jauns uzdevums.** Ievadi nosaukumu un grupu.
 3. **Maršruta kartīte:** pievieno posmus un ievadi pareizās atbildes.
-   - Koordinātes raksti kā 8 ciparus vienā laukā, piemēram, `02318901`. Nākamā posma sākums aizpildās automātiski.
+   - Kartītes laukā **Koordinātu ciparu skaits** izvēlies 4, 6, 8, 10 vai 12. Koordinātes raksti vienā laukā, vispirms X un tad Y, piemēram, `02318901` astoņu ciparu kartītei. Ja kartīte jau ir lietota, formātu vari mainīt tās kopijā.
+   - Ja maršruts atgriežas kādā punktā, izmanto tam vienu nosaukumu katrā vietā, piemēram, A → B → C → A. Izglītojamā ievadītās A koordinātes aizpildīsies arī finišā.
    - Leņķi raksti grādos, attālumu metros, bez mērvienībām.
 4. **Vērtēšana un laiks:**
    - **Laiks:** darba laiks minūtēs (0 — bez ierobežojuma) un sagatavošanās laiks (noklusējums 3 min).
@@ -73,7 +76,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 ## Īsa pamācība izglītojamajam
 
 1. Atver RouteWrite ar nodarbību vadītāja uzdevuma QR. Izpildi pamācību un norādi vārdu, uzvārdu, grupu vai kursu, skolu un nodarbību vadītāju. Ar informācijas pogu vari atvērt sadaļu **Par rīku** un izlasīt privātuma politiku, paliekot savā darba lapā.
-2. Aizpildi kartīti un spied **Pārskatīt visu kartīti**. Papīra kartītes skats un iebūvētais kalkulators ir pieejami, ja nodarbību vadītājs tos atļāvis šim uzdevumam. Datorā kalkulators atveras līdzās kartītei, telefonā — pilnekrānā.
+2. Aizpildi kartīti. Atkārtotiem punktiem ar vienādu nosaukumu ievadītās koordinātes aizpildās arī pārējos šā punkta laukos. Spied **Pārskatīt visu kartīti** vai datorā izvēlies **Iesniegt darbu** uzreiz zem tabulas. Papīra kartītes skats un iebūvētais kalkulators ir pieejami, ja nodarbību vadītājs tos ir atļāvis. Datorā kalkulators atveras līdzās kartītei, telefonā pilnekrānā.
 3. Iesniedz darbu un parādi nodarbību vadītājam iesnieguma QR. Ja lapa aizveras, atver RouteWrite tajā pašā pārlūkā, lai atgrieztos pie darba vai iesnieguma.
 4. Kad nodarbību vadītājs parāda tavu rezultāta QR, iesnieguma skatā spied **Skenēt rezultāta QR**. Skaties rezultātu tajā pašā telefonā un pārlūkā, kurā pildīji kartīti. Redzēsi punktus, procentus un nodarbību vadītāja izvēlēto vērtējumu.
 

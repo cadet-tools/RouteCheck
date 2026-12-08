@@ -79,6 +79,8 @@ Pārnešana uz citu ierīci: `{format:'routecheck-handover', v:1, exp, tasks, in
 - `routecheck:student-task` norāda pēdējo atvērto uzdevumu, lai vecākas cilnes autosaglabāšana to neaizstātu. Bez šīs norādes izmanto jaunāko melnrakstu. Melnraksta `tut` papildus var saturēt daļēji ievadītos pamācības laukus un izvēlēto kartes punktu.
 - Kartītes `cfg.allowCalculator` pēc noklusējuma ir ieslēgts. Uzdevuma QR neobligātais `calc: 0` izslēdz kalkulatoru izglītojamā skatā. Vecākiem kodiem bez šī lauka kalkulators ir pieejams. Tāpat kartītes `cfg.showPaperCard` pēc noklusējuma ir ieslēgts. Neobligātais `paper: 0` uzdevuma un simulācijas QR paslēpj papīra kartīti un skatu pārslēgu atbilžu pārskatā.
 - Telefona simulācijas saite izmanto `?preview=1&demo=1#sim=…` ar saspiestiem publiskajiem kartītes datiem. Parauga iesnieguma QR izmanto `#simwork=` un neietilpst reālā iesnieguma protokolā.
+- Kartītes `cfg.coordDigits` nosaka koordinātas garumu. Uzdevuma, simulācijas un rezultāta QR laukā `digits` glabā 4, 6, 10 vai 12. Ja lauka nav, izmanto 8. Iesnieguma struktūra un atbilžu virknes paliek tādas pašas.
+- Izmēģinājuma saite ar `preview=1&real=1` ieslēdz parastās pamācības, identitātes, iesniegšanas un godīgas izpildes pārbaudes. Izmēģinājumam paredzēti kartītes dati bez nodarbības atslēgām un parauga iesniegums `#simwork=`.
 
 
 ## Ierīces diagnostika

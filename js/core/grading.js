@@ -11,10 +11,11 @@ function migrateDist(c) { if (c && c.dmode === 'meters' && +c.scale > 0) { c.mm 
 function autoGraded() { const off = cfg.gradeOff || {}, g = Object.fromEntries(fields.map(([k]) => [k, !given[k] && !off[k] && refs.some(r => String(r?.[k] ?? '').trim() !== '')])), changed = fields.some(([k]) => !!graded[k] !== g[k]); Object.assign(graded, g); return changed; }
 function evaluate(r, a, k) { const v = String(a[k] ?? ''), p = String(r[k] ?? ''), t = toler(r); if (given[k] || !graded[k] || !p.trim())
     return { s: 'off', p, v, why: given[k] ? uiText('Dots uzdevumā') : uiText('Nevērtē'), score: null }; if (!v.trim())
-    return { s: 'bad', p, v, why: uiText('Nav atbildes'), score: 0 }; let exact = false, ok = false, why = ''; if (k === 'from' || k === 'to') {
-    if (!/^\d{8}$/.test(v) || !/^\d{8}$/.test(p))
-        return { s: 'bad', p, v, why: uiText('Nepieciešami 8 cipari'), score: 0 };
-    const x = +v.slice(0, 4) - +p.slice(0, 4), y = +v.slice(4) - +p.slice(4);
+    return { s: 'bad', p, v, why: uiText('Nav atbildes'), score: 0 }; let exact = false, ok = false, why = ''; if (isCoordinateField(k)) {
+    const digits = coordinateDigits(cfg.coordDigits), half = digits / 2;
+    if (!validCoordinate(v, digits) || !validCoordinate(p, digits))
+        return { s: 'bad', p, v, why: uiText`Nepieciešami ${digits} cipari`, score: 0 };
+    const x = +v.slice(0, half) - +p.slice(0, half), y = +v.slice(half) - +p.slice(half);
     exact = x === 0 && y === 0;
     ok = Math.abs(x) <= t.x && Math.abs(y) <= t.y;
     why = `X ${signed(x)} / Y ${signed(y)} · ±${t.x}/±${t.y}`;

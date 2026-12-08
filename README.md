@@ -1,4 +1,4 @@
-# RouteCheck 6.16.1 · CADET.LV
+# RouteCheck 6.16.2 · CADET.LV
 
 Digitāla topogrāfijas maršruta kartīšu aizpildīšana un automātiska vērtēšana. Strādā pārlūkā bez servera, konta un instalācijas. Nodarbību vadītājs un izglītojamie sazinās tikai ar QR kodiem.
 
@@ -28,7 +28,7 @@ Digitāla topogrāfijas maršruta kartīšu aizpildīšana un automātiska vērt
 - Rezerves kopija (JSON fails): datu atjaunošanai un pārnešanai uz citu datoru vai telefonu.
 - Rezultāti: kopsavilkuma tabula, katra darba pārbaude pa šūnām, CSV eksports (kopsavilkums un detalizēts), druka, darba dzēšana.
 - Izglītojamā atbildes saglabājas telefonā. Ja lapa nejauši aizveras, darbu var turpināt. Iesnieguma QR paliek redzams arī pēc pārlādes.
-- Koordinātes: tieši 8 cipari vienā laukā, X un Y pielaide atsevišķi (noklusējums ±2). Direkcijas leņķis ±2° ar 0°/360° robežu. Attālums ±1 mm kartē (1:25 000 → ±25 m) vai pielaide metros. Katram posmam var iestatīt individuālu pielaidi.
+- Koordinātēm katrā kartītē izvēlas 4, 6, 8, 10 vai 12 ciparus. X un Y pielaidi piemēro atsevišķi (noklusējums ±2). Direkcijas leņķis ±2° ar 0°/360° robežu. Attālums ±1 mm kartē (1:25 000 → ±25 m) vai pielaide metros. Katram posmam var iestatīt individuālu pielaidi.
 - QR lasīšana visos pārlūkos: BarcodeDetector, ja pārlūks to atbalsta, citādi jsQR (ielādējas tikai tad, kad vajag).
 - Kompakti QR kodi: ECDH P-256 + AES-GCM un saspiešana. 11 posmu darba iesniegums ir aptuveni QR versija 19.
 

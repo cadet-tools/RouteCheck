@@ -1,5 +1,5 @@
 // Izglītojamā skats. Telefonam: viens posms ekrānā, distances josla augšā, pogas apakšā.
-const legDone = (a, t = task()) => fields.filter(([k]) => t.graded[k] && !t.given[k]).every(([k]) => String(a?.[k] ?? '').trim());
+const legDone = (a, t = task()) => fields.every(([k]) => !t.graded[k] || t.given[k] || !fieldError(k, a?.[k], t));
 function studentStartPage() {
     return `<section class="student-start center"><div class="brand">${LOGO}<b>Route<span>Write</span></b></div>${btn(icon('scan') + uiText('Skenēt QR'), 'scanStudentTask', '', 'primary lg')}</section>`;
 }
@@ -24,8 +24,44 @@ function confirmStudentTransition() {
     render();
     window.scrollTo(0, 0);
 }
-function course(n) {
-    return uiText`<div class="course-wrap"><button class="course-arrow left" data-a="courseScroll" data-v="-1" aria-label="Ritināt pa kreisi" tabindex="-1">‹</button><div class="course" role="list" aria-label="Maršruta posmi"><button class="kp start ${step === 0 ? 'active' : ''}" data-a="step" data-v="0" aria-label="Starts: ${E(ptNames(n)[0])}"><span>${E(ptNames(n)[0])}</span></button>${answers.map((a, i) => { const last = i === n - 1; const miss = i !== step && visited.has(i) && legErrors(a, task()).length; return `<button class="kp ${last ? 'finish' : ''} ${i === step ? 'active' : miss ? 'miss' : legDone(a) ? 'done' : ''}" data-a="step" data-v="${i}" aria-label="${E(seg(i, n))}${legDone(a) ? uiText(', aizpildīts') : ''}">${E(ptShort(ptNames(n)[i + 1]))}</button>`; }).join('')}</div><button class="course-arrow right" data-a="courseScroll" data-v="1" aria-label="Ritināt pa labi" tabindex="-1">›</button></div>`;
+function courseLegStatus(a, t) {
+    if (legDone(a, t)) return 'done';
+    return fields.some(([k]) => t.graded[k] && !t.given[k] && String(a?.[k] ?? '').trim()) ? 'partial' : '';
+}
+function courseLegLabel(i, t, status) {
+    const suffix = status === 'done' ? uiText(', aizpildīts') : status === 'partial' ? uiText(', daļēji aizpildīts') : '';
+    return seg(i, t.n, t.pts) + suffix;
+}
+function course(t) {
+    const points = ptNames(t.n, t.pts), interactive = !learnerDesktopLayout();
+    const marker = (classes, i, label, content, status = null) => {
+        const statusAttr = status === null ? '' : ` data-course-leg="${i}"`;
+        const attrs = `class="kp ${classes}" aria-label="${E(label)}"${statusAttr}`;
+        return interactive
+            ? `<button type="button" ${attrs} data-a="step" data-v="${i}">${content}</button>`
+            : `<span ${attrs} role="img">${content}</span>`;
+    };
+    const start = marker(interactive && step === 0 ? 'start active' : 'start', 0, uiText`Starts: ${points[0]}`, `<span>${E(points[0])}</span>`);
+    const legs = answers.map((a, i) => {
+        const status = courseLegStatus(a, t);
+        const classes = [i === t.n - 1 ? 'finish' : '', interactive && step === i ? 'active' : '', status].filter(Boolean).join(' ');
+        return marker(classes, i, courseLegLabel(i, t, status), E(ptShort(points[i + 1])), status);
+    }).join('');
+    return uiText`<div class="course-wrap"><button class="course-arrow left" data-a="courseScroll" data-v="-1" aria-label="Ritināt pa kreisi" tabindex="-1">‹</button><div class="course" role="group" aria-label="Maršruta posmi">${start}${legs}</div><button class="course-arrow right" data-a="courseScroll" data-v="1" aria-label="Ritināt pa labi" tabindex="-1">›</button></div>`;
+}
+function updateCourseProgress() {
+    const progress = $('routeProgress');
+    if (!progress) return;
+    const t = task();
+    const count = answers.filter(a => legDone(a, t)).length;
+    const label = `${count}/${t.n}`;
+    if (progress.textContent !== label) progress.textContent = label;
+    document.querySelectorAll('[data-course-leg]').forEach(marker => {
+        const i = Number(marker.dataset.courseLeg), status = courseLegStatus(answers[i], t);
+        marker.classList.toggle('done', status === 'done');
+        marker.classList.toggle('partial', status === 'partial');
+        marker.setAttribute('aria-label', courseLegLabel(i, t, status));
+    });
 }
 // Atlikušais laiks: kopīgais grupas beigu laiks (pasaules pulkstenis) vai, ja tāda nav, personīgais limits. Bloķējuma laiks tiek pieskaitīts.
 function timeLeft() {
@@ -82,28 +118,28 @@ function student() {
         const rows = r.rows.map((row, i) => `<tr><th>${seg(i, n)}</th>${cols.map(([k]) => row[k].score === null ? '<td class="tr-skip">—</td>' : cell(row[k])).join('')}</tr>`).join('');
         const tile = (v, l, c) => `<div class="tr-tile ${c}"><b>${v}</b><span>${l}</span></div>`;
         return uiText`<div class="student wide"><section class="card tr-sum"><div><p class="muted">Testa rezultāts — izglītojamais to neredz</p><div class="tr-pct">${r.pct}%</div><div class="mark">${cfg.gradeMode !== 'procenti' ? markHtml(r.pct) : ''}</div><p class="muted">${pts(r.points)} no ${pts(r.total)} punktiem</p></div><div class="tr-tiles">${tile(r.ok, uiText('precīzi'), 'ok')}${tile(r.near, uiText('pielaidē'), 'near')}${tile(r.bad - empty, uiText('kļūdas'), 'bad')}${tile(empty, uiText('tukši'), 'empty')}</div></section>` +
-            uiText`<section class="card"><h3>Pa posmiem</h3><div class="rt-wrap mt-s"><table class="rvt trt"><thead><tr><th>Posms</th>${cols.map(([k, l]) => `<th>${E(k === 'angle' ? uiText('Direkcijas leņķis') : l.replace(/ \(8 (?:cipari|digits)\)$/, ''))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="muted small mt-s"><span class="tr-key ok"></span>precīzi <span class="tr-key near"></span>pielaidē <span class="tr-key bad"></span>kļūda <span class="tr-key empty"></span>tukšs — zem vērtības pareizā atbilde.</p></section>` +
+            uiText`<section class="card"><h3>Pa posmiem</h3><div class="rt-wrap mt-s"><table class="rvt trt"><thead><tr><th>Posms</th>${cols.map(([k, l]) => `<th>${E(k === 'angle' ? uiText('Direkcijas leņķis') : l)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="muted small mt-s"><span class="tr-key ok"></span>precīzi <span class="tr-key near"></span>pielaidē <span class="tr-key bad"></span>kļūda <span class="tr-key empty"></span>tukšs — zem vērtības pareizā atbilde.</p></section>` +
             uiText`<div class="unlock-actions">${btn(uiText('Labot atbildes'), 'backForm', '', 'primary')}${btn(uiText('Sākt no jauna'), 'reset', '', 'ghost')}</div><p class="note">Uzdevums nav publicēts, tāpēc QR netiek veidots. Publicē to, lai izglītojamie varētu iesniegt darbus.</p></div>`;
     }
     if (subview === 'sent')
         return uiText`<div class="student center"><section class="card"><div class="done-mark">✓</div><h1>Darbs gatavs iesniegšanai</h1><p class="lead" style="margin:8px auto 0">Parādi šo QR nodarbību vadītājam. Darbs ir iesniegts tikai tad, kad nodarbību vadītājs to noskenējis.</p>${qrCanvas()}<p class="muted small">Ja QR neizdodas nolasīt, palielini ekrāna spilgtumu vai nokopē kodu un nosūti nodarbību vadītājam.</p><p class="muted small">Kad nodarbību vadītājs parāda tavu rezultāta QR, noskenē to šeit.</p><div class="unlock-actions">${btn(uiText('Skenēt rezultāta QR'), 'scanFeedback', '', 'primary')}${!standalone ? btn(uiText('Simulēt saņemšanu'), 'receiveDemo') : ''}${btn(uiText('Kopēt iesnieguma kodu'), 'copySubmission')}${timeUp() ? '' : btn(uiText('Atpakaļ uz pārskatu'), 'studentTransitionAsk', 'review')}${btn(uiText('Sākt jaunu uzdevumu'), 'studentTransitionAsk', 'new')}</div><p class="muted small mt">Atver RouteWrite vēlreiz tajā pašā pārlūkā, lai parādītu šo QR. Tas būs redzams, līdz noskenēsi citu uzdevumu.</p></section></div>`;
-    const ro = timeUp() ? 'readonly' : '';
+    const ro = timeUp() ? 'readonly' : '', digits = coordinateDigits(t.digits);
     const fieldHtml = k => {
         const l = fields.find(f => f[0] === k)[1], err = touched.has(step + ':' + k) || visited.has(step) ? fieldError(k, a[k], t) : '';
         const need = t.given[k] ? ' <span class="chip">dots</span>' : '';
         const max = TEXT_MAX[k] ? `maxlength="${TEXT_MAX[k]}"` : k === 'angle' ? 'maxlength="6"' : k === 'distance' ? 'maxlength="8"' : '';
-        const lab = k === 'distance' && t.sc ? uiText`Attālums dabā (m)<span class="lab-sub">kartes mērogs 1:${(t.sc * 1000).toLocaleString('lv-LV').replace(/\u00a0/g, ' ')}</span>` : l.replace(/ \(8 (?:cipari|digits)\)$/, '');
-        const showCalcHint = k === 'distance' && !t.given[k] && !ro && studentCalculatorAllowed(t);
-        return `<div><div class="lab-row"><label for="f-${k}">${lab}${need}</label></div>${input(k, a[k], `id="f-${k}" data-answer="${k}" ${max} aria-invalid="${err ? 'true' : 'false'}" aria-describedby="err-${k}${showCalcHint ? ' distanceCalcHint' : ''}" ${t.given[k] ? 'readonly' : ro} autocomplete="off"`, k === 'from' || k === 'to' ? 'piem. 02318901' : k === 'angle' ? uiText('grādi, piem. 126') : k === 'distance' ? 'metri, piem. 350' : '')}${showCalcHint ? distanceCalcHint('distanceCalcHint') : ''}<p class="field-err" id="err-${k}" role="alert">${E(err)}</p></div>`;
+        const lab = k === 'distance' && t.sc ? uiText`Attālums dabā (m)<span class="lab-sub">kartes mērogs 1:${(t.sc * 1000).toLocaleString('lv-LV').replace(/\u00a0/g, ' ')}</span>` : l;
+        const showCalcHint = k === 'distance' && !t.given[k] && !ro && !learnerDesktopLayout() && studentCalculatorAllowed(t);
+        return `<div><div class="lab-row"><label for="f-${k}">${lab}${need}</label></div>${input(k, a[k], `id="f-${k}" name="route-${k}-${step}" data-answer="${k}" data-leg="${step}" ${max} aria-invalid="${err ? 'true' : 'false'}" aria-describedby="err-${k}${showCalcHint ? ' distanceCalcHint' : ''}" ${t.given[k] ? 'readonly' : ro} autocomplete="off"`, isCoordinateField(k) ? digitLabel(digits) : k === 'angle' ? uiText('grādi, piem. 126') : k === 'distance' ? 'metri, piem. 350' : '', digits)}${showCalcHint ? distanceCalcHint('distanceCalcHint') : ''}<p class="field-err" id="err-${k}" role="alert">${E(err)}</p></div>`;
     };
-    return uiText`<div class="student ${fillMode === 'card' ? 'wide' : ''}"><div class="stu-top"><div class="stu-head"><span class="t"><b>${E(t.title)}</b></span>${t.leaves && leaveCount ? uiText`<span class="chip warn" data-tooltip="Iziešanas no darba lapas">⚠ ${leaveCount}/${t.leaves}</span>` : ''}<span class="chip" data-tooltip="Aizpildītie posmi">${count}/${n}</span>${timerChip()}</div>${course(n)}</div>` +
+    return uiText`<div class="student ${fillMode === 'card' ? 'wide' : ''}"><div class="stu-top"><div class="stu-head"><span class="t"><b>${E(t.title)}</b></span>${t.leaves && leaveCount ? uiText`<span class="chip warn" data-tooltip="Iziešanas no darba lapas">⚠ ${leaveCount}/${t.leaves}</span>` : ''}<span class="chip route-progress" id="routeProgress" role="status" data-tooltip="Aizpildītie posmi">${count}/${n}</span>${timerChip()}</div>${course(t)}</div>` +
         whoCard(t) + modeSwitch() + (fillMode === 'card' ? cardForm(t) :
         `<section class="card leg-card"><div class="leg-head"><h2>${seg(step, n)}</h2><span class="of">${step + 1}. posms no ${n}</span></div>` +
         `<div class="fields"><div class="pair">${fieldHtml('from')}${fieldHtml('to')}</div><div class="pair">${fieldHtml('angle')}${fieldHtml('distance')}</div>${fieldHtml('legend')}${fieldHtml('notes')}${fieldHtml('mark')}</div></section>` +
         uiText`<div class="actionbar"><button class="lg" data-a="prev" ${step === 0 ? 'disabled' : ''}>Iepriekšējais</button>${step < n - 1 ? btn(uiText('Nākamais posms'), 'next', '', 'primary lg') : btn(uiText('Pārskatīt visu kartīti'), 'preview', '', 'primary lg')}</div>`) +
         `<div class="stu-foot">${fillMode === 'card' || step < n - 1 ? btn(uiText('Pārskatīt visu kartīti'), 'preview', '', 'lg') : ''}${btn(uiText('Pamācība'), 'tutorialHelp', '', 'lg')}</div>` +
         (standalone ? uiText`<p class="saved-note">${icon('data')}<span>Atbildes saglabājas šajā telefonā pēc katra cipara. Ja lapa aizveras, atver to pašu QR vai saiti vēlreiz <b>tajā pašā pārlūkā</b> — darbs turpināsies.</span></p>` : '') +
-        (!standalone ? uiText`<section class="card quiet mt-l"><h3>Nodarbību vadītāja testa rīki</h3><p class="muted small">Izglītojamie šo daļu neredz.</p><div class="row mt-s">${btn(uiText('Aizpildīt testa atbildes'), 'demo', '', 'sm')}${btn(uiText('Simulēt pārkāpumu'), 'testViolation', '', 'sm danger')}${btn(uiText('Sākt no jauna'), 'reset', '', 'sm ghost')}</div></section>` : '') + `</div>`;
+        (!standalone && !realPreview ? uiText`<section class="card quiet mt-l"><h3>Nodarbību vadītāja testa rīki</h3><p class="muted small">Izglītojamie šo daļu neredz.</p><div class="row mt-s">${btn(uiText('Aizpildīt testa atbildes'), 'demo', '', 'sm')}${btn(uiText('Simulēt pārkāpumu'), 'testViolation', '', 'sm danger')}${btn(uiText('Sākt no jauna'), 'reset', '', 'sm ghost')}</div></section>` : '') + `</div>`;
 }
 
 // Distances josla: aktīvo posmu ritina redzamajā daļā; malu izbalēšana un bultiņas rāda, ka var ritināt.
@@ -177,7 +213,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 // Iesniegšana: nepilnīgai kartītei vispirms jautā (slīdnis). Atgriež true, ja iesniegts.
 async function askSubmit(force = false) {
     if (whoError()) { whoOpen = true; throw Error(whoError()); }
-    if (!previewMode && cardErrors().length && !force) { submitAsk = true; return false; }
+    if (!canSkipPractice && cardErrors().length && !force) { submitAsk = true; return false; }
     submitAsk = false; await submit(); return true;
 }
 
@@ -185,7 +221,7 @@ async function askSubmit(force = false) {
 let paperView = false;
 function reviewList(t = task(), up = timeUp()) {
     const n = t.n, pn = ptNames(n);
-    const head = fields.map(([k, l]) => `<th>${E(l.replace(/ \(8 (?:cipari|digits)\)$/, '').replace(/ \((?:metri|metres)\)$/, ''))}</th>`).join('');
+    const head = fields.map(([k, l]) => `<th>${E(l.replace(/ \((?:metri|metres)\)$/, ''))}</th>`).join('');
     const rows = answers.map((a, i) => {
         const errs = Object.fromEntries(legErrors(a, t).map(([k, , e]) => [k, e]));
         const cells = fields.map(([k]) => {
@@ -204,40 +240,49 @@ const ptTitle = (j, n) => { const p = ptNames(n)[j]; return j === 0 ? (p === 'S'
 // Kolonnas papīra kartītes secībā. 'pt' — punkta koordinātes (aizpilda posma „No” un iepriekšējā posma „Uz”).
 function cardCols(t = task()) {
     const out = [];
+    const digits = coordinateDigits(t.digits);
     if (learnerDesktopLayout()) {
-        if (!t.given.from) out.push({ k: 'from', label: uiText('Koordinātes no'), hint: uiText('8 cipari posma sākuma punktam') });
-        if (!t.given.to) out.push({ k: 'to', label: uiText('Koordinātes uz'), hint: '8 cipari posma beigu punktam' });
-    } else if (!(t.given.from && t.given.to)) out.push({ k: 'pt', label: uiText('Koordinātes'), hint: '8 cipari katram punktam' });
+        if (!t.given.from) out.push({ k: 'from', label: uiText('Koordinātes no'), hint: digitLabel(digits) });
+        if (!t.given.to) out.push({ k: 'to', label: uiText('Koordinātes uz'), hint: digitLabel(digits) });
+    } else if (!(t.given.from && t.given.to)) out.push({ k: 'pt', label: uiText('Koordinātes'), hint: digitLabel(digits) });
     [['angle', uiText('Direkcijas leņķis'), uiText('grādi, 0–360')], ['distance', uiText('Attālums'), uiText('metri dabā')], ['legend', uiText('Leģenda'), uiText('par nākamo punktu')], ['notes', uiText('Piezīmes'), uiText('par nākamo punktu')], ['mark', uiText('Marķējums'), uiText('kods nākamajā punktā')]]
         .forEach(([k, label, hint]) => { if (!t.given[k]) out.push({ k, label, hint }); });
     return out;
 }
 const COL_SHORT = { pt: 'Koord.', from: 'Koord. no', to: 'Koord. uz', angle: 'Dir. ∢', distance: uiText('Attālums'), legend: uiText('Leģenda'), notes: uiText('Piezīmes'), mark: uiText('Marķ.') };
-// Šūnas vērtība un ierakstīšana.
-function cellGet(k, j) { const n = task().n; if (k === 'pt') return j < n ? answers[j]?.from ?? '' : answers[n - 1]?.to ?? ''; return answers[j]?.[k] ?? ''; }
-function cellSet(k, j, v) {
-    const t = task(), n = t.n;
-    if (k !== 'pt') {
-        const row = answers[j], previous = row[k];
-        row[k] = v;
-        if (k === 'from' || k === 'to') {
-            delete row['_a' + k];
-            linkPoints(j, k, v, previous);
-        }
-        return;
-    }
-    if (j < n && !t.given.from) answers[j].from = v;
-    if (j > 0 && !t.given.to) answers[j - 1].to = v;
+// Telefona punkta ievade izvēlas atbilstošo rediģējamo koordinātu kolonnu.
+function pointField(j, t) {
+    if (j === 0) return ['from', 0];
+    if (j === t.n) return ['to', j - 1];
+    if (t.given.from || (!t.given.to && !answers[j]?.from && answers[j - 1]?.to)) return ['to', j - 1];
+    return ['from', j];
 }
-function cellErr(k, j) { const t = task(); if (!touched.has('c:' + k + ':' + j)) return ''; return fieldError(k === 'pt' ? 'from' : k, cellGet(k, j), t); }
+function cellGet(k, j, t = task()) {
+    const [field, leg] = k === 'pt' ? pointField(j, t) : [k, j];
+    return answers[leg]?.[field] ?? '';
+}
+function cellSet(k, j, v) {
+    const t = task();
+    const [field, leg] = k === 'pt' ? pointField(j, t) : [k, j];
+    const row = answers[leg];
+    if (!row || t.given[field]) return;
+    const previous = row[field];
+    row[field] = v;
+    if (field === 'from' || field === 'to') {
+        delete row['_a' + field];
+        linkPoints(leg, field, v, previous, t);
+    }
+}
+function cellErr(k, j) { const t = task(); if (!touched.has('c:' + k + ':' + j)) return ''; return fieldError(k === 'pt' ? pointField(j, t)[0] : k, cellGet(k, j, t), t); }
 const cellRows = (k, n) => k === 'pt' ? n + 1 : n;
 const rowLabel = (k, j, n) => k === 'pt' ? ptTitle(j, n) : ['angle', 'distance'].includes(k) ? seg(j, n) : 'par ' + ptNames(n)[j + 1];
 function cellInput(k, j) {
-    const v = cellGet(k, j), coord = ['pt', 'from', 'to'].includes(k), f = k === 'pt' ? 'from' : k, ro = timeUp() ? 'readonly' : '', err = cellErr(k, j);
+    const t = task(), digits = coordinateDigits(t.digits);
+    const v = cellGet(k, j, t), f = k === 'pt' ? pointField(j, t)[0] : k, coord = f === 'from' || f === 'to', ro = timeUp() || t.given[f] ? 'readonly' : '', err = cellErr(k, j);
     const max = TEXT_MAX[f] ? `maxlength="${TEXT_MAX[f]}"` : f === 'angle' ? 'maxlength="6"' : f === 'distance' ? 'maxlength="8"' : '';
-    const hint = k === 'distance' && !ro && studentCalculatorAllowed() ? `distanceCalcHint-${j}` : '';
-    const label = k === 'from' || k === 'to' ? `${k === 'from' ? uiText('Koordinātes no') : uiText('Koordinātes uz')}, ${seg(j)}` : rowLabel(k, j, task().n);
-    return input(f, v, `id="c-${k}-${j}" data-cell="${k}:${j}" data-answer-like="1" ${max} ${ro} aria-invalid="${err ? 'true' : 'false'}" aria-label="${E(label)}" ${hint ? `aria-describedby="${hint}"` : ''} autocomplete="off"`, coord ? uiText('8 cipari') : f === 'angle' ? uiText('grādi') : f === 'distance' ? uiText('metri') : '') + (hint ? distanceCalcHint(hint) : '');
+    const hint = k === 'distance' && !ro && !learnerDesktopLayout() && studentCalculatorAllowed(t) ? `distanceCalcHint-${j}` : '';
+    const label = k === 'from' || k === 'to' ? `${k === 'from' ? uiText('Koordinātes no') : uiText('Koordinātes uz')}, ${seg(j, t.n, t.pts)}` : rowLabel(k, j, t.n);
+    return input(f, v, `id="c-${k}-${j}" name="route-${k}-${j}" data-cell="${k}:${j}" data-answer-like="1" ${max} ${ro} aria-invalid="${err ? 'true' : 'false'}" aria-label="${E(label)}" ${hint ? `aria-describedby="${hint}"` : ''} autocomplete="off"`, coord ? digitLabel(digits) : f === 'angle' ? uiText('grādi') : f === 'distance' ? uiText('metri') : '', digits) + (hint ? distanceCalcHint(hint) : '');
 }
 function modeSwitch() {
     return uiText`<div class="fm-switch" role="group" aria-label="Pildīšanas veids">${btn(icon('table') + uiText('Kartīte'), 'fillMode', 'card', fillMode === 'card' ? 'on' : '')}${btn(icon('list') + 'Pa posmiem', 'fillMode', 'legs', fillMode === 'legs' ? 'on' : '')}</div>`;
@@ -246,12 +291,9 @@ function colDone(k) { const n = task().n, r = cellRows(k, n); let c = 0; for (le
 function cardForm(t = task()) {
     const n = t.n;
     if (learnerDesktopLayout()) {
-        const head = fields.map(([k, label]) => {
-            const lab = label.replace(/ \(8 (?:cipari|digits)\)$/, '');
-            return `<th scope="col">${E(lab)}${t.given[k] ? `<small>${E(uiText('Dots uzdevumā'))}</small>` : ''}</th>`;
-        }).join('');
+        const head = fields.map(([k, label]) => `<th scope="col">${E(label)}${t.given[k] ? `<small>${E(uiText('Dots uzdevumā'))}</small>` : ''}</th>`).join('');
         const rows = answers.map((row, i) => `<tr><th scope="row">${E(seg(i, n))}</th>${fields.map(([k]) => `<td>${t.given[k] ? `<span class="muted">${E(row[k] ?? '')}</span>` : cellInput(k, i)}</td>`).join('')}</tr>`).join('');
-        return uiText`<section class="card cf"><div class="cf-table-wrap"><table class="cf-table"><thead><tr><th scope="col">Posms</th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="hint">Ievadot posma beigu koordinātes, tās aizpilda arī nākamā posma sākumu. Ar Enter pārej uz nākamo rindu.</p></section>`;
+        return uiText`<section class="card cf"><div class="cf-table-wrap"><table class="cf-table"><thead><tr><th scope="col">Posms</th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="hint">Viena punkta koordinātes aizpildās visos posmos, kuros tam ir tas pats nosaukums. Ar Enter pārej uz nākamo rindu.</p>${btn(uiText('Iesniegt darbu'), 'submit', '', 'primary lg cf-submit mt')}</section>`;
     }
     const cols = cardCols(t);
     if (!cols.length) return '';
@@ -277,7 +319,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
         clearTimeout(tm); tm = setTimeout(() => { const j = Math.round(s.scrollLeft / Math.max(1, s.clientWidth)); if (j !== colIdx && j >= 0 && j < cardCols().length) { colIdx = j; saveDraft(); render(); } }, 160);
     }, true);
     document.addEventListener('keydown', e => {
-        const t = e.target; if (e.key !== 'Enter' || !t?.dataset?.cell) return;
+        const t = e.target; if (e.key !== 'Enter' || !t?.matches?.('input[data-cell]')) return;
         e.preventDefault(); const [k, j] = t.dataset.cell.split(':'), n = task().n;
         if (+j < cellRows(k, n) - 1) { $(`c-${k}-${+j + 1}`)?.focus?.(); return; }
         if (!learnerDesktopLayout() && colIdx < cardCols().length - 1) { colIdx++; saveDraft(); render(); scrollCardCol(true); }
@@ -285,16 +327,29 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     let wide = learnerDesktopLayout(); window.addEventListener?.('resize', () => { const w = learnerDesktopLayout(); if (w !== wide && page === 'student' && fillMode === 'card' && subview === 'form' && !document.activeElement?.dataset?.cell) render(); wide = w; });
 }
 
-// Viens punkts — divi lauki: posma „Uz” = nākamā posma „No”. Ierakstot vienu, otrs aizpildās pats
-// (ja tas ir tukšs vai iepriekš aizpildīts automātiski). Dotos laukus nemaina.
-function linkPoints(i, k, v, previous = '') {
-    const t = task(), pair = k === 'to' ? [i + 1, 'from'] : k === 'from' ? [i - 1, 'to'] : null;
-    if (!pair || pair[0] < 0 || pair[0] >= t.n || t.given[pair[1]]) return;
-    const a = answers[pair[0]], cur = String(a[pair[1]] ?? '');
-    if (cur && cur !== a['_a' + pair[1]] && cur !== previous) return;
-    a[pair[1]] = v; a['_a' + pair[1]] = v;
-    const el = $(`c-${pair[1]}-${pair[0]}`);
-    if (el && 'value' in el) { el.value = v; cellError(pair[1], pair[0]); }
+// Saista tikai viena punkta koordinātu laukus, arī tad, ja maršruts punktā atgriežas.
+function linkPoints(i, k, v, previous = '', t = task()) {
+    const source = k === 'from' ? i : i + 1;
+    const points = ptNames(t.n, t.pts);
+    points.forEach((point, j) => {
+        if (point !== points[source]) return;
+        for (const [field, leg] of [['from', j], ['to', j - 1]]) {
+            const row = answers[leg];
+            if (!row || t.given[field] || (leg === i && field === k)) continue;
+            const cur = String(row[field] ?? '');
+            const auto = '_a' + field;
+            if (cur && cur !== row[auto] && cur !== previous) continue;
+            row[field] = v;
+            row[auto] = v;
+            const input = $(`c-${field}-${leg}`);
+            if (input) { input.value = v; cellError(field, leg); }
+        }
+        const input = $(`c-pt-${j}`);
+        if (input && j !== source) {
+            input.value = cellGet('pt', j, t);
+            cellError('pt', j);
+        }
+    });
 }
 
 // Aizmiglotās vērtības: pieskaroties atveras tikai viena, uz 3 s (nav pogas „rādīt visu”).
