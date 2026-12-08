@@ -98,6 +98,15 @@ function dataPage() {
 function aboutPage() {
     return header('Par rīku', 'RouteCheck — digitālā maršruta kartīte') +
         `<section class="card about"><a href="${APP.url}" target="_blank" rel="noopener" class="about-logo" aria-label="${APP.developer}"><i class="cadet-mark lg" role="img" aria-label="${APP.developer}"></i></a><p class="lead">Instruktors izveido maršruta kartīti ar pareizajām atbildēm, skolēni to aizpilda savā telefonā, un darbi tiek saņemti un novērtēti ar QR kodiem — bez konta, servera un instalēšanas.</p><dl class="mt"><dt>Versija</dt><dd>${VERSION}</dd><dt>Izstrādātājs</dt><dd><a href="${APP.url}" target="_blank" rel="noopener">${APP.developer}</a></dd></dl><div class="row mt">${btn('Atvērt instrukciju', 'page', 'help', 'primary sm')}</div></section>` +
+        `<section class="card"><h2>Sākuma ekrāna ikona</h2>
+            <div class="row mt-s"><img class="home-icon" src="assets/icon-180.png?v=2" width="48" height="48" alt="Jaunā zilā RouteCheck ikona">${btn('Joprojām redzu veco ikonu', 'homeIconHelp')}</div>
+            <dialog class="card home-icon-help" id="homeIconHelp" aria-labelledby="homeIconHelpTitle">
+                <h2 id="homeIconHelpTitle">Pieejama jauna RouteCheck ikona</h2>
+                <p>Ja sākuma ekrānā joprojām redzi veco ikonu, vispirms atver lietotni vēlreiz. Ja ikona nemainās, saglabā darba vides rezerves kopiju sadaļā „Dati un kopija”. Tikai pēc tam noņem veco saīsni vai lietotni un pievieno RouteCheck no pārlūka vēlreiz.</p>
+                <p class="mt-s">Ja arī jaunā ikona ir tumša vai citā krāsā, pārbaudi sākuma ekrāna ikonu stila iestatījumus.</p>
+                <form method="dialog" class="mt"><button>Aizvērt</button></form>
+            </dialog>
+        </section>` +
         `<section class="card"><h2>Dati un drošība</h2><ul class="mt-s"><li>Uzdevumi, atslēgas un rezultāti glabājas tikai šajā pārlūkā. Serverī nekas netiek sūtīts.</li><li>Skolēna iesniegums ir šifrēts; to var atvērt tikai ierīce, kurā uzdevums izveidots.</li><li>Uzdevuma QR nesatur pareizās atbildes.</li><li>Laiks grupai tiek ņemts no servera pulksteņa, nevis no telefoniem.</li><li>Godīgas izpildes aizsardzība attur no krāpšanās, bet tīmekļa lapa nevar pilnībā bloķēt telefona ekrānuzņēmumus vai otru ierīci. Reģistrētos notikumus izvērtē instruktors.</li></ul></section>`;
 }
 // Instrukcija instruktoram pašā rīkā. Soļi ir patiesa secība, tāpēc numurēti.

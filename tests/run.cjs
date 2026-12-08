@@ -34,6 +34,21 @@ async function student(taskLink, storage) {
   const instrStore = new Map();
   const t = await makeContext(url, instrStore); const run = t.run;
   assert.equal(run('page'), 'home'); assert.equal(run('Object.keys(workspace.tasks).length'), 1); assert.equal(run('subs.length'), 0); pass('instructor workspace starts with one empty task, no demo results');
+  {
+    const installIcon = /rel="apple-touch-icon".*?href="([^"]+)"/.exec(html)[1];
+    const manifestFile = /rel="manifest" href="([^"]+)"/.exec(html)[1];
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, manifestFile.split('?')[0]), 'utf8'));
+    for (const [src, size] of [[installIcon, 180], ...manifest.icons.map(icon => [icon.src, parseInt(icon.sizes, 10)])]) {
+      const png = fs.readFileSync(path.join(root, src.split('?')[0]));
+      assert.equal(png.toString('ascii', 12, 16), 'IHDR');
+      assert.equal(png.readUInt32BE(16), size);
+      assert.equal(png.readUInt32BE(20), size);
+    }
+    assert.ok(manifest.icons.some(icon => icon.purpose.split(' ').includes('maskable')));
+    assert.match(run('aboutPage()'), /<dialog [^>]*id="homeIconHelp"/);
+    assert.doesNotMatch(run('aboutPage()'), /<dialog [^>]*\bopen\b/);
+    pass('home screen icons have their declared sizes and icon update help is closed by default');
+  }
   await assert.rejects(run('publish(true)'), /vismaz vienu/); pass('publishing an empty card is rejected with a clear message');
   run('refs[0].from="0215"'); await assert.rejects(run('publish(true)'), /8 cipariem/); pass('partial coordinates are rejected');
   run('refs=[blankLeg(),blankLeg()];refs[0].mark="A1";autoGraded()'); assert.equal(run('graded.mark'), true); assert.equal(run('graded.from'), false); assert.equal(run('maxPoints()'), 1);
