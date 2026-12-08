@@ -14,7 +14,7 @@ function prefsPage() {
 }
 // Koplietošanas kartes sadaļā „Dati un kopija”.
 function shareCards() {
-    const pub = !!activeKeys;
+    const pub = !!(activeKeys && publicTask);
     const out = shareOut ? `<div class="share-out mt"><p><b>Gatavs: „${E(shareOut.title)}”</b> — ${shareOut.mode === 'session' ? 'kopīga nodarbība' : 'tikai kartīte'}.</p><div class="row mt-s">${btn('Kopēt saiti', 'shareCopy', '', 'primary')}${btn('Lejupielādēt failu', 'shareFile', '', '')}${btn('Gatavs', 'shareClear', '', 'ghost')}</div><p class="hint">Saiti vai failu sūti, piemēram, e-pastā vai WhatsApp. <b>Paroli pasaki atsevišķi</b> (mutiski vai citā kanālā) — bez tās kartīti neatvērs neviens, arī skolēns ar RouteCheck.</p></div>` :
         `<fieldset class="mt"><legend>Ko nosūtīt</legend><label class="check"><input type="radio" name="shareMode" value="card" checked><span><b>Tikai kartīti</b><br><span class="muted small">Atbildes un vērtēšana. Kolēģis to publicē pats — savs QR un savi rezultāti.</span></span></label><label class="check mt-s"><input type="radio" name="shareMode" value="session" ${pub ? '' : 'disabled'}><span><b>Kopīgu nodarbību</b><br><span class="muted small">${pub ? 'Tas pats skolēnu QR; katrs instruktors saņem savus darbus. Saņemtie darbi netiek nosūtīti.' : 'Pieejams pēc publicēšanas (Uzdevuma QR).'}</span></span></label></fieldset>` +
         `<div class="mt"><label for="sharePw">Parole (vismaz ${SHARE_MIN} rakstzīmes)</label><input id="sharePw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="piem., kompass-24"></div><div class="row mt">${btn(icon('share') + 'Izveidot', 'shareMake', '', 'primary')}</div>`;

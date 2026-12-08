@@ -58,6 +58,24 @@ async function deleteTask(taskId) {
     if (workspace.activeId === taskId) { workspace.activeId = ''; const rest = sortedTasks(); if (rest.length) await activate(rest[0].id); else await createTask(); }
     else saveWorkspace();
 }
+function hasSubmission(taskId, subId) {
+    const list = taskId === workspace.activeId ? subs : workspace.tasks[taskId]?.subs;
+    return !!list?.some(s => s.id === subId);
+}
+function removeSubmission(taskId, subId) {
+    if (!hasSubmission(taskId, subId)) return false;
+    if (taskId === workspace.activeId) {
+        const selected = subs[active]?.id;
+        subs = subs.filter(s => s.id !== subId);
+        const index = subs.findIndex(s => s.id === selected);
+        active = index >= 0 ? index : Math.max(0, Math.min(active, subs.length - 1));
+    } else {
+        const r = workspace.tasks[taskId];
+        r.subs = r.subs.filter(s => s.id !== subId);
+    }
+    saveWorkspace();
+    return true;
+}
 function sortedTasks() { return Object.values(workspace.tasks).sort((a, b) => (b.created || 0) - (a.created || 0)); }
 
 // Atrod uzdevumu, kura atslēga atšifrē kodu: vispirms aktīvais, tad pārējie.
@@ -78,6 +96,12 @@ async function findPacketTask(token) {
 function pendingList() { if (!Array.isArray(workspace.pending)) workspace.pending = []; return workspace.pending; }
 function looksLikePacket(token) { try { const b = unb64(token); return b.length > 90 && b[0] === PACKET_VERSION; } catch { return false; } }
 function keepPending(token) { const l = pendingList(); if (l.some(x => x.t === token)) return false; l.push({ t: token, at: dt() }); saveWorkspace(); return true; }
+function removePending(token) {
+    const list = pendingList(), i = list.findIndex(x => x.t === token);
+    if (i < 0) return false;
+    list.splice(i, 1);
+    return true;
+}
 function pendingFile() { return JSON.stringify({ format: 'routecheck-packets', v: 1, exported: new Date().toISOString(), packets: pendingList().map(x => link('submit', x.t)) }, null, 1); }
 function backupJSON() { captureActive(); return JSON.stringify({ format: 'routecheck-backup', v: 4, exported: new Date().toISOString(), workspace }, null, 1); }
 function downloadFile(name, text, type) {
@@ -103,6 +127,13 @@ async function mergeTasks(tasks) {
         const cur = workspace.tasks[r.id];
         if (!cur) { workspace.tasks[r.id] = r; added++; continue; }
         if (!cur.keys && r.keys) { cur.keys = r.keys; cur.published = r.published; }
+        // Ja kolēģis saņēma šo pašu QR pirms nodarbības sākuma, pārņem tā pirmo laika logu.
+        const existing = cur.published, incoming = r.published;
+        if (existing && incoming && existing.id === incoming.id && existing.ek === incoming.ek &&
+            existing.vk === incoming.vk && !existing.start && Number.isFinite(incoming.start) &&
+            incoming.start > 0 && Number.isFinite(incoming.end) && incoming.end > incoming.start && incoming.limit > 0) {
+            Object.assign(existing, { start: incoming.start, end: incoming.end, limit: incoming.limit });
+        }
         for (const s of r.subs || []) if (!cur.subs.some(y => y.id === s.id)) cur.subs.push(s);
         for (const s of r.incidents || []) if (!cur.incidents.some(y => y.incidentId === s.incidentId)) cur.incidents.push(s);
         merged++;

@@ -37,7 +37,7 @@ const SHARE_MIN = 6;
 async function makeShare(mode, password) {
     password = String(password || ''); if (password.length < SHARE_MIN) throw Error(`Parolei jābūt vismaz ${SHARE_MIN} rakstzīmēm.`);
     captureActive(); const r = activeRecord(); if (!r) throw Error('Nav atvērta uzdevuma.');
-    if (mode === 'session' && !r.keys) throw Error('Kopīgai nodarbībai kartīte vispirms jāpublicē (Uzdevuma QR).');
+    if (mode === 'session' && (!r.keys || !r.published)) throw Error('Kopīgai nodarbībai kartīte vispirms jāpublicē (Uzdevuma QR).');
     const rec = mode === 'session' ? { ...cp(r), subs: [], incidents: [] } : { title: r.title, refs: cp(r.refs), cfg: cp(r.cfg), given: cp(r.given), graded: cp(r.graded) };
     const sealed = await sealWithPin({ format: 'routecheck-share', v: 1, mode, from: profileName(), made: Date.now(), record: rec }, password);
     logDiagnostic('share', mode === 'session' ? 'session_created' : 'card_created');

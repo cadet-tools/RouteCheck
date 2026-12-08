@@ -12,7 +12,7 @@ let count = 0;
 function pass(name) { console.log('PASS ' + name); count++; }
 async function makeContext(href = url, storage = new Map()) {
   const nodes = new Map();
-  const fake = () => ({ classList: { toggle() {} }, hidden: false, textContent: '', innerHTML: '', replaceChildren() {}, getContext: () => ({ fillRect() {} }), replaceWith() {} });
+  const fake = () => ({ style: {}, classList: { toggle() {} }, hidden: false, textContent: '', innerHTML: '', replaceChildren() {}, getContext: () => ({ fillRect() {} }), replaceWith() {} });
   const loc = new URL(href);
   const sandbox = { console, crypto: webcrypto, TextEncoder, TextDecoder, Uint8Array, btoa, atob, URL, Blob, Response, CompressionStream, DecompressionStream,
     location: loc, navigator: {}, history: { replaceState() {} },
@@ -106,7 +106,9 @@ async function student(taskLink, storage) {
   assert.equal(s('standalone'), true); assert.equal(s('tutorialDone'), true); pass('standalone link opens tutorial and completes it');
   const bad = await makeContext(taskLink); const B = bad.run;
   B('tutorialNext()'); assert.equal(B('tutorialKey()'), 'angle'); B('tutorialNext()'); assert.equal(B('tutorialKey()'), 'angle'); assert.ok(B('tutorialError'));
-  B("for (let i = 0; i < 20 && tutorialKey() !== 'rules'; i++) { tutorialSolve(); tutorialNext(); }"); B('tutorialNext()'); assert.equal(B('tutorialDone'), false); B('tutorialAgree=true;tutorialNext()'); assert.equal(B('tutorialDone'), true); pass('tutorial rejects invalid answers and requires confirmation');
+  B("for (let i = 0; i < 20 && tutorialKey() !== 'rules'; i++) { tutorialSolve(); tutorialNext(); }"); B('tutorialNext()'); assert.equal(B('tutorialDone'), false); B('tutorialAgree=true;tutorialNext()'); assert.equal(B('tutorialDone'), false); assert.match(B('tutorialError'), /kalkulatoru/);
+  B('openCalc(); closeCalc(); tutorialNext()'); assert.equal(B('tutorialDone'), true);
+  pass('tutorial rejects invalid answers and requires opening the calculator and confirming the rules');
 
   s('name="Testa skolēns";studentGroup="TEST";studentIns="A. Kalns";answers[0].from="02178934";step=1;saveDraft()');
   const again = await makeContext(taskLink, st.storage); assert.equal(again.run('answers[0].from'), '02178934'); assert.equal(again.run('name'), 'Testa skolēns'); assert.equal(again.run('tutorialDone'), true); assert.equal(again.run('attempt'), s('attempt')); pass('student draft survives reload');
@@ -144,7 +146,7 @@ async function student(taskLink, storage) {
     assert.equal(v.name, 'Rezultāta skolēns'); assert.equal(v.pct, t2.run('assess(subs.at(-1)).pct'));
     const flat = JSON.stringify({ ...v, answers: null }); const correct = t2.run('refs.map(r=>r.from)'); assert.ok(!correct.some(c => flat.includes(c)), 'no correct answers in feedback');
     assert.equal(v.r[0][1 + 1], '6'); assert.equal(v.r[1][0], '3'); assert.equal(st3.run("fbText(6,'angle')"), 'novirze 10–30°');
-    assert.ok(st3.run('feedbackPage()').includes('novirze 10–30°'));
+    assert.ok(st3.run('feedbackPage()').includes('Ārpus pielaides ±2° (novirze 10–30°)'));
     const other3 = await student(taskLink); other3.ctx.fl = fl; other3.run("saveDraft()"); await assert.rejects(other3.run('openFeedback(fl)'), /nav tavs|nav tava darba/);
     st3.run('fbView.exp = now() - 1'); assert.ok(st3.run('feedbackPage()').includes('beidzies'));
     t2.run('subs.pop();saveWorkspace()');
@@ -154,10 +156,14 @@ async function student(taskLink, storage) {
     const fx = await student(taskLink); const R = fx.run;
     assert.equal(R("fbCode({s:'bad',v:'12349999',p:'12345678'},'from')"), 11); assert.equal(R("fbCode({s:'bad',v:'99995678',p:'12345678'},'to')"), 10);
     assert.equal(R("fbCode({s:'bad',v:'99999999',p:'12345678'},'from')"), 12); assert.equal(R("fbCode({s:'bad',v:'56781234',p:'12345678'},'from')"), 13);
+    for (const [v, code] of [['56341278', 14], ['12785634', 15], ['99345678', 16], ['12995678', 17]]) {
+      assert.equal(R(`fbCode({s:'bad',v:'${v}',p:'12345678'},'from')`), code);
+    }
+    assert.match(R("fbText(6,'distance',[2,2,2,25])"), /±25 m/);
     assert.match(R('fbText(13,"from")'), /sajaukti/); assert.match(R('fbText(4,"from")'), /8 cipariem/);
     R("fbView={v:1,exp:now()+60000,name:'Vecais',pct:50,lv:'DA',gr:'',pt:[1,2],c:[1,0,1],f:['from','angle'],r:['51','11']}"); assert.match(R('feedbackPage()'), /nobīde līdz 100 m/);
     R("fbView={v:2,exp:now()+60000,name:'Jaunais',pct:50,lv:'DA',gr:'',pt:[1,2],c:[1,1,1,1],nc:50,f:['from','angle'],r:['a2','13']}"); const h = R('feedbackPage()');
-    assert.match(h, /X \(pirmie 4 cipari\) nepareizs/); assert.match(h, /Pielaidē/); assert.match(h, /50 % no punktiem/); assert.match(h, /fbx-ring/); assert.match(h, /Pa lauku veidiem/);
+    assert.match(h, /Pārbaudi X \(pirmos 4 ciparus\)/); assert.match(h, /Pielaidē/); assert.match(h, /50 % no punktiem/); assert.match(h, /fbx-ring/); assert.match(h, /Pa lauku veidiem/);
   }
   pass('result code v2: coordinates say which part (X/Y/both/swapped) is wrong; explains "pielaidē"; old v1 codes still open');
   {
@@ -377,7 +383,7 @@ async function student(taskLink, storage) {
   assert.ok(fs1.run('studentDrafts().length') > 0, 'draft remembers the task'); fs1.run('packetLink=' + JSON.stringify(packet) + ';saveDraft()');
   assert.equal(await fs1.run('foreignSubmission(' + JSON.stringify(packet) + ')'), true); assert.equal(fs1.run('lockedUntil>Date.now()'), false); assert.equal(fs1.run('subview'), 'sent');
   fs1.run("packetLink='';subview='form';saveDraft()"); assert.equal(await fs1.run('foreignSubmission(' + JSON.stringify(packet) + ')'), true); assert.ok(fs1.run('lockedUntil>Date.now()'));
-  assert.match(fs1.run('incident.type'), /cita skolēna/); assert.match(fs1.run('student()'), /nav atļauta/); fs1.run('stopAlarm()');
+  assert.match(fs1.run('incident.type'), /cita skolēna/); assert.match(fs1.run('student()'), /Apturēšanas iemesls.*cita skolēna iesnieguma QR/); fs1.run('stopAlarm()');
   pass('opening another student\'s submission QR during work locks the device as an incident; own QR does not');
   const fs2 = await student(taskLink); fs2.run("name='Anna Bērziņa';studentGroup='9.b';studentIns='A. Kalns';tutorialDone=true;subview='sent';packetLink='#submit=xyz';saveDraft()");
   assert.equal(await fs2.run('foreignSubmission(' + JSON.stringify(packet) + ')'), true); assert.equal(fs2.run('lockedUntil>Date.now()'), false); assert.equal(fs2.run('foreignWarn'), true);
@@ -430,6 +436,68 @@ async function student(taskLink, storage) {
       for (const secret of [packet, token, taskId, 'Testa skolēns', '02178934']) assert.ok(!content.includes(secret));
     }
     pass('instructor and student unlock diagnostics contain outcomes without submission data');
+  }
+  {
+    const sender = await makeContext(), receiver = await makeContext();
+    const A = sender.run, D = receiver.run;
+    await A("refs=sampleRefs();cfg.limit=20;publish(true)");
+    const sessionId = A('workspace.activeId');
+    const beforeStart = await A("makeShare('session','synthetic-session')");
+    const makePacket = "encryptPacket({id:'same-attempt-id', task:publicTask.id, name:'Testa Persona', group:'Testa grupa', a:refs.map(r=>fields.map(([k])=>String(r[k] ?? '')))})";
+    receiver.ctx.incomingPacket = await A(makePacket);
+    await D('refs=sampleRefs();publish(true)');
+    const otherTaskId = D('workspace.activeId');
+    receiver.ctx.otherPacket = await D(makePacket);
+    assert.equal((await D('importSubmission(otherPacket,{quiet:true})')).kind, 'submission');
+    receiver.ctx.onScan = null;
+    receiver.ctx.lastFlash = null;
+    D('openScanOverlay = async o => { onScan = o.onCode }; scanFlash = (...args) => { lastFlash = args }');
+    await D('startBatchScan()');
+    await D('onScan(incomingPacket)');
+    assert.equal(D('pendingList().length'), 1);
+    receiver.ctx.beforeStart = beforeStart.sealed;
+    await D("openShare(beforeStart,'synthetic-session')");
+    assert.equal(D('publicTask.start'), undefined);
+    A('publicTask.start=Date.now()-60000;publicTask.end=Date.now()+19*60000;saveWorkspace()');
+    receiver.ctx.liveShare = (await A("makeShare('session','synthetic-session')")).sealed;
+    await D("openShare(liveShare,'synthetic-session')");
+    assert.equal(D('publicTask.start'), A('publicTask.start'));
+    assert.equal(D('publicTask.end'), A('publicTask.end'));
+
+    await D('onScan(incomingPacket)');
+    assert.equal(D('lastFlash[0]'), 'ok');
+    assert.equal(D('pendingList().length'), 0);
+    assert.equal(D('subs.length'), 1);
+    assert.equal(D('activeRecord().id'), sessionId);
+    await D('onScan(incomingPacket)');
+    assert.match(D('lastFlash[2]'), /^Jau saņemts uzdevumam/);
+    assert.match(D('scanLogHtml()'), /Dzēst rezultātu/);
+    await D(`activate(${JSON.stringify(otherTaskId)})`);
+    assert.equal(D(`removeSubmission(${JSON.stringify(sessionId)},'same-attempt-id')`), true);
+    assert.equal(D('subs.length'), 1);
+    await D('onScan(incomingPacket)');
+    assert.equal(D('lastFlash[0]'), 'ok');
+    assert.equal(D('workspace.activeId'), sessionId);
+    receiver.ctx.incidentPacket = await A("encryptPacket({kind:'incident', task:publicTask.id, id:'same-attempt-id', incidentId:'scan-incident', name:'Testa Persona', type:'Atvērts cita skolēna iesnieguma QR kods', until:Date.now()+60000})");
+    await D('onScan(incidentPacket)');
+    assert.equal(D('lastFlash[0]'), 'warn');
+    assert.match(D('lastFlash[2]'), /cita skolēna iesnieguma/);
+    assert.match(D('scanLogHtml()'), /Atvērt incidentu/);
+    assert.equal(D('incidents.length'), 1);
+    assert.equal(D('subs.length'), 1);
+    await D('makeUnlock()');
+    assert.ok(D('unlockToken'));
+    pass('live handover keeps the original timer and lets a pending QR be rescanned, deleted, rescanned again, and handles incidents separately');
+  }
+  {
+    const learner = await student(taskLink);
+    const L = learner.run;
+    L("publicTask.strict=false; const exitEvent={prevented:false, preventDefault(){this.prevented=true;}}; confirmWorkExit(exitEvent)");
+    assert.equal(L('exitEvent.prevented'), true);
+    L("subview='sent'; exitEvent.prevented=false; confirmWorkExit(exitEvent)");
+    assert.equal(L('exitEvent.prevented'), false);
+    assert.match(L('student()'), /Skenēt rezultāta QR/);
+    pass('browser exit confirmation covers in-progress work without strict mode and stops after submission');
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

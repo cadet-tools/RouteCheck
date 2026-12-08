@@ -58,6 +58,12 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async (e) => {
     let t = e.target, d = t.dataset;
+    if (d.qrDisplay !== undefined) {
+        qrDisplay = ['normal', 'soft', 'auto'].includes(t.value) ? t.value : 'normal';
+        document.documentElement.dataset.qrDisplay = qrDisplay;
+        document.querySelectorAll('[data-qr-display]').forEach(el => { el.value = qrDisplay; });
+        return;
+    }
     if (d.cell) { const [k, j] = d.cell.split(':'); touched.add('c:' + k + ':' + j); cellError(k, +j); if (k === 'angle' && t.value.trim() && !fieldError('angle', t.value)) calcTip(); return; }
     if (d.answer && d.leg !== undefined) { touched.add(d.leg + ':' + d.answer); cellError(+d.leg, d.answer); if (d.answer === 'angle' && t.value.trim() && !fieldError('angle', t.value)) calcTip(); return; }
     if (d.answer) { touched.add(step + ':' + d.answer); showFieldError(d.answer); if (d.answer === 'angle' && t.value.trim() && !fieldError('angle', t.value)) calcTip(); return; }
@@ -84,7 +90,8 @@ document.addEventListener('change', async (e) => {
     else if (t.id === 'shareFileIn') { const f = t.files?.[0]; t.value = ''; if (!f) return; shareIn = await f.text(); notice = 'Fails izvēlēts — ievadi paroli un spied „Atvērt”.'; noticeTone = ''; render(); setTimeout(() => $('shareOpenPw')?.focus(), 30); return; }
     else if (t.id === 'packFile') { const f = t.files?.[0]; t.value = ''; if (!f) return; try { await importMany(await f.text()); } catch (err) { notice = err.message; noticeTone = 'bad'; render(); } return; }
     else if (t.id === 'qrImage') {
-        try { const v = await decodeImageFile(t.files[0]); await importSubmission(v); return; }
+        const f = t.files?.[0]; t.value = ''; if (!f) return;
+        try { const v = await decodeImageFile(f); await importSubmission(v); return; }
         catch (err) { notice = err.message; }
     }
     else if (t.id === 'backupFile') {
@@ -98,7 +105,7 @@ document.addEventListener('click', async (e) => {
     let el = e.target.closest('[data-a]'); if (!el) return;
     let a = el.dataset.a, v = el.dataset.v; notice = ''; noticeTone = '';
     if (page === 'student' && lockedUntil > Date.now() && !['page', 'scanUnlock', 'demoUnlock', 'receiveIncident', 'testUnlock', 'retryIncident', 'theme'].includes(a)) return;
-    if (!['ask', 'delTask', 'delSub', 'wipe', 'newAttempt', 'clearCard', 'sample', 'wipeCard'].includes(a)) confirmAction = '';
+    if (!['ask', 'delTask', 'delSub', 'delScanned', 'wipe', 'newAttempt', 'clearCard', 'sample', 'wipeCard'].includes(a)) confirmAction = '';
     try {
         switch (a) {
             case 'tutorialNext': tutorialNext(); break;
@@ -111,6 +118,9 @@ document.addEventListener('click', async (e) => {
             case 'tutorialClose': if (tutorialHelp) { subview = tutorialReturn; tutorialHelp = false; tutorialError = ''; } break;
             case 'noop': return;
             case 'theme': cycleTheme(); break;
+            case 'reloadInstructor':
+                if (!standalone && !previewMode && !presentWin) { saveWorkspace(); location.reload(); }
+                return;
             case 'developerTap':
                 if (page === 'about' && tapAbout()) { render(); $('developerModeTitle').focus(); }
                 return;
@@ -251,11 +261,12 @@ document.addEventListener('click', async (e) => {
             case 'relaySpeed': relay.ms = Math.max(700, Math.min(4000, relay.ms + (+v) * 400)); relayTick(); notice = 'Katrs kods: ' + (relay.ms / 1000).toLocaleString('lv-LV') + ' s'; render(); return;
             case 'pendShare': await pendShare(); return;
             case 'handStart': stopScan(); await makeHandover(); page = 'move'; relay.kind = 'hand'; relay.on = true; relay.paused = false; relay.i = 0; relay.ms = Math.max(relay.ms, 1200); render(); relayTick(); return;
-            case 'handFile': { const h = handOut && handOut.exp > Date.now() && (handOut.kind === 'device' || relay.on) ? handOut : await makeHandover(); downloadFile(`RouteCheck parnese ${fileSafe(h.title)}.json`, JSON.stringify({ format: 'routecheck-handover-file', v: 1, sealed: h.sealed }), 'application/json'); notice = `Fails lejupielādēts. Nosūti to uz telefonu (AirDrop, e-pasts) un tur ievadi kodu ${h.pin.slice(0, 3)} ${h.pin.slice(3)}.`; relay.kind = 'hand'; relay.on = true; relay.paused = true; render(); return; }
+            case 'handFile': { const h = await makeHandover(); downloadFile(`RouteCheck parnese ${fileSafe(h.title)}.json`, JSON.stringify({ format: 'routecheck-handover-file', v: 1, sealed: h.sealed }), 'application/json'); notice = `Fails lejupielādēts. Nosūti to uz telefonu (AirDrop, e-pasts) un tur ievadi kodu ${h.pin.slice(0, 3)} ${h.pin.slice(3)}.`; relay.kind = 'hand'; relay.on = true; relay.paused = true; render(); return; }
             case 'handScan': await startHandScan(); return;
             case 'handLoad': $('handFileIn').click(); return;
             case 'handOpen': notice = await openHandover(handIn.sealed || handIn.parts.join(''), $('handPin')?.value || ''); page = profileSuggest ? 'prefs' : 'home'; break;
             case 'handReset': handIn = { sid: '', n: 0, parts: [], pin: '' }; break;
+            case 'pendRetry': await importMany(pendingFile()); return;
             case 'pendCopy': await copyText(pendingList().map(x => link('submit', x.t)).join('\n')); return;
             case 'pendClear': workspace.pending = []; relay.on = false; saveWorkspace(); notice = 'Saraksts notīrīts.'; break;
             case 'testViolation': violation('Simulēts pārkāpums (tests)'); return;
@@ -264,6 +275,9 @@ document.addEventListener('click', async (e) => {
             case 'issueCode': await makeUnlock(); break;
             case 'closeUnlock': unlockToken = ''; break;
             case 'scanUnlock': await scanUnlockCamera(); return;
+            case 'scanFeedback':
+                if (standalone && page === 'student' && subview === 'sent') await scanOwnFeedback();
+                return;
             case 'demoUnlock': if (!standalone && unlockToken) await verifyUnlock(unlockToken); break;
             case 'copySubmission': await copyText(packetLink); return;
             case 'copyRelay': await copyText(transfer); return;
@@ -291,7 +305,20 @@ document.addEventListener('click', async (e) => {
             case 'mvDelGiven': { const ids = handOut?.ids || []; const n0 = subs.length; subs = subs.filter(s => !ids.includes(s.id)); mvSel.clear(); notice = `Dzēsti ${n0 - subs.length} nodotie darbi.`; handOut = null; active = Math.max(0, subs.length - 1); confirmAction = ''; break; }
             case 'mvOne': mvSel = new Set([v]); page = 'move'; setTimeout(() => $('mvRes')?.scrollIntoView({ block: 'start' }), 50); break;
             case 'mvKeep': handOut = null; break;
-            case 'delSub': subs = subs.filter(s => s.id !== v); active = Math.max(0, Math.min(active, subs.length - 1)); confirmAction = ''; notice = 'Darbs dzēsts.'; break;
+            case 'delScanned': {
+                const entry = scanLog.find(x => x.id === Number(v));
+                if (entry && removeSubmission(entry.taskId, entry.submissionId)) notice = 'Darbs dzēsts. To var noskenēt vēlreiz.';
+                break;
+            }
+            case 'clearScanLog': scanLog = []; break;
+            case 'openScannedIncident': {
+                const entry = scanLog.find(x => x.id === Number(v));
+                if (!entry || !workspace.tasks[entry.taskId]) break;
+                if (workspace.activeId !== entry.taskId) await activate(entry.taskId);
+                selectedIncident = incidents.find(x => x.incidentId === entry.incidentId);
+                unlockToken = ''; page = 'incidents'; break;
+            }
+            case 'delSub': removeSubmission(workspace.activeId, v); notice = 'Darbs dzēsts.'; break;
             case 'newTask': await createTask(); page = 'editor'; notice = 'Jauna kartīte izveidota. Ievadi nosaukumu un pareizās atbildes.'; noticeTone = ''; break;
             case 'showQr': if (!publicTask) await publish(true); page = 'qr'; await publish(true); break;
             case 'openTask': await activate(v); page = 'home'; break;

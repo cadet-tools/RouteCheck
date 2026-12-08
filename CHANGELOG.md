@@ -1,5 +1,12 @@
 # Izmaiņu vēsture
 
+## 6.15 — nodarbības pārņemšana, skenēšana un skolēna skats
+- Skenējot vēlreiz pēc atslēgu ielādes, QR tiek pārbaudīts no jauna. Gaidošos kodus var apstrādāt ierīcē. Atkārtots imports pārņem tās pašas nodarbības pirmo laika logu, ja saņēmējam tā vēl nav.
+- Skenēšanas žurnālā var atvērt incidentu un pēc apstiprinājuma dzēst konkrētu rezultātu. Apturēta darba ekrānā redzams reģistrētais iemesls.
+- Telefonā uzdevumu var atpazīt un pārslēgt augšējā joslā. Instruktora RouteCheck logotips pārlādē lapu.
+- Pamācībā parādīti uzstādīšanas soļi un obligāti jāizmēģina kalkulators. Skolēna skatā kalkulators ir ikona, kājenē redzams pārlūks vai tīmekļa lietotnes režīms. Neiesniegtam darbam pārlādējot izmanto pārlūka apstiprinājumu.
+- QR attēlojumam ir kontrasta režīmi, un skeneris rāda palīdzību, ja kods nenolasās. Skolēns var noskenēt savu rezultāta QR iesnieguma skatā un redz precīzākus kļūdu skaidrojumus un pielaides.
+
 ## 6.14 — ierīces diagnostika un mobilais skats
 - Sadaļā „Par rīku” pēc pieciem pieskārieniem virsraksta pogai var ieslēgt izstrādātāja režīmu un lejupielādēt vietējo diagnostikas žurnālu bez skolēnu datiem vai atslēgām.
 - Rezultātos paziņojums par citu instruktoru un darba dati ietilpst kartītē arī telefonā. Poga „Nodot kolēģim” ir atsevišķi no paziņojuma teksta.

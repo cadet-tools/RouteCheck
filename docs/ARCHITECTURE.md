@@ -82,3 +82,21 @@ Pārnešana uz citu ierīci: `{format:'routecheck-handover', v:1, exp, tasks, in
 
 - `routecheck:diagnostics:v1` glabā līdz 200 jaunākajiem pārsūtīšanas, saņemšanas un atbloķēšanas notikumiem šajā pārlūkā. Katram notikumam glabā laiku un divus kodus no atļauto vērtību saraksta. Žurnālā neglabā vārdus, iesniegumus, uzdevumu identifikatorus, QR saturu, paroles, atslēgas vai brīvas formas kļūdu tekstu.
 - Pieci pieskārieni pogai „Par rīku” pašā sadaļā ieslēdz izstrādātāja režīmu (`routecheck:developer-mode`). Režīms ļauj lejupielādēt JSON un to pēc vajadzības kopīgot. Izslēgšana paslēpj šīs vadīklas. Žurnāls veidojas arī tad, kad izstrādātāja režīms ir izslēgts. Dati paliek vietējā glabātuvē ārpus darba vides un rezerves kopijām.
+
+
+## Nodarbības pārņemšana
+
+Meklējot iesniegumu, jāatšifrē pakete ar uzdevuma atslēgu un jāpārbauda tajā esošais publicētā uzdevuma ID. Dublikāta atslēga ir mēģinājuma ID šā uzdevuma ierakstā. Skenera kadru atkārtojumu ierobežojums nav lietotnes rezultātu reģistrs. Gaidošos kodus drīkst atkārtoti apstrādāt pēc atslēgu ielādes. Pieņemto kodu izņem no gaidošo saraksta.
+
+Ja importē tas pats publicētais ID ar vienādām publiskajām atslēgām, kura saņēmēja kopijai trūkst starta laika, mēģina pārņemt saņemto derīgo laika logu. Jau pieņemtu laika logu un saņemtos darbus imports nepārraksta. Vienā nodarbībā laiku vada viena ierīce.
+
+Papildinājumi saglabā atpakaļsaderību. Skolēna melnrakstā neobligātais `tut.calcOpened` atceras kalkulatora izmēģināšanu. Rezultāta QR v2 neobligātais `tl` satur pielaides katram posmam secībā X, Y, grādi un metri. Jaunie koordinātu kodi 14–17 atšķir sajauktu kilometra kvadrātu, sajauktu punkta daļu, kļūdu kvadrātā un kļūdu punkta daļā. Esošie kodi joprojām atveras.
+
+## Konts un glabāšana ārpus ierīces
+
+Šobrīd RouteCheck ir statiska lietotne. Google pierakstīšanās nodrošinātu instruktora identitāti. Uzdevumu glabāšanai un nodošanai atsevišķi jāizveido aizmugursistēma ar datubāzi.
+
+1. **Identitāte un piekļuve.** Pieslēgt Google ar OpenID Connect. Serveris pārbauda identitāti un pārvalda organizācijas dalību un tiesības konkrētai nodarbībai. Kolēģi uzaicina nodarbībai ar konkrētu lomu, piemēram, saņemt iesniegumus vai arī atbloķēt.
+2. **Kartīte, nodarbība un iesniegums.** Glabāt kartītes redakciju atsevišķi no nodarbības un tās starta laika. Sākta nodarbība piesaistīta vienai redakcijai un vienam QR. Iesniegumu unikālā atslēga datubāzē ir nodarbības ID kopā ar mēģinājuma ID. Atkārtotam pieprasījumam serveris atgriež jau saglabāto iznākumu. Labotam darbam saglabā redakciju, lai vecs QR to nevar pārrakstīt.
+3. **Atslēgas un skolēnu dati.** Pirms ieviešanas jāizvēlas, vai nodarbību privātās atslēgas glabā organizācijas pārvaldītā, šifrētā atslēgu krātuvē vai izsniedz tikai atļautām instruktora ierīcēm. Katram lēmumam ir atšķirīgas atkopšanas un piekļuves prasības. Dokumentē glabāšanas termiņus, piekļuves auditu, rezerves kopijas un atjaunošanu. Skolēnam Google konts nav nepieciešams šī piekļuves modeļa dēļ.
+4. **Droša pāreja.** Vispirms sinhronizē instruktoru kartītes un arhīvus un izmēģina ar izdomātiem datiem. Pēc tam ievieš aktīvas nodarbības koplietošanu, bezsaistes rindas un saņemšanas apstiprinājumus. Atzīmes ierakstam jābūt izsekojamam līdz konkrētai saglabātai iesnieguma redakcijai.
