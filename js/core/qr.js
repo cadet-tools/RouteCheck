@@ -50,9 +50,10 @@ async function makeDetector() {
     };
 }
 // Atver kameru elementā box. onCode izsauc katram jaunam kodam. Atgriež apturēšanas funkciju.
-async function startScanner(box, onCode, { continuous = false, onEnd = null, onUnread = null } = {}) {
+async function startScanner(box, onCode, { onEnd, onUnread } = {}) {
     // iPhone: skaņa (trauksme, sagatavotie skaņas elementi) var pārtraukt kameru — pirms kameras to apklusina.
-    try { stopAlarm(); if (typeof alarmEls !== 'undefined' && alarmEls) Object.values(alarmEls).forEach(a => { try { a.pause(); } catch { } }); if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch { }
+    stopAlarm();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch { }
     if (!navigator.mediaDevices?.getUserMedia) throw Error('Kamera nav pieejama. Lapai jābūt atvērtai caur HTTPS, un pārlūkam jāatļauj kamera.');
     const detect = await makeDetector();
     const video = document.createElement('video'); video.playsInline = true; video.muted = true; video.autoplay = true; video.setAttribute('playsinline', '');
@@ -72,14 +73,13 @@ async function startScanner(box, onCode, { continuous = false, onEnd = null, onU
         if (video.readyState >= 2 && !document.hidden) {
             const t0 = performance.now();
             let v = ''; try { v = await detect(video, { live: true }); } catch { }
+            if (stopped || !video.isConnected) { stop(); return; }
             wait = Math.min(300, Math.max(60, performance.now() - t0));
             if (v) unreadAt = Date.now();
             else if (onUnread && unreadAt && Date.now() - unreadAt >= 6000) { unreadAt = 0; onUnread(); }
             if (v && !(v === last && Date.now() - lastAt < 3000)) {
                 last = v; lastAt = Date.now();
-                if (!continuous) stop();
                 try { await onCode(v); } catch { }
-                if (!continuous) return;
             }
         }
         setTimeout(loop, wait);
@@ -102,28 +102,25 @@ function beep(ok = true) {
     } catch { }
 }
 
-// Skolēna atbloķēšanas skenēšana.
-let unlockStop = null;
-function stopUnlockCamera() { unlockScanSession++; try { unlockStop?.(); } catch { } unlockStop = null; unlockScanOpen = false; const box = $('unlockVideo'); if (box) { box.hidden = true; box.replaceChildren(); } if (typeof alarmLocked === 'function' && alarmLocked()) setTimeout(() => { if (!unlockScanOpen && alarmLocked()) startAlarm(); }, 400); }
+// Skolēnam atbloķēšanas un rezultāta kodi izmanto to pašu skenera logu.
+function stopUnlockCamera() {
+    if (scanOv?.mode === 'unlock') closeScanOverlay(false);
+}
 async function scanUnlockCamera() {
-    if (unlockScanOpen) { stopUnlockCamera(); render(); return; }
-    const box = $('unlockVideo'), session = ++unlockScanSession;
-    unlockScanOpen = true;
-    const cancel = document.createElement('button'); cancel.textContent = 'Aizvērt kameru'; cancel.className = 'mt'; cancel.onclick = () => { stopUnlockCamera(); };
-    try {
-        const stop = await startScanner(box, async value => {
-            unlockStop = null; unlockScanOpen = false;
-            try { await verifyUnlock(extract(value, 'unlock')); } catch (e) { notice = e.message; }
+    if (scanOv || !alarmLocked()) return;
+    await openScanOverlay({
+        mode: 'unlock',
+        title: 'Skenēt instruktora QR',
+        hint: 'Ietver atbloķēšanas QR rāmī',
+        cameraHelp: 'Noskenē instruktora QR ar telefona kameru un atver saiti tajā pašā pārlūkā.',
+        onCode: async value => {
+            const overlay = scanOv;
+            try { await verifyUnlock(extract(value, 'unlock')); }
+            catch (e) { if (scanOv === overlay) scanFlash('bad', 'Darbu nevar atbloķēt', e.message); return; }
             render();
-        });
-        if (session !== unlockScanSession) { stop(); return; }
-        unlockStop = stop; box.append(cancel);
-    } catch (e) {
-        unlockScanOpen = false;
-        logDiagnostic('unlock', 'camera_unavailable');
-        notice = 'Kamera nav pieejama. Noskenē instruktora QR ar telefona kameru un atver saiti tajā pašā pārlūkā.';
-        render();
-    }
+        },
+        onClose: () => { if (alarmLocked()) setTimeout(startAlarm, 400); }
+    });
 }
 
 // Pilnekrāna skeneris (ārpus #app — render() to neaizver).
@@ -157,38 +154,68 @@ function scanAsk(tone, head, sub, yes, no) {
 function scanCount(n) { const c = $('scCount'); if (c) { c.hidden = !n; c.textContent = `Saņemti: ${n}`; } }
 function scanProgress(got, n) { const p = $('scProg'); if (!p) return; p.hidden = !n; p.firstChild.style.width = (n ? Math.round(got / n * 100) : 0) + '%'; }
 async function scanCamera() {
-    if (!scanOv) return;
-    $('scRestart').hidden = true; scanState('', 'Ieslēdz kameru…');
+    const overlay = scanOv;
+    if (!overlay) return;
+    const session = Symbol();
+    overlay.camera = session;
+    const activeCamera = () => scanOv === overlay && overlay.camera === session;
+    $('scRestart').hidden = true; $('scTorch').hidden = true; $('scTorch').setAttribute('aria-pressed', false);
+    overlay.torch = false;
+    scanState('', 'Ieslēdz kameru…');
     try {
         stopScan();
         const stop = await startScanner($('scVideo'), v => {
-            if (!scanOv) return;
-            scanState('live', scanOv.hint);
-            return scanOv.onCode(v);
-        }, { continuous: true, onUnread: () => scanState('live', 'Ietver visu QR un tā baltās malas rāmī. Pamēģini attālināt kameru un novērst atspīdumu.'), onEnd: () => { scanStop = null; scanState('bad', 'Kamera tika apturēta — spied „Atsākt”.'); const r = $('scRestart'); if (r) r.hidden = false; } });
-        if (!scanOv) { stop(); return; }
-        scanStop = stop; scanState('live', scanOv.hint);
+            if (!activeCamera()) return;
+            scanState('live', overlay.hint);
+            return overlay.onCode(v);
+        }, {
+            onUnread: () => {
+                if (activeCamera()) scanState('live', 'Ietver visu QR un tā baltās malas rāmī. Pamēģini attālināt kameru un novērst atspīdumu.');
+            },
+            onEnd: () => {
+                if (!activeCamera()) return;
+                overlay.camera = null; scanStop = null;
+                scanState('bad', 'Kamera tika apturēta — spied „Atsākt”.');
+                $('scRestart').hidden = false; $('scTorch').hidden = true;
+            }
+        });
+        if (!activeCamera()) { stop(); return; }
+        scanStop = stop; scanState('live', overlay.hint);
         const caps = stop.track?.getCapabilities?.() || {}; $('scTorch').hidden = !caps.torch;
-    } catch (e) { logDiagnostic('scanner', 'camera_unavailable'); scanState('bad', e.message || 'Kamera nav pieejama.'); $('scRestart').hidden = false; }
+    } catch (e) {
+        if (!activeCamera()) return;
+        logDiagnostic(overlay.mode === 'unlock' ? 'unlock' : 'scanner', 'camera_unavailable');
+        scanState('bad', [e.message || 'Kamera nav pieejama.', overlay.cameraHelp].filter(Boolean).join(' '));
+        $('scRestart').hidden = false;
+    }
 }
-async function openScanOverlay({ title, hint, onCode, onClose }) {
+async function openScanOverlay({ mode = 'instructor', title, hint, cameraHelp, onCode, onClose }) {
     if (scanOv) return;
-    const el = document.createElement('div');
+    const el = document.createElement('div'), label = mode === 'instructor' ? 'Check' : 'Write';
     el.id = 'scanner'; el.className = 'sc-ov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title);
-    el.innerHTML = `<header class="sc-top"><div class="sc-ttl"><b>${E(title)}</b><span class="sc-count" id="scCount" hidden></span></div><button type="button" class="sc-close" data-sc="close">Beigt</button></header>
+    el.innerHTML = `<header class="sc-top">
+<div class="sc-ttl">${LOGO}<div class="sc-heading"><b>Route<span>${label}</span></b>
+<div class="sc-context"><small>${E(title)}</small><span class="sc-count" id="scCount" hidden></span></div></div></div>
+<button type="button" class="sc-close" data-sc="close">Beigt</button></header>
 <div class="sc-stage"><div class="sc-video" id="scVideo"></div><div class="sc-aim" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="sc-beam"></b></div><div class="sc-flash" id="scFlash" hidden role="status" aria-live="assertive"></div></div>
 <footer class="sc-foot"><div class="sc-prog" id="scProg" hidden><i></i></div><div class="sc-bar"><div class="sc-state" id="scState"><span class="sc-dot"></span><span id="scStateTxt"></span></div><button type="button" class="sc-tool" data-sc="restart" id="scRestart" hidden>Atsākt</button><button type="button" class="sc-tool" data-sc="torch" id="scTorch" hidden aria-pressed="false">Lukturis</button></div><div class="sc-list" id="scList"></div></footer>`;
     document.body.append(el); document.body.classList.add('scan-open');
-    scanOv = { el, hint, onCode, onClose, torch: false };
+    const overlay = { el, mode, hint, cameraHelp, onCode, onClose, torch: false };
+    scanOv = overlay;
     el.addEventListener('click', async e => {
         const a = e.target.closest('[data-sc]')?.dataset.sc;
         if (a === 'close') closeScanOverlay();
         if (a === 'restart') scanCamera();
-        if (a === 'torch') { const t = scanStop?.track; if (!t) return; try { scanOv.torch = !scanOv.torch; await t.applyConstraints({ advanced: [{ torch: scanOv.torch }] }); e.target.setAttribute('aria-pressed', scanOv.torch); } catch { } }
+        if (a === 'torch') { const t = scanStop?.track; if (!t) return; try { overlay.torch = !overlay.torch; await t.applyConstraints({ advanced: [{ torch: overlay.torch }] }); e.target.setAttribute('aria-pressed', overlay.torch); } catch { } }
     });
-    try { scanOv.wake = await navigator.wakeLock?.request('screen'); } catch { }
     el.querySelector('.sc-close').focus();
-    await scanCamera();
+    const camera = scanCamera();
+    try {
+        const wake = await navigator.wakeLock?.request('screen');
+        if (scanOv === overlay) overlay.wake = wake;
+        else await wake?.release();
+    } catch { }
+    await camera;
 }
 function closeScanOverlay(rerender = true) {
     if (!scanOv) return;

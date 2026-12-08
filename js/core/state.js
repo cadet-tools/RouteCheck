@@ -19,7 +19,7 @@ let refs = [blankLeg(), blankLeg(), blankLeg()];
 let cfg = defaultCfg();
 let title = 'Maršruta kartīte', group = '', given = defaultGiven(), graded = defaultGraded();
 let tutorialStep = 0, tutorialDone = false, tutorialHelp = false, tutorialReturn = 'form', tutorialCoord = '', tutorialAngle = '', tutorialDistance = '', tutorialChoice = '', tutorialAgree = false, tutorialCalcOpened = false, tutorialError = '';
-let violationCount = 0, incident = null, incidentLink = "", incidents = [], signPrivate = null, unlockToken = "", selectedIncident = null, resumedAttempt = '', unlockScanOpen = false, unlockCamera = null, unlockScanSession = 0;
+let violationCount = 0, incident = null, incidentLink = "", incidents = [], signPrivate = null, unlockToken = "", selectedIncident = null, resumedAttempt = '';
 // Instruktora „Skolēna skata” ierīces simulācija (iframe ar ?preview=1): skolēna izskats, instruktora testa loģika, nekas netiek saglabāts.
 const previewMode = typeof location !== 'undefined' && /[?&]preview=1(&|$)/.test(location.search || '');
 // Prezentācijas logs (projektoram): tikai QR un laiks; seko instruktora logam caur localStorage, pats neko nesaglabā.

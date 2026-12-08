@@ -276,7 +276,7 @@ document.addEventListener('click', async (e) => {
             case 'closeUnlock': unlockToken = ''; break;
             case 'scanUnlock': await scanUnlockCamera(); return;
             case 'scanFeedback':
-                if (standalone && page === 'student' && subview === 'sent') await scanOwnFeedback();
+                if ((standalone || previewMode) && page === 'student' && subview === 'sent') await scanOwnFeedback();
                 return;
             case 'demoUnlock': if (!standalone && unlockToken) await verifyUnlock(unlockToken); break;
             case 'copySubmission': await copyText(packetLink); return;
@@ -470,7 +470,7 @@ window.addEventListener('hashchange', async () => {
     const hash = location.hash;
     if (!hash) return;
     await appReady;
-    try { stopScan(); await openQRRoute(hash); }
+    try { closeScanOverlay(false); await openQRRoute(hash); }
     catch (err) { qrRouteError(err); }
     render(); try { window.scrollTo(0, 0); } catch { }
 });

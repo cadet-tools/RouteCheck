@@ -1,9 +1,8 @@
 // Skaņas signāls apturētam darbam: trauksme uzreiz, pēc tam maigi pīkstieni līdz atbloķēšanai,
 // lai instruktors klasē pamana, ka kāda skolēna darbs ir apturēts.
-// Pārlūki (īpaši iPhone) atļauj skaņu tikai pēc lietotāja pieskāriena, un pēc lapas paslēpšanas WebAudio tiek apturēts.
-// Tāpēc: (1) pie pirmā pieskāriena „sagatavo” WebAudio un divus <audio> elementus ar ģenerētu WAV skaņu;
-// (2) kad lapa atkal redzama un darbs bloķēts, trauksme sākas no jauna; (3) ja WebAudio nedarbojas, skan <audio>.
-let alarmCtx = null, alarmTimer = null, alarmEls = null, alarmPrimed = false;
+// Pieskāriens sagatavo WebAudio klusumā. Atskaņošanu pieprasa, kad redzams apturēts darbs.
+let alarmCtx = null, alarmTimer = null, alarmEls = null, alarmGeneration = 0;
+const alarmVoices = new Set();
 // Ģenerē WAV (PCM 16 bit, 22 kHz) ar toņu virkni [frekvence, sākums s, ilgums s, skaļums].
 function alarmWav(tones, total) {
     const rate = 22050, n = Math.round(rate * total), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
@@ -19,61 +18,63 @@ function alarmElements() {
     return alarmEls;
 }
 function audioUnlock() {
-    // Tikai skolēna darbā (signāls vajadzīgs tikai tur). Instruktoram tas nav vajadzīgs un iPhone var traucēt kamerai.
-    if (!(standalone || previewMode) || page !== 'student' || scanStop || unlockScanOpen) return;
+    if (!(standalone || previewMode) || !alarmOn() || scanOv) return;
     try {
-        // iPhone (Safari 16.4+): „atskaņošanas” sesija skan arī ar klusuma slēdzi.
-        if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
         if (!alarmCtx) { const A = window.AudioContext || window.webkitAudioContext; if (A) alarmCtx = new A(); }
         if (alarmCtx && alarmCtx.state !== 'running') alarmCtx.resume().catch(() => { });
-        // <audio> elementu sagatavošana pieskāriena brīdī: atskaņo bez skaņas un uzreiz aptur — pēc tam to drīkst atskaņot arī bez pieskāriena.
-        const els = alarmElements();
-        if (els && !alarmPrimed) { alarmPrimed = true; Object.values(els).forEach(a => { a.muted = true; const p = a.play(); const done = () => { a.pause(); a.currentTime = 0; a.muted = false; }; p && p.then ? p.then(done).catch(() => { a.muted = false; alarmPrimed = false; }) : done(); }); }
     } catch { }
 }
-// Pieskāriens bloķētā darbā: skaņu atļauj un trauksmi atjauno (piem., ja pārlūks to apklusināja, kamēr lapa bija paslēpta).
-if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', () => {
-    const wasRunning = alarmCtx?.state === 'running';
-    audioUnlock();
-    if (alarmLocked() && alarmOn()) { if (!alarmTimer) startAlarm(); else if (!wasRunning) alarmPlay('alarm'); }
-}, { capture: true, passive: true });
 function alarmTone(freq, dur, vol, when = 0) {
     const c = alarmCtx; if (!c || c.state !== 'running') return false;
     const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + when;
     o.type = 'sine'; o.frequency.value = freq;
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+    alarmVoices.add(o);
+    o.onended = () => alarmVoices.delete(o);
     return true;
 }
-// Atskaņo signālu: WebAudio, ja tas darbojas; citādi sagatavoto <audio> elementu.
-function alarmPlay(kind) {
+async function alarmPlay(kind, manual = false) {
+    const generation = alarmGeneration;
+    const canPlay = () => generation === alarmGeneration && (manual || alarmAllowed());
+    if (!canPlay()) return;
     const web = () => kind === 'alarm' ? [0, 1, 2].every(i => alarmTone(880, 0.2, 0.45, i * 0.55) && alarmTone(660, 0.2, 0.45, i * 0.55 + 0.25)) : alarmTone(740, 0.14, 0.14) && alarmTone(990, 0.12, 0.1, 0.18);
-    const el = () => { const a = alarmElements()?.[kind]; if (a) { try { a.currentTime = 0; a.play()?.catch?.(() => { }); } catch { } } };
-    if (alarmCtx && alarmCtx.state === 'running') { if (!web()) el(); return; }
-    if (alarmCtx) alarmCtx.resume().then(() => { if (!web()) el(); }).catch(el);
-    el();
+    try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch { }
+    if (alarmCtx?.state === 'running' && web()) return;
+    const resume = alarmCtx?.resume().catch(() => {});
+    const audio = alarmElements()?.[kind];
+    if (audio) {
+        try { audio.currentTime = 0; await audio.play(); return; } catch { }
+    }
+    await resume;
+    if (canPlay()) web();
 }
-// Arī instruktora skolēna skatā (simulācijā), lai skaņu var pārbaudīt.
 const alarmOn = () => task().alarm !== 0 && page === 'student';
-const alarmLocked = () => lockedUntil > Date.now() && page === 'student';
+const alarmLocked = () => !!incident && lockedUntil > Date.now() && page === 'student';
+const alarmAllowed = () => alarmLocked() && alarmOn() && !scanOv && document.visibilityState !== 'hidden';
 function startAlarm() {
-    if (!alarmOn()) return;
-    stopAlarm();
-    // Paslēptā lapā skaņa neskan — trauksme sāksies, kad lapa atkal redzama.
-    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-    audioUnlock();
+    if (!alarmAllowed() || alarmTimer !== null) return;
     alarmPlay('alarm');
     try { navigator.vibrate?.([300, 150, 300, 150, 300]); } catch { }
     // Pēc tam maigi pīkstieni, līdz darbs atbloķēts.
     alarmTimer = setInterval(() => {
-        if (!alarmLocked()) { stopAlarm(); return; }
+        if (!alarmAllowed()) { stopAlarm(); return; }
         alarmPlay('beep');
         try { navigator.vibrate?.(120); } catch { }
     }, 2500);
 }
-function stopAlarm() { if (alarmTimer) clearInterval(alarmTimer); alarmTimer = null; }
-// Kad skolēns atgriežas lapā un darbs ir bloķēts — trauksme no jauna.
+function stopAlarm() {
+    alarmGeneration++;
+    clearInterval(alarmTimer);
+    alarmTimer = null;
+    for (const voice of alarmVoices) { try { voice.stop(); } catch { } }
+    alarmVoices.clear();
+    if (alarmEls) Object.values(alarmEls).forEach(a => a.pause());
+}
 if (typeof document !== 'undefined' && document.addEventListener) {
+    const onGesture = () => { audioUnlock(); startAlarm(); };
+    document.addEventListener('click', onGesture, { capture: true, passive: true });
+    document.addEventListener('keydown', onGesture, { capture: true });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && alarmLocked()) setTimeout(startAlarm, 250); else if (document.visibilityState === 'hidden') stopAlarm(); });
     if (typeof addEventListener === 'function') addEventListener('pageshow', () => { if (alarmLocked()) setTimeout(startAlarm, 250); });
 }
@@ -81,5 +82,5 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 // Instruktora poga „Pārbaudīt skaņas signālu” — atskaņo trauksmi šajā logā (pieskāriens jau ir).
 function alarmTest() {
     try { if (!alarmCtx) { const A = window.AudioContext || window.webkitAudioContext; if (A) alarmCtx = new A(); } } catch { }
-    alarmPlay('alarm');
+    alarmPlay('alarm', true);
 }

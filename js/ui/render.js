@@ -58,6 +58,7 @@ function renderWatermark() {
 }
 function render() {
     if (!scanOv) stopScan();
+    if (alarmTimer !== null && !alarmAllowed()) stopAlarm();
     if (page !== 'student') autoGraded();
     const isStudent = page === 'student';
     document.body.classList.toggle('student-protected', isStudent && task().strict);
