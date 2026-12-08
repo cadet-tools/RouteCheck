@@ -11,18 +11,18 @@ const url = 'https://example.test/RouteCheck/';
 let count = 0;
 function pass(name) { console.log('PASS ' + name); count++; }
 async function makeContext(href = url, storage = new Map()) {
-  const nodes = new Map();
+  const nodes = new Map(), documentListeners = new Map();
   const fake = () => ({ style: {}, classList: { toggle() {} }, hidden: false, textContent: '', innerHTML: '', replaceChildren() {}, getContext: () => ({ fillRect() {} }), replaceWith() {} });
   const loc = new URL(href);
   const sandbox = { console, crypto: webcrypto, TextEncoder, TextDecoder, Uint8Array, btoa, atob, URL, Blob, Response, CompressionStream, DecompressionStream,
     location: loc, navigator: {}, history: { replaceState() {} },
     localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k), get length() { return storage.size; }, key: i => [...storage.keys()][i] ?? null },
-    document: { body: fake(), getElementById(id) { if (id === 'qrcanvas') return null; if (!nodes.has(id)) nodes.set(id, fake()); return nodes.get(id); }, addEventListener() {}, createTextNode: x => x, querySelector: () => null, querySelectorAll: () => [], documentElement: { dataset: {} } },
+    document: { body: fake(), getElementById(id) { if (id === 'qrcanvas') return null; if (!nodes.has(id)) nodes.set(id, fake()); return nodes.get(id); }, addEventListener(type, handler) { documentListeners.set(type, handler); }, createTextNode: x => x, querySelector: () => null, querySelectorAll: () => [], documentElement: { dataset: {} } },
     window: { addEventListener() {} }, requestAnimationFrame() {}, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {} };
   const ctx = vm.createContext(sandbox);
   for (const f of scripts) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   await vm.runInContext('appReady', ctx);
-  return { run: s => vm.runInContext(s, ctx), ctx, storage };
+  return { run: s => vm.runInContext(s, ctx), ctx, storage, documentListeners };
 }
 const qrVersion = (run, data) => { const n = run(`(()=>{let q=new QRlib.QRCode(-1,QRlib.L);q.addData(${JSON.stringify(data)});q.make();return q.getModuleCount()})()`); return (n - 17) / 4; };
 async function student(taskLink, storage) {
@@ -658,6 +658,25 @@ async function student(taskLink, storage) {
     assert.equal(invalidQR.run('page'), 'invalidLink');
     assert.equal(invalidQR.run('standalone'), true);
     pass('share and unknown QR links keep instructor navigation hidden and active student work is restored');
+  }
+  {
+    const keydown = t.documentListeners.get('keydown');
+    const scroll = { scrollWidth: 960, clientWidth: 600, scrollLeft: 130 };
+    let prevented = false;
+    const event = { target: { closest: selector => selector === '.rs-scroll' ? scroll : null }, preventDefault() { prevented = true; } };
+    keydown({ ...event, key: 'ArrowRight' });
+    assert.equal(prevented, true);
+    assert.ok(scroll.scrollLeft > 130);
+    keydown({ ...event, key: 'ArrowLeft' });
+    assert.equal(scroll.scrollLeft, 130);
+    prevented = false;
+    keydown({ ...event, key: 'ArrowLeft', altKey: true });
+    keydown({ ...event, key: 'ArrowRight', target: {} });
+    scroll.clientWidth = scroll.scrollWidth;
+    keydown({ ...event, key: 'ArrowRight' });
+    assert.equal(prevented, false);
+    assert.equal(scroll.scrollLeft, 130);
+    pass('result table arrows scroll within the table and preserve shortcuts and page keys');
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

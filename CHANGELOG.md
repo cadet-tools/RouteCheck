@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.15.7 — rezultātu skats datorā
+- Datorā dalībnieku saraksts paliek blakus rezultātu tabulai arī šaurākā logā. Fokusētā tabulā ar kreiso un labo bultiņu var piekļūt pārējām kolonnām.
+- Atjaunots kājenes izkārtojums datorā un saglabāts centrējums telefonā.
+
 ## 6.15.6 — rezultātu tabula, atskaite un kājene
 - Rezultātu tabula izmanto pieejamo platumu. Ja darbu saraksts un visas tabulas kolonnas blakus neietilpst, saraksts pāriet virs tabulas.
 - Atskaites bloks pielāgojas uzraksta „Līdz nākamajam QR” platumam, lai teksts paliktu vienā rindā, kad tam ir pietiekami daudz vietas.

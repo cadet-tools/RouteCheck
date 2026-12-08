@@ -58,7 +58,7 @@ function browserLabel() {
     return 'Pārlūks nav noteikts';
 }
 // Kājene ar izstrādātāja logo (arī skolēna skatā).
-function renderFoot() { $('foot').innerHTML = `<a class="dev-logo" href="${APP.url}" target="_blank" rel="noopener" aria-label="Izstrādātājs: ${APP.developer}"><span>Izstrādātājs: ${APP.developer}</span><i class="cadet-mark" role="img" aria-hidden="true"></i></a><span class="foot-meta"><span>RouteCheck ${VERSION}</span><span>Dati paliek tavā ierīcē</span><span>${browserLabel()}</span></span>`; }
+function renderFoot() { const f = $('foot'); f.classList?.toggle('stu', page === 'student'); f.innerHTML = `<a class="dev-logo" href="${APP.url}" target="_blank" rel="noopener" aria-label="Izstrādātājs: ${APP.developer}"><span>Izstrādātājs: ${APP.developer}</span><i class="cadet-mark" role="img" aria-hidden="true"></i></a><span class="foot-meta"><span>RouteCheck ${VERSION}</span><span>Dati paliek tavā ierīcē</span><span>${browserLabel()}</span></span>`; }
 // Ūdenszīme: skolēna vārds, darba kods un laiks pāri visam darbam — ekrānuzņēmumu var izsekot līdz konkrētam darbam.
 function renderWatermark() {
     const el = $('wm'); if (!el) return;

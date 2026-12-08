@@ -453,6 +453,14 @@ document.addEventListener('click', async (e) => {
     else if (['next', 'prev', 'step', 'preview', 'backForm', 'page', 'pickGo'].includes(a) || /^tutorial(Next|Back|Prev|Skip|Start|Help)/.test(a) || notice) try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { }
 });
 document.addEventListener('keydown', e => {
+    if (!e.defaultPrevented && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        const tableScroll = e.target.closest?.('.rs-scroll');
+        if (tableScroll && tableScroll.scrollWidth > tableScroll.clientWidth) {
+            e.preventDefault();
+            tableScroll.scrollLeft += e.key === 'ArrowRight' ? 100 : -100;
+            return;
+        }
+    }
     if (e.key === 'Enter' && ['pick', 'pickGo'].includes(e.target.dataset?.a)) e.target.click();
     if (e.key === 'Enter' && ['czX', 'czY'].includes(e.target.id)) { e.preventDefault(); if (czCheck()) czAdvance(); else { render(); setTimeout(() => $(e.target.id)?.focus(), 30); } return; }
     if (e.key === 'Escape' && submitAsk) { submitAsk = false; render(); return; }
