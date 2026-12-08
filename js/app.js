@@ -111,6 +111,7 @@ document.addEventListener('click', async (e) => {
             case 'tutorialClose': if (tutorialHelp) { subview = tutorialReturn; tutorialHelp = false; tutorialError = ''; } break;
             case 'noop': return;
             case 'theme': cycleTheme(); break;
+            case 'homeIconHelp': $('homeIconHelp').showModal(); return;
             case 'presentWin': { const w = window.open(location.pathname + '?present=1', 'routecheck-present', 'popup=yes,width=1280,height=760'); if (!w) { notice = 'Pārlūks bloķēja jaunu logu. Atļauj uznirstošos logus šai lapai vai izmanto „Pilnekrāns šeit”.'; noticeTone = 'warn'; break; } try { w.focus(); } catch { } return; }
             case 'presentFull': try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen?.(); } catch { } return;
             case 'present':
