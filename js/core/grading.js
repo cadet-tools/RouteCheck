@@ -48,6 +48,9 @@ function assess(s) {
 
 // Vērtējums. Instruktors izvēlas veidu: apguves līmenis (AP/DA/NA), 10 ballu skala, abi vai tikai procenti.
 const GRADE_MODES = [['apguve', 'Apguves līmenis (AP / DA / NA)'], ['balles', '10 ballu skala'], ['abi', 'Apguves līmenis un balles'], ['procenti', 'Tikai procenti']];
+const gradeModeLabel = () => GRADE_MODES.find(([mode]) => mode === cfg.gradeMode)?.[1] || GRADE_MODES[0][1];
+const gradingUsesLevels = () => ['apguve', 'abi'].includes(cfg.gradeMode || 'apguve');
+const gradingUsesGrades = () => ['balles', 'abi'].includes(cfg.gradeMode);
 const LEVELS = { AP: 'apgūts', DA: 'daļēji apgūts', NA: 'neapgūts' };
 function gradeOf(pct, g = cfg.grades || defaultGrades()) { let r = 1; for (let i = 0; i < 10; i++) if (pct >= +g[i]) r = i + 1; return r; }
 function levelOf(pct, l = cfg.levels || { ap: 80, da: 50 }) { return pct >= +l.ap ? 'AP' : pct >= +l.da ? 'DA' : 'NA'; }

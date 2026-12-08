@@ -291,6 +291,46 @@ async function student(taskLink, storage) {
   }
   pass('share card with another instructor: password-encrypted link or file; card copy or shared session');
   {
+    const sender = await makeContext(url);
+    const S = sender.run;
+    S("title = 'Vērtējuma kartīte'; refs = [{ ...blankLeg('00010002'), angle: '90', over: { angle: 4 } }]; subs = [{ id: 'a', name: 'Testa Skolēns', answers: [{ from: '00010002', angle: '94' }] }]; cfg.grades = [0, 5, 15, 25, 30, 40, 50, 60, 75, 90]; cfg.levels = { ap: 90, da: 55 }; cfg.points.angle = 3; cfg.nearCredit = 50; saveWorkspace()");
+    for (const [mode, levels, grades] of [['apguve', true, false], ['balles', false, true], ['abi', true, true], ['procenti', false, false]]) {
+      S("cfg.gradeMode = " + JSON.stringify(mode));
+      const home = S('home()'), review = S('review()');
+      assert.equal(home.includes('apguves līmeņi</div>'), levels);
+      assert.equal(review.includes('class="rs-dist"'), levels);
+      for (const html of [home, review]) {
+        assert.equal(html.includes('10 ballu sadalījums'), grades);
+        assert.match(html, /63%/);
+        if (grades) assert.match(html, /<b>8<\/b> <span>× 1<\/span>/);
+      }
+    }
+    S("rf.l = 'AP'; cfg.gradeMode = 'balles'");
+    assert.equal(S('shownIdx().length'), 1);
+    S("cfg.gradeMode = 'apguve'");
+    assert.equal(S('shownIdx().length'), 0);
+    const first = S("cfg.gradeMode = 'abi'; saveWorkspace(); workspace.activeId");
+    const share = await S("makeShare('card', 'testa-skala')");
+    await S('createTask()');
+    assert.equal(S('cfg.gradeMode'), 'apguve');
+    assert.equal(S('cfg.points.angle'), 1);
+    await S('activate(' + JSON.stringify(first) + ')');
+    assert.equal(S('cfg.gradeMode'), 'abi');
+    assert.match(S('gradingCard()'), /Koplietot kartīti ar vērtējumu/);
+    const receiver = await makeContext(url);
+    receiver.ctx.sharedLink = share.link;
+    const R = receiver.run;
+    await R("openShare(shareToken(sharedLink), 'testa-skala')");
+    assert.equal(R('cfg.gradeMode'), 'abi');
+    assert.equal(R('JSON.stringify(cfg.grades)'), S('JSON.stringify(cfg.grades)'));
+    assert.equal(R('JSON.stringify(cfg.levels)'), S('JSON.stringify(cfg.levels)'));
+    assert.equal(R('JSON.stringify(cfg.points)'), S('JSON.stringify(cfg.points)'));
+    assert.equal(R('cfg.nearCredit'), 50);
+    assert.equal(R('refs[0].over.angle'), 4);
+    assert.equal(R('subs.length'), 0);
+    pass('all four grading modes shape both dashboards and custom settings follow the shared card');
+  }
+  {
     const id0 = t2.run('subs[0].id'), n = t2.run('subs.length'); assert.ok(n >= 1);
     const h = await t2.run(`makeHandover({ids:[${JSON.stringify(id0)}]})`); assert.equal(h.kind, 'results'); assert.equal(h.count, 1);
     const col = await makeContext(url, new Map()); col.ctx.hs = h.sealed; col.ctx.hp = h.pin;
@@ -744,8 +784,11 @@ async function student(taskLink, storage) {
   {
     const handlers = new Map(), pending = [];
     let online = true, body = '<html lang="lv">Aktuālā versija</html>';
-    const shellURL = url + 'index.html', files = new Map([[shellURL, new Response('<html lang="lv">Iepriekšējā versija</html>')]]);
-    const cache = { match: async key => files.get(key)?.clone(), addAll: async () => {}, put: async (key, value) => files.set(key, value) };
+    const shellURL = url + 'index.html', privacyURL = url + 'privatums.html', files = new Map([
+      [shellURL, new Response('<html lang="lv">Iepriekšējā versija</html>')],
+      [privacyURL, new Response('<html lang="lv">Privātuma politika</html>')],
+    ]);
+    const cache = { match: async key => files.get(key.url || key)?.clone(), addAll: async () => {}, put: async (key, value) => files.set(key, value) };
     const self = { location: { href: url + 'sw.js' }, addEventListener: (type, handler) => handlers.set(type, handler) };
     vm.runInNewContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), {
       self, URL, Request, Response, Set, caches: { open: async () => cache },
@@ -761,6 +804,7 @@ async function student(taskLink, storage) {
     await Promise.all(pending);
     online = false;
     assert.match(await (await dispatch(url + '?present=1')).text(), /data-offline="true".*Aktuālā versija/);
+    assert.match(await (await dispatch(privacyURL)).text(), /Privātuma politika/);
     assert.equal(dispatch(url + '?t=123', 'HEAD'), undefined);
     assert.equal(dispatch('https://example.test/Other/'), undefined);
     pass('offline shell uses the latest saved public app and never serves a server clock response');
@@ -798,6 +842,8 @@ async function student(taskLink, storage) {
     view('showStudentAbout()');
     assert.equal(view('about.open'), true);
     assert.match(view('about.innerHTML'), /RouteWrite[^]*Zaļa līnija[^]*Sarkana līnija/);
+    assert.match(view('about.innerHTML'), /Skenēt rezultāta QR/);
+    assert.match(view('about.innerHTML'), /href="privatums\.html"/);
     assert.doesNotMatch(view('about.innerHTML'), /developerTap|diagnosticsExport/);
     assert.equal(view('page'), 'student');
     assert.doesNotMatch(run("renderTop(); $('top').innerHTML"), /data-a="studentAbout"/);

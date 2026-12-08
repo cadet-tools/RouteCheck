@@ -45,7 +45,7 @@ function renderTop() {
         ? `<button class="calc-top${tutorialNeedsCalc() ? ` calc-prompt${tutorialError ? ' missed' : ''}` : calcNudgeTimer && canNudgeCalc() ? ' calc-nudge' : ''}" data-calc-open="1" data-tooltip="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`
         : `<button class="iconbtn ghost calc-open-btn" data-calc-open="1" data-tooltip="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`;
     const studentBrand = (standalone || previewMode) && ['student', 'result', 'studentStart'].includes(page);
-    const infoBtn = studentBrand && page !== 'studentStart' ? `<button type="button" class="iconbtn ghost student-info" data-a="studentAbout" aria-label="Par rīku" aria-haspopup="dialog" aria-controls="studentAbout" data-tooltip="Par rīku">${icon('info')}</button>` : '';
+    const infoBtn = studentBrand ? `<button type="button" class="iconbtn ghost student-info" data-a="studentAbout" aria-label="Par rīku" aria-haspopup="dialog" aria-controls="studentAbout" data-tooltip="Par rīku">${icon('info')}</button>` : '';
     const brand = `${LOGO}${studentBrand
         ? '<b>Route<span>Write</span></b>'
         : `<b>Route<span>Check</span>${standalone || previewMode ? '' : '<small>instruktora darba vide</small>'}</b>`}`;
@@ -54,13 +54,23 @@ function renderTop() {
         : `<button type="button" class="brand brand-reload" data-a="reloadInstructor" aria-label="Pārlādēt RouteCheck">${brand}</button>`;
     $('top').innerHTML = `${brandControl}<div class="spacer"></div>${newBtn}${mid}${calcBtn}${infoBtn}${themeBtn}${(standalone || previewMode) ? '' : `<button class="profbtn" data-a="page" data-v="prefs" data-tooltip="${profileName() ? E(profileName()) + ' — iestatījumi' : 'Iestatījumi: norādi savu vārdu'}" aria-label="Iestatījumi">${avatar()}</button>`}`;
 }
+const privacyLink = () => '<a href="privatums.html" target="_blank" rel="noopener">Privātuma politika</a>';
 function showStudentAbout() {
-    if (!(standalone || previewMode) || !['student', 'result'].includes(page)) return;
+    if (!(standalone || previewMode) || !['student', 'studentStart', 'result'].includes(page)) return;
     const dialog = $('studentAbout');
     if (dialog.open) return;
     dialog.innerHTML = `<div class="section-title"><h2 id="studentAboutTitle">Par rīku</h2><form method="dialog"><button class="iconbtn ghost" aria-label="Aizvērt" autofocus>${icon('x')}</button></form></div>
-        <p><b>RouteWrite</b> ir RouteCheck skolēna darba vide. Tajā aizpildi maršruta kartīti un parādi instruktoram iesnieguma QR kodu.</p>
+        <p><b>RouteWrite</b> ir RouteCheck skolēna darba vide.</p>
+        <h3>Kā pildīt un iesniegt</h3>
+        <ol class="guide mt-s">
+            <li>Noskenē instruktora uzdevuma QR. Izpildi pamācību un norādi vārdu, uzvārdu, grupu vai kursu un skolu. Izvēlies vai ieraksti instruktoru.</li>
+            <li>Pirms iesniegšanas spied <b>Pārskatīt visu kartīti</b>. Papīra kartītes skats un kalkulators ir pieejami, ja instruktors tos atļāvis šajā uzdevumā.</li>
+            <li>Parādi instruktoram iesnieguma QR. Ja lapa aizveras, atver RouteWrite tajā pašā pārlūkā, lai atgrieztos pie sava darba vai iesnieguma.</li>
+        </ol>
+        <h3>Kā apskatīt vērtējumu</h3>
+        <p>Iesnieguma skatā spied <b>Skenēt rezultāta QR</b> un noskenē tieši tev parādīto kodu tajā pašā telefonā un pārlūkā. Redzēsi punktus, procentus un instruktora izvēlēto vērtējumu, kā arī to, kuros laukos kļūdījies.</p>
         <h3>Interneta savienojums</h3><p>${connectionHelp}</p>
+        <p>${privacyLink()}</p>
         <p class="muted">RouteCheck ${VERSION} · Izstrādātājs ${E(APP.developer)}</p>`;
     dialog.showModal();
 }
@@ -80,7 +90,7 @@ function browserLabel() {
     return 'Pārlūks nav noteikts';
 }
 // Kājene ar izstrādātāja logo (arī skolēna skatā).
-function renderFoot() { const f = $('foot'); f.classList?.toggle('stu', page === 'student'); f.innerHTML = `<a class="dev-logo" href="${APP.url}" target="_blank" rel="noopener" aria-label="Izstrādātājs: ${APP.developer}"><span>Izstrādātājs: ${APP.developer}</span><i class="cadet-mark" role="img" aria-hidden="true"></i></a><span class="foot-meta"><span>RouteCheck ${VERSION}</span><span>Dati paliek tavā ierīcē</span><span>${browserLabel()}</span></span>`; }
+function renderFoot() { const f = $('foot'); f.classList?.toggle('stu', page === 'student'); f.innerHTML = `<a class="dev-logo" href="${APP.url}" target="_blank" rel="noopener" aria-label="Izstrādātājs: ${APP.developer}"><span>Izstrādātājs: ${APP.developer}</span><i class="cadet-mark" role="img" aria-hidden="true"></i></a><span class="foot-meta"><span>RouteCheck ${VERSION}</span><span>Dati paliek tavā ierīcē</span><span>${browserLabel()}</span>${privacyLink()}</span>`; }
 // Ūdenszīme: skolēna vārds, darba kods un laiks pāri visam darbam — ekrānuzņēmumu var izsekot līdz konkrētam darbam.
 function renderWatermark() {
     const el = $('wm'); if (!el) return;

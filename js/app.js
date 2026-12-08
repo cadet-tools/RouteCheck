@@ -123,7 +123,7 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
     if (['name', 'studentGroup', 'studentSchool', 'studentIns'].includes(t.id)) { touched.add(t.id); const m = { name: nameError, studentGroup: groupError, studentSchool: schoolError, studentIns: insError }[t.id](), el = $('err-' + t.id); if (el && 'textContent' in el) el.textContent = m; t.setAttribute?.('aria-invalid', m ? 'true' : 'false'); return; }
     if (d.retakeId !== undefined) { if (t.checked) retakeSelected.add(d.retakeId); else retakeSelected.delete(d.retakeId); return; }
     if (t.id === 'taskSwitch') { await activate(t.value); notice = 'Atvērts: ' + title; if (['student', 'qr', 'retake'].includes(page)) page = 'home'; }
-    else if (d.level || d.gradeidx !== undefined || (d.points && t.type === 'number')) { if (d.level && cfg.levels.da > cfg.levels.ap) notice = 'DA sākuma procentam jābūt mazākam par AP.'; }
+    else if (d.level || d.gradeidx !== undefined) { refreshGradeRanges(); return; }
     else if (t.id === 'legCount') { if (!structChange()) { render(); return; } const n = Math.max(1, Math.min(30, Math.round(+t.value || 1))); while (refs.length < n) refs.push(blankLeg(refs.at(-1)?.to || '')); if (refs.length > n) refs = refs.slice(0, n); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); }
     else if (t.id === 'rowIndex') rowIndex = +t.value;
     else if (t.id === 'active') active = +t.value;
@@ -395,7 +395,20 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'profMe': profile().name = profileSuggest; profileSuggest = ''; saveWorkspace(); notice = 'Profils saglabāts.'; break;
             case 'setTheme': if (v === 'custom' && !customBg()) setStyle('custom', '#0F1A2B'); else setStyle(v); break;
             case 'pickBg': setStyle('custom', v); break;
-            case 'shareMake': { const m = document.querySelector('input[name=shareMode]:checked')?.value || 'card'; shareOut = { ...(await makeShare(m, $('sharePw')?.value)), mode: m }; break; }
+            case 'shareCard':
+                if (relay.on && relay.kind === 'hand') { relay.on = false; relayTick(); }
+                shareOut = null;
+                page = 'move';
+                render();
+                $('mvCard').scrollIntoView({ block: 'start', behavior: 'instant' });
+                $('sharePw').focus({ preventScroll: true });
+                return;
+            case 'shareMake': {
+                const mode = document.querySelector('input[name=shareMode]:checked')?.value || 'card';
+                const taskId = workspace.activeId, share = await makeShare(mode, $('sharePw')?.value);
+                if (workspace.activeId === taskId) shareOut = { ...share, mode, taskId };
+                break;
+            }
             case 'shareCopy': if (shareOut) await copyText(shareOut.link); return;
             case 'shareFile': if (shareOut) downloadFile(fileSafe(shareOut.title) + ' kartite.routecheck.json', shareFile(shareOut), 'application/json'); return;
             case 'shareClear': shareOut = null; break;
