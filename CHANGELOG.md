@@ -1,5 +1,16 @@
 # Izmaiņu vēsture
 
+## 6.16.6 — RouteWrite sākuma ekrāna kājene
+- RouteWrite sākuma ekrānā kājene paliek pie ekrāna apakšmalas. Īsos, platos ekrānos logotips un ievade izkārtojas līdzās, lai saturs ietilptu bez vertikālas ritināšanas.
+- Ielādes ekrāns ir redzams vismaz trīs sekundes. Logotips un norāde „Darbina RouteCheck” centrā izaug no mazāka izmēra.
+- Reālās izpildes izmēģinājumā pogas, kas pieejamas tikai testēšanai, ir marķētas ar „Tikai simulācijā”.
+
+## 6.16.5 — logotipa parādīšanās
+- Ielādes un sākuma ekrānā ikona, nosaukums un norāde „Darbina RouteCheck” parādās kopā no centra. Pēc parādīšanās ikona turpina kustību.
+
+## 6.16.4 — iziešanas uzskaite datorā
+- Godīgas izpildes režīmā darba lapas fokusa zudums datorā tiek ieskaitīts kā viena iziešana. Sasniedzot kartītei iestatīto limitu, darbs tiek apturēts un tiek reģistrēts incidents.
+
 ## 6.16.3 — RouteWrite sākuma ekrāns
 - RouteWrite sākuma ekrānā var ielīmēt uzdevuma saiti vai skenēt QR. Ievades lauks ir sagatavots arī īsajiem uzdevuma kodiem.
 - Ielādes un sākuma ekrānā ir kopīgs animēts logotips ar norādi „Darbina RouteCheck”. Animāciju pielāgo ierīces samazinātu kustību iestatījumam.

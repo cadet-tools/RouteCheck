@@ -14,7 +14,7 @@ Ja atvērtā cilnē pienāk jauna versija, tā tiek lejupielādēta fonā. Nodar
 
 Sadaļā **Izglītojamā skats** ar slēdzi ierīces statusa joslā (5G vai lidmašīnas ikona) var pārbaudīt, ko izglītojamais redz, kad savienojums pazūd un atjaunojas. Ar **Sākt no jauna** bezsaistes režīmā var apskatīt arī ielādes paziņojumu.
 
-Sadaļā **Izglītojamā skats** izvēlies **Simulācijas vide**, lai atvērtu konkrētu situāciju un izmēģinātu plūsmu ar izlaižamiem soļiem. Izvēlies **Reāla izpilde**, lai izietu pamācību, aizpildītu dalībnieka datus un iesniegtu darbu ar izglītojamā uzdevuma pārbaudēm. Abos režīmos nepabeigtas kartītes iesniegšanu apstiprina ar slīdni. Reālās izpildes izmēģinājuma darbs netiek saglabāts nodarbības rezultātos.
+Sadaļā **Izglītojamā skats** izvēlies **Simulācijas vide**, lai atvērtu konkrētu situāciju un izmēģinātu plūsmu ar izlaižamiem soļiem. Izvēlies **Reāla izpilde**, lai izietu pamācību, aizpildītu dalībnieka datus un iesniegtu darbu ar izglītojamā uzdevuma pārbaudēm. Abos režīmos nepabeigtas kartītes iesniegšanu apstiprina ar slīdni. Reālās izpildes izmēģinājuma darbs netiek saglabāts nodarbības rezultātos. Pogas ar norādi **Tikai simulācijā** ir pieejamas izmēģinājumā.
 
 Poga **Simulācijas QR telefonam** izmanto aktīvo kartīti un atlasīto režīmu. Saite atver attiecīgās ierīces izkārtojumu. Pēc jauna uzdevuma apstiprināšanas atveras RouteWrite sākumlapa. Poga **Skenēt QR** izmēģinājumā atver kartīti atkārtoti.
 
@@ -57,7 +57,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 
 - Izglītojamā ekrānā pāri visam darbam ir **ūdenszīme** ar viņa vārdu, grupu, darba kodu un laiku. Ja kāds nofotografē vai nosūta ekrānuzņēmumu, var noskaidrot, kura darbs tas ir.
 - Kad izglītojamais pārslēdzas uz citu lietotni vai paziņojumu paneli, saturs tiek paslēpts.
-- **Iziešana no darba lapas** (cita lietotne, cilne, sākuma ekrāns, lapas aizvēršana) tiek skaitīta. Atļauto skaitu nosaki sadaļā *Vērtēšana un laiks → Godīga izpilde* (noklusējums 3, ar 0 to izslēdz). Pēc katras reizes izglītojamais redz brīdinājumu, un pēc pēdējās darbs tiek apturēts. Arī lietotņu vai cilņu pārskatu telefonā ieskaita, tiklīdz pārlūks paziņo par fokusa zudumu vai lapas paslēpšanu. Ienākošs zvans vai sistēmas logs var radīt tādu pašu signālu. Ja vajag, atļauj turpināt ar QR.
+- **Iziešana no darba lapas** (cita lietotne, cilne, sākuma ekrāns, lapas aizvēršana) tiek skaitīta. Atļauto skaitu nosaki sadaļā *Vērtēšana un laiks → Godīga izpilde* (noklusējums 3, ar 0 to izslēdz). Pēc katras reizes izglītojamais redz brīdinājumu, un pēc pēdējās darbs tiek apturēts. Datorā un telefonā iziešanu ieskaita, kad pārlūks ziņo, ka darba lapa zaudējusi fokusu vai kļuvusi neredzama. Ienākošs zvans vai sistēmas logs var radīt tādu pašu signālu. Ja vajag, atļauj turpināt ar QR.
 - "Atpakaļ" žests darba laikā neizved no lapas.
 - Kopēšana, ielīmēšana, drukāšana vai ekrānuzņēmuma taustiņš datorā **aptur darbu**. Noskenē incidenta QR, izvērtē situāciju un, ja vajag, nospied **Atļaut turpināt**. Izglītojamais noskenē tavu QR, un viņa atbildes ir saglabātas. Bloķējuma laiks viņam tiek pieskaitīts.
 - Telefona ekrānuzņēmumu neviena tīmekļa lapa nobloķēt nevar. Ūdenszīme to padara izsekojamu.

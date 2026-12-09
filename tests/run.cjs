@@ -11,18 +11,18 @@ const url = 'https://example.test/RouteCheck/';
 let count = 0;
 function pass(name) { console.log('PASS ' + name); count++; }
 async function makeContext(href = url, storage = new Map()) {
-  const nodes = new Map(), documentListeners = new Map();
+  const nodes = new Map(), documentListeners = new Map(), windowListeners = new Map();
   const fake = () => ({ style: {}, classList: { toggle() {} }, hidden: false, textContent: '', innerHTML: '', replaceChildren() {}, getContext: () => ({ fillRect() {} }), replaceWith() {} });
   const loc = new URL(href);
   const sandbox = { console, crypto: webcrypto, TextEncoder, TextDecoder, Uint8Array, btoa, atob, URL, Blob, Response, CompressionStream, DecompressionStream,
     location: loc, navigator: {}, history: { replaceState() {} },
     localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k), get length() { return storage.size; }, key: i => [...storage.keys()][i] ?? null },
     document: { body: fake(), getElementById(id) { if (id === 'qrcanvas') return null; if (!nodes.has(id)) nodes.set(id, fake()); return nodes.get(id); }, addEventListener(type, handler) { documentListeners.set(type, [...(documentListeners.get(type) || []), handler]); }, createTextNode: x => x, querySelector: () => null, querySelectorAll: () => [], documentElement: { dataset: {} } },
-    window: { addEventListener() {} }, requestAnimationFrame() {}, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {} };
+    window: { addEventListener(type, handler) { windowListeners.set(type, [...(windowListeners.get(type) || []), handler]); } }, requestAnimationFrame() {}, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {} };
   const ctx = vm.createContext(sandbox);
   for (const f of scripts) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   await vm.runInContext('appReady', ctx);
-  return { run: s => vm.runInContext(s, ctx), ctx, storage, documentListeners };
+  return { run: s => vm.runInContext(s, ctx), ctx, storage, documentListeners, windowListeners };
 }
 const qrVersion = (run, data) => { const n = run(`(()=>{let q=new QRlib.QRCode(-1,QRlib.L);q.addData(${JSON.stringify(data)});q.make();return q.getModuleCount()})()`); return (n - 17) / 4; };
 async function student(taskLink, storage) {
@@ -592,11 +592,30 @@ async function student(taskLink, storage) {
   // Iziešana no darba lapas.
   const lv = await student(taskLink); const L = lv.run; L("name='Anna Bērziņa';studentGroup='9.b';studentIns='A. Kalns'");
   assert.equal(L('task().leaves'), 3);
-  L('markWorkAway(); markWorkAway()');
+  lv.ctx.navigator.userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
+  lv.ctx.document.hidden = false;
+  const blur = lv.windowListeners.get('blur')[0], focus = lv.windowListeners.get('focus')[0];
+  blur();
+  assert.equal(L("$('blackout').hidden"), false);
+  assert.equal(L('leaveCount'), 1);
+  lv.ctx.document.hidden = true;
+  lv.documentListeners.get('visibilitychange').forEach(fn => fn());
+  lv.windowListeners.get('pagehide').forEach(fn => fn());
+  blur();
   assert.equal(L('leaveCount'), 1);
   assert.equal(JSON.parse(lv.storage.get('routecheck:draft:' + taskId)).leaveCount, 1);
-  L('markWorkReturned(); markWorkAway()'); assert.equal(L('leaveCount'), 2); assert.ok(L('lockedUntil<=Date.now()')); assert.match(L('notice'), /2\. reize no 3/);
-  L('markWorkReturned(); markWorkAway()'); assert.ok(L('lockedUntil>Date.now()')); assert.match(L('incident.type'), /3 reizes/); pass('leaves count immediately, overlapping signals count once, and the third leave stops the work');
+  lv.ctx.document.hidden = false;
+  focus();
+  assert.equal(L("$('blackout').hidden"), true);
+  blur(); assert.equal(L('leaveCount'), 2); assert.ok(L('lockedUntil<=Date.now()')); assert.match(L('notice'), /2\. reize no 3/);
+  focus(); blur(); assert.ok(L('lockedUntil>Date.now()')); assert.match(L('incident.type'), /3 reizes/);
+  focus(); assert.equal(L("$('blackout').hidden"), true); assert.match(L('student()'), /Darbs apturēts/);
+  pass('desktop focus loss uses the leave limit, even with a visible page, and overlapping browser events count once');
+  const noLeaveLimit = await student(taskLink);
+  noLeaveLimit.run('publicTask.leaves=0');
+  noLeaveLimit.windowListeners.get('blur')[0]();
+  assert.equal(noLeaveLimit.run('leaveCount'), 0);
+  assert.equal(noLeaveLimit.run('lockedUntil'), 0);
   const lv2 = await student(taskLink); lv2.run("name='Anna Bērziņa';hiddenAt=Date.now()-5000;saveDraft()");
   const lv3 = await makeContext(taskLink, lv2.storage);
   await new Promise(r => setTimeout(r, 10));
@@ -1115,7 +1134,9 @@ async function student(taskLink, storage) {
       assert.equal(await R('askSubmit()'), false, 'an incomplete practice card requires confirmation');
       assert.equal(await R('askSubmit(true)'), true);
       assert.match(R('packetLink'), /#simwork=/);
+      assert.match(R('student()'), /data-a="receiveDemo"[^>]*>Simulēt saņemšanu<small[^>]*>Tikai simulācijā/);
       assert.equal(R('localStorage.getItem(draftKey())'), null);
+      assert.match(R("subview='form'; lockedUntil=Date.now()+10000; student()"), /data-a="testUnlock"[^>]*>Atbloķēt testu<small[^>]*>Tikai simulācijā/);
     }
     assert.equal(C('subs.length'), 0);
     pass('real task practice enforces the full learner workflow in both simulator entry points without saving a result');

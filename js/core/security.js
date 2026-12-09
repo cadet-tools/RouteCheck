@@ -220,10 +220,7 @@ function confirmWorkExit(e) {
 }
 window.addEventListener('beforeunload', confirmWorkExit);
 window.addEventListener('blur', () => {
-    if (!guarding()) return;
-    const mobile = /Android|iPhone|iPad|iPod/.test(navigator.userAgent || '') || window.matchMedia?.('(pointer:coarse)').matches;
-    if (mobile) markWorkAway();
-    else { $('blackout').hidden = false; infoEvent('Lapa zaudēja fokusu (informatīvi)'); }
+    if (guarding()) markWorkAway();
 });
 window.addEventListener('focus', markWorkReturned);
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && guarding()) infoEvent('Iziets no pilnekrāna (informatīvi)'); });
