@@ -937,6 +937,7 @@ body.scan-open{overflow:hidden}
 .sc-aim i:nth-child(4){right:-3px;bottom:-3px;border-left:0;border-top:0;border-bottom-right-radius:22px}
 .sc-beam{position:absolute;left:8%;right:8%;top:10%;height:2px;border-radius:2px;background:var(--sc-ok);box-shadow:0 0 14px 2px var(--sc-ok);opacity:.85;animation:scBeam 2.2s ease-in-out infinite alternate}
 @keyframes scBeam{to{top:90%}}
+.sc-ov:not(.sc-camera-live) .sc-beam{visibility:hidden;animation-play-state:paused}
 .sc-stage[data-hit] .sc-beam{opacity:0}
 .sc-stage[data-hit=ok] .sc-aim i{border-color:var(--sc-ok);transform:scale(1.06)}
 .sc-stage[data-hit=bad] .sc-aim i{border-color:var(--sc-bad)}
@@ -955,8 +956,8 @@ body.scan-open{overflow:hidden}
 .sc-foot{background:var(--sc-glass);border-top:1px solid var(--sc-line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:grid;gap:10px;z-index:2}
 .sc-prog{height:8px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden}
 .sc-prog i{display:block;height:100%;width:0;background:var(--sc-ok);border-radius:8px;transition:width .25s}
-.sc-bar{display:flex;align-items:center;gap:10px}
-.sc-state{flex:1;display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px}
+.sc-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sc-state{flex:1 1 190px;display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px}
 .sc-dot{width:12px;height:12px;border-radius:50%;background:var(--sc-dim);flex:none}
 .sc-state.live .sc-dot{background:var(--sc-ok);animation:scPulse 1.4s ease-in-out infinite}
 .sc-state.bad .sc-dot{background:var(--sc-bad)}.sc-state.bad{color:var(--sc-ink)}

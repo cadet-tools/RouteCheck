@@ -157,7 +157,7 @@ Datorā vari ievilkt failu attiecīgajā ielādes laukā. Tas pieejams rezerves 
 1. Izglītojamā ekrānā zem **Darbs apturēts** ir reģistrētais iemesls. Ja darba laikā atvērts cita izglītojamā iesnieguma QR, apstrādā tieši jaunizveidoto incidenta QR no apturētā ekrāna.
 2. Nodarbību vadītājs skenē to ar to pašu skeneri **Saņemt darbus → Sākt skenēšanu**. Kad skeneris aizvērts, žurnālā izvēlies **Atvērt incidentu** vai dodies uz **Pārkāpumi** attiecīgajā uzdevumā.
 3. Izvērtē iemeslu, spied **Atļaut turpināt** un parādi atbloķēšanas QR tieši šim izglītojamajam. Šis kods ir derīgs 15 minūtes un paredzēts vienam incidentam. Izglītojamais to skenē ar **Skenēt nodarbību vadītāja QR** apturētajā skatā. Katram izglītojamajam jāskenē sava incidenta un atbloķēšanas QR pāris.
-4. Ja QR neizdodas nolasīt, ietver rāmī visu kodu ar gaišajām malām, attālini kameru un novērs atspīdumu. Var pārslēgt QR attēlojumu vai izmantot **Nolasīt no attēla** nodarbību vadītāja panelī. Vairāku daļu pārneses QR skeneris rāda, cik pilnu daļu ir saņemts. Viena QR daļēji nolasīta attēla procentu pārlūka lasītājs nedod.
+4. Ja QR neizdodas nolasīt, ietver rāmī visu kodu ar gaišajām malām, attālini kameru un novērs atspīdumu. Ja pārlūks liedz piekļuvi kamerai, atļauj to pārlūka vai ierīces iestatījumos un spied **Atsākt**. Nodarbību vadītāja panelī var arī izvēlēties **Nolasīt no attēla**. Vairāku daļu pārneses QR skeneris rāda, cik pilnu daļu ir saņemts. Viena QR daļēji nolasīta attēla procentu pārlūka lasītājs nedod.
 
 Sadaļā **Pārkāpumi** pie konkrētā ieraksta izvēlies **Dzēst** un apstiprini. Dzēšana attiecas uz nodarbību vadītāja ierakstu. Lai izglītojamais turpinātu apturētu darbu, izmanto **Atļaut turpināt** pirms ieraksta dzēšanas.
 

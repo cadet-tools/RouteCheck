@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.16.12 — kameras palaišana QR skenerī
+- Kameras atļauju pieprasa, nospiežot skenēšanas pogu. Ja pārlūks liedz piekļuvi vai video neizdodas palaist, skeneris parāda norādi un pogu **Atsākt**.
+
 ## 6.16.11 — iepriekšējo labojumu izlaidums
 - Atjaunināts versijas numurs rezultātu saišu, saglabāto darbu iesniegšanas un QR labojumu izlaidumam.
 

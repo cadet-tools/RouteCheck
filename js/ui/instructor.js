@@ -156,6 +156,7 @@ function helpPage() {
             uiText`<b>Uzdevuma QR → Sākt laiku.</b> Darbs visiem sāksies apaļā minūtē pēc sagatavošanās laika un beigsies vienlaikus. Rādi QR pilnā ekrānā uz projektora. ${go('qr', uiText('Uzdevuma QR'))}`,
             uiText`<b>Izglītojamie noskenē QR</b>, iziet pamācību un ieraksta vārdu. Sākuma brīdī kartīte atveras visiem. Kas noskenē vēlāk, tam paliek mazāk laika.`,
             uiText`<b>Saņem darbus.</b> Ieslēdz kameru, un izglītojamie pēc kārtas parāda iesnieguma QR. Katrs darbs uzreiz parādās sarakstā ar rezultātu. ${go('transfer', uiText('Saņemt darbus'))}`,
+            uiText('Ja pārlūks liedz piekļuvi kamerai, atļauj to pārlūka vai ierīces iestatījumos un spied „Atsākt”. Saņemšanas skatā var arī izvēlēties „Nolasīt no attēla”.'),
             uiText`<b>Nākamā grupa:</b> Uzdevuma QR lapā ieraksti grupas nosaukumu un spied „Izveidot kodu nākamajai grupai”. Jauns kods, jauns laiks, atsevišķi rezultāti.`]) +
         sec(uiText('Pārņem aktīvu nodarbību'), [
             uiText`Kolēģim sūti „Kartīti kolēģim” → „Kopīgu nodarbību”. Savai ierīcei izmanto „Uz savu citu ierīci”. Izglītojamie turpina ar to pašu uzdevuma QR. ${go('move', uiText('Pārsūtīšana'))}`,

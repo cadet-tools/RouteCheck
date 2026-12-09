@@ -31,6 +31,39 @@ async function student(taskLink, storage) {
   return c;
 }
 (async () => {
+  {
+    const camera = await makeContext(), C = camera.run;
+    camera.ctx.AbortController = AbortController;
+    C(`const order = []; let stoppedTracks = 0, allowCamera = false, rejectPlayback = true;
+      const box = { isConnected: true, prepend() {} };
+      const track = { stop() { stoppedTracks++; }, addEventListener() {} };
+      const stream = { getTracks: () => [track], getVideoTracks: () => [track] };
+      const video = { isConnected: true, readyState: 0, remove() {}, addEventListener() {},
+        async play() { if (rejectPlayback) throw Error('Playback denied'); } };
+      document.createElement = () => video;
+      navigator.mediaDevices = { async getUserMedia() {
+        order.push('permission');
+        if (!allowCamera) throw Object.assign(Error('Browser denied permission'), {name:'NotAllowedError'});
+        return stream;
+      } };
+      makeDetector = async () => { order.push('reader'); return async () => ''; };`);
+    await assert.rejects(C('startScanner(box, () => {})'), /pārlūka vai ierīces iestatījumos/);
+    assert.equal(C('order.join()'), 'permission');
+    C('allowCamera = true; order.length = 0');
+    const playbackFailure = C('startScanner(box, () => {})');
+    assert.equal(C('order.join()'), 'permission');
+    await assert.rejects(playbackFailure, /Kameras attēlu neizdevās parādīt/);
+    assert.equal(C('order.join()'), 'permission,reader');
+    assert.equal(C('stoppedTracks'), 1);
+    C('rejectPlayback = false; const controller = new AbortController()');
+    const running = await C('startScanner(box, () => {}, {signal: controller.signal})');
+    assert.equal(C('video.srcObject === stream'), true);
+    C('controller.abort()');
+    running();
+    assert.equal(C('stoppedTracks'), 2);
+    assert.equal(C('video.srcObject'), null);
+    pass('scanner requests permission before loading the decoder, reports playback failure and releases the camera on failure or close');
+  }
   const instrStore = new Map();
   const t = await makeContext(url, instrStore); const run = t.run;
   assert.equal(run('page'), 'home'); assert.equal(run('Object.keys(workspace.tasks).length'), 1); assert.equal(run('subs.length'), 0); pass('instructor workspace starts with one empty task, no demo results');
