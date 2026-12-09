@@ -21,7 +21,8 @@ async function saveShell(response) {
             if (isAsset(url)) assets.push(url);
         }
     }
-    const files = new Set(assets.map(url => url.href));
+    // QR lasītājs tiek izpildīts tikai skenēšanas brīdī, bet tam jābūt pieejamam jau pirmajai skenēšanai bezsaistē.
+    const files = new Set([...assets.map(url => url.href), new URL('js/vendor/jsQR.js', root).href]);
     await cache.addAll([...files].map(url => new Request(url, { cache: 'no-store' })));
     await cache.put(shell, response);
 }

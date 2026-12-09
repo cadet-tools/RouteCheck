@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.16.7 — bezsaistes atbloķēšana un darbu atjaunošana
+- Skenēšanai pieejams bezsaistē saglabāts QR lasītājs arī pirms pirmās skenēšanas pārlūkā.
+- Ielādējot rezerves kopiju, atjaunojas arī šifrētie iesniegumu un incidentu kodi, kas vēl gaida uzdevuma atslēgas.
+
 ## 6.16.6 — RouteWrite sākuma ekrāna kājene
 - RouteWrite sākuma ekrānā kājene paliek pie ekrāna apakšmalas. Īsos, platos ekrānos logotips un ievade izkārtojas līdzās, lai saturs ietilptu bez vertikālas ritināšanas.
 - Ielādes ekrāns ir redzams vismaz trīs sekundes. Logotips un norāde „Darbina RouteCheck” centrā izaug no mazāka izmēra.

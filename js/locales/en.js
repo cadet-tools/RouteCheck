@@ -1,5 +1,6 @@
 // Angļu valodas saskarnes teksti pēc latviešu atslēgas.
 const EN_TEXT = Object.freeze({
+    "Atjaunoti šifrētie kodi:": "Encrypted codes restored:",
     "Tikai simulācijā": "Simulation only",
     "Darbina": "Powered by",
     "Uzdevuma saite vai kods": "Task link or code",
