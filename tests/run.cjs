@@ -1181,5 +1181,34 @@ async function student(taskLink, storage) {
     assert.match(english.run('studentStartPage()'), /Powered by[^]*Task link or code/);
     pass('RouteWrite start screen opens pasted task links and explains the reserved short code format');
   }
+  {
+    const coach = await makeContext(url);
+    const C = coach.run;
+    assert.match(C("renderTop(); $('top').innerHTML"), /data-a="languageDialog"/);
+    C("const langDialog = $('languageDialog'); langDialog.showModal = () => { langDialog.open = true; }; showLanguageDialog()");
+    assert.match(C('langDialog.innerHTML'), /Latviešu[^]*English/);
+    const link = await C("refs=sampleRefs().slice(0,3); cfg.limit=20; publish(true).then(() => assignmentLink)");
+    const learner = await student(link), L = learner.run;
+    let reloads = 0;
+    learner.ctx.window.location = { reload() { reloads++; } };
+    L("name='Testa Dalībnieks'; answers[0].from='02158932'; leaveCount=1; page='student'; renderTop()");
+    assert.match(L("$('top').innerHTML"), /data-a="studentAbout"[^]*data-a="languageDialog"/);
+    const started = L('startedAt'), originalAttempt = L('attempt');
+    L("changeLanguage('en')");
+    assert.equal(reloads, 1);
+    for (const fn of learner.windowListeners.get('blur')) fn();
+    for (const fn of learner.windowListeners.get('pagehide')) fn();
+    assert.equal(L('leaveCount'), 1);
+    const restored = await makeContext(link, learner.storage), R = restored.run;
+    assert.equal(R('uiLanguage'), 'en');
+    assert.equal(R('attempt'), originalAttempt);
+    assert.equal(R('startedAt'), started);
+    assert.equal(R('answers[0].from'), '02158932');
+    assert.equal(R('leaveCount'), 1);
+    assert.equal(R('guarding()'), true);
+    assert.match(R("tutorialStep=0; tutorial()"), /Private browsing is not allowed[^]*task rules still apply/);
+    assert.match(L("tutorialStep=0; tutorial()"), /Privātais režīms nav atļauts[^]*spēkā arī privātajā režīmā/);
+    pass('language is available in both headers and preserves a live learner attempt and leave count');
+  }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

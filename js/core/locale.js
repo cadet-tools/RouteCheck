@@ -42,17 +42,33 @@ function uiMessage(text) {
     return prefix ? EN_TEXT[prefix] + value.slice(prefix.length) : value;
 }
 
+let languageReloading = false;
+function canChangeStudentLanguage() {
+    return page === 'studentStart' || (page === 'student' && (!previewMode || !tutorialDone)) ||
+        (page === 'result' && standalone && !!fbRouteHash && fbView?.exp > now());
+}
 function changeLanguage(language) {
-    if (!['lv', 'en'].includes(language) || language === uiLanguage) return;
-    if ((standalone || previewMode) && page !== 'studentStart' && (page !== 'student' || tutorialDone)) return;
-    try { localStorage.setItem(UI_LANG_KEY, language); }
+    if (languageReloading || !['lv', 'en'].includes(language)) return;
+    if ((standalone || previewMode) && !canChangeStudentLanguage()) return;
+    if (language === uiLanguage) {
+        $('languageDialog')?.close?.();
+        return;
+    }
+    try {
+        if (standalone && !previewMode && page === 'student' && !saveDraft()) {
+            throw Error('Draft save failed');
+        }
+        localStorage.setItem(UI_LANG_KEY, language);
+    }
     catch {
-        notice = uiLanguage === 'en' ? 'This browser could not save the language setting.' : 'Pārlūks nevar saglabāt valodas iestatījumu.';
+        notice = uiText('Valodu neizdevās mainīt. Pārbaudi, vai pārlūks var saglabāt datus.');
         noticeTone = 'warn';
+        $('languageDialog')?.close?.();
         render();
         return;
     }
     saveWorkspace();
-    saveDraft();
+    if (standalone && page === 'result') replaceRoute(fbRouteHash);
+    languageReloading = true;
     window.location.reload();
 }

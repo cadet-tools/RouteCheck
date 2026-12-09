@@ -161,6 +161,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
     if (el.dataset.a === 'toggleDesktopNav') { toggleDesktopNav(el); return; }
     if (el.dataset.a === 'deviceInternet') { togglePreviewConnection(el); return; }
     if (el.dataset.a === 'language') { changeLanguage(el.dataset.v); return; }
+    if (el.dataset.a === 'languageDialog') { showLanguageDialog(); return; }
     if (el.dataset.a === 'studentAbout') { showStudentAbout(); return; }
     if (el.dataset.a === 'privacy') {
         if (standalone || previewMode) showStudentPrivacy();
@@ -557,6 +558,7 @@ function replaceRoute(hash) {
 function openStudentStart() {
     page = 'studentStart';
     fbView = null;
+    fbRouteHash = '';
     if (previewMode) return;
     standalone = true;
     replaceRoute('#scan-task');

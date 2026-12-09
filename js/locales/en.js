@@ -1,5 +1,9 @@
 // Angļu valodas saskarnes teksti pēc latviešu atslēgas.
 const EN_TEXT = Object.freeze({
+    "Mainīt valodu": "Change language",
+    "Valodu neizdevās mainīt. Pārbaudi, vai pārlūks var saglabāt datus.": "Could not change language. Check that your browser can save data.",
+    "Privātais režīms nav atļauts.": "Private browsing is not allowed.",
+    "Pildi darbu parastā pārlūka logā. Aizverot inkognito jeb privāto sesiju, saglabātie darba dati tiek dzēsti. Darba izpildes noteikumi ir spēkā arī privātajā režīmā.": "Use a regular browser window. Closing the incognito or private session clears your saved work. The task rules still apply in private browsing.",
     "Atjaunoti šifrētie kodi:": "Encrypted codes restored:",
     "Tikai simulācijā": "Simulation only",
     "Darbina": "Powered by",
