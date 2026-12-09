@@ -362,6 +362,8 @@ body.present #layout{display:block}
 .scanrow.ok{background:var(--ok-soft)}.scanrow.bad{background:var(--bad-soft)}
 .unlock-qr{max-width:330px;margin:18px auto}
 .unlock-actions{display:grid;gap:10px;max-width:380px;margin:18px auto 0}
+.practice-button{flex-wrap:wrap}
+.practice-badge{background:var(--surface-2);color:var(--ink)}
 .unlock-card{border:1px solid var(--line);background:var(--surface-2);border-radius:14px;padding:18px;margin-top:18px;text-align:center}
 .unlock-caption{color:var(--muted);font-size:14px}
 .unlock-separator{border-top:1px solid var(--line);margin:22px 0}
