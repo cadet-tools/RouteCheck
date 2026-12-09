@@ -5,7 +5,7 @@ const tutorialKey = () => tutorialSteps()[tutorialStep];
 const tutorialNeedsCalc = () => page === 'student' && subview === 'tutorial' &&
     tutorialKey() === 'rules' && !tutorialHelp && !tutorialCalcOpened && studentCalculatorAllowed();
 function tutorialRules(t, reminder = false) {
-    return uiText`<div class="tutorial-example"><strong>Darba izpildes noteikumi</strong><p class="mt">Darbu izpildi patstāvīgi. Pārkāpumu gadījumā rīks reģistrē darbību un bloķē iespēju turpināt darba aizpildīšanu. Vērsies pie nodarbību vadītāja.</p>${t.leaves ? uiText`<p class="mt-s"><b>Neizej no darba lapas</b>: neatver citas lietotnes, cilnes vai sākuma ekrānu. Pēc ${t.leaves}. iziešanas darbs tiks apturēts.</p>` : ''}${t.limit ? uiText`<p class="mt-s"><b>Darba laiks: ${t.limit} min.</b>${reminder ? '' : uiText(' Laiks sākas, kad nospied „Sākt darbu”.')} Kad laiks beidzas, atbildes vairs nevar mainīt.</p>` : ''}</div>`;
+    return uiText`<div class="tutorial-example"><strong>Darba izpildes noteikumi</strong><p class="mt">Darbu izpildi patstāvīgi. Pārkāpumu gadījumā rīks reģistrē darbību un bloķē iespēju turpināt darba aizpildīšanu. Vērsies pie nodarbību vadītāja.</p>${t.leaves ? uiText`<p class="mt-s"><b>Neizej no darba lapas</b>: nepārslēdzies uz citu logu, lietotni, cilni vai sākuma ekrānu. Pēc ${t.leaves}. iziešanas darbs tiks apturēts.</p>` : ''}${t.limit ? uiText`<p class="mt-s"><b>Darba laiks: ${t.limit} min.</b>${reminder ? '' : uiText(' Laiks sākas, kad nospied „Sākt darbu”.')} Kad laiks beidzas, atbildes vairs nevar mainīt.</p>` : ''}</div>`;
 }
 function showStudentReminder() {
     const dialog = $('studentReminder');

@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.16.4 — iziešanas uzskaite datorā
+- Godīgas izpildes režīmā darba lapas fokusa zudums datorā tiek ieskaitīts kā viena iziešana. Sasniedzot kartītei iestatīto limitu, darbs tiek apturēts un tiek reģistrēts incidents.
+
 ## 6.16.3 — RouteWrite sākuma ekrāns
 - RouteWrite sākuma ekrānā var ielīmēt uzdevuma saiti vai skenēt QR. Ievades lauks ir sagatavots arī īsajiem uzdevuma kodiem.
 - Ielādes un sākuma ekrānā ir kopīgs animēts logotips ar norādi „Darbina RouteCheck”. Animāciju pielāgo ierīces samazinātu kustību iestatījumam.

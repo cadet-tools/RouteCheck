@@ -1,4 +1,4 @@
-# RouteCheck 6.16.3 · CADET.LV
+# RouteCheck 6.16.4 · CADET.LV
 
 Digitāla topogrāfijas maršruta kartīšu aizpildīšana un automātiska vērtēšana. Strādā pārlūkā bez servera, konta un instalācijas. Nodarbību vadītājs un izglītojamie sazinās tikai ar QR kodiem.
 
