@@ -163,6 +163,7 @@ function render() {
     document.body.classList.toggle('student-protected', isStudent && task().strict);
     const asStudent = standalone || previewMode;
     document.body.classList.toggle('standalone', asStudent);
+    document.body.classList.toggle('student-home', page === 'studentStart');
     document.body.classList.toggle('instructor', !asStudent);
     document.body.classList.toggle('preview', previewMode);
     document.body.classList.toggle('present', (presentMode && page === 'qr') || page === 'feedbackPresent');

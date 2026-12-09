@@ -1,5 +1,6 @@
 // Angļu valodas saskarnes teksti pēc latviešu atslēgas.
 const EN_TEXT = Object.freeze({
+    "Tikai simulācijā": "Simulation only",
     "Darbina": "Powered by",
     "Uzdevuma saite vai kods": "Task link or code",
     "Ielīmē saiti vai ievadi kodu": "Paste a link or enter a code",

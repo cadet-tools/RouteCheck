@@ -52,7 +52,7 @@ function finishStartup(student) {
     setTimeout(() => {
         $('startup')?.remove();
         document.body.classList.remove('starting');
-    }, Math.max(0, 2000 - (Date.now() - startupShownAt)));
+    }, Math.max(0, 3000 - (Date.now() - startupShownAt)));
 }
 // Tiešajām saitēm zīmols ir zināms uzreiz. Atsākot darbu no pamatsaites, to nosaka ielādētais skats.
 if (previewMode || /^#(?:task=|result=|unlock=|student$|scan-task$)/.test(location.hash)) showStartup(true);

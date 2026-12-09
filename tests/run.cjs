@@ -1134,7 +1134,9 @@ async function student(taskLink, storage) {
       assert.equal(await R('askSubmit()'), false, 'an incomplete practice card requires confirmation');
       assert.equal(await R('askSubmit(true)'), true);
       assert.match(R('packetLink'), /#simwork=/);
+      assert.match(R('student()'), /data-a="receiveDemo"[^>]*>Simulēt saņemšanu<small[^>]*>Tikai simulācijā/);
       assert.equal(R('localStorage.getItem(draftKey())'), null);
+      assert.match(R("subview='form'; lockedUntil=Date.now()+10000; student()"), /data-a="testUnlock"[^>]*>Atbloķēt testu<small[^>]*>Tikai simulācijā/);
     }
     assert.equal(C('subs.length'), 0);
     pass('real task practice enforces the full learner workflow in both simulator entry points without saving a result');

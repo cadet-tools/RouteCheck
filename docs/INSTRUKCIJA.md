@@ -14,7 +14,7 @@ Ja atvērtā cilnē pienāk jauna versija, tā tiek lejupielādēta fonā. Nodar
 
 Sadaļā **Izglītojamā skats** ar slēdzi ierīces statusa joslā (5G vai lidmašīnas ikona) var pārbaudīt, ko izglītojamais redz, kad savienojums pazūd un atjaunojas. Ar **Sākt no jauna** bezsaistes režīmā var apskatīt arī ielādes paziņojumu.
 
-Sadaļā **Izglītojamā skats** izvēlies **Simulācijas vide**, lai atvērtu konkrētu situāciju un izmēģinātu plūsmu ar izlaižamiem soļiem. Izvēlies **Reāla izpilde**, lai izietu pamācību, aizpildītu dalībnieka datus un iesniegtu darbu ar izglītojamā uzdevuma pārbaudēm. Abos režīmos nepabeigtas kartītes iesniegšanu apstiprina ar slīdni. Reālās izpildes izmēģinājuma darbs netiek saglabāts nodarbības rezultātos.
+Sadaļā **Izglītojamā skats** izvēlies **Simulācijas vide**, lai atvērtu konkrētu situāciju un izmēģinātu plūsmu ar izlaižamiem soļiem. Izvēlies **Reāla izpilde**, lai izietu pamācību, aizpildītu dalībnieka datus un iesniegtu darbu ar izglītojamā uzdevuma pārbaudēm. Abos režīmos nepabeigtas kartītes iesniegšanu apstiprina ar slīdni. Reālās izpildes izmēģinājuma darbs netiek saglabāts nodarbības rezultātos. Pogas ar norādi **Tikai simulācijā** ir pieejamas izmēģinājumā.
 
 Poga **Simulācijas QR telefonam** izmanto aktīvo kartīti un atlasīto režīmu. Saite atver attiecīgās ierīces izkārtojumu. Pēc jauna uzdevuma apstiprināšanas atveras RouteWrite sākumlapa. Poga **Skenēt QR** izmēģinājumā atver kartīti atkārtoti.
 
