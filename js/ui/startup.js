@@ -46,17 +46,21 @@ function showStartup(student) {
     content.innerHTML = uiText`${entryBrand(student)}<i class="cadet-mark" role="img" aria-label="CADET.LV"></i><p id="startupConnection" class="startup-connection" ${connectionUnavailable() ? '' : 'hidden'}>Pārbaudiet interneta savienojumu.<span>Rīks darbojas bezsaistē.</span></p>`;
     content.hidden = false;
 }
-function finishStartup(student) {
+function finishStartup(student, quick = false) {
     if (!$('startup')?.remove) return;
     showStartup(student);
     setTimeout(() => {
         $('startup')?.remove();
         document.body.classList.remove('starting');
-    }, Math.max(0, 3000 - (Date.now() - startupShownAt)));
+    }, Math.max(0, (quick ? 500 : 3000) - (Date.now() - startupShownAt)));
 }
 // Tiešajām saitēm zīmols ir zināms uzreiz. Atsākot darbu no pamatsaites, to nosaka ielādētais skats.
 if (previewMode || /^#(?:task=|result=|unlock=|student$|scan-task$)/.test(location.hash)) showStartup(true);
-else if (presentWin || /[?&]feedbackPresent=1(&|$)/.test(location.search)) showStartup(false);
+else if (/[?&]feedbackPresent=1(&|$)/.test(location.search)) {
+    $('startup').classList.add?.('startup-quick');
+    showStartup(false);
+}
+else if (presentWin) showStartup(false);
 else if (!location.hash) {
     try {
         const hasDraft = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).some(k => k?.startsWith('routecheck:draft:'));

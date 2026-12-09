@@ -45,7 +45,7 @@ function uiMessage(text) {
 let languageReloading = false;
 function canChangeStudentLanguage() {
     return page === 'studentStart' || (page === 'student' && (!previewMode || !tutorialDone)) ||
-        (page === 'result' && standalone && !!fbRouteHash && fbView?.exp > now());
+        (page === 'result' && standalone && !!fbRouteHash && !!fbView);
 }
 function changeLanguage(language) {
     if (languageReloading || !['lv', 'en'].includes(language)) return;

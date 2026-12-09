@@ -35,8 +35,11 @@ async function publish(silent = false) {
 // Darba laiks sekundēs (bez bloķējuma laika) un nokavējums pēc limita.
 function timing(t) {
     if (!startedAt) return {};
-    const w = windowOf(t), from = w ? Math.max(startedAt, w.start) : startedAt, dur = Math.round((now() - from - timeExtra) / 1000);
-    return { dur, limit: t.limit || 0, over: w ? Math.max(0, Math.round((now() - w.end - timeExtra) / 1000)) : t.limit ? Math.max(0, dur - t.limit * 60) : 0 };
+    const w = windowOf(t), from = w ? Math.max(startedAt, w.start) : startedAt;
+    const sentAt = w ? now() : Date.now();
+    const end = w ? w.end + timeExtra : t.limit ? from + t.limit * 60000 + timeExtra : sentAt;
+    const dur = Math.max(0, Math.round((Math.min(sentAt, end) - from - timeExtra) / 1000));
+    return { dur, limit: t.limit || 0, over: Math.max(0, Math.round((sentAt - end) / 1000)) };
 }
 // Sāk kopīgo laiku grupai: sākums — apaļā minūtē pēc sagatavošanās laika, beigas — pēc darba laika (pasaules pulkstenis).
 async function startSession() {
@@ -160,6 +163,20 @@ async function readSubmission(value, { quiet = false, acceptOther = false } = {}
     logDiagnostic('submission', fresh.otherIns && acceptOther ? 'other_accepted' : 'received');
     if (quiet) return { kind: 'submission', name: fresh.name, pct: assess(fresh).pct, ...resultRef };
     notice = uiText('Iesniegums atšifrēts, saņemts un pārbaudīts.'); page = 'review'; render();
+}
+
+// Pēc atslēgu ielādes var apstrādāt arī iepriekš noskenētos kodus.
+async function retryPendingOnReceive() {
+    const activeId = workspace.activeId;
+    for (const { t } of [...pendingList()]) {
+        try {
+            const result = await importSubmission('submit=' + t, { quiet: true });
+            if (['submission', 'update'].includes(result.kind)) logScan(uiText`${result.name}: atjaunots iesniegums, ${result.pct}% · ${title}`, true, result);
+            else if (result.kind === 'incident') logScan(uiText`${result.name}: atjaunots incidents · ${title}`, true, result);
+            else if (result.kind === 'otherIns') queueOther('submit=' + t, result);
+        } catch { /* Kodu var pārbaudīt sadaļā „Gaida apstrādi”. */ }
+    }
+    if (activeId !== workspace.activeId && workspace.tasks[activeId]) await activate(activeId);
 }
 
 // Vairāki iesniegumi vienā tekstā vai failā (no telefona pārsūtīti): importē visus pēc kārtas.

@@ -83,14 +83,30 @@ function removeSubmission(taskId, subId) {
 }
 function sortedTasks() { return Object.values(workspace.tasks).sort((a, b) => (b.created || 0) - (a.created || 0)); }
 
-// Atrod uzdevumu, kura atslēga atšifrē kodu: vispirms aktīvais, tad pārējie.
+// Pēc atkārtotas publicēšanas kartītei ir jauns uzdevuma ID, bet tā pati atslēga.
 async function findPacketTask(token) {
     captureActive();
-    const list = [activeRecord(), ...sortedTasks().filter(r => r.id !== workspace.activeId)].filter(r => r?.keys && r.published);
+    const list = [activeRecord(), ...sortedTasks().filter(r => r.id !== workspace.activeId)].filter(r => r?.keys);
+    const matched = [];
     let lastErr = null;
     for (const r of list) {
-        try { const k = await encKeyFor(r); const o = await decryptPacket(token, k.enc); if (o?.task === r.published.id) return { id: r.id, o }; }
+        try {
+            const k = await encKeyFor(r);
+            const o = await decryptPacket(token, k.enc);
+            if (typeof o?.task !== 'string' || !o.task) throw Error('Nederīgs vai bojāts iesnieguma kods.');
+            const hit = { id: r.id, o };
+            if (o.task === r.published?.id) return hit;
+            matched.push(hit);
+        }
         catch (e) { if (/3\.4|bojāts|atjaunini/i.test(e.message)) lastErr = e; }
+    }
+    if (matched.length === 1) return matched[0];
+    if (matched.length > 1) {
+        const known = matched.filter(({ id, o }) => {
+            const r = workspace.tasks[id];
+            return r.subs?.some(s => s.task === o.task) || r.incidents?.some(i => i.task === o.task);
+        });
+        if (known.length === 1) return known[0];
     }
     if (lastErr) throw lastErr;
     return null;

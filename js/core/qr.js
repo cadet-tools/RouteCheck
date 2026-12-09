@@ -226,13 +226,14 @@ function logScan(text, ok, { taskId, submissionId, incidentId } = {}) {
 }
 function scanLogHtml() {
     return scanLog.map(x => {
-        const remove = x.submissionId && hasSubmission(x.taskId, x.submissionId)
-            ? confirmBtn(uiText('Dzēst rezultātu'), 'delScanned', x.id, uiText('Jā, dzēst rezultātu')) : '';
+        const submission = x.submissionId && hasSubmission(x.taskId, x.submissionId)
+            ? btn(uiText('Atvērt rezultātu'), 'openScannedResult', x.id, 'sm') +
+                confirmBtn(uiText('Dzēst rezultātu'), 'delScanned', x.id, uiText('Jā, dzēst rezultātu')) : '';
         const open = x.incidentId && hasIncident(x.taskId, x.incidentId)
             ? btn(uiText('Atvērt incidentu'), 'openScannedIncident', x.id, 'sm') : '';
         return `<div class="scanrow ${x.ok ? 'ok' : 'bad'}">
             <span class="muted">${E(x.time)}</span> ${E(x.text)}
-            ${remove || open ? `<div class="row mt-s">${remove}${open}</div>` : ''}
+            ${submission || open ? `<div class="row mt-s">${submission}${open}</div>` : ''}
         </div>`;
     }).join('') || uiText('<p class="muted">Vēl nekas nav noskenēts.</p>');
 }
@@ -270,7 +271,7 @@ async function startBatchScan() {
             beep(true);
             if (r.kind === 'pending') {
                 scanFlash('info', uiText('Saglabāts apstrādei'), uiText`Nav uzdevuma atslēgu. Gaida ${pendingList().length}`);
-                logScan(uiText('Kods saglabāts šifrēts. Gaida uzdevuma atslēgas.'), true);
+                logScan(uiText('Kods saglabāts šifrēts. Gaida uzdevuma atslēgas.'), false);
                 return;
             }
             if (r.kind === 'incident') {

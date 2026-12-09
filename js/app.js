@@ -247,6 +247,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 if (standalone || previewMode) return;
                 aboutTaps = 0; stopUnlockCamera(); page = v; presentMode = false;
                 if (v === 'qr' && publicTask) await publish(true);
+                if (v === 'transfer' && pendingList().length) await retryPendingOnReceive();
                 if (page === 'student' && !attempt) resetStudent();
                 break;
             case 'ask': confirmAction = v; break;
@@ -310,7 +311,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'submit': {
                 touched.add('name'); touched.add('studentGroup'); touched.add('studentSchool'); touched.add('studentIns');
                 const desktopCard = subview === 'form' && fillMode === 'card' && learnerDesktopLayout();
-                if (page !== 'student' || !tutorialDone || phaseOf(task()) === 'before' || lockedUntil > Date.now() ||
+                if (page !== 'student' || (!tutorialDone && !canSubmitExpiredWork()) || phaseOf(task()) === 'before' || lockedUntil > Date.now() ||
                     (subview !== 'preview' && !desktopCard)) throw Error('Vispirms pabeidz pamācību un pārskati kartīti.');
                 if (await askSubmit()) return;
                 subview = 'preview';
@@ -465,6 +466,15 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 break;
             }
             case 'clearScanLog': scanLog = []; break;
+            case 'openScannedResult': {
+                if (standalone || previewMode) break;
+                const entry = scanLog.find(x => x.id === Number(v));
+                if (!entry || !hasSubmission(entry.taskId, entry.submissionId)) break;
+                if (workspace.activeId !== entry.taskId) await activate(entry.taskId);
+                rf = { g: '', s: '', i: '', l: '', q: '' };
+                active = subs.findIndex(s => s.id === entry.submissionId);
+                page = 'review'; break;
+            }
             case 'openScannedIncident': {
                 const entry = scanLog.find(x => x.id === Number(v));
                 if (!entry || !hasIncident(entry.taskId, entry.incidentId)) break;
@@ -489,12 +499,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
     refreshResume(); render();
     if (a === 'editorLayout') document.querySelector('[data-a="editorLayout"][aria-pressed="true"]')?.focus({ preventScroll: true });
     if (a === 'gradeToggle') document.querySelector(`[data-gcol="${v}"]`)?.focus({ preventScroll: true });
-    if (a === 'pick') {
-        const detail = $('subDetail');
-        if (detail && (getComputedStyle(detail.parentElement).display !== 'grid' || detail.getBoundingClientRect().top < 0)) {
-            detail.scrollIntoView({ block: 'start', behavior: 'instant' });
-        }
-    }
+    if (a === 'pick' || a === 'openScannedResult') scrollResultDetail();
     else if (['next', 'prev', 'step', 'preview', 'backForm', 'page', 'pickGo'].includes(a) || /^tutorial(Next|Back|Prev|Skip|Start|Help)/.test(a) || notice) try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { }
 }));
 document.addEventListener('keydown', e => {
@@ -523,7 +528,6 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 if (presentWin) window.addEventListener('storage', async e => { if (e.key === WS_KEY) { await loadWorkspace(); page = 'qr'; presentMode = true; if (publicTask) await publish(true); render(); } });
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (themePref() === 'auto') { applyTheme(); } });
 setInterval(() => {
-    if (page === 'result' && fbView) { const l = $('fbLeft'), m = fbView.exp - now(); if (m <= 0) render(); else if (l) l.textContent = Math.ceil(m / 60000) + ' min'; }
     tickTimer();
     const time = Date.now(), deviceClock = document.querySelector('#devClock');
     if (deviceClock) {
@@ -667,7 +671,7 @@ async function restoreStudentRoute({ includeFinished = false, includeSavedWork =
     if (!draft) return false;
     let t;
     try { t = await readTaskLink(draft.th); } catch { return false; }
-    const savedWork = includeSavedWork && ((draft.subview === 'sent' && draft.packetLink) || (draft.tutorialDone && draft.startedAt));
+    const savedWork = includeSavedWork && (draft.packetLink || hasStudentWork(draft, t));
     if (!includeFinished && !savedWork && !draftActive(draft, t)) {
         let lock;
         try { lock = JSON.parse(localStorage.getItem('rc32-lock-' + t.id) || 'null'); } catch { }
@@ -690,9 +694,8 @@ async function openQRRoute(hash) {
     else if (hash.startsWith('#submit=')) {
         if (!(await foreignSubmission(location.href))) { standalone = true; page = 'transfer'; transfer = location.href; }
     } else if (hash.startsWith('#result=')) {
-        const h = location.href;
-        standalone = true; replaceRoute('#student');
-        await syncClock(); await openFeedback(h); page = 'result';
+        await openFeedback(hash);
+        standalone = true; page = 'result';
     } else if (hash.startsWith('#share=')) {
         if ((standalone && page === 'student') || await restoreStudentRoute()) {
             replaceRoute(taskHash);
@@ -737,7 +740,7 @@ const appReady = (async () => {
         }
     } catch (err) { qrRouteError(err); }
     render();
-    finishStartup(page === 'student' && (standalone || previewMode) || ['studentStart', 'result', 'unlockError'].includes(page));
+    finishStartup(page === 'student' && (standalone || previewMode) || ['studentStart', 'result', 'unlockError'].includes(page), page === 'feedbackPresent');
     startBackgroundUpdates();
 })();
 

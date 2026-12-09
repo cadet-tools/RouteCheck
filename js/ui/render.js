@@ -113,12 +113,14 @@ function showStudentAbout() {
         <ol class="guide mt-s">
             <li>Noskenē nodarbību vadītāja uzdevuma QR vai ielīmē saiti RouteWrite sākuma ekrānā. Izpildi pamācību un norādi vārdu, uzvārdu, grupu vai kursu un skolu. Izvēlies vai ieraksti nodarbību vadītāju.</li>
             <li>Ievadi tik ciparu, cik norādīts koordinātu laukā. Raksti X un tad Y vienā laukā bez atstarpēm.</li>
-            <li>Ja maršrutā atkārtojas punkta nosaukums, ievadītās koordinātes aizpildās arī citos šā punkta laukos. Pārskati atbildes ar <b>Pārskatīt visu kartīti</b>. Datorā vari arī uzreiz spiest <b>Iesniegt darbu</b> zem tabulas.</li>
+            <li>Ja maršrutā atkārtojas punkta nosaukums, ievadītās koordinātes aizpildās arī citos šā punkta laukos. Pārskati atbildes ar <b>Pārskatīt kartīti</b>. Datorā vari arī uzreiz spiest <b>Iesniegt darbu</b> zem tabulas.</li>
             <li>Papīra kartītes skats un kalkulators ir pieejami, ja nodarbību vadītājs tos atļāvis šajā uzdevumā.</li>
             <li>Parādi nodarbību vadītājam iesnieguma QR. Ja lapa aizveras, atver RouteWrite tajā pašā pārlūkā, lai atgrieztos pie sava darba vai iesnieguma.</li>
+            <li>Pēc laika beigām vari iesniegt saglabātās atbildes, atverot to pašu uzdevumu tajā pašā pārlūkā.</li>
         </ol>
         <h3>Kā apskatīt vērtējumu</h3>
         <p>Iesnieguma skatā spied <b>Skenēt rezultāta QR</b> un noskenē tieši tev parādīto kodu tajā pašā telefonā un pārlūkā. Redzēsi punktus, procentus un nodarbību vadītāja izvēlēto vērtējumu, kā arī to, kuros laukos kļūdījies.</p>
+        <p>Saglabā rezultāta saiti, lai to vēlāk atvērtu tajā pašā pārlūkā.</p>
         <h3>Interneta savienojums</h3><p>${connectionHelp}</p>
         <p>${privacyControl()}</p>
         <p class="muted">RouteCheck ${VERSION} · Izstrādātājs ${E(APP.developer)}</p>`;
@@ -168,6 +170,7 @@ function render() {
     if (alarmTimer !== null && !alarmAllowed()) stopAlarm();
     if (page !== 'student') autoGraded();
     const isStudent = page === 'student';
+    if (isStudent) finishExpiredStudentWork();
     document.body.classList.toggle('student-protected', isStudent && task().strict);
     const asStudent = standalone || previewMode;
     document.body.classList.toggle('standalone', asStudent);

@@ -7,7 +7,7 @@ RouteCheck is the session leader’s workspace. RouteWrite is the learner’s wo
 1. Create a card, name its route legs and enter the correct answers. Use eight consecutive digits for coordinates, degrees for grid bearings, and metres for distances.
 2. In **Grading and timing**, set the duration, tolerances, points and grading method for this card. **Overview** and **Results** use the selected method: proficiency (AP / DA / NA), the 10-point scale, both, or percentages. Select **Share card with grading settings** to send a password-protected copy to a colleague.
 3. Under **Learner tools**, choose whether learners may use the built-in calculator and the paper card view. Test your active card with **Learner view → Simulation QR for phone**. The simulation uses the desktop layout when opened on a computer and the phone layout when scanned on a phone. After confirming that you want to start a new task, the simulation returns to RouteWrite’s start screen. **Scan QR** reopens the practice card.
-4. Publish the task and show its QR code. Use **Receive submissions** to scan learners’ submission QRs. In **Results**, select a cell to compare the submitted and correct answers. Download CSV results or save a workspace backup.
+4. Publish the task and show its QR code. Use **Receive submissions** to scan learners’ submission QRs. In **Results**, select a cell to compare the submitted and correct answers. Download CSV results or save a workspace backup. If this device lacks the task keys, expand **Awaiting processing** to transfer the encrypted codes to the device with the keys.
 5. To give feedback, select **Show result to learner** for one submission or **Present results** to display QR codes in turn.
 
 The privacy policy opens within the RouteCheck workspace from **About** or the footer. The header, navigation and footer stay available.
@@ -15,9 +15,9 @@ The privacy policy opens within the RouteCheck workspace from **About** or the f
 ## For learners
 
 1. Scan the session leader’s task QR code. Complete the tutorial and enter your name, group or course, school, and session leader.
-2. Complete the card and choose **Review the whole card** before submitting. If enabled for your task, the calculator opens beside the card on a computer and full screen on a phone.
-3. Show your submission QR code to the session leader. Return to the same browser if you need to reopen your work or find the submission QR again.
-4. When the session leader displays your result QR, choose **Scan result QR** on your submission screen and scan it on the phone and browser you used for the task.
+2. Complete the card and choose **Review card** before submitting. If enabled for your task, the calculator opens beside the card on a computer and full screen on a phone.
+3. Show your submission QR code to the session leader. Return to the same browser to reopen your work or find the submission QR again. After time runs out, reopen the same task to submit your saved answers.
+4. When the session leader displays your result QR, choose **Scan result QR** on your submission screen and scan it on the phone and browser you used for the task. Save the result link to reopen it later in that browser.
 
 Open **About → Privacy policy** to read the policy inside RouteWrite. On a previously loaded device you can open it offline. The line under the header shows connection status: green is online, and red is offline.
 

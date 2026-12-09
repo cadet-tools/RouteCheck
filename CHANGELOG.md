@@ -1,5 +1,14 @@
 # Izmaiņu vēsture
 
+## 6.16.10 — saglabātie darbi un rezultātu QR
+- Rezultāta saite atveras pēc pārlādes un vēlāk tajā pašā pārlūkā, arī iepriekš nosūtītam QR.
+- Pēc darba laika beigām saglabātās atbildes var pārskatīt un iesniegt.
+- Saņemot darbu, rīks izmanto atbilstošās kartītes atslēgas arī pēc atkārtotas publicēšanas. Šifrētie kodi ar trūkstošām atslēgām ir sakļaujamā sadaļā.
+- Rezultāta QR prezentācijas ielāde ir īsāka. Pēc aizvēršanas telefonā ir redzams atlasītā izglītojamā vārds.
+
+## 6.16.9 — pogas zem RouteWrite kartītes
+- Pārskata un pamācības pogām ir vienāds izmērs. Īsāks pārskata pogas nosaukums ietilpst vienā rindā arī telefonā.
+
 ## 6.16.8 — valodas izvēle un privātais režīms
 - Izglītojamā un nodarbību vadītāja galvenē var izvēlēties latviešu vai angļu valodu. Mainot valodu darba laikā, izglītojamā atbildes tiek saglabātas.
 - Pamācības pirmajā solī norādīts, ka darbs jāpilda parastā pārlūka logā. Noteikumi ir spēkā arī privātajā režīmā.

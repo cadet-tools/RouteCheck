@@ -87,10 +87,25 @@ function timeLeft() {
 }
 const timeUp = () => { const l = timeLeft(); return l !== null && l <= 0; };
 function timerChip() { const l = timeLeft(); if (l === null) return ''; return `<span class="timer ${l <= 0 ? 'over' : l < 300000 ? 'warn' : ''}" id="timer" role="timer" aria-live="off">${l <= 0 ? uiText('Laiks beidzies') : fmtTime(l / 1000)}</span>`; }
+function canSubmitExpiredWork() {
+    return timeUp() && hasStudentWork({ tutorialDone, startedAt, answers }, task());
+}
+function finishExpiredStudentWork() {
+    if (subview === 'sent' || lockedUntil > Date.now() || !canSubmitExpiredWork()) return false;
+    const changed = subview !== 'preview' || !timeUpLogged;
+    subview = 'preview';
+    if (!timeUpLogged) {
+        timeUpLogged = true;
+        events.push({ time: dt(), type: 'Laiks beidzās' });
+        noticeTone = 'warn'; notice = uiText('Laiks beidzies. Atbildes vairs nevar mainīt — pārbaudi vārdu un iesniedz darbu.');
+    }
+    return changed;
+}
 // Katru sekundi: atjauno taimeri; kad laiks beidzas — aizver labošanu un pāriet uz pārskatu.
 function tickTimer() {
     tickSession();
     if (page !== 'student') return;
+    if (finishExpiredStudentWork()) { saveDraft(); render(); return; }
     const w = windowOf(task());
     if (w && tutorialDone && subview !== 'sent' && subview !== 'tutorial') {
         const wc = $('waitClock');
@@ -100,10 +115,6 @@ function tickTimer() {
     if (!tutorialDone || subview === 'sent' || subview === 'tutorial') return;
     const el = $('timer'), l = timeLeft(); if (l === null) return;
     if (el && el.textContent !== undefined) { el.textContent = l <= 0 ? uiText('Laiks beidzies') : fmtTime(l / 1000); el.className = 'timer ' + (l <= 0 ? 'over' : l < 300000 ? 'warn' : ''); }
-    if (l <= 0 && !timeUpLogged && lockedUntil <= Date.now()) {
-        timeUpLogged = true; events.push({ time: dt(), type: 'Laiks beidzās' }); subview = 'preview';
-        noticeTone = 'warn'; notice = uiText('Laiks beidzies. Atbildes vairs nevar mainīt — pārbaudi vārdu un iesniedz darbu.'); saveDraft(); render();
-    }
 }
 function student() {
     let t = task(), n = t.n, a = answers[step] || {}, count = answers.filter(x => legDone(x, t)).length;
@@ -112,9 +123,9 @@ function student() {
     if (lockedUntil > Date.now())
         return uiText`<div class="student card center"><div class="done-mark locked-mark">!</div><h1>Darbs apturēts</h1><p class="lead" style="margin:8px auto 0">Parādi incidenta QR nodarbību vadītājam. Tavas atbildes ir saglabātas.</p>${incident?.type ? uiText`<p class="note mt-s"><strong>Apturēšanas iemesls</strong><br>${E(uiMessage(incident.type))}</p>` : ''}${incidentLink ? qrCanvas() : !task().ek && !standalone ? uiText`<div class="notice warn mt">Testa skats: uzdevums nav publicēts, tāpēc incidenta QR netiek veidots.</div><div class="unlock-actions">${practiceButton('Atbloķēt testu', 'testUnlock', 'primary')}</div>` : uiText`<p class="muted mt">Gatavo incidenta QR…</p><div class="unlock-actions">${btn(uiText('Izveidot QR vēlreiz'), 'retryIncident')}</div>`}<div class="unlock-separator"></div><h2>Nodarbību vadītāja atļauja turpināt</h2><p class="muted mt-s">Kad nodarbību vadītājs parāda atbloķēšanas QR, noskenē to. Tavas atbildes ir saglabātas.</p><div class="unlock-actions">${btn(icon('scan') + uiText('Skenēt nodarbību vadītāja QR'), 'scanUnlock', '', 'primary lg')}${!standalone && incidentLink ? practiceButton('Simulēt incidenta saņemšanu', 'receiveIncident') : ''}${!standalone && unlockToken ? practiceButton('Simulēt atbloķēšanu', 'demoUnlock') : ''}</div><p class="unlock-caption mt">Ja skenēšana nedarbojas, noskenē QR ar telefona kameru un atver saiti tajā pašā pārlūkā.</p></div>`;
     const w = windowOf(t), ph = phaseOf(t);
-    if (ph === 'ended' && !tutorialDone && !answers.some(x => fields.some(([k]) => !t.given[k] && String(x[k] || '').trim())))
-        return uiText`<div class="student card center"><div class="done-mark locked-mark">⏱</div><h1>Darba laiks ir beidzies</h1><p class="lead" style="margin:8px auto 0">Šī uzdevuma laiks beidzās ${clockHM(w.end)}. Lūdz nodarbību vadītājam jaunu QR kodu.</p></div>`;
-    if (subview === 'tutorial' || !tutorialDone) return tutorial();
+    if (subview !== 'sent' && timeUp() && !canSubmitExpiredWork())
+        return uiText`<div class="student card center"><div class="done-mark locked-mark">⏱</div><h1>Darba laiks ir beidzies</h1><p class="lead" style="margin:8px auto 0">Šī uzdevuma laiks beidzās ${clockHM(w?.end ?? startedAt + t.limit * 60000 + timeExtra)}. Lūdz nodarbību vadītājam jaunu QR kodu.</p></div>`;
+    if (subview !== 'sent' && (subview === 'tutorial' || (!tutorialDone && !canSubmitExpiredWork()))) return tutorial();
     if (ph === 'before' && subview !== 'sent')
         return uiText`<div class="student"><section class="card wait-card"><h2>${E(t.title)}</h2><p class="muted">Darbs sāksies visiem vienlaikus</p><div class="wait-box"><span class="wait-l">Līdz sākumam</span><div class="wait-clock" id="waitClock" role="timer">${fmtTime((w.start - now()) / 1000)}</div><div class="wait-times"><span>Sākums</span><b>${clockHM(w.start)}</b><span>Beigas</span><b>${clockHM(w.end)}</b></div></div>${clockSource === 'server' ? '' : uiText('<p class="muted small">Laiks pēc ierīces pulksteņa.</p>')}</section><section class="card"><h3>Kamēr gaidi, aizpildi savus datus</h3><p class="muted small">Bez vārda, grupas, skolas un nodarbību vadītāja darbs neatvērsies.</p><div class="mt-s">${whoBlock(t)}</div>${whoError() ? '' : uiText('<p class="chip ok mt-s">Dati aizpildīti — gaidi sākumu</p>')}</section><div class="center">${btn(uiText('Pamācība'), 'tutorialHelp', '', 'lg')}</div></div>`;
     // Bez vārda, grupas, skolas un nodarbību vadītāja kartīte neatveras (arī pēc kopīgā taimera sākuma).
@@ -151,8 +162,8 @@ function student() {
         whoCard(t) + modeSwitch() + (fillMode === 'card' ? cardForm(t) :
         `<section class="card leg-card"><div class="leg-head"><h2>${seg(step, n)}</h2><span class="of">${step + 1}. posms no ${n}</span></div>` +
         `<div class="fields"><div class="pair">${fieldHtml('from')}${fieldHtml('to')}</div><div class="pair">${fieldHtml('angle')}${fieldHtml('distance')}</div>${fieldHtml('legend')}${fieldHtml('notes')}${fieldHtml('mark')}</div></section>` +
-        uiText`<div class="actionbar"><button class="lg" data-a="prev" ${step === 0 ? 'disabled' : ''}>Iepriekšējais</button>${step < n - 1 ? btn(uiText('Nākamais posms'), 'next', '', 'primary lg') : btn(uiText('Pārskatīt visu kartīti'), 'preview', '', 'primary lg')}</div>`) +
-        `<div class="stu-foot">${fillMode === 'card' || step < n - 1 ? btn(uiText('Pārskatīt visu kartīti'), 'preview', '', 'lg') : ''}${btn(uiText('Pamācība'), 'tutorialHelp', '', 'lg')}</div>` +
+        uiText`<div class="actionbar"><button class="lg" data-a="prev" ${step === 0 ? 'disabled' : ''}>Iepriekšējais</button>${step < n - 1 ? btn(uiText('Nākamais posms'), 'next', '', 'primary lg') : btn(uiText('Pārskatīt kartīti'), 'preview', '', 'primary lg')}</div>`) +
+        `<div class="stu-foot">${fillMode === 'card' || step < n - 1 ? btn(uiText('Pārskatīt kartīti'), 'preview', '', 'lg') : ''}${btn(uiText('Pamācība'), 'tutorialHelp', '', 'lg')}</div>` +
         (standalone ? uiText`<p class="saved-note">${icon('data')}<span>Atbildes saglabājas šajā telefonā pēc katra cipara. Ja lapa aizveras, atver to pašu QR vai saiti vēlreiz <b>tajā pašā pārlūkā</b> — darbs turpināsies.</span></p>` : '') +
         (!standalone && !realPreview ? uiText`<section class="card quiet mt-l"><h3>Nodarbību vadītāja testa rīki</h3><p class="muted small">Izglītojamie šo daļu neredz.</p><div class="row mt-s">${btn(uiText('Aizpildīt testa atbildes'), 'demo', '', 'sm')}${btn(uiText('Simulēt pārkāpumu'), 'testViolation', '', 'sm danger')}${btn(uiText('Sākt no jauna'), 'reset', '', 'sm ghost')}</div></section>` : '') + `</div>`;
 }
