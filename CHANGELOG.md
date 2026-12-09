@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.16.5 — logotipa parādīšanās
+- Ielādes un sākuma ekrānā ikona, nosaukums un norāde „Darbina RouteCheck” parādās kopā no centra. Pēc parādīšanās ikona turpina kustību.
+
 ## 6.16.4 — iziešanas uzskaite datorā
 - Godīgas izpildes režīmā darba lapas fokusa zudums datorā tiek ieskaitīts kā viena iziešana. Sasniedzot kartītei iestatīto limitu, darbs tiek apturēts un tiek reģistrēts incidents.
 
