@@ -1,5 +1,12 @@
 // Angļu valodas saskarnes teksti pēc latviešu atslēgas.
 const EN_TEXT = Object.freeze({
+    "Atļauj šai vietnei izmantot kameru pārlūka vai ierīces iestatījumos un spied „Atsākt”.": "Allow this site to use the camera in your browser or device settings, then choose Resume.",
+    "Kameru nevar ieslēgt. Aizver citas lietotnes, kas izmanto kameru, un spied „Atsākt”.": "The camera could not start. Close other apps that use it, then choose Resume.",
+    "Pārlūks neatrada kameru.": "The browser could not find a camera.",
+    "Kameru neizdevās ieslēgt. Spied „Atsākt”.": "The camera could not start. Choose Resume.",
+    "Kameras attēlu neizdevās parādīt. Spied „Atsākt”.": "The camera preview could not start. Choose Resume.",
+    "Vari arī aizvērt skeneri un izvēlēties „Nolasīt no attēla”.": "You can also close the scanner and choose Read from image.",
+    "Ja pārlūks liedz piekļuvi kamerai, atļauj to pārlūka vai ierīces iestatījumos un spied „Atsākt”. Saņemšanas skatā var arī izvēlēties „Nolasīt no attēla”.": "If the browser blocks camera access, allow it in your browser or device settings and choose Resume. You can also choose Read from image on the receive screen.",
     "Atvērt rezultātu": "Open result",
     "Telefonā atver „Saņemt darbus” → „Gaida apstrādi” → „Pārsūtīt ar QR” un ieslēdz šeit kameru. Vari arī ielādēt no telefona nosūtīto failu.": "On the phone, choose Receive submissions → Awaiting processing → Transfer by QR and start the camera here. You can also import the file from the phone.",
     "Saglabā rezultāta saiti, lai to vēlāk atvērtu tajā pašā pārlūkā.": "Save the result link to reopen it later in the same browser.",
