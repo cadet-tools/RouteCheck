@@ -193,10 +193,72 @@ async function student(taskLink, storage) {
     assert.ok(st3.run('feedbackPage()').includes('Ārpus pielaides ±2° (novirze 10–30°)'));
     assert.match(st3.run('student()'), /data-a="scanFeedback"/);
     const other3 = await student(taskLink); other3.ctx.fl = fl; other3.run("saveDraft()"); await assert.rejects(other3.run('openFeedback(fl)'), /nav tavs|nav tava darba/);
-    st3.run('fbView.exp = now() - 1'); assert.ok(st3.run('feedbackPage()').includes('beidzies'));
+    const oldLink = await t2.run("encodeFeedback(subs.at(-1).task, subs.at(-1).id, { ...feedbackData(subs.at(-1)), exp: now() - 86400000 })");
+    const reopened = await makeContext(oldLink, st3.storage);
+    assert.equal(reopened.run('page'), 'result');
+    assert.match(reopened.run('feedbackPage()'), /Rezultāta izglītojamais/);
+    assert.equal(reopened.run('canChangeStudentLanguage()'), true);
+    assert.equal((await makeContext(oldLink, other3.storage)).run('page'), 'unlockError');
     t2.run('subs.pop();saveWorkspace()');
   }
-  pass('student result code: only own device opens it, shows deviation bands, no correct answers, expires');
+  pass('learner can reopen an old result link with the original attempt, with no correct answers exposed');
+  {
+    const coach = await makeContext(), C = coach.run;
+    C("refs=sampleRefs();group='Testa grupa';school='Testa skola';cfg.limit=20");
+    await C('publish(true)');
+    const pupil = await student(C('assignmentLink')), P = pupil.run;
+    C("publicTask.start=now()-7200000; publicTask.end=now()-6000000");
+    await C('publish(true)');
+    const expiredLink = C('assignmentLink'), savedAnswers = C('refs.map(r=>({...r}))');
+    pupil.ctx.savedAnswers = savedAnswers;
+    P("name='Testa Persona';studentIns='Vadītājs';answers=savedAnswers;saveDraft()");
+    const key = P('draftKey()'), old = JSON.parse(pupil.storage.get(key));
+    delete old.tutorialDone;
+    delete old.startedAt;
+    pupil.storage.set(key, JSON.stringify({ ...old, subview: 'form', timeUpLogged: true }));
+    const resumed = await makeContext(expiredLink, pupil.storage), R = resumed.run;
+    assert.equal(R('subview'), 'preview');
+    assert.match(R('student()'), /Laiks beidzies[\s\S]*data-a="submit"/);
+    assert.doesNotMatch(R('student()'), /data-a="editLeg"/);
+    const neverStarted = await makeContext(expiredLink);
+    assert.doesNotMatch(neverStarted.run('student()'), /data-a="submit"/);
+    const click = async a => {
+      for (const listener of resumed.documentListeners.get('click')) await listener({
+        target: { closest: selector => selector === '[data-a]' ? { dataset: { a } } : null }
+      });
+    };
+    await click('submit');
+    if (R('submitAsk')) await click('submitForce');
+    assert.equal(R('subview'), 'sent', R('notice'));
+    const reopened = await makeContext(expiredLink, pupil.storage);
+    assert.equal(reopened.run('packetLink'), R('packetLink'));
+    assert.equal(reopened.run('subview'), 'sent');
+
+    coach.ctx.packet = R('packetLink');
+    const collector = await makeContext();
+    collector.ctx.packet = R('packetLink');
+    assert.equal((await collector.run('importSubmission(packet,{quiet:true})')).kind, 'pending');
+    assert.match(collector.run('pendingCard()'), /^<details[^>]*><summary>/);
+    C('unpublish()');
+    assert.ok(await C("findPacketTask(extract(packet, 'submit'))"));
+    await C('publish(true)');
+    assert.notEqual(C('publicTask.id'), R('task().id'));
+    collector.ctx.backup = C('backupJSON()');
+    await collector.run('importBackup(backup)');
+    await collector.run('retryPendingOnReceive()');
+    assert.equal(collector.run('pendingList().length'), 0);
+    assert.equal(collector.run("Object.values(workspace.tasks).flatMap(r => r.subs)[0].name"), 'Testa Persona');
+    assert.match(collector.run('scanLogHtml()'), /data-a="openScannedResult"/);
+    const scanId = collector.run('scanLog[0].id');
+    for (const listener of collector.documentListeners.get('click')) await listener({
+      target: { closest: selector => selector === '[data-a]' ? { dataset: { a: 'openScannedResult', v: String(scanId) } } : null }
+    });
+    assert.equal(collector.run('page'), 'review');
+    assert.equal(collector.run('subs[active].name'), 'Testa Persona');
+    assert.equal((await C('importSubmission(packet,{quiet:true})')).kind, 'submission');
+    assert.equal(C('pendingList().length'), 0);
+    pass('expired legacy draft can generate a submission; an earlier QR grades after republishing and is recovered from pending when keys arrive');
+  }
   {
     const coach = await makeContext(), C = coach.run;
     C("refs=sampleRefs();school='Testa sākumskola';group='A grupa'");

@@ -79,8 +79,10 @@ function saveDraft() { if (adoptingDraft || previewMode || !standalone || page !
 function loadDraft() { if (!standalone) return; try {
     const x = JSON.parse(localStorage.getItem(draftKey()) || 'null');
     if (!x || !Array.isArray(x.answers) || x.answers.length !== task().n || typeof x.attempt !== 'string') return;
-    ({ attempt, name, studentGroup, answers, step } = x); fillMode = x.fillMode === 'legs' ? 'legs' : 'card'; colIdx = Math.max(0, +x.colIdx || 0); studentSchool = String(x.studentSchool ?? task().school ?? '').trim().slice(0, 100); studentIns = String(x.studentIns || ''); insOther = !!x.insOther; startedAt = +x.startedAt || 0; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || 0; hiddenAt = +x.hiddenAt || 0; events = Array.isArray(x.events) ? x.events : []; packetLink = x.packetLink || '';
-    if (x.tutorialDone) { tutorialDone = true; tutorialHelp = false; subview = x.subview === 'sent' && packetLink ? 'sent' : x.subview === 'preview' ? 'preview' : 'form'; if (subview !== 'sent') events.push({ time: dt(), type: 'Darbs atvērts no jauna; atbildes atjaunotas no ierīces' }); }
+    ({ attempt, answers } = x); name = String(x.name || ''); studentGroup = String(x.studentGroup ?? task().group ?? ''); step = Math.max(0, Math.min(task().n - 1, +x.step || 0));
+    fillMode = x.fillMode === 'legs' ? 'legs' : 'card'; colIdx = Math.max(0, +x.colIdx || 0); studentSchool = String(x.studentSchool ?? task().school ?? '').trim().slice(0, 100); studentIns = String(x.studentIns || ''); insOther = !!x.insOther; startedAt = +x.startedAt || 0; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || 0; hiddenAt = +x.hiddenAt || 0; events = Array.isArray(x.events) ? x.events : []; packetLink = typeof x.packetLink === 'string' ? x.packetLink : '';
+    if (packetLink) { subview = 'sent'; tutorialDone = !!x.tutorialDone; }
+    else if (x.tutorialDone) { tutorialDone = true; tutorialHelp = false; subview = x.subview === 'preview' ? 'preview' : 'form'; events.push({ time: dt(), type: 'Darbs atvērts no jauna; atbildes atjaunotas no ierīces' }); }
     // Pamācības vieta: izglītojamajam nav jāsāk no sākuma.
     if (!tutorialDone && Number.isInteger(x.tut?.step)) restoreTutorialDraft(x.tut);
     const filled = name || answers.some(a => Object.values(a).some(v => String(v || '').trim()));
@@ -160,7 +162,7 @@ for (const event of ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'])
         if (['copy', 'cut', 'paste'].includes(event))
             violation('Bloķēts ' + ({ copy: 'kopēšanas', cut: 'izgriešanas', paste: 'ielīmēšanas' }[event]) + ' mēģinājums');
     } }, true);
-const guarding = () => !languageReloading && !canSkipPractice && page === 'student' && task().strict && subview !== 'sent' && tutorialDone && lockedUntil <= Date.now() && phaseOf(task()) !== 'before';
+const guarding = () => !languageReloading && !canSkipPractice && page === 'student' && task().strict && subview !== 'sent' && tutorialDone && lockedUntil <= Date.now() && phaseOf(task()) !== 'before' && !timeUp();
 let lastBlurLog = 0;
 const infoEvent = type => { if (Date.now() - lastBlurLog < 15000) return; lastBlurLog = Date.now(); events.push({ time: dt(), type }); saveDraft(); };
 document.addEventListener('keydown', e => {
@@ -214,7 +216,7 @@ window.addEventListener('popstate', () => {
 });
 function confirmWorkExit(e) {
     if (languageReloading || !standalone || page !== 'student' || !tutorialDone || subview === 'sent' ||
-        phaseOf(task()) === 'before') return;
+        phaseOf(task()) === 'before' || timeUp()) return;
     saveDraft();
     e.preventDefault();
     e.returnValue = true;
@@ -234,6 +236,10 @@ window.addEventListener('afterprint', () => $('blackout').hidden = true);
 // Ārpus darba laika (iesniegts, laiks beidzies, cita diena) — tikai brīdinājums, nekas netiek bloķēts.
 let taskHash = '', foreignWarn = false;
 const SESSION_OPEN_MS = 3 * 3600000;
+function hasStudentWork(d, t) {
+    return !!(d.tutorialDone && d.startedAt) ||
+        (Array.isArray(d.answers) && d.answers.some(a => fields.some(([k]) => !t.given?.[k] && String(a?.[k] ?? '').trim())));
+}
 // Vai šis melnraksts ir notiekošs darbs: nav iesniegts un uzdevuma laiks nav beidzies (bez laika — 3 h no sākuma/pēdējās darbības).
 function draftActive(d, t, at = now()) {
     if (!d || d.packetLink || d.subview === 'sent') return false;

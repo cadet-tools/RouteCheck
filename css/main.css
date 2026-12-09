@@ -53,6 +53,7 @@ body.starting>:not(.startup):not(noscript){visibility:hidden}
   animation:entry-brand-appear var(--entry-appear-duration) cubic-bezier(.2,.75,.25,1) both;
  }
  .entry-brand svg{animation:entry-logo-float 2.8s ease-in-out var(--entry-appear-duration) infinite}
+ .startup-quick .entry-brand{--entry-appear-duration:300ms}
  /* Sākuma skats parādās tikai pēc ielādes pārklājuma aizvēršanas. */
  body.starting .student-start .entry-brand,
  body.starting .student-start .entry-brand svg{animation-play-state:paused}
@@ -390,7 +391,7 @@ body.present #layout{display:block}
  .brand small{display:none}
  body.instructor .top{flex-wrap:wrap}
  body.instructor .taskswitch{order:1;flex:0 0 100%;max-width:none;min-height:44px}
- body.instructor .rs-det,body.instructor section[id^=mv]{scroll-margin-top:118px}
+ body.instructor section[id^=mv]{scroll-margin-top:118px}
  #layout{display:block}
  #nav-panel{display:none}
  main{padding:18px 16px 96px}
@@ -715,6 +716,7 @@ table.editor td.rowtools{white-space:nowrap}
 
 /* Darbu pārsūtīšana no telefona uz datoru */
 .pend{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.pend>summary{cursor:pointer;min-height:44px;align-content:center;font-weight:600}
 .relay .qr canvas{max-width:min(92vw,520px)!important;width:100%!important;height:auto!important;background:#fff;padding:12px;border-radius:14px}
 .relay-bar{display:flex;align-items:center;gap:12px;max-width:520px;margin:10px auto 14px}
 .relay-prog{flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
@@ -1028,7 +1030,7 @@ body.scan-open{overflow:hidden}
 .rs-handoff{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:12px}
 .rs-handoff .chip{flex:1 1 240px;min-width:0;display:block;padding:8px 10px;border-radius:10px;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:900px){.rs-handoff button.sm{min-height:44px}}
-.rs-det{min-width:0;scroll-margin-top:72px}
+.rs-det{min-width:0}
 .rs-scroll:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .rs-table :is(th,td){padding-inline:clamp(6px,.75cqi,10px)}
 .rs-table th{white-space:normal}

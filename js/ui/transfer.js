@@ -46,7 +46,7 @@ function transferPage() {
     if (relay.on && relay.kind === 'pend' && pendingList().length) return relayView();
     return header(uiText('Saņemt darbus'), uiText('Skenē izglītojamo iesnieguma un incidentu QR pēc kārtas'), uiText`<span class="chip ok">Saņemti: <b id="subCount">${subs.length}</b></span>`) + otherCard() + pendingCard() +
         uiText`<section class="card scan-cta"><div class="scan-cta-top"><span class="scan-cta-ico">${icon('scan')}</span><div><h2>Skenēt iesniegumus un incidentus</h2><p class="muted">Iesniegumam redzēsi rezultātu. Apturētam darbam skenē izglītojamā incidenta QR un žurnālā izvēlies „Atvērt incidentu”.</p></div></div><div class="scan-cta-actions mt">${btn(icon('scan') + uiText('Sākt skenēšanu'), 'scan', '', 'primary lg')}${fileDrop('qrImage', 'image/*', uiText('Nolasīt no attēla'), 'image', 'lg')}</div>${scanLog.length ? uiText`<div class="section-title mt"><h3>Skenēšanas žurnāls</h3>${btn(uiText('Notīrīt žurnālu'), 'clearScanLog', '', 'sm ghost')}</div><div id="scanLog">${scanLogHtml()}</div>` : ''}<p class="hint">Darbi tiek atšifrēti, novērtēti un saglabāti automātiski. Darbi no citiem šīs ierīces uzdevumiem tiek atpazīti paši.</p></section>` +
-        uiText`<section class="card"><h2>No telefona</h2><p class="muted">Ja darbus savāci ar telefonu: telefonā atver „Saņemt darbus” → „Pārsūtīt ar QR” un ieslēdz šeit kameru, vai ielādē no telefona nosūtīto failu.</p><div class="row mt">${fileDrop('packFile', '.json,.txt,application/json,text/plain', uiText('Ielādēt failu'), 'packFile')}</div></section>` +
+        uiText`<section class="card"><h2>No telefona</h2><p class="muted">Telefonā atver „Saņemt darbus” → „Gaida apstrādi” → „Pārsūtīt ar QR” un ieslēdz šeit kameru. Vari arī ielādēt no telefona nosūtīto failu.</p><div class="row mt">${fileDrop('packFile', '.json,.txt,application/json,text/plain', uiText('Ielādēt failu'), 'packFile')}</div></section>` +
         uiText`<section class="card"><h2>Ielīmēt saiti vai kodu</h2><p class="muted">Viens vai vairāki iesniegumi — piemēram, no telefona nokopēti.</p><textarea id="importText" rows="3" class="mt" placeholder="https://…#submit=… vai submit=…">${E(importText)}</textarea><div class="row mt">${btn(uiText('Importēt'), 'import', '', 'primary')}</div></section>` +
         uiText`<p class="note">Datoram bez kameras: noskenē QR ar telefona kameru, nosūti saiti uz datoru un ielīmē augstāk. Telefons saturu izlasīt nevar, tikai pārsūta.</p>`;
 }
@@ -63,10 +63,10 @@ let relay = { on: false, kind: 'pend', i: 0, paused: false, timer: null, ms: 150
 const relayItems = () => relay.kind === 'hand' ? (handOut?.frames || []) : pendingList().map(x => link('submit', x.t));
 function pendingCard() {
     const n = pendingList().length; if (!n) return '';
-    return uiText`<section class="card pend"><div class="section-title"><div><h2>Gaida apstrādi: <span id="pendCount">${n}</span></h2><p class="muted">Kodi saglabāti šifrēti. Ja uzdevums ar atslēgām jau ir ielādēts šajā ierīcē, spied „Apstrādāt šeit”. Citādi pārsūti tos uz ierīci, kurai ir atslēgas.</p></div></div>` +
+    return uiText`<details class="card pend"><summary>Gaida apstrādi: <span id="pendCount">${n}</span></summary><p class="muted mt-s">Kodi saglabāti šifrēti. Ja uzdevums ar atslēgām jau ir ielādēts šajā ierīcē, spied „Apstrādāt šeit”. Citādi pārsūti tos uz ierīci, kurai ir atslēgas.</p>` +
         `<div class="row mt">${btn(uiText('Apstrādāt šeit'), 'pendRetry', '', 'primary lg')}${btn(icon('qr') + uiText('Pārsūtīt ar QR'), 'relayStart', '', 'lg')}${btn(uiText('Sūtīt failu'), 'pendShare', '', 'lg')}${btn(uiText('Kopēt visus'), 'pendCopy', '', 'lg')}</div>` +
         uiText`<p class="hint">Datorā atver „Saņemt darbus” → „Sākt skenēšanu” un pavērs telefonu pret kameru; kodi mainās paši. Failu vari nosūtīt ar AirDrop, e-pastu vai mākoni un datorā spiest „Ielādēt failu”.</p>` +
-        `<div class="row mt">${confirmBtn(uiText('Notīrīt pārsūtītos'), 'pendClear', '', uiText('Jā, dators tos jau saņēma'))}</div></section>`;
+        `<div class="row mt">${confirmBtn(uiText('Notīrīt pārsūtītos'), 'pendClear', '', uiText('Jā, dators tos jau saņēma'))}</div></details>`;
 }
 function relayLink() { const l = relayItems(); return l.length ? l[relay.i % l.length] : ''; }
 function relayView() {

@@ -1,5 +1,12 @@
 // Angļu valodas saskarnes teksti pēc latviešu atslēgas.
 const EN_TEXT = Object.freeze({
+    "Atvērt rezultātu": "Open result",
+    "Telefonā atver „Saņemt darbus” → „Gaida apstrādi” → „Pārsūtīt ar QR” un ieslēdz šeit kameru. Vari arī ielādēt no telefona nosūtīto failu.": "On the phone, choose Receive submissions → Awaiting processing → Transfer by QR and start the camera here. You can also import the file from the phone.",
+    "Saglabā rezultāta saiti, lai to vēlāk atvērtu tajā pašā pārlūkā.": "Save the result link to reopen it later in the same browser.",
+    "Pēc laika beigām vari iesniegt saglabātās atbildes, atverot to pašu uzdevumu tajā pašā pārlūkā.": "After time runs out, reopen the same task in the same browser to submit your saved answers.",
+    "Izglītojamais saglabāto rezultāta saiti var atvērt vēlāk tajā pašā pārlūkā. Pēc taimera beigām izglītojamais var atvērt to pašu uzdevumu un iesniegt saglabātās atbildes.": "The learner can reopen their saved result link later in the same browser. After time runs out, they can reopen the same task and submit their saved answers.",
+    ": atjaunots iesniegums,": ": recovered submission,",
+    ": atjaunots incidents ·": ": recovered incident ·",
     "Mainīt valodu": "Change language",
     "Valodu neizdevās mainīt. Pārbaudi, vai pārlūks var saglabāt datus.": "Could not change language. Check that your browser can save data.",
     "Privātais režīms nav atļauts.": "Private browsing is not allowed.",
@@ -964,7 +971,7 @@ const EN_TEXT = Object.freeze({
     "Sarkanu „!” un „Darbs apturēts”, incidenta QR un skaņas signālu.": "A red warning, Work locked, an incident QR and an alert.",
     "Saskarnes valoda": "Interface language",
     "Sava fona krāsa": "Choose a background colour",
-    "Savu rezultātu: procents ar atzīmi, cik lauku precīzi / pielaidē / kļūdas / tukši, sadalījumu pa lauku veidiem un posmus, kuros jāpārbauda (koordinātēm — vai nepareizs X, Y vai abi; leņķim un attālumam — aptuvena novirze), kā arī skaidrojumu, ko nozīmē „pielaidē”. Pareizās atbildes netiek rādītas; skats derīgs 20 min.": "The learner sees their percentage and grade, counts by result type, and fields or legs to check. The view shows which coordinate part is incorrect and approximate bearing or distance differences. Correct answers are hidden. The view expires after 20 minutes.",
+    "Savu rezultātu: procents ar atzīmi, cik lauku precīzi / pielaidē / kļūdas / tukši, sadalījumu pa lauku veidiem un posmus, kuros jāpārbauda (koordinātēm — vai nepareizs X, Y vai abi; leņķim un attālumam — aptuvena novirze), kā arī skaidrojumu, ko nozīmē „pielaidē”. Pareizās atbildes netiek rādītas. Rezultāta saiti var atvērt vēlāk tajā pašā pārlūkā.": "The learner sees their percentage and grade, counts by result type, and fields or legs to check. The view shows which coordinate part is incorrect and approximate bearing or distance differences. Correct answers are hidden. The learner can reopen the result link later in the same browser.",
     "Savāc iesniegumus („Saņemt darbus”). Ja vajag — pagarini laiku.": "Collect submissions from Receive submissions. If needed, grant extra time.",
     "Saņem darbus": "Receive submissions",
     "Saņem darbus.": "Receive submissions.",

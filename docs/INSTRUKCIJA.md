@@ -64,12 +64,15 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 
 ## Pēc nodarbības
 
+- Izglītojamais pēc laika beigām var atvērt to pašu uzdevumu tajā pašā pārlūkā, pārskatīt saglabātās atbildes un iesniegt darbu.
+- Sadaļā **Saņemt darbus** iesniegumi ar pieejamām uzdevuma atslēgām tiek apstrādāti automātiski. Izvērs **Gaida apstrādi**, ja šifrētie kodi jāpārsūta uz ierīci ar atslēgām.
+
 - **Rezultāti:** tabulā ir punkti, procenti, izvēlētais vērtējums, darba laiks un pārkāpumi. Atlasi šūnu, lai salīdzinātu ievadīto vērtību ar pareizo atbildi. Rezultātu tabulā koordinātes lasa divās četrciparu grupās, piemēram, `0231 8901`. Ievades laukā raksti visus astoņus ciparus kopā.
 - Izglītojamais apstiprina ar slīdni, ja no iesnieguma QR atgriežas kartītes pārskatā vai sāk jaunu uzdevumu. Uzsākot citu uzdevumu, sākuma skatā izvēlas **Skenēt QR** vai ielīmē pilnu uzdevuma saiti laukā **Uzdevuma saite vai kods** un spiež **Atvērt uzdevumu**. Īsie kodi būs pieejami vēlāk. Ja izglītojamais aizver lapu pirms cita uzdevuma atvēršanas, atkārtoti atverot RouteWrite tajā pašā pārlūkā, atkal redzams iesnieguma QR.
 - **Rezultāts izglītojamajam:** darba skatā **Rādīt rezultātu izglītojamajam** vai kopsavilkumā **Rezultāti izglītojamajiem** atver lielu QR ar izglītojamā vārdu. Izglītojamais to noskenē ar to pašu telefonu un pārlūku, kurā pildīja kartīti, un redz savu rezultātu un kurā posmā un laukā ir kļūda — koordinātēm, kura daļa nepareiza (X, Y, abi vai sajaukti vietām), leņķim un attālumam aptuvena novirze (piem., „novirze 10–30°”). Izglītojamais redz arī sadalījumu pa lauku veidiem un skaidrojumu, ko nozīmē „pielaidē”.
   - Pareizās atbildes un paša ievadītās vērtības netiek rādītas, tāpēc ekrānuzņēmums nekļūst par atbilžu lapu.
   - Kodu var atvērt tikai attiecīgā izglītojamā telefons — to droši var rādīt uz projektora visiem pēc kārtas (**Automātiski** pārslēdz ik pēc 6 s).
-  - Kods derīgs 20 minūtes, izglītojamā telefonā nekas netiek saglabāts. Ekrānuzņēmumu tīmekļa lapa aizliegt nevar, tāpēc konsultācijā labāk dot citu kartīti vai citus posmus.
+  - Saglabātu rezultāta saiti var atvērt vēlāk tajā pašā telefonā un pārlūkā, kamēr tur saglabāts darbs. Ekrānuzņēmumu tīmekļa lapa aizliegt nevar, tāpēc konsultācijā labāk dot citu kartīti vai citus posmus.
 - **Lejupielādēt CSV** atveras Excel. **CSV pa laukiem** satur katru atbildi. Ir arī poga **Drukāt**.
 - **Dati un kopija → Lejupielādēt kopiju** dari pēc katras nodarbības.
 
