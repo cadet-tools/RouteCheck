@@ -98,7 +98,7 @@ async function encodeFeedback(taskId, attemptId, data) {
     return link('result', taskId + '.' + b64(new Uint8Array([...iv, ...ct])));
 }
 // Izglītojamā pusē: atver saiti, izmantojot šajā pārlūkā saglabāto darbu.
-let fbView = null;
+let fbView = null, fbRouteHash = '';
 function savedFeedbackAttempts(taskId, fromScanner) {
     const archived = taskId === FB_ARCHIVE;
     if (fromScanner && ((previewMode && !standalone) || archived)) {
@@ -129,6 +129,7 @@ async function openFeedback(value, { fromScanner = false } = {}) {
     if (![1, 2].includes(o.v) || !Array.isArray(o.r) || !Array.isArray(o.f)) throw Error('Nederīgs rezultāta kods.');
     if (now() > o.exp + 120000) throw Error('Šis rezultāta kods vairs nav derīgs. Lūdz nodarbību vadītājam parādīt to vēlreiz.');
     fbView = { ...o };
+    fbRouteHash = '#result=' + raw;
     return fbView;
 }
 async function scanOwnFeedback() {

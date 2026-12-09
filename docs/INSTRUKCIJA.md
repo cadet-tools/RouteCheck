@@ -75,7 +75,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 
 ## Īsa pamācība izglītojamajam
 
-1. Atver RouteWrite ar nodarbību vadītāja uzdevuma QR. Izpildi pamācību un norādi vārdu, uzvārdu, grupu vai kursu, skolu un nodarbību vadītāju. Ar informācijas pogu vari atvērt sadaļu **Par rīku** un izlasīt privātuma politiku, paliekot savā darba lapā.
+1. Atver RouteWrite parastā pārlūka logā ar nodarbību vadītāja uzdevuma QR. Privātajā režīmā pēc sesijas aizvēršanas darba dati tiek dzēsti, un darba izpildes noteikumi ir spēkā arī privātajā režīmā. Izpildi pamācību un norādi vārdu, uzvārdu, grupu vai kursu, skolu un nodarbību vadītāju. Ar informācijas pogu vari atvērt sadaļu **Par rīku** un izlasīt privātuma politiku, paliekot savā darba lapā. Valodu abās darba vidēs var mainīt augšējā joslā ar pogu **LV** vai **EN**.
 2. Aizpildi kartīti. Atkārtotiem punktiem ar vienādu nosaukumu ievadītās koordinātes aizpildās arī pārējos šā punkta laukos. Spied **Pārskatīt visu kartīti** vai datorā izvēlies **Iesniegt darbu** uzreiz zem tabulas. Papīra kartītes skats un iebūvētais kalkulators ir pieejami, ja nodarbību vadītājs tos ir atļāvis. Datorā kalkulators atveras līdzās kartītei, telefonā pilnekrānā.
 3. Iesniedz darbu un parādi nodarbību vadītājam iesnieguma QR. Ja lapa aizveras, atver RouteWrite tajā pašā pārlūkā, lai atgrieztos pie darba vai iesnieguma.
 4. Kad nodarbību vadītājs parāda tavu rezultāta QR, iesnieguma skatā spied **Skenēt rezultāta QR**. Skaties rezultātu tajā pašā telefonā un pārlūkā, kurā pildīji kartīti. Redzēsi punktus, procentus un nodarbību vadītāja izvēlēto vērtējumu.

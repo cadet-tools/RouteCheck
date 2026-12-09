@@ -121,8 +121,19 @@ async function importBackup(text) {
     const tasks = x?.format === 'routecheck-backup' && x.workspace?.tasks;
     if (!tasks || typeof tasks !== 'object') throw Error('Fails nav ROUTECHECK 4 rezerves kopija.');
     const { added, merged } = await mergeTasks(tasks);
+    const pending = pendingList(), seen = new Set(pending.map(entry => entry.t));
+    const initialPending = pending.length;
+    for (const entry of Array.isArray(x.workspace.pending) ? x.workspace.pending : []) {
+        const token = entry?.t;
+        if (typeof token !== 'string' || seen.has(token) || !looksLikePacket(token)) continue;
+        pending.push({ t: token, at: typeof entry.at === 'string' ? entry.at : dt() });
+        seen.add(token);
+    }
+    const restoredPending = pending.length - initialPending;
+    if (restoredPending) saveWorkspace();
     logDiagnostic('copy', 'backup_imported');
-    return uiText`Rezerves kopija ielādēta: ${added} jauni uzdevumi, ${merged} apvienoti.`;
+    return uiText`Rezerves kopija ielādēta: ${added} jauni uzdevumi, ${merged} apvienoti.` +
+        (restoredPending ? uiText` Atjaunoti šifrētie kodi: ${restoredPending}.` : '');
 }
 // Apvieno uzdevumus no citas ierīces: jauns uzdevums tiek pievienots, esošajam pievieno trūkstošos darbus un incidentus.
 async function mergeTasks(tasks) {

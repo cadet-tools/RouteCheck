@@ -514,6 +514,14 @@ async function student(taskLink, storage) {
   await assert.rejects(ph.run("importSubmission('submit=AAAA')"), /bojāts/);
   const pc = await makeContext(url, instrStore); pc.ctx.file = ph.run('pendingFile()'); const cnt = await pc.run('importMany(file)'); assert.equal(cnt.dup + cnt.update + cnt.submission, 2); assert.equal(cnt.bad, 0);
   pass('phone without the task keeps submissions encrypted and passes them to the computer (file/text)');
+  const pendingRestore = await makeContext();
+  pendingRestore.ctx.backup = ph.run('backupJSON()');
+  assert.match(await pendingRestore.run('importBackup(backup)'), /Atjaunoti šifrētie kodi: 2/);
+  await pendingRestore.run('importBackup(backup)');
+  assert.equal(pendingRestore.run('pendingList().length'), 2);
+  const restoredCollector = await makeContext(url, pendingRestore.storage);
+  assert.deepEqual(JSON.parse(restoredCollector.run('pendingFile()')).packets, JSON.parse(ph.run('pendingFile()')).packets);
+  pass('backup restores submissions waiting for keys exactly once and keeps them encrypted');
   // Dators → telefons: uzdevums ar atslēgām un darbiem, šifrēts ar vienreizēju kodu, QR daļās.
   const h = await pc.run('makeHandover()'); assert.match(h.pin, /^\d{6}$/); assert.ok(h.frames.length >= 2 && h.frames.every(f => f.length < 700)); assert.ok(!h.sealed.includes('02158932'), 'answers are encrypted');
   const ph2 = await makeContext(url, new Map()); ph2.ctx.frames = h.frames.slice().reverse(); ph2.ctx.pin = h.pin;
@@ -881,7 +889,11 @@ async function student(taskLink, storage) {
       [shellURL, new Response('<html lang="lv">Iepriekšējā versija</html>')],
       [privacyURL, new Response('<html lang="lv">Privātuma politika</html>')],
     ]);
-    const cache = { match: async key => files.get(key.url || key)?.clone(), addAll: async () => {}, put: async (key, value) => files.set(key, value) };
+    const cache = {
+      match: async key => files.get(key.url || key)?.clone(),
+      addAll: async requests => requests.forEach(request => files.set(request.url, new Response('Cached scanner'))),
+      put: async (key, value) => files.set(key, value)
+    };
     const self = { location: { href: url + 'sw.js' }, addEventListener: (type, handler) => handlers.set(type, handler) };
     vm.runInNewContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), {
       self, URL, Request, Response, Set, caches: { open: async () => cache },
@@ -898,6 +910,7 @@ async function student(taskLink, storage) {
     online = false;
     assert.match(await (await dispatch(url + '?present=1')).text(), /data-offline="true".*Aktuālā versija/);
     assert.match(await (await dispatch(privacyURL)).text(), /Privātuma politika/);
+    assert.equal(await (await dispatch(url + 'js/vendor/jsQR.js')).text(), 'Cached scanner');
     assert.equal(dispatch(url + '?t=123', 'HEAD'), undefined);
     assert.equal(dispatch('https://example.test/Other/'), undefined);
     pass('offline shell uses the latest saved public app and never serves a server clock response');
@@ -1167,6 +1180,35 @@ async function student(taskLink, storage) {
     const english = await makeContext(url+'#scan-task', new Map([['routecheck:language','en']]));
     assert.match(english.run('studentStartPage()'), /Powered by[^]*Task link or code/);
     pass('RouteWrite start screen opens pasted task links and explains the reserved short code format');
+  }
+  {
+    const coach = await makeContext(url);
+    const C = coach.run;
+    assert.match(C("renderTop(); $('top').innerHTML"), /data-a="languageDialog"/);
+    C("const langDialog = $('languageDialog'); langDialog.showModal = () => { langDialog.open = true; }; showLanguageDialog()");
+    assert.match(C('langDialog.innerHTML'), /Latviešu[^]*English/);
+    const link = await C("refs=sampleRefs().slice(0,3); cfg.limit=20; publish(true).then(() => assignmentLink)");
+    const learner = await student(link), L = learner.run;
+    let reloads = 0;
+    learner.ctx.window.location = { reload() { reloads++; } };
+    L("name='Testa Dalībnieks'; answers[0].from='02158932'; leaveCount=1; page='student'; renderTop()");
+    assert.match(L("$('top').innerHTML"), /data-a="studentAbout"[^]*data-a="languageDialog"/);
+    const started = L('startedAt'), originalAttempt = L('attempt');
+    L("changeLanguage('en')");
+    assert.equal(reloads, 1);
+    for (const fn of learner.windowListeners.get('blur')) fn();
+    for (const fn of learner.windowListeners.get('pagehide')) fn();
+    assert.equal(L('leaveCount'), 1);
+    const restored = await makeContext(link, learner.storage), R = restored.run;
+    assert.equal(R('uiLanguage'), 'en');
+    assert.equal(R('attempt'), originalAttempt);
+    assert.equal(R('startedAt'), started);
+    assert.equal(R('answers[0].from'), '02158932');
+    assert.equal(R('leaveCount'), 1);
+    assert.equal(R('guarding()'), true);
+    assert.match(R("tutorialStep=0; tutorial()"), /Private browsing is not allowed[^]*task rules still apply/);
+    assert.match(L("tutorialStep=0; tutorial()"), /Privātais režīms nav atļauts[^]*spēkā arī privātajā režīmā/);
+    pass('language is available in both headers and preserves a live learner attempt and leave count');
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });
