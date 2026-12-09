@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.16.6 — RouteWrite sākuma ekrāna kājene
+- RouteWrite sākuma ekrānā kājene paliek pie ekrāna apakšmalas. Īsos, platos ekrānos logotips un ievade izkārtojas līdzās, lai saturs ietilptu bez vertikālas ritināšanas.
+- Ielādes ekrāns ir redzams vismaz trīs sekundes. Logotips un norāde „Darbina RouteCheck” centrā izaug no mazāka izmēra.
+
 ## 6.16.5 — logotipa parādīšanās
 - Ielādes un sākuma ekrānā ikona, nosaukums un norāde „Darbina RouteCheck” parādās kopā no centra. Pēc parādīšanās ikona turpina kustību.
 

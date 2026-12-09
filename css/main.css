@@ -49,14 +49,18 @@ body.starting>:not(.startup):not(noscript){visibility:hidden}
 .entry-brand .entry-attribution>span span{color:var(--accent)}
 @media(prefers-reduced-motion:no-preference){
  .entry-brand{
-  --entry-appear-duration:650ms;
+  --entry-appear-duration:1050ms;
   animation:entry-brand-appear var(--entry-appear-duration) cubic-bezier(.2,.75,.25,1) both;
  }
  .entry-brand svg{animation:entry-logo-float 2.8s ease-in-out var(--entry-appear-duration) infinite}
  /* Sākuma skats parādās tikai pēc ielādes pārklājuma aizvēršanas. */
  body.starting .student-start .entry-brand,
  body.starting .student-start .entry-brand svg{animation-play-state:paused}
- @keyframes entry-brand-appear{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+ @keyframes entry-brand-appear{
+  0%{opacity:0;transform:scale(.24)}
+  40%{opacity:1}
+  100%{opacity:1;transform:scale(1)}
+ }
  @keyframes entry-logo-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 }
 .startup-content .cadet-mark{position:absolute;inset-inline:0;bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px));margin-inline:auto;width:76px;height:18px;background:var(--muted);opacity:.72}
@@ -440,7 +444,7 @@ button.lg svg{width:22px;height:22px}
 .stu-foot{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
 .stu-foot button{flex:1 1 168px}
 .distance-calc-hint{display:block;margin-top:3px;font-size:12px;line-height:1.3}
-.student-start{min-height:calc(100dvh - 240px);display:grid;grid-template-columns:min(100%,400px);place-content:center;justify-items:center;gap:24px}
+.student-start{flex:1 0 auto;display:grid;grid-template-columns:min(100%,400px);place-content:center;justify-items:center;gap:clamp(12px,3dvh,24px)}
 .assignment-entry{width:100%;display:grid;gap:8px;text-align:left}
 .assignment-entry label{margin:0}
 .assignment-entry .field-err:not(:empty){margin-top:4px}
@@ -1500,11 +1504,35 @@ body.calc-docked #layout,body.calc-docked .foot{margin-right:min(380px,42vw)}
 .cf-nav.one{grid-template-columns:1fr}
 .cf-nav button,.cf-nav button.primary{width:100%;max-width:none;margin:0;justify-content:center}
 /* Izglītojamā lapā kājene uzreiz aiz satura, bez tukšas atstarpes */
-@media(hover:none) and (pointer:coarse){html:not(.learner-desktop) :is(body.standalone,body.preview) #layout{flex:0 0 auto}}
-html.preview-phone body.preview #layout{flex:0 0 auto}
+@media(hover:none) and (pointer:coarse){html:not(.learner-desktop) :is(body.standalone,body.preview):not(.student-home) #layout{flex:0 0 auto}}
+html.preview-phone body.preview:not(.student-home) #layout{flex:0 0 auto}
 html:not(.learner-desktop) .stu-foot button,
 html:not(.learner-desktop) .student .actionbar button[data-a=preview]{min-height:44px;padding:6px 12px;font-size:16px;align-self:center}
 body.standalone main,body.preview main{padding-bottom:28px}
+/* Sākuma ekrānā tikai vidusdaļa var ritināties, ja vietas nepietiek. */
+body.student-home{height:100dvh;min-height:0;overflow:hidden}
+body.student-home #layout{display:flex;flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain}
+body.student-home #main{display:flex;flex:1 0 18rem;flex-direction:column;padding:clamp(8px,2dvh,24px) clamp(12px,4vw,32px)}
+body.student-home .foot{flex:none;padding-block:8px max(8px,env(safe-area-inset-bottom))}
+@media(max-width:360px){
+ body.student-home .top{flex-wrap:wrap;padding-inline:6px}
+ body.student-home .foot-meta{column-gap:8px}
+ body.student-home .foot .cadet-mark{width:88px;height:21px}
+}
+@media(max-width:288px){
+ body.student-home .top{justify-content:space-between;column-gap:2px;padding-inline:4px}
+ body.student-home .top .spacer{display:none}
+ body.student-home .top .brand svg{width:24px;height:24px}
+ body.student-home .top .brand b{font-size:15px}
+ body.student-home .foot .dev-logo{gap:4px}
+ body.student-home .foot .cadet-mark{width:72px;height:18px}
+}
+@media(max-height:520px) and (min-width:520px){
+ .student-start{grid-template-columns:minmax(0,1fr) minmax(230px,1fr);grid-template-areas:"brand entry" "scan entry";align-items:center;gap:8px clamp(12px,4vw,48px);width:min(100%,860px);margin-inline:auto}
+ .student-start .entry-brand{grid-area:brand}
+ .student-start [data-a=scanStudentTask]{grid-area:scan}
+ .student-start .assignment-entry{grid-area:entry}
+}
 /* Apturēta darba zīme pulsē (bez kustības, ja ierīcē tā izslēgta) */
 @keyframes rcPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 55%,transparent);transform:scale(1)}50%{transform:scale(1.06)}70%{box-shadow:0 0 0 18px transparent}100%{box-shadow:0 0 0 0 transparent;transform:scale(1)}}
 @keyframes rcPulseW{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--near) 50%,transparent)}70%{box-shadow:0 0 0 16px transparent}100%{box-shadow:0 0 0 0 transparent}}
