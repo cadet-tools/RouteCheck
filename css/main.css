@@ -156,8 +156,13 @@ label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bot
 .iconbtn{min-height:40px;width:40px;padding:0;border-radius:10px}
 .app-tooltip{position:fixed;inset:auto;z-index:600;margin:0;width:max-content;max-width:min(280px,calc(100vw - 20px));padding:6px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface-2);color:var(--ink);box-shadow:var(--shadow);font:600 13px/1.35 Barlow,system-ui,sans-serif;overflow-wrap:anywhere}
 .app-tooltip[hidden]{display:none}
-.student-info,.student-about .iconbtn{width:44px;min-width:44px;min-height:44px}
+.student-info,.student-language,.student-about .iconbtn{width:44px;min-width:44px;min-height:44px}
 @media(max-width:360px){.top:has(.student-info){column-gap:5px}}
+@media(max-width:420px){
+ .top:has(.student-language){column-gap:4px;padding-inline:8px;flex-wrap:wrap}
+ .top:has(.student-language) .brand svg{width:26px;height:26px}
+ .top:has(.student-language) .brand b{font-size:16px}
+}
 .student-about{width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:16px 20px 20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
 .student-about::backdrop{background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(4px)}
 .student-about .section-title{margin:0 0 10px}

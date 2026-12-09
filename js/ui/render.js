@@ -46,13 +46,15 @@ function renderTop() {
         : uiText`<button class="iconbtn ghost calc-open-btn" data-calc-open="1" data-tooltip="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`;
     const studentBrand = (standalone || previewMode) && ['student', 'result', 'studentStart'].includes(page);
     const infoBtn = studentBrand ? uiText`<button type="button" class="iconbtn ghost student-info" data-a="studentAbout" aria-label="Par rīku" aria-haspopup="dialog" aria-controls="studentAbout" data-tooltip="Par rīku">${icon('info')}</button>` : '';
+    const showLanguage = studentBrand ? canChangeStudentLanguage() : !standalone && !previewMode && !presentWin;
+    const languageBtn = showLanguage ? uiText`<button type="button" class="iconbtn ghost ${studentBrand ? 'student-language' : ''}" data-a="languageDialog" aria-label="Mainīt valodu" aria-haspopup="dialog" aria-controls="languageDialog" data-tooltip="Mainīt valodu">${uiLanguage.toUpperCase()}</button>` : '';
     const brand = `${LOGO}${studentBrand
         ? '<b>Route<span>Write</span></b>'
         : `<b>Route<span>Check</span>${standalone || previewMode ? '' : uiText('<small>nodarbību vadītāja darba vide</small>')}</b>`}`;
     const brandControl = standalone || previewMode || presentWin
         ? `<div class="brand">${brand}</div>`
         : uiText`<button type="button" class="brand brand-reload" data-a="reloadInstructor" aria-label="Pārlādēt RouteCheck">${brand}</button>`;
-    $('top').innerHTML = `${brandControl}<div class="spacer"></div>${newBtn}${mid}${calcBtn}${infoBtn}${themeBtn}${(standalone || previewMode) ? '' : uiText`<button class="profbtn" data-a="page" data-v="prefs" data-tooltip="${profileName() ? E(profileName()) + uiText(' — iestatījumi') : uiText('Iestatījumi: norādi savu vārdu')}" aria-label="Iestatījumi">${avatar()}</button>`}`;
+    $('top').innerHTML = `${brandControl}<div class="spacer"></div>${newBtn}${mid}${calcBtn}${infoBtn}${languageBtn}${themeBtn}${(standalone || previewMode) ? '' : uiText`<button class="profbtn" data-a="page" data-v="prefs" data-tooltip="${profileName() ? E(profileName()) + uiText(' — iestatījumi') : uiText('Iestatījumi: norādi savu vārdu')}" aria-label="Iestatījumi">${avatar()}</button>`}`;
 }
 const privacyControl = () => uiText`<button type="button" class="privacy-trigger" data-a="privacy"${standalone || previewMode ? ' aria-haspopup="dialog" aria-controls="studentPrivacy"' : ''}>Privātuma politika</button>`;
 function languageOptions() {
@@ -60,6 +62,13 @@ function languageOptions() {
         <button type="button" class="${uiLanguage === 'lv' ? 'primary' : ''}" data-a="language" data-v="lv" lang="lv" aria-pressed="${uiLanguage === 'lv'}">Latviešu</button>
         <button type="button" class="${uiLanguage === 'en' ? 'primary' : ''}" data-a="language" data-v="en" lang="en" aria-pressed="${uiLanguage === 'en'}">English</button>
     </div>`;
+}
+function showLanguageDialog() {
+    if (presentWin || ((standalone || previewMode) && !canChangeStudentLanguage())) return;
+    const dialog = $('languageDialog');
+    if (dialog.open) return;
+    dialog.innerHTML = uiText`<div class="section-title"><h2 id="languageDialogTitle">Saskarnes valoda</h2><form method="dialog"><button class="iconbtn ghost" aria-label="Aizvērt">${icon('x')}</button></form></div>${languageOptions()}`;
+    dialog.showModal();
 }
 function privacyPage() {
     return header(uiText('Privātuma politika'), uiLanguage === 'en' ? 'RouteCheck and RouteWrite' : 'RouteCheck un RouteWrite') + uiText('<article class="card privacy-policy" id="privacyPageBody" tabindex="-1" aria-label="Privātuma politikas teksts"></article>');
@@ -111,7 +120,6 @@ function showStudentAbout() {
         <h3>Kā apskatīt vērtējumu</h3>
         <p>Iesnieguma skatā spied <b>Skenēt rezultāta QR</b> un noskenē tieši tev parādīto kodu tajā pašā telefonā un pārlūkā. Redzēsi punktus, procentus un nodarbību vadītāja izvēlēto vērtējumu, kā arī to, kuros laukos kļūdījies.</p>
         <h3>Interneta savienojums</h3><p>${connectionHelp}</p>
-        ${!previewMode && (page === 'studentStart' || (page === 'student' && !tutorialDone)) ? languageOptions() : ''}
         <p>${privacyControl()}</p>
         <p class="muted">RouteCheck ${VERSION} · Izstrādātājs ${E(APP.developer)}</p>`;
     dialog.showModal();

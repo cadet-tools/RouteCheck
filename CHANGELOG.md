@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.16.8 — valodas izvēle un privātais režīms
+- Izglītojamā un nodarbību vadītāja galvenē var izvēlēties latviešu vai angļu valodu. Mainot valodu darba laikā, izglītojamā atbildes tiek saglabātas.
+- Pamācības pirmajā solī norādīts, ka darbs jāpilda parastā pārlūka logā. Noteikumi ir spēkā arī privātajā režīmā.
+
 ## 6.16.7 — bezsaistes atbloķēšana un darbu atjaunošana
 - Skenēšanai pieejams bezsaistē saglabāts QR lasītājs arī pirms pirmās skenēšanas pārlūkā.
 - Ielādējot rezerves kopiju, atjaunojas arī šifrētie iesniegumu un incidentu kodi, kas vēl gaida uzdevuma atslēgas.

@@ -74,6 +74,7 @@ function saveDraft() { if (adoptingDraft || previewMode || !standalone || page !
         coord: tutorialCoord, choice: tutorialChoice, found: game.found, inX: game.inX, inY: game.inY, pt: game.pt
     };
     localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, studentSchool, studentIns, insOther, answers, step, fillMode, colIdx, th: taskHash, at: Date.now(), events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, tut, saved: Date.now() })); draftSavedAt = Date.now();
+    return true;
 } catch { } }
 function loadDraft() { if (!standalone) return; try {
     const x = JSON.parse(localStorage.getItem(draftKey()) || 'null');
@@ -159,7 +160,7 @@ for (const event of ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'])
         if (['copy', 'cut', 'paste'].includes(event))
             violation('Bloķēts ' + ({ copy: 'kopēšanas', cut: 'izgriešanas', paste: 'ielīmēšanas' }[event]) + ' mēģinājums');
     } }, true);
-const guarding = () => !canSkipPractice && page === 'student' && task().strict && subview !== 'sent' && tutorialDone && lockedUntil <= Date.now() && phaseOf(task()) !== 'before';
+const guarding = () => !languageReloading && !canSkipPractice && page === 'student' && task().strict && subview !== 'sent' && tutorialDone && lockedUntil <= Date.now() && phaseOf(task()) !== 'before';
 let lastBlurLog = 0;
 const infoEvent = type => { if (Date.now() - lastBlurLog < 15000) return; lastBlurLog = Date.now(); events.push({ time: dt(), type }); saveDraft(); };
 document.addEventListener('keydown', e => {
@@ -212,7 +213,7 @@ window.addEventListener('popstate', () => {
     if (guarding()) { armBackGuard(); noticeTone = 'warn'; notice = uiText('Darba laikā atpakaļ iet nevar. Ja vajag, izmanto pogas „Iepriekšējais” un „Pārskatīt kartīti”.'); render(); }
 });
 function confirmWorkExit(e) {
-    if (!standalone || page !== 'student' || !tutorialDone || subview === 'sent' ||
+    if (languageReloading || !standalone || page !== 'student' || !tutorialDone || subview === 'sent' ||
         phaseOf(task()) === 'before') return;
     saveDraft();
     e.preventDefault();
