@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.16.9 — pogas zem RouteWrite kartītes
+- Pārskata un pamācības pogām ir vienāds izmērs. Īsāks pārskata pogas nosaukums ietilpst vienā rindā arī telefonā.
+
 ## 6.16.8 — valodas izvēle un privātais režīms
 - Izglītojamā un nodarbību vadītāja galvenē var izvēlēties latviešu vai angļu valodu. Mainot valodu darba laikā, izglītojamā atbildes tiek saglabātas.
 - Pamācības pirmajā solī norādīts, ka darbs jāpilda parastā pārlūka logā. Noteikumi ir spēkā arī privātajā režīmā.

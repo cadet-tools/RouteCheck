@@ -151,8 +151,8 @@ function student() {
         whoCard(t) + modeSwitch() + (fillMode === 'card' ? cardForm(t) :
         `<section class="card leg-card"><div class="leg-head"><h2>${seg(step, n)}</h2><span class="of">${step + 1}. posms no ${n}</span></div>` +
         `<div class="fields"><div class="pair">${fieldHtml('from')}${fieldHtml('to')}</div><div class="pair">${fieldHtml('angle')}${fieldHtml('distance')}</div>${fieldHtml('legend')}${fieldHtml('notes')}${fieldHtml('mark')}</div></section>` +
-        uiText`<div class="actionbar"><button class="lg" data-a="prev" ${step === 0 ? 'disabled' : ''}>Iepriekšējais</button>${step < n - 1 ? btn(uiText('Nākamais posms'), 'next', '', 'primary lg') : btn(uiText('Pārskatīt visu kartīti'), 'preview', '', 'primary lg')}</div>`) +
-        `<div class="stu-foot">${fillMode === 'card' || step < n - 1 ? btn(uiText('Pārskatīt visu kartīti'), 'preview', '', 'lg') : ''}${btn(uiText('Pamācība'), 'tutorialHelp', '', 'lg')}</div>` +
+        uiText`<div class="actionbar"><button class="lg" data-a="prev" ${step === 0 ? 'disabled' : ''}>Iepriekšējais</button>${step < n - 1 ? btn(uiText('Nākamais posms'), 'next', '', 'primary lg') : btn(uiText('Pārskatīt kartīti'), 'preview', '', 'primary lg')}</div>`) +
+        `<div class="stu-foot">${fillMode === 'card' || step < n - 1 ? btn(uiText('Pārskatīt kartīti'), 'preview', '', 'lg') : ''}${btn(uiText('Pamācība'), 'tutorialHelp', '', 'lg')}</div>` +
         (standalone ? uiText`<p class="saved-note">${icon('data')}<span>Atbildes saglabājas šajā telefonā pēc katra cipara. Ja lapa aizveras, atver to pašu QR vai saiti vēlreiz <b>tajā pašā pārlūkā</b> — darbs turpināsies.</span></p>` : '') +
         (!standalone && !realPreview ? uiText`<section class="card quiet mt-l"><h3>Nodarbību vadītāja testa rīki</h3><p class="muted small">Izglītojamie šo daļu neredz.</p><div class="row mt-s">${btn(uiText('Aizpildīt testa atbildes'), 'demo', '', 'sm')}${btn(uiText('Simulēt pārkāpumu'), 'testViolation', '', 'sm danger')}${btn(uiText('Sākt no jauna'), 'reset', '', 'sm ghost')}</div></section>` : '') + `</div>`;
 }

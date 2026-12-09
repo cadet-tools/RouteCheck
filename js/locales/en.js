@@ -839,7 +839,6 @@ const EN_TEXT = Object.freeze({
     "Pārskats": "Overview",
     "Pārskatā un Rezultātos redzams izvēlētais vērtēšanas veids. Atlasot tabulas šūnu, vari salīdzināt ievadīto vērtību ar pareizo atbildi. Koordinātes ir sadalītas divās četrciparu grupās. Lejupielādē CSV (atveras Excel) vai drukā.": "Overview and Results show the selected grading method. Select a table cell to compare the submitted and correct answers. Coordinates appear in two groups of four digits. Download a CSV (opens in Excel) or print.",
     "Pārskatīt kartīti": "Review card",
-    "Pārskatīt visu kartīti": "Review the whole card",
     "Viena punkta koordinātes aizpildās visos posmos, kuros tam ir tas pats nosaukums. Ar Enter pārej uz nākamo rindu.": "Coordinates are filled for every leg that uses the same point name. Press Enter to move to the next row.",
     ", daļēji aizpildīts": ", partially complete",
     "Izpildes režīms": "Practice mode",

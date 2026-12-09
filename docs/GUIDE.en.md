@@ -15,7 +15,7 @@ The privacy policy opens within the RouteCheck workspace from **About** or the f
 ## For learners
 
 1. Scan the session leader’s task QR code. Complete the tutorial and enter your name, group or course, school, and session leader.
-2. Complete the card and choose **Review the whole card** before submitting. If enabled for your task, the calculator opens beside the card on a computer and full screen on a phone.
+2. Complete the card and choose **Review card** before submitting. If enabled for your task, the calculator opens beside the card on a computer and full screen on a phone.
 3. Show your submission QR code to the session leader. Return to the same browser if you need to reopen your work or find the submission QR again.
 4. When the session leader displays your result QR, choose **Scan result QR** on your submission screen and scan it on the phone and browser you used for the task.
 
