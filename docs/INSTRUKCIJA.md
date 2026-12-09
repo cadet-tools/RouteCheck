@@ -65,7 +65,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 ## Pēc nodarbības
 
 - Izglītojamais pēc laika beigām var atvērt to pašu uzdevumu tajā pašā pārlūkā, pārskatīt saglabātās atbildes un iesniegt darbu.
-- Sadaļā **Saņemt darbus** iesniegumi ar pieejamām uzdevuma atslēgām tiek apstrādāti automātiski. Izvērs **Gaida apstrādi**, ja šifrētie kodi jāpārsūta uz ierīci ar atslēgām.
+- Sadaļā **Saņemt darbus** iesniegumi ar pieejamām uzdevuma atslēgām tiek apstrādāti automātiski. Izvērs **Gaida apstrādi**, lai ielādētu sākotnējo rezerves kopiju vai pārsūtītu šifrētos kodus uz ierīci ar atslēgām. Pēc kopijas ielādes rīks mēģina apstrādāt saglabātos kodus.
 
 - **Rezultāti:** tabulā ir punkti, procenti, izvēlētais vērtējums, darba laiks un pārkāpumi. Atlasi šūnu, lai salīdzinātu ievadīto vērtību ar pareizo atbildi. Rezultātu tabulā koordinātes lasa divās četrciparu grupās, piemēram, `0231 8901`. Ievades laukā raksti visus astoņus ciparus kopā.
 - Izglītojamais apstiprina ar slīdni, ja no iesnieguma QR atgriežas kartītes pārskatā vai sāk jaunu uzdevumu. Uzsākot citu uzdevumu, sākuma skatā izvēlas **Skenēt QR** vai ielīmē pilnu uzdevuma saiti laukā **Uzdevuma saite vai kods** un spiež **Atvērt uzdevumu**. Īsie kodi būs pieejami vēlāk. Ja izglītojamais aizver lapu pirms cita uzdevuma atvēršanas, atkārtoti atverot RouteWrite tajā pašā pārlūkā, atkal redzams iesnieguma QR.

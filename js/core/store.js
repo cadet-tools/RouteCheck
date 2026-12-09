@@ -22,7 +22,7 @@ function saveWorkspace() {
 }
 async function encKeyFor(r) {
     if (!r?.keys) return null;
-    if (!keyCache.has(r.id)) keyCache.set(r.id, await importTaskKeys(r.keys));
+    if (!keyCache.has(r.id)) keyCache.set(r.id, await importTaskKeys(r.keys, r.published));
     return keyCache.get(r.id);
 }
 // Padara uzdevumu par aktīvo un ielādē tā stāvokli globālajos mainīgajos.
@@ -92,6 +92,7 @@ async function findPacketTask(token) {
     for (const r of list) {
         try {
             const k = await encKeyFor(r);
+            if (!k?.enc) continue;
             const o = await decryptPacket(token, k.enc);
             if (typeof o?.task !== 'string' || !o.task) throw Error('Nederīgs vai bojāts iesnieguma kods.');
             const hit = { id: r.id, o };
@@ -159,7 +160,25 @@ async function mergeTasks(tasks) {
         const cur = workspace.tasks[r.id];
         if (!cur) { workspace.tasks[r.id] = r; added++; continue; }
         if (!cur.retake && r.retake) cur.retake = r.retake;
-        if (!cur.keys && r.keys) { cur.keys = r.keys; cur.published = r.published; }
+        if (r.keys) {
+            const existing = await importTaskKeys(cur.keys, cur.published);
+            if (!existing?.enc || !existing?.sign) {
+                const published = cur.published || r.published;
+                const recovered = await importTaskKeys(r.keys, published);
+                if (recovered.enc || recovered.sign) {
+                    cur.keys = { ...cur.keys };
+                    if (!existing?.enc && recovered.enc) {
+                        cur.keys.encPriv = r.keys.encPriv;
+                        cur.keys.encPub = published?.ek || r.keys.encPub;
+                    }
+                    if (!existing?.sign && recovered.sign) {
+                        cur.keys.signPriv = r.keys.signPriv;
+                        cur.keys.signPub = published?.vk || r.keys.signPub;
+                    }
+                    if (!cur.published && !existing?.enc && !existing?.sign) cur.published = r.published;
+                }
+            }
+        }
         // Ja kolēģis saņēma šo pašu QR pirms nodarbības sākuma, pārņem tā pirmo laika logu.
         const existing = cur.published, incoming = r.published;
         if (existing && incoming && existing.id === incoming.id && existing.ek === incoming.ek &&

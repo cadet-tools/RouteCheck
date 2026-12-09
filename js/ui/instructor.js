@@ -160,7 +160,7 @@ function helpPage() {
             uiText`<b>Nākamā grupa:</b> Uzdevuma QR lapā ieraksti grupas nosaukumu un spied „Izveidot kodu nākamajai grupai”. Jauns kods, jauns laiks, atsevišķi rezultāti.`]) +
         sec(uiText('Pārņem aktīvu nodarbību'), [
             uiText`Kolēģim sūti „Kartīti kolēģim” → „Kopīgu nodarbību”. Savai ierīcei izmanto „Uz savu citu ierīci”. Izglītojamie turpina ar to pašu uzdevuma QR. ${go('move', uiText('Pārsūtīšana'))}`,
-            uiText`Uzdevuma QR un atslēgas identificē nodarbību. Ja kods gaida apstrādi, pēc atslēgu ielādes sadaļā „Saņemt darbus” spied „Apstrādāt šeit”.`,
+            uiText`Ja kodi gaida atslēgas, atver „Saņemt darbus” → „Gaida apstrādi” un ielādē sākotnējo rezerves kopiju. Rīks mēģinās apstrādāt saglabātos kodus.`,
             uiText`Rezultāti katrā ierīcē tiek saglabāti atsevišķi. Pēc nodarbības savāc abas rezultātu kopas galvenajā ierīcē. Skenēšanas žurnālā „Dzēst rezultātu” pēc apstiprināšanas ļauj noņemt konkrēto darbu un to noskenēt vēlreiz.`]) +
         sec(uiText('Koplieto kartīti ar vērtējumu'), [
             uiText`Sadaļā „Vērtēšana un laiks” spied „Koplietot kartīti ar vērtējumu”. Izvēlies „Tikai kartīti” un izveido saiti vai failu ar paroli. Kolēģis saņems kartītes atbildes, vērtēšanas skalu, sliekšņus, punktus un pielaides.`,
