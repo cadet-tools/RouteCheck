@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.16.11 — iepriekšējo labojumu izlaidums
+- Atjaunināts versijas numurs rezultātu saišu, saglabāto darbu iesniegšanas un QR labojumu izlaidumam.
+
 ## 6.16.10 — saglabātie darbi un rezultātu QR
 - Rezultāta saite atveras pēc pārlādes un vēlāk tajā pašā pārlūkā, arī iepriekš nosūtītam QR.
 - Pēc darba laika beigām saglabātās atbildes var pārskatīt un iesniegt.
