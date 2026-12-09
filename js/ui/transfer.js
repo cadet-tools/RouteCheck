@@ -63,8 +63,8 @@ let relay = { on: false, kind: 'pend', i: 0, paused: false, timer: null, ms: 150
 const relayItems = () => relay.kind === 'hand' ? (handOut?.frames || []) : pendingList().map(x => link('submit', x.t));
 function pendingCard() {
     const n = pendingList().length; if (!n) return '';
-    return uiText`<details class="card pend"><summary>Gaida apstrādi: <span id="pendCount">${n}</span></summary><p class="muted mt-s">Kodi saglabāti šifrēti. Ja uzdevums ar atslēgām jau ir ielādēts šajā ierīcē, spied „Apstrādāt šeit”. Citādi pārsūti tos uz ierīci, kurai ir atslēgas.</p>` +
-        `<div class="row mt">${btn(uiText('Apstrādāt šeit'), 'pendRetry', '', 'primary lg')}${btn(icon('qr') + uiText('Pārsūtīt ar QR'), 'relayStart', '', 'lg')}${btn(uiText('Sūtīt failu'), 'pendShare', '', 'lg')}${btn(uiText('Kopēt visus'), 'pendCopy', '', 'lg')}</div>` +
+    return uiText`<details class="card pend"><summary>Gaida apstrādi: <span id="pendCount">${n}</span></summary><p class="muted mt-s">Kodi ir saglabāti šifrēti. Ielādē sākotnējā uzdevuma rezerves kopiju vai pārsūti kodus uz ierīci, kurā ir šī uzdevuma atslēgas.</p>` +
+        `<div class="row mt">${fileDrop('backupFile', '.json,application/json', uiText('Ielādēt kopiju'), 'restore', 'primary lg')}${btn(uiText('Apstrādāt šeit'), 'pendRetry', '', 'lg')}${btn(icon('qr') + uiText('Pārsūtīt ar QR'), 'relayStart', '', 'lg')}${btn(uiText('Sūtīt failu'), 'pendShare', '', 'lg')}${btn(uiText('Kopēt visus'), 'pendCopy', '', 'lg')}</div>` +
         uiText`<p class="hint">Datorā atver „Saņemt darbus” → „Sākt skenēšanu” un pavērs telefonu pret kameru; kodi mainās paši. Failu vari nosūtīt ar AirDrop, e-pastu vai mākoni un datorā spiest „Ielādēt failu”.</p>` +
         `<div class="row mt">${confirmBtn(uiText('Notīrīt pārsūtītos'), 'pendClear', '', uiText('Jā, dators tos jau saņēma'))}</div></details>`;
 }

@@ -150,7 +150,12 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
     }
     else if (t.id === 'backupFile') {
         const f = t.files?.[0]; t.value = ''; if (!f) return;
-        try { notice = await importBackup(await f.text()); page = 'tasks'; noticeTone = ''; }
+        try {
+            notice = await importBackup(await f.text());
+            page = pendingList().length ? 'transfer' : 'tasks';
+            if (page === 'transfer') await retryPendingOnReceive();
+            noticeTone = '';
+        }
         catch (err) { notice = err.message; noticeTone = 'bad'; }
     }
     else return;

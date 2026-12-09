@@ -32,6 +32,42 @@ async function student(taskLink, storage) {
 }
 (async () => {
   {
+    const source = await makeContext(), S = source.run;
+    S("refs=sampleRefs().slice(0,3);title='Atslēgu pārbaude'");
+    await S('publish(true)');
+    const complete = JSON.parse(S('backupJSON()'));
+    const record = complete.workspace.tasks[complete.workspace.activeId];
+    const packet = await S(`encryptPacket({ task:publicTask.id, id:'test-attempt', name:'Testa Persona', a:refs.map(r=>fields.map(([k])=>r[k] || '')) })`);
+    const damaged = JSON.parse(JSON.stringify(complete.workspace));
+    const broken = damaged.tasks[damaged.activeId];
+    damaged.tasks[damaged.activeId].keys.encPriv = { kty: 'EC' };
+    const collector = await makeContext(url, new Map([['routecheck:v4:workspace',JSON.stringify(damaged)]])), C = collector.run;
+    assert.equal(C('page'), 'home');
+    assert.equal(C('encPrivate'), null);
+    assert.ok(C('signPrivate'));
+    collector.ctx.packet = packet;
+    assert.equal((await C('importSubmission(packet,{quiet:true})')).kind,'pending');
+    const wrong = JSON.parse(JSON.stringify(complete));
+    wrong.workspace.tasks[wrong.workspace.activeId].keys = await S('newTaskKeys()');
+    collector.ctx.wrong = JSON.stringify(wrong);
+    await C('importBackup(wrong)');
+    assert.equal(C('encPrivate'), null);
+    assert.equal(C('pendingList().length'), 1);
+    collector.ctx.complete = JSON.stringify(complete);
+    await C('importBackup(complete)');
+    await C('retryPendingOnReceive()');
+    assert.equal(C('publicTask.id'), record.published.id);
+    assert.equal(C('pendingList().length'), 0);
+    assert.equal(C('subs[0].name'), 'Testa Persona');
+    delete broken.keys.signPriv;
+    broken.keys.encPriv = record.keys.encPriv;
+    const noSign = await makeContext(url, new Map([['routecheck:v4:workspace',JSON.stringify(damaged)]]));
+    noSign.ctx.packet = packet;
+    assert.equal(noSign.run('signPrivate'), null);
+    assert.equal((await noSign.run('importSubmission(packet,{quiet:true})')).kind,'submission');
+    pass('a partial key record keeps the workspace available, restores only matching keys and recovers queued submissions');
+  }
+  {
     const camera = await makeContext(), C = camera.run;
     camera.ctx.AbortController = AbortController;
     C(`const order = []; let stoppedTracks = 0, allowCamera = false, rejectPlayback = true;

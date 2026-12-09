@@ -1,5 +1,7 @@
 // Angļu valodas saskarnes teksti pēc latviešu atslēgas.
 const EN_TEXT = Object.freeze({
+    "Uzdevuma atslēgas ir nepilnīgas. Ielādē sākotnējo rezerves kopiju.": "The task keys are incomplete. Import the original backup.",
+    "Kodi ir saglabāti šifrēti. Ielādē sākotnējā uzdevuma rezerves kopiju vai pārsūti kodus uz ierīci, kurā ir šī uzdevuma atslēgas.": "Codes are saved encrypted. Import the original task backup or transfer the codes to a device that has the task keys.",
     "Atļauj šai vietnei izmantot kameru pārlūka vai ierīces iestatījumos un spied „Atsākt”.": "Allow this site to use the camera in your browser or device settings, then choose Resume.",
     "Kameru nevar ieslēgt. Aizver citas lietotnes, kas izmanto kameru, un spied „Atsākt”.": "The camera could not start. Close other apps that use it, then choose Resume.",
     "Pārlūks neatrada kameru.": "The browser could not find a camera.",
@@ -1101,7 +1103,7 @@ const EN_TEXT = Object.freeze({
     "Uzdevuma QR": "Task QR",
     "Uzdevuma QR lapā ieraksti grupas nosaukumu un spied „Izveidot kodu nākamajai grupai”. Jauns kods, jauns laiks, atsevišķi rezultāti.": "Enter the group name on the Task QR page and choose Create code for the next group. It has a new code, timer and separate results.",
     "Uzdevuma QR no pareizajām atbildēm iekļauj tikai tos laukus, kurus nodarbību vadītājs atzīmējis kā dotus.": "A task QR includes correct answers only for fields the session leader chose to provide.",
-    "Uzdevuma QR un atslēgas identificē nodarbību. Ja kods gaida apstrādi, pēc atslēgu ielādes sadaļā „Saņemt darbus” spied „Apstrādāt šeit”.": "The QR and task keys identify the session. If a submission is queued, import the keys and choose Process here under Receive submissions.",
+    "Ja kodi gaida atslēgas, atver „Saņemt darbus” → „Gaida apstrādi” un ielādē sākotnējo rezerves kopiju. Rīks mēģinās apstrādāt saglabātos kodus.": "If codes are awaiting keys, go to Receive submissions → Awaiting processing and import the original backup. The app will try to process the saved codes.",
     "Uzdevuma QR → Sākt laiku.": "Task QR → Start timer.",
     "Uzdevumam nav nodarbību vadītāja publiskās atslēgas.": "The task has no public key for its session leader.",
     "Uzdevumam nav publiskās atslēgas.": "The task has no public key.",

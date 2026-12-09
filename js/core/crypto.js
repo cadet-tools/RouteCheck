@@ -27,11 +27,20 @@ async function newTaskKeys() {
         signPriv: await crypto.subtle.exportKey('jwk', s.privateKey), signPub: b64(await crypto.subtle.exportKey('raw', s.publicKey))
     };
 }
-async function importTaskKeys(k) {
-    return {
-        enc: await crypto.subtle.importKey('jwk', k.encPriv, EC, false, ['deriveBits']),
-        sign: await crypto.subtle.importKey('jwk', k.signPriv, SIG, false, ['sign'])
-    };
+async function importTaskKeys(k, published) {
+    async function read(jwk, expected, algorithm, usage) {
+        if (!jwk?.d) return null;
+        try {
+            const x = unb64(jwk.x), y = unb64(jwk.y);
+            if (x.length !== 32 || y.length !== 32 || (expected && expected !== b64(new Uint8Array([4, ...x, ...y])))) return null;
+            return await crypto.subtle.importKey('jwk', jwk, algorithm, false, [usage]);
+        } catch { return null; }
+    }
+    const [enc, sign] = await Promise.all([
+        read(k?.encPriv, published?.ek || k?.encPub, EC, 'deriveBits'),
+        read(k?.signPriv, published?.vk || k?.signPub, SIG, 'sign')
+    ]);
+    return { enc, sign };
 }
 // salt = izglītojamā vienreizējā publiskā atslēga (abās pusēs vienāda).
 async function aesFromShared(priv, pubRaw, salt) {

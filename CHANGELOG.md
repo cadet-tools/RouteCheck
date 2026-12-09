@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.16.13 — uzdevuma atslēgu atjaunošana
+- Rezerves kopija var papildināt nepilnīgu atslēgu ierakstu. Saņemšanas skatā var ielādēt oriģinālo kopiju un automātiski apstrādāt jau saglabātos QR.
+
 ## 6.16.12 — kameras palaišana QR skenerī
 - Kameras atļauju pieprasa, nospiežot skenēšanas pogu. Ja pārlūks liedz piekļuvi vai video neizdodas palaist, skeneris parāda norādi un pogu **Atsākt**.
 

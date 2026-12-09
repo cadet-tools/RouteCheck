@@ -25,7 +25,9 @@ async function publish(silent = false) {
     if (!publicTask) {
         validateRefs();
         if (!activeKeys) { activeKeys = await newTaskKeys(); keyCache.delete(workspace.activeId); }
-        const k = await importTaskKeys(activeKeys); encPrivate = k.enc; signPrivate = k.sign;
+        const k = await importTaskKeys(activeKeys);
+        if (!k.enc || !k.sign || !activeKeys.encPub || !activeKeys.signPub) throw Error(uiText('Uzdevuma atslēgas ir nepilnīgas. Ielādē sākotnējo rezerves kopiju.'));
+        encPrivate = k.enc; signPrivate = k.sign;
         publicTask = { ...draftTask(), id: id(), ek: activeKeys.encPub, vk: activeKeys.signPub, published: Date.now() };
     }
     assignmentLink = link('task', await packObj(publicTask)); qrRender = true;
