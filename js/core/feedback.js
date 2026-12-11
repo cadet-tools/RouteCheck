@@ -129,6 +129,7 @@ async function openFeedback(value, { fromScanner = false } = {}) {
     if (![1, 2].includes(o.v) || !Array.isArray(o.r) || !Array.isArray(o.f)) throw Error('Nederīgs rezultāta kods.');
     fbView = { ...o };
     fbRouteHash = '#result=' + raw;
+    logDiagnostic('result', 'opened', { taskId });
     return fbView;
 }
 async function scanOwnFeedback() {
@@ -140,7 +141,7 @@ async function scanOwnFeedback() {
         onCode: async value => {
             const overlay = scanOv;
             try { await openFeedback(value, { fromScanner: true }); }
-            catch (e) { if (scanOv === overlay) scanFlash('bad', uiText('Rezultātu nevar atvērt'), e.message); return; }
+            catch (e) { logDiagnostic('result', 'open_error', { taskId: publicTask?.id }); if (scanOv === overlay) scanFlash('bad', uiText('Rezultātu nevar atvērt'), e.message); return; }
             if (scanOv !== overlay) return;
             page = 'result'; notice = ''; noticeTone = '';
             if (standalone && !previewMode) replaceRoute(fbRouteHash);
@@ -202,6 +203,7 @@ function openFeedbackShow(list, selectedIndex) {
         notice = uiText('Rezultātu logs tika bloķēts. Atļauj uznirstošos logus šai lapai un mēģini vēlreiz.');
         noticeTone = 'warn'; render(); return;
     }
+    logCardDiagnostic('result', 'presentation_opened');
     scrollResultDetail(true);
     if (feedbackCloseListener) window.removeEventListener('message', feedbackCloseListener);
     feedbackCloseListener = e => {

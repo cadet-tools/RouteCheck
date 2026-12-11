@@ -129,7 +129,7 @@ function dataPage() {
 function aboutPage() {
     const tools = developerMode ? uiText`<section class="card">
         <h2 tabindex="-1" id="developerModeTitle">Esat izstrādātāja režīmā</h2>
-        <p class="muted mt-s">Žurnālā ir līdz ${DIAGNOSTIC_LIMIT} pēdējiem pārsūtīšanas, saņemšanas un atbloķēšanas notikumiem šajā pārlūkā.</p>
+        <p class="muted mt-s">Žurnālā ir līdz ${DIAGNOSTIC_LIMIT} pēdējām darbībām šajā pārlūkā, tostarp par uzdevumu sākšanu, pārsūtīšanu, saņemšanu un dzēšanu.</p>
         <div class="row mt">${btn(uiText('Lejupielādēt darbību žurnālu'), 'diagnosticsExport', '', 'primary')}${btn(uiText('Izslēgt izstrādātāja režīmu'), 'developerOff')}</div>
     </section>` : '';
     return header(uiText('<button type="button" class="about-trigger" id="aboutTrigger" data-a="developerTap">Par rīku</button>'), uiText('RouteCheck — digitālā maršruta kartīte')) + tools +

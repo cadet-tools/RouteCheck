@@ -93,6 +93,10 @@ document.addEventListener('drop', e => {
 });
 document.addEventListener('change', trackUpdateAction(async (e) => {
     let t = e.target, d = t.dataset;
+    if (!standalone && !previewMode && (d.ref !== undefined || d.over || d.level || d.gradeidx !== undefined ||
+        d.points || (d.cfg && !settingsLocked()) || ['title', 'qrGroup', 'qrSchool', 'ptCustom'].includes(t.id))) {
+        logCardDiagnostic('task', 'edited');
+    }
     if (d.cell) { const [k, j] = d.cell.split(':'); touched.add('c:' + k + ':' + j); cellError(k, +j); return; }
     if (d.answer) { touched.add(d.leg + ':' + d.answer); if (+d.leg === step) showFieldError(d.answer); return; }
     if (d.rf) { rf[d.rf] = t.value; active = -1; render(); return; }
@@ -116,7 +120,7 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
     if (t.id === 'studentInsSel') { touched.add('studentIns'); insOther = t.value === '__other'; studentIns = insOther ? '' : t.value; saveDraft(); render(); if (insOther) setTimeout(() => $('studentIns')?.focus(), 30); return; }
     if (['name', 'studentGroup', 'studentSchool', 'studentIns'].includes(t.id)) { touched.add(t.id); const m = { name: nameError, studentGroup: groupError, studentSchool: schoolError, studentIns: insError }[t.id](), el = $('err-' + t.id); if (el && 'textContent' in el) el.textContent = m; t.setAttribute?.('aria-invalid', m ? 'true' : 'false'); return; }
     if (d.retakeId !== undefined) { if (t.checked) retakeSelected.add(d.retakeId); else retakeSelected.delete(d.retakeId); return; }
-    if (t.id === 'taskSwitch') { await activate(t.value); notice = uiText('Atvērts: ') + title; if (['student', 'qr', 'retake'].includes(page)) page = 'home'; }
+    if (t.id === 'taskSwitch') { await activate(t.value); recordTaskOpened(); notice = uiText('Atvērts: ') + title; if (['student', 'qr', 'retake'].includes(page)) page = 'home'; }
     else if (d.level || d.gradeidx !== undefined) { refreshGradeRanges(); return; }
     else if (t.id === 'legCount') { if (!structChange()) { render(); return; } const n = Math.max(1, Math.min(30, Math.round(+t.value || 1))); while (refs.length < n) refs.push(blankLeg(refs.at(-1)?.to || '')); if (refs.length > n) refs = refs.slice(0, n); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); }
     else if (t.id === 'rowIndex') rowIndex = +t.value;
@@ -145,8 +149,9 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
     else if (t.id === 'packFile') { const f = t.files?.[0]; t.value = ''; if (!f) return; try { await importMany(await f.text()); } catch (err) { notice = err.message; noticeTone = 'bad'; render(); } return; }
     else if (t.id === 'qrImage') {
         const f = t.files?.[0]; t.value = ''; if (!f) return;
-        try { const v = await decodeImageFile(f); await importSubmission(v); return; }
-        catch (err) { notice = err.message; }
+        let value;
+        try { value = await decodeImageFile(f); await importSubmission(value); return; }
+        catch (err) { if (!value) logDiagnostic('scanner', 'image_error'); notice = err.message; }
     }
     else if (t.id === 'backupFile') {
         const f = t.files?.[0]; t.value = ''; if (!f) return;
@@ -156,7 +161,7 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
             if (page === 'transfer') await retryPendingOnReceive();
             noticeTone = '';
         }
-        catch (err) { notice = err.message; noticeTone = 'bad'; }
+        catch (err) { logDiagnostic('copy', 'backup_error'); notice = err.message; noticeTone = 'bad'; }
     }
     else return;
     render();
@@ -259,24 +264,26 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'cancelConfirm': break;
             case 'add':
                 if (!structChange()) break;
-                if (refs.length < 30) { refs.push(blankLeg(refs.at(-1).to)); answers = empty(); }
+                if (refs.length < 30) { refs.push(blankLeg(refs.at(-1).to)); answers = empty(); logCardDiagnostic('task', 'leg_added'); }
                 break;
             case 'remove':
                 if (!structChange()) break;
-                if (refs.length > 1) { refs.pop(); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); }
+                if (refs.length > 1) { refs.pop(); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); logCardDiagnostic('task', 'leg_deleted'); }
                 break;
             case 'wipeCard':
                 if (!structChange()) break;
+                logCardDiagnostic('task', 'card_cleared');
                 refs = [blankLeg()]; rowIndex = 0; answers = empty(); confirmAction = ''; notice = uiText('Kartīte notīrīta: visi posmi un atbildes dzēsti.'); break;
             case 'clearCard':
                 if (!structChange()) break;
+                logCardDiagnostic('task', 'answers_cleared');
                 refs = refs.map(() => blankLeg()); answers = empty(); confirmAction = ''; notice = uiText('Atbildes notīrītas.'); break;
             case 'insLeg':
                 if (refs.length >= 30 || !structChange()) break;
-                refs.splice(+v + 1, 0, blankLeg(refs[+v].to)); answers = empty(); break;
+                refs.splice(+v + 1, 0, blankLeg(refs[+v].to)); answers = empty(); logCardDiagnostic('task', 'leg_added'); break;
             case 'delLeg':
                 if (refs.length <= 1 || !structChange()) break;
-                refs.splice(+v, 1); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); break;
+                refs.splice(+v, 1); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); logCardDiagnostic('task', 'leg_deleted'); break;
             case 'sample':
                 if (!structChange()) break; confirmAction = '';
                 refs = sampleRefs(coordinateDigits(cfg.coordDigits)); if ([uiText('Jauna maršruta kartīte'), uiText('Jauna maršruta kartīte')].includes(title)) title = uiText('Parauga maršruts'); answers = empty(); notice = uiText('Ielādēts parauga maršruts (izdomāti dati).');
@@ -304,12 +311,12 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'preview': {
                 touched.add('name'); touched.add('studentGroup'); touched.add('studentSchool'); touched.add('studentIns');
                 const who = whoError();
-                if (timeUp()) { subview = 'preview'; if (who) throw Error(who); break; }
+                if (timeUp()) { subview = 'preview'; if (who) throw Error(who); logWorkDiagnostic('preview_opened'); break; }
                 const errs = cardErrors();
                 answers.forEach((_, i) => visited.add(i));
                 // Nepilnīgu kartīti var pārskatīt un iesniegt — pārskatā redzams, kas trūkst, iesniedzot jāapstiprina ar slīdni.
                 if (who) { whoOpen = true; throw Error(who); }
-                subview = 'preview'; void errs; break;
+                subview = 'preview'; logWorkDiagnostic('preview_opened'); void errs; break;
             }
             case 'backForm': if (timeUp()) throw Error('Laiks ir beidzies — atbildes vairs nevar mainīt.'); subview = 'form'; break;
             case 'whoGo': touched.add('name'); touched.add('studentGroup'); touched.add('studentSchool'); touched.add('studentIns'); if (whoError()) throw Error(whoError()); saveDraft(); notice = ''; break;
@@ -348,7 +355,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'scan': await startBatchScan(); return;
             case 'image': $('qrImage').click(); return;
             case 'packFile': $('packFile').click(); return;
-            case 'relayStart': stopScan(); relay.kind = 'pend'; relay.on = true; relay.paused = false; relay.i = 0; render(); relayTick(); return;
+            case 'relayStart': logDiagnostic('submission', 'pending_exported'); stopScan(); relay.kind = 'pend'; relay.on = true; relay.paused = false; relay.i = 0; render(); relayTick(); return;
             case 'relayStop': relay.on = false; relayTick(); break;
             case 'relayPause': relay.paused = !relay.paused; render(); relayTick(); return;
             case 'relayStep': relay.paused = true; relay.i = (relay.i + (+v) + relayItems().length) % relayItems().length; render(); relayTick(); return;
@@ -360,9 +367,9 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'handLoad': $('handFileIn').click(); return;
             case 'handOpen': notice = await openHandover(handIn.sealed || handIn.parts.join(''), $('handPin')?.value || ''); page = profileSuggest ? 'prefs' : 'home'; break;
             case 'handReset': handIn = { sid: '', n: 0, parts: [], pin: '' }; break;
-            case 'pendRetry': await importMany(pendingFile()); return;
-            case 'pendCopy': await copyText(pendingList().map(x => link('submit', x.t)).join('\n')); return;
-            case 'pendClear': workspace.pending = []; relay.on = false; saveWorkspace(); notice = uiText('Saraksts notīrīts.'); break;
+            case 'pendRetry': logDiagnostic('submission', 'pending_retry'); await importMany(pendingFile()); return;
+            case 'pendCopy': await copyText(pendingList().map(x => link('submit', x.t)).join('\n')); logDiagnostic('submission', 'pending_exported'); return;
+            case 'pendClear': if (pendingList().length) logDiagnostic('storage', 'pending_cleared'); workspace.pending = []; relay.on = false; saveWorkspace(); notice = uiText('Saraksts notīrīts.'); break;
             case 'testViolation': violation('Simulēts pārkāpums (tests)'); return;
             case 'receiveIncident': await importSubmission(incidentLink); return;
             case 'selectIncident': selectedIncident = incidents.find(x => x.incidentId === v); unlockToken = ''; break;
@@ -371,7 +378,8 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 confirmAction = '';
                 const index = incidents.findIndex(record => record.incidentId === v);
                 if (index < 0) break;
-                incidents.splice(index, 1);
+                const [deleted] = incidents.splice(index, 1);
+                logCardDiagnostic('submission', 'incident_deleted', activeRecord(), { taskId: deleted.task || publicTask?.id });
                 if (selectedIncident?.incidentId === v) { selectedIncident = null; unlockToken = unlockCode = ''; }
                 notice = uiText('Pārkāpuma ieraksts dzēsts.');
                 break;
@@ -415,7 +423,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 break;
             }
             case 'retakeWork': rf = { g: '', s: '', i: '', l: '', q: '' }; active = subs.findIndex(s => s.id === v); break;
-            case 'csv': downloadCSV(v); return;
+            case 'csv': downloadCSV(v); logCardDiagnostic('result', 'csv_exported'); return;
             case 'fbShow': openFeedbackShow(shownIdx(), v === 'all' ? undefined : active); return;
             case 'feedbackAuto': if (page === 'feedbackPresent') toggleFeedbackAuto(); return;
             case 'feedbackPrev': if (page === 'feedbackPresent' && fbShow) fbGo(fbShow.i - 1); return;
@@ -462,7 +470,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'mvSelNone': mvSel.clear(); break;
             case 'mvStart': stopScan(); await makeHandover({ ids: [...mvSel] }); relay.kind = 'hand'; relay.on = true; relay.paused = false; relay.i = 0; relay.ms = Math.max(relay.ms, 1200); render(); relayTick(); try { window.scrollTo(0, 0); } catch { } return;
             case 'mvFile': { const h = await makeHandover({ ids: [...mvSel] }); downloadFile(`RouteCheck rezultati ${fileSafe(h.title)}.json`, JSON.stringify({ format: 'routecheck-handover-file', v: 1, sealed: h.sealed }), 'application/json'); notice = uiText`Fails ar ${h.count} darbiem lejupielādēts. Nosūti to kolēģim un pasaki kodu ${h.pin.slice(0, 3)} ${h.pin.slice(3)} (derīgs 30 min).`; break; }
-            case 'mvDelGiven': { const ids = handOut?.ids || []; const n0 = subs.length; subs = subs.filter(s => !ids.includes(s.id)); mvSel.clear(); notice = uiText`Dzēsti ${n0 - subs.length} nodotie darbi.`; handOut = null; active = Math.max(0, subs.length - 1); confirmAction = ''; break; }
+            case 'mvDelGiven': { const ids = handOut?.ids || []; const n0 = subs.length; for (const id of ids) removeSubmission(workspace.activeId, id); mvSel.clear(); notice = uiText`Dzēsti ${n0 - subs.length} nodotie darbi.`; handOut = null; active = Math.max(0, subs.length - 1); confirmAction = ''; break; }
             case 'mvOne': mvSel = new Set([v]); page = 'move'; setTimeout(() => $('mvRes')?.scrollIntoView({ block: 'start' }), 50); break;
             case 'mvKeep': handOut = null; break;
             case 'delScanned': {
@@ -490,12 +498,15 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'delSub': removeSubmission(workspace.activeId, v); notice = uiText('Darbs dzēsts.'); break;
             case 'newTask': await createTask(); page = 'editor'; notice = uiText('Jauna kartīte izveidota. Ievadi nosaukumu un pareizās atbildes.'); noticeTone = ''; break;
             case 'showQr': if (!publicTask) await publish(true); page = 'qr'; await publish(true); break;
-            case 'openTask': await activate(v); page = 'home'; break;
+            case 'openTask': await activate(v); recordTaskOpened(); page = 'home'; break;
             case 'dupTask': await duplicateTask(v); page = 'editor'; notice = uiText('Kopija izveidota. Grupas lauku vari aizpildīt vai atstāt tukšu.'); break;
             case 'delTask': await deleteTask(v); confirmAction = ''; notice = uiText('Uzdevums dzēsts.'); break;
-            case 'backup': exportBackup(); notice = uiText('Rezerves kopija lejupielādēta.'); break;
+            case 'backup': await exportBackup(); notice = uiText('Rezerves kopija lejupielādēta.'); break;
             case 'restore': $('backupFile').click(); return;
             case 'wipe':
+                captureActive();
+                for (const record of Object.values(workspace.tasks)) logCardDiagnostic('task', 'deleted', record);
+                logDiagnostic('storage', 'workspace_cleared');
                 try { localStorage.removeItem(WS_KEY); } catch { }
                 workspace = { v: 4, activeId: '', tasks: {}, base: '' }; lastSaved = ''; keyCache.clear(); await createTask(); page = 'home'; confirmAction = ''; notice = uiText('Visi dati no šīs ierīces dzēsti.'); break;
             case 'detail': showResultDetail(v, el); return;
@@ -653,6 +664,7 @@ async function openStudentTask(hash, t) {
         if (publicTask.ek !== t.ek || publicTask.vk !== t.vk || publicTask.n !== t.n) {
             throw Error('QR neatbilst iesāktajam uzdevumam.');
         }
+        logWorkDiagnostic('opened', t);
         if (tutorialDone && phaseOf(publicTask) !== 'before' && startedAt && startedAt <= now()) {
             replaceRoute(taskHash);
             return;
@@ -665,6 +677,7 @@ async function openStudentTask(hash, t) {
         return;
     }
     publicTask = t; standalone = true; page = 'student'; taskHash = hash;
+    logWorkDiagnostic('opened', t);
     showStartup(true);
     await syncClock(); resetStudent();
     saveDraft();
@@ -716,6 +729,8 @@ async function openQRRoute(hash) {
     }
 }
 function qrRouteError(err) {
+    if (location.hash.startsWith('#result=')) logDiagnostic('result', 'open_error');
+    if (location.hash.startsWith('#task=')) logDiagnostic('work', 'open_error');
     notice = uiText('Saiti nevar atvērt: ') + err.message; noticeTone = 'bad';
     if (standalone && page === 'student' && taskHash) {
         replaceRoute(taskHash);

@@ -1305,7 +1305,7 @@ const EN_TEXT = Object.freeze({
     "pārk.": "incidents",
     "pārkāpumi": "incidents",
     "pārkāpums": "incident",
-    "pēdējiem pārsūtīšanas, saņemšanas un atbloķēšanas notikumiem šajā pārlūkā.": "recent transfer, receipt and unlock events from this browser.",
+    "pēdējām darbībām šajā pārlūkā, tostarp par uzdevumu sākšanu, pārsūtīšanu, saņemšanu un dzēšanu.": "recent actions in this browser, including starting, transferring, receiving and deleting tasks.",
     "rakstzīmes)": "characters)",
     "rakstzīmēm.": "characters.",
     "s\">Skolas nosaukums (pēc izvēles)": "s\">School name (optional)",

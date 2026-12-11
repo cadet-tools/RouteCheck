@@ -209,16 +209,18 @@ async function scanCamera() {
             onEnd: () => {
                 if (!activeCamera()) return;
                 overlay.camera = null; scanStop = null;
+                logDiagnostic('scanner', 'interrupted', { mode: overlay.mode });
                 scanState('bad', uiText('Kamera tika apturēta — spied „Atsākt”.'));
                 $('scRestart').hidden = false; $('scTorch').hidden = true;
             }
         });
         if (!activeCamera()) { stop(); return; }
         scanStop = stop; scanState('live', overlay.hint);
+        logDiagnostic('scanner', 'started', { mode: overlay.mode });
         try { $('scTorch').hidden = !stop.track?.getCapabilities?.().torch; } catch { }
     } catch (e) {
         if (!activeCamera()) return;
-        logDiagnostic(overlay.mode === 'unlock' ? 'unlock' : 'scanner', 'camera_unavailable');
+        logDiagnostic(overlay.mode === 'unlock' ? 'unlock' : 'scanner', 'camera_unavailable', { mode: overlay.mode });
         scanState('bad', [e.message || uiText('Kamera nav pieejama.'), overlay.cameraHelp].filter(Boolean).join(' '));
         $('scRestart').hidden = false;
     }
@@ -236,6 +238,7 @@ async function openScanOverlay({ mode = 'instructor', title, hint, cameraHelp, o
     document.body.append(el); document.body.classList.add('scan-open');
     const overlay = { el, mode, hint, cameraHelp, onCode, onClose, torch: false };
     scanOv = overlay;
+    logDiagnostic('scanner', 'opened', { mode });
     el.addEventListener('click', async e => {
         const a = e.target.closest('[data-sc]')?.dataset.sc;
         if (a === 'close') closeScanOverlay();
@@ -256,6 +259,7 @@ function closeScanOverlay(rerender = true) {
     const o = scanOv; try { o.ask?.(false); } catch { } scanOv = null; o.camera?.abort(); stopScan(); clearTimeout(o.ft);
     try { o.wake?.release(); } catch { }
     o.el.remove(); document.body.classList.remove('scan-open');
+    logDiagnostic('scanner', 'closed', { mode: o.mode });
     o.onClose?.();
     if (rerender) render();
 }

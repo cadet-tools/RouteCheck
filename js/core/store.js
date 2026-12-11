@@ -8,6 +8,9 @@ function newRecord(sample = false) {
     return { id: id(), title: sample ? uiText('Parauga maršruts') : uiText('Jauna maršruta kartīte'), group: '', school: '', refs: sample ? sampleRefs() : [blankLeg(), blankLeg(), blankLeg()], cfg: { ...defaultCfg(), instructors: [...(workspace.insDefault || [])] }, given: defaultGiven(), graded: defaultGraded(), published: null, keys: null, subs: [], incidents: [], created: Date.now() };
 }
 function activeRecord() { return workspace.tasks[workspace.activeId]; }
+function recordTaskOpened() {
+    logCardDiagnostic('task', 'opened', activeRecord(), { keys: diagnosticKeyState({ enc: encPrivate, sign: signPrivate }) });
+}
 function captureActive() {
     const r = activeRecord(); if (!r) return;
     Object.assign(r, { title, group, school, refs: cp(refs), cfg: cp(cfg), given: cp(given), graded: cp(graded), published: publicTask ? cp(publicTask) : null, keys: activeKeys, subs: cp(subs), incidents: cp(incidents) });
@@ -18,7 +21,10 @@ function saveWorkspace() {
     const s = JSON.stringify(workspace);
     if (s === lastSaved) return;
     try { localStorage.setItem(WS_KEY, s); lastSaved = s; storageError = ''; }
-    catch { storageError = uiText('Neizdevās saglabāt datus šajā pārlūkā (pilna atmiņa vai privātais režīms). Lejupielādē rezerves kopiju!'); }
+    catch {
+        storageError = uiText('Neizdevās saglabāt datus šajā pārlūkā (pilna atmiņa vai privātais režīms). Lejupielādē rezerves kopiju!');
+        logCardDiagnostic('storage', 'save_failed');
+    }
 }
 async function encKeyFor(r) {
     if (!r?.keys) return null;
@@ -46,16 +52,26 @@ async function loadWorkspace() {
     if (!workspace.tasks[workspace.activeId]) workspace.activeId = Object.keys(workspace.tasks)[0];
     const id0 = workspace.activeId; workspace.activeId = '';
     await activate(id0);
+    if (publicTask) recordTaskOpened();
 }
-async function createTask(sample = false) { const r = newRecord(sample); workspace.tasks[r.id] = r; await activate(r.id); }
+async function createTask(sample = false) {
+    const r = newRecord(sample);
+    workspace.tasks[r.id] = r;
+    await activate(r.id);
+    logCardDiagnostic('task', 'created', r);
+}
 async function duplicateTask(taskId, { title, group = '', school = '', keepPlan = false } = {}) {
     captureActive(); const s = workspace.tasks[taskId], r = newRecord();
     Object.assign(r, { title: title ?? s.title + ' (kopija)', group, school, refs: cp(s.refs), cfg: cp(s.cfg), given: cp(s.given), graded: cp(s.graded) });
     if (!keepPlan) delete r.cfg.plan;
-    workspace.tasks[r.id] = r; await activate(r.id); logDiagnostic('copy', 'created');
+    workspace.tasks[r.id] = r; await activate(r.id); logCardDiagnostic('copy', 'created', r, { sourceCardId: s.id });
 }
 async function deleteTask(taskId) {
-    captureActive(); delete workspace.tasks[taskId]; keyCache.delete(taskId);
+    captureActive();
+    const r = workspace.tasks[taskId];
+    if (!r) return;
+    delete workspace.tasks[taskId]; keyCache.delete(taskId);
+    logCardDiagnostic('task', 'deleted', r);
     if (workspace.activeId === taskId) { workspace.activeId = ''; const rest = sortedTasks(); if (rest.length) await activate(rest[0].id); else await createTask(); }
     else saveWorkspace();
 }
@@ -69,6 +85,8 @@ function hasIncident(taskId, incidentId) {
 }
 function removeSubmission(taskId, subId) {
     if (!hasSubmission(taskId, subId)) return false;
+    const record = workspace.tasks[taskId];
+    const previous = (taskId === workspace.activeId ? subs : record.subs).find(s => s.id === subId);
     if (taskId === workspace.activeId) {
         const selected = subs[active]?.id;
         subs = subs.filter(s => s.id !== subId);
@@ -79,6 +97,7 @@ function removeSubmission(taskId, subId) {
         r.subs = r.subs.filter(s => s.id !== subId);
     }
     saveWorkspace();
+    logCardDiagnostic('submission', 'deleted', record, { taskId: previous.task || record.published?.id });
     return true;
 }
 function sortedTasks() { return Object.values(workspace.tasks).sort((a, b) => (b.created || 0) - (a.created || 0)); }
@@ -131,7 +150,12 @@ function downloadFile(name, text, type) {
     document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 const today = () => new Date().toISOString().slice(0, 10);
-function exportBackup() { downloadFile('routecheck-rezerves-kopija-' + today() + '.json', backupJSON(), 'application/json'); workspace.lastBackup = Date.now(); saveWorkspace(); }
+async function exportBackup() {
+    const text = backupJSON();
+    downloadFile('routecheck-rezerves-kopija-' + today() + '.json', text, 'application/json');
+    workspace.lastBackup = Date.now(); saveWorkspace();
+    logDiagnostic('copy', 'backup_exported', { ref: await diagnosticRef(text) });
+}
 // Apvieno rezerves kopiju ar esošo darba vidi: jauni uzdevumi tiek pievienoti, esošajiem apvieno iesniegumus/incidentus.
 async function importBackup(text) {
     let x; try { x = JSON.parse(text); } catch { throw Error('Fails nav derīga rezerves kopija.'); }
@@ -148,7 +172,7 @@ async function importBackup(text) {
     }
     const restoredPending = pending.length - initialPending;
     if (restoredPending) saveWorkspace();
-    logDiagnostic('copy', 'backup_imported');
+    logDiagnostic('copy', 'backup_imported', { ref: await diagnosticRef(text) });
     return uiText`Rezerves kopija ielādēta: ${added} jauni uzdevumi, ${merged} apvienoti.` +
         (restoredPending ? uiText` Atjaunoti šifrētie kodi: ${restoredPending}.` : '');
 }
@@ -158,14 +182,19 @@ async function mergeTasks(tasks) {
     for (const r of Object.values(tasks)) {
         if (!r || typeof r.id !== 'string' || !Array.isArray(r.refs)) continue;
         const cur = workspace.tasks[r.id];
-        if (!cur) { workspace.tasks[r.id] = r; added++; continue; }
+        if (!cur) {
+            workspace.tasks[r.id] = r;
+            added++;
+            logCardDiagnostic('copy', 'record_added', r, { keys: diagnosticKeyState(await importTaskKeys(r.keys, r.published)) });
+            continue;
+        }
         if (!cur.retake && r.retake) cur.retake = r.retake;
         if (r.keys) {
             const existing = await importTaskKeys(cur.keys, cur.published);
             if (!existing?.enc || !existing?.sign) {
                 const published = cur.published || r.published;
                 const recovered = await importTaskKeys(r.keys, published);
-                if (recovered.enc || recovered.sign) {
+                if ((!existing.enc && recovered.enc) || (!existing.sign && recovered.sign)) {
                     cur.keys = { ...cur.keys };
                     if (!existing?.enc && recovered.enc) {
                         cur.keys.encPriv = r.keys.encPriv;
@@ -176,6 +205,9 @@ async function mergeTasks(tasks) {
                         cur.keys.signPub = published?.vk || r.keys.signPub;
                     }
                     if (!cur.published && !existing?.enc && !existing?.sign) cur.published = r.published;
+                    logCardDiagnostic('copy', 'keys_restored', cur, {
+                        keys: diagnosticKeyState({ enc: existing.enc || recovered.enc, sign: existing.sign || recovered.sign })
+                    });
                 }
             }
         }
@@ -193,6 +225,7 @@ async function mergeTasks(tasks) {
         }
         for (const s of r.incidents || []) if (!cur.incidents.some(y => y.incidentId === s.incidentId)) cur.incidents.push(s);
         merged++;
+        logCardDiagnostic('copy', 'record_merged', cur, { keys: diagnosticKeyState(await importTaskKeys(cur.keys, cur.published)) });
     }
     keyCache.clear(); const cur = workspace.activeId; workspace.activeId = ''; await activate(workspace.tasks[cur] ? cur : sortedTasks()[0].id);
     return { added, merged };
@@ -214,7 +247,9 @@ async function makeHandover({ ids = null } = {}) {
     const sealed = await sealWithPin({ format: 'routecheck-handover', v: 1, exp: Date.now() + HAND_TTL, tasks: { [r.id]: r }, insDefault: ids ? [] : workspace.insDefault || [], from: profileName(), kind }, pin);
     const sid = id().slice(0, 6), n = Math.ceil(sealed.length / HAND_CHUNK);
     handOut = { pin, sealed, kind, ids, count: r.subs?.length || 0, title: r.title, frames: Array.from({ length: n }, (_, i) => `RCH1:${sid}:${i + 1}:${n}:${sealed.slice(i * HAND_CHUNK, (i + 1) * HAND_CHUNK)}`), exp: Date.now() + HAND_TTL };
-    logDiagnostic('transfer', ids ? 'results_created' : 'device_created');
+    const ref = await diagnosticRef(sealed);
+    const keys = diagnosticKeyState(await importTaskKeys(r.keys, r.published));
+    logCardDiagnostic('transfer', ids ? 'results_created' : 'device_created', r, { ref, keys });
     return handOut;
 }
 // Telefons: viena QR daļa. Atgriež {got, n, done}.
@@ -227,14 +262,18 @@ function takeHandPart(v) {
 }
 async function openHandover(sealed, pin) {
     pin = String(pin).replace(/\s/g, '');
-    if (!/^\d{6}$/.test(pin)) throw Error('Ieraksti 6 ciparu kodu no datora ekrāna.');
+    const ref = await diagnosticRef(sealed);
+    if (!/^\d{6}$/.test(pin)) {
+        logDiagnostic('transfer', 'open_error', { ref });
+        throw Error('Ieraksti 6 ciparu kodu no datora ekrāna.');
+    }
     let x;
     try {
         x = await openWithPin(sealed, pin);
         if (x?.format !== 'routecheck-handover' || !x.tasks) throw Error('Tie nav RouteCheck pārneses dati.');
-    } catch (e) { logDiagnostic('transfer', 'open_error'); throw e; }
+    } catch (e) { logDiagnostic('transfer', 'open_error', { ref }); throw e; }
     if (Date.now() > x.exp) {
-        logDiagnostic('transfer', 'expired');
+        logDiagnostic('transfer', 'expired', { ref });
         throw Error('Pārneses kods ir novecojis (derīgs 30 minūtes). Datorā izveido jaunu.');
     }
     if (Array.isArray(x.insDefault) && !workspace.insDefault?.length) workspace.insDefault = x.insDefault;
@@ -244,7 +283,7 @@ async function openHandover(sealed, pin) {
         await mergeTasks(x.tasks); if (r?.id && workspace.tasks[r.id]) await activate(r.id);
         handIn = { sid: '', n: 0, parts: [], pin: '' };
         const got = (workspace.tasks[r.id]?.subs.length || 0) - before;
-        logDiagnostic('transfer', 'results_opened');
+        logCardDiagnostic('transfer', 'results_opened', activeRecord(), { ref, keys: diagnosticKeyState({ enc: encPrivate, sign: signPrivate }) });
         return uiText`Saņemti ${got} darbi${x.from ? uiText(' no ') + x.from : ''} uzdevumam „${r.title}”${got < (r.subs || []).length ? ` (${(r.subs || []).length - got} jau bija)` : ''}.${had?.keys ? '' : uiText(' Šajā ierīcē uzdevumam nav atslēgu — jaunus darbus te saņemt nevar, bet rezultātus var skatīt.')}`;
     }
     // Profils: ja šajā ierīcē vārds vēl nav norādīts, piedāvā sūtītāja vārdu (savam telefonam), bet ļauj ierakstīt citu.
@@ -252,6 +291,6 @@ async function openHandover(sealed, pin) {
     const r = Object.values(x.tasks)[0], res = await mergeTasks(x.tasks);
     if (r?.id && workspace.tasks[r.id]) await activate(r.id);
     handIn = { sid: '', n: 0, parts: [], pin: '' };
-    logDiagnostic('transfer', res.merged ? 'device_merged' : 'device_opened');
+    logCardDiagnostic('transfer', res.merged ? 'device_merged' : 'device_opened', activeRecord(), { ref, keys: diagnosticKeyState({ enc: encPrivate, sign: signPrivate }) });
     return uiText`Uzdevums „${r?.title || ''}” pārnests uz šo ierīci${res.merged ? uiText(' (apvienots ar esošo)') : ''}. Tagad šeit var saņemt, vērtēt darbus un atbloķēt.`;
 }

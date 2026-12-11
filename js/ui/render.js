@@ -170,7 +170,7 @@ function render() {
     if (alarmTimer !== null && !alarmAllowed()) stopAlarm();
     if (page !== 'student') autoGraded();
     const isStudent = page === 'student';
-    if (isStudent) finishExpiredStudentWork();
+    if (isStudent) { finishExpiredStudentWork(); logStartedWork(); }
     document.body.classList.toggle('student-protected', isStudent && task().strict);
     const asStudent = standalone || previewMode;
     document.body.classList.toggle('standalone', asStudent);

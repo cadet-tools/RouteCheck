@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.16.14 — darbību žurnāls
+- Žurnāls aptver kartītes dzīves ciklu, darbu sākšanu, incidentus, skenēšanu, datu pārnesi, iesniegumu saņemšanu un dzēšanu. Tehniskās atsauces ļauj salīdzināt darbības dažādās ierīcēs.
+
 ## 6.16.13 — uzdevuma atslēgu atjaunošana
 - Rezerves kopija var papildināt nepilnīgu atslēgu ierakstu. Saņemšanas skatā var ielādēt oriģinālo kopiju un automātiski apstrādāt jau saglabātos QR.
 

@@ -64,6 +64,7 @@ function tutorialNext() {
     if (tutorialStep < keys.length - 1) { tutorialStep++; tutorialCoord = ''; tutorialChoice = ['point'].includes(keys[tutorialStep]) ? '' : tutorialChoice; coordTries = 0; coordShow = false; return; }
     if (tutorialHelp) { subview = tutorialReturn; tutorialHelp = false; return; }
     tutorialDone = true; subview = 'form'; events.push({ time: dt(), type: 'Pamācība izpildīta; noteikumi apstiprināti' });
+    logWorkDiagnostic('tutorial_completed');
     if (!startedAt) startedAt = Math.max(now(), windowOf(task())?.start || 0);
     // Godīgas izpildes režīmā Android/datorā atver pilnekrānu (iPhone to neatbalsta — tad turpina parasti).
     if (standalone && task().strict) { try { document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.catch?.(() => { }); } catch { } }
