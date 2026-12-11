@@ -115,6 +115,15 @@ function importSubmission(value, opts) {
     submissionQueue = result.catch(() => {});
     return result;
 }
+function validSubmissionShape(payload, legs) {
+    return typeof payload.id === 'string' && !!payload.id && Array.isArray(payload.a) &&
+        payload.a.length === legs && payload.a.every(row =>
+            Array.isArray(row) && row.length === fields.length && row.every(value => typeof value === 'string'));
+}
+function validIncidentShape(payload) {
+    return typeof payload.incidentId === 'string' && typeof payload.id === 'string' &&
+        typeof payload.type === 'string' && Number.isFinite(payload.until);
+}
 async function readSubmission(value, { quiet = false, acceptOther = false } = {}) {
     let token, hit, ref;
     try {
@@ -136,7 +145,7 @@ async function readSubmission(value, { quiet = false, acceptOther = false } = {}
     const o = hit.o;
     const audit = outcome => logDiagnostic('submission', outcome, { ref, cardId: hit.id, taskId: o.task });
     if (o.kind === 'incident') {
-        if (typeof o.incidentId !== 'string' || typeof o.id !== 'string' || typeof o.type !== 'string' || !Number.isFinite(o.until)) {
+        if (!validIncidentShape(o)) {
             audit('invalid'); throw Error('Nederīgs incidenta ieraksts.');
         }
         let old = incidents.find(x => x.incidentId === o.incidentId);
@@ -146,7 +155,7 @@ async function readSubmission(value, { quiet = false, acceptOther = false } = {}
         if (quiet) return { kind: 'incident', name: String(o.name || '—'), reason: o.type, taskId: hit.id, incidentId: o.incidentId };
         notice = uiText('Incidenta ziņojums saņemts.'); page = 'incidents'; render(); return;
     }
-    if (typeof o.id !== 'string' || !o.id || !Array.isArray(o.a) || o.a.length !== refs.length || !o.a.every(a => Array.isArray(a) && a.length === fields.length && a.every(v => typeof v === 'string'))) {
+    if (!validSubmissionShape(o, refs.length)) {
         audit('invalid'); throw Error('Nederīga iesnieguma struktūra.');
     }
     const fresh = { id: String(o.id), task: o.task, name: String(o.name).slice(0, 120), group: String(o.group).slice(0, 60), school: typeof o.school === 'string' ? o.school.trim().slice(0, 100) : '', ins: String(o.ins || '').slice(0, 60), sent: String(o.sent || ''), received: dt(), dur: Number.isFinite(o.dur) ? o.dur : null, leaves: Number.isFinite(o.leaves) ? o.leaves : 0, over: Number.isFinite(o.over) ? o.over : 0, answers: o.a.map(a => Object.fromEntries(fields.map(([k], i) => [k, a[i]]))), events: cleanEvents(o.events) };

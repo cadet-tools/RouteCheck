@@ -24,3 +24,5 @@ Open **About → Privacy policy** to read the policy inside RouteWrite. On a pre
 [Public privacy policy](https://cadet-tools.github.io/RouteCheck/privacy-en.html)
 
 For troubleshooting, open **About**, tap its heading five times and choose **Download activity log** on each device. The log keeps up to 1,000 actions. Matching task IDs and package references help correlate events across devices, and key status shows whether decryption and signing are available. Earlier log entries are kept with the information they originally recorded.
+
+The full report also lists the current browser and storage state, card settings, key validity and whether the device can decrypt each queued QR code. This check leaves the queue and results in place.

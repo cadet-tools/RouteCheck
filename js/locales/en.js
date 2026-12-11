@@ -1,5 +1,6 @@
 // Angļu valodas saskarnes teksti pēc latviešu atslēgas.
 const EN_TEXT = Object.freeze({
+    "Failā iekļauj arī kartīšu, atslēgu un gaidošo QR pašreizējo stāvokli. Pārbaudes laikā QR rinda paliek ierīcē.": "The file also includes the current status of cards, keys and queued QR codes. The check keeps queued codes on this device.",
     "Uzdevuma atslēgas ir nepilnīgas. Ielādē sākotnējo rezerves kopiju.": "The task keys are incomplete. Import the original backup.",
     "Kodi ir saglabāti šifrēti. Ielādē sākotnējā uzdevuma rezerves kopiju vai pārsūti kodus uz ierīci, kurā ir šī uzdevuma atslēgas.": "Codes are saved encrypted. Import the original task backup or transfer the codes to a device that has the task keys.",
     "Atļauj šai vietnei izmantot kameru pārlūka vai ierīces iestatījumos un spied „Atsākt”.": "Allow this site to use the camera in your browser or device settings, then choose Resume.",

@@ -106,30 +106,32 @@ function sortedTasks() { return Object.values(workspace.tasks).sort((a, b) => (b
 async function findPacketTask(token) {
     captureActive();
     const list = [activeRecord(), ...sortedTasks().filter(r => r.id !== workspace.activeId)].filter(r => r?.keys);
+    return (await resolvePacketTask(token, list, async record => (await encKeyFor(record))?.enc)).hit;
+}
+// Diagnostikas pārskats izmanto to pašu maršrutēšanu, nemainot aktīvo kartīti un QR rindu.
+async function resolvePacketTask(token, list, keyFor) {
     const matched = [];
     let lastErr = null;
     for (const r of list) {
         try {
-            const k = await encKeyFor(r);
-            if (!k?.enc) continue;
-            const o = await decryptPacket(token, k.enc);
+            const key = await keyFor(r);
+            if (!key) continue;
+            const o = await decryptPacket(token, key);
             if (typeof o?.task !== 'string' || !o.task) throw Error('Nederīgs vai bojāts iesnieguma kods.');
             const hit = { id: r.id, o };
-            if (o.task === r.published?.id) return hit;
-            matched.push(hit);
+            if (o.task === r.published?.id) return { hit, status: 'matched' };
+            const known = r.subs?.some(s => s.task === o.task) || r.incidents?.some(i => i.task === o.task);
+            matched.push({ hit, known });
         }
         catch (e) { if (/3\.4|bojāts|atjaunini/i.test(e.message)) lastErr = e; }
     }
-    if (matched.length === 1) return matched[0];
+    if (matched.length === 1) return { hit: matched[0].hit, status: 'matched' };
     if (matched.length > 1) {
-        const known = matched.filter(({ id, o }) => {
-            const r = workspace.tasks[id];
-            return r.subs?.some(s => s.task === o.task) || r.incidents?.some(i => i.task === o.task);
-        });
-        if (known.length === 1) return known[0];
+        const known = matched.filter(item => item.known);
+        if (known.length === 1) return { hit: known[0].hit, status: 'matched' };
     }
     if (lastErr) throw lastErr;
-    return null;
+    return { hit: null, status: matched.length ? 'ambiguous' : 'no_decrypting_key' };
 }
 
 // Darbi citam uzdevumam (izveidots citā ierīcē, piem., datorā): šī ierīce tos nevar atšifrēt,

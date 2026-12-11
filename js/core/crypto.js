@@ -27,20 +27,28 @@ async function newTaskKeys() {
         signPriv: await crypto.subtle.exportKey('jwk', s.privateKey), signPub: b64(await crypto.subtle.exportKey('raw', s.publicKey))
     };
 }
-async function importTaskKeys(k, published) {
-    async function read(jwk, expected, algorithm, usage) {
-        if (!jwk?.d) return null;
-        try {
-            const x = unb64(jwk.x), y = unb64(jwk.y);
-            if (x.length !== 32 || y.length !== 32 || (expected && expected !== b64(new Uint8Array([4, ...x, ...y])))) return null;
-            return await crypto.subtle.importKey('jwk', jwk, algorithm, false, [usage]);
-        } catch { return null; }
-    }
-    const [enc, sign] = await Promise.all([
-        read(k?.encPriv, published?.ek || k?.encPub, EC, 'deriveBits'),
-        read(k?.signPriv, published?.vk || k?.signPub, SIG, 'sign')
+async function checkPrivateKey(jwk, expected, algorithm, usage) {
+    if (jwk == null) return { status: 'missing' };
+    if (typeof jwk.d !== 'string' || !jwk.d) return { status: 'invalid' };
+    try {
+        const x = unb64(jwk.x), y = unb64(jwk.y);
+        if (x.length !== 32 || y.length !== 32) return { status: 'invalid' };
+        const publicKey = b64(new Uint8Array([4, ...x, ...y]));
+        if (expected && expected !== publicKey) return { status: 'mismatch', publicKey };
+        const key = await crypto.subtle.importKey('jwk', jwk, algorithm, false, [usage]);
+        return { status: 'usable', key, publicKey };
+    } catch { return { status: 'invalid' }; }
+}
+async function checkTaskKeys(keys, published) {
+    const [decrypt, sign] = await Promise.all([
+        checkPrivateKey(keys?.encPriv, published?.ek || keys?.encPub, EC, 'deriveBits'),
+        checkPrivateKey(keys?.signPriv, published?.vk || keys?.signPub, SIG, 'sign')
     ]);
-    return { enc, sign };
+    return { decrypt, sign };
+}
+async function importTaskKeys(keys, published) {
+    const { decrypt, sign } = await checkTaskKeys(keys, published);
+    return { enc: decrypt.key || null, sign: sign.key || null };
 }
 // salt = izglītojamā vienreizējā publiskā atslēga (abās pusēs vienāda).
 async function aesFromShared(priv, pubRaw, salt) {

@@ -68,6 +68,39 @@ async function student(taskLink, storage) {
     pass('a partial key record keeps the workspace available, restores only matching keys and recovers queued submissions');
   }
   {
+    const coach = await makeContext(), C = coach.run;
+    C("refs=sampleRefs().slice(0,3);title='Privāta testa kartīte'");
+    await C('publish(true)');
+    const cardId = C('workspace.activeId'), taskId = C('publicTask.id');
+    const packet = await C("encryptPacket({id:id(),task:publicTask.id,name:'Privāta testa persona',a:refs.map(r=>fields.map(([k])=>r[k]||''))})");
+    coach.ctx.packet = packet;
+    C("keepPending(extract(packet,'submit'))");
+    const before = C('localStorage.getItem(WS_KEY)');
+    const snapshot = await C('collectDiagnosticReport()');
+    const row = snapshot.cards.find(x=>x.cardId===cardId);
+    assert.equal(snapshot.activeCardId,cardId);
+    assert.equal(row.taskId,taskId);
+    assert.equal(row.keys.decrypt.status,'usable');
+    assert.equal(row.keys.decrypt.publishedRef,row.keys.decrypt.privatePublicRef);
+    assert.equal(snapshot.pending[0].status,'decryptable');
+    assert.equal(snapshot.pending[0].taskId,taskId);
+    assert.equal(C('pendingList().length'),1);
+    assert.equal(C('subs.length'),0);
+    assert.equal(C('localStorage.getItem(WS_KEY)'),before);
+    C('delete activeKeys.encPriv');
+    const missing = await C('collectDiagnosticReport()');
+    assert.equal(missing.cards[0].keys.decrypt.status,'missing');
+    assert.equal(missing.cards[0].persistedKeys.decrypt,'usable');
+    assert.equal(missing.pending[0].status,'no_decrypting_key');
+    C("activeKeys.encPriv = {kty:'EC',d:'broken'}");
+    assert.equal((await C('collectDiagnosticReport()')).cards[0].keys.decrypt.status,'invalid');
+    await C('newTaskKeys().then(keys => { activeKeys.encPriv = keys.encPriv; })');
+    assert.equal((await C('collectDiagnosticReport()')).cards[0].keys.decrypt.status,'mismatch');
+    const serialized = JSON.stringify(snapshot);
+    for (const secret of [packet,'Privāta testa persona','Privāta testa kartīte',C('publicTask.ek')]) assert.ok(!serialized.includes(secret));
+    pass('expanded diagnostics verify live and persisted key state and test queued QR without changing the workspace');
+  }
+  {
     const camera = await makeContext(), C = camera.run;
     camera.ctx.AbortController = AbortController;
     C(`const order = []; let stoppedTracks = 0, allowCamera = false, rejectPlayback = true;

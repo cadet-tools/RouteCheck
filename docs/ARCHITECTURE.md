@@ -86,6 +86,7 @@ Pārnešana uz citu ierīci: `{format:'routecheck-handover', v:1, exp, tasks, in
 ## Ierīces diagnostika
 
 - `routecheck:diagnostics:v1` glabā līdz 1000 lokāliem notikumiem. JSON izlaidumā `v: 2` ir darbības laiks, darbības un iznākuma kodi, ieraksta versija un, ja zināms, kartītes un publicētā uzdevuma tehniskais ID, skenera režīms un pieejamo atslēgu statuss. `ref` ir saīsināta SHA-256 kontrolsumma no jau šifrēta QR vai pārsūtīšanas satura, vai no augstas entropijas rezerves kopijas faila. Tā ļauj salīdzināt precīzi to pašu pakotni abās ierīcēs. Agrāki ieraksti paliek lasāmi ar sākotnējiem laukiem. Žurnālā neglabā mēģinājumu ID, vārdus, iesniegumus, QR saturu, paroles, atslēgas vai brīvas formas kļūdu tekstu.
+- Diagnostikas eksports `v: 3` pievieno eksportēšanas brīža `snapshot`: pārlūka un pulksteņa stāvokli, glabātuves lasāmību, kartīšu publicēšanas laikus un tehniskos iestatījumus, atslēgu derīguma pārbaudi un publisko daļu kontrolsummas. Rindā esošajiem QR izmanto to pašu kartītes piemeklēšanu kā saņemšanā, saglabājot tikai tehnisko iznākumu un atsauci. Pārbaude neraksta pārlūka darba vidē un nenovērtē iesniegumus.
 - Pieci pieskārieni pogai „Par rīku” pašā sadaļā ieslēdz izstrādātāja režīmu (`routecheck:developer-mode`). Režīms ļauj lejupielādēt JSON un to pēc vajadzības kopīgot. Izslēgšana paslēpj šīs vadīklas. Žurnāls veidojas arī tad, kad izstrādātāja režīms ir izslēgts. Dati paliek vietējā glabātuvē ārpus darba vides un rezerves kopijām.
 
 

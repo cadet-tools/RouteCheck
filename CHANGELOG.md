@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.16.15 — izvērsts diagnostikas pārskats
+- Darbību žurnāla eksportā pievienots pārlūka un glabātuves stāvoklis, kartīšu un atslēgu pārbaude un gaidošo QR pārbaude. Pārbaude nemaina QR rindu vai rezultātus.
+
 ## 6.16.14 — darbību žurnāls
 - Žurnāls aptver kartītes dzīves ciklu, darbu sākšanu, incidentus, skenēšanu, datu pārnesi, iesniegumu saņemšanu un dzēšanu. Tehniskās atsauces ļauj salīdzināt darbības dažādās ierīcēs.
 
