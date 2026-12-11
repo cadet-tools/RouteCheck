@@ -122,7 +122,14 @@ async function verifyUnlock(code, { persist = true } = {}) {
         logDiagnostic('unlock', failure, { taskId: publicTask?.id });
         throw Error('Nederīgs vai beidzies atbloķēšanas kods.');
     }
-    lockedUntil = 0; violationCount = 0; stopAlarm(); if (lockStart) { timeExtra += Date.now() - lockStart; lockStart = 0; } events.push({ time: dt(), type: 'Nodarbību vadītājs atbloķēja darbu' });
+    lockedUntil = 0; violationCount = 0; stopAlarm();
+    if (lockStart) {
+        const paused = Math.max(0, Date.now() - lockStart);
+        timeExtra += paused;
+        if (reviewUntil) reviewUntil += paused;
+        lockStart = 0;
+    }
+    events.push({ time: dt(), type: 'Nodarbību vadītājs atbloķēja darbu' });
     incident = null; incidentLink = ''; unlockCode = ''; resumedAttempt = attempt; stopUnlockCamera();
     if (persist && standalone) persistResume(raw);
     else if (persist) { try { localStorage.removeItem(lockKey()); } catch { } }

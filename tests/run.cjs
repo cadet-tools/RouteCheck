@@ -272,6 +272,71 @@ async function student(taskLink, storage) {
   await r('submit()'); const packet = r('packetLink');
   assert.ok(packet.length < 960, 'submission ' + packet.length); pass(`submission QR is compact (${packet.length} chars, QR v${qrVersion(run, packet)})`);
   const sent = await makeContext(taskLink, st.storage); assert.equal(sent.run('subview'), 'sent'); assert.equal(sent.run('packetLink'), packet); pass('submitted QR is still shown after reload');
+  {
+    const coach = await makeContext(), C = coach.run;
+    await C("refs=sampleRefs().slice(0,3);cfg.limit=0;publish(true)");
+    const link = C('assignmentLink'), id = C('publicTask.id');
+    const pupil = await student(link), P = pupil.run;
+    P("name='Testa Persona';studentGroup='Testa grupa';studentIns='Testa vadītājs';answers[0].notes='Privāta testa piezīme';subview='preview';render()");
+    const deadline = P('reviewUntil');
+    assert.ok(deadline > Date.now() && deadline <= Date.now() + 180000);
+    const reopened = await makeContext(link, pupil.storage), R = reopened.run;
+    assert.equal(R('reviewUntil'), deadline);
+    await R('reviewUntil=Date.now()-1;tickStudentReview()');
+    assert.equal(R('subview'), 'sent');
+    assert.equal(R('answers.length'), 0);
+    assert.ok(R('completionView.expiresAt') <= Date.now() + 600000);
+    assert.equal(pupil.storage.has('routecheck:draft:'+id), false);
+    assert.ok(!JSON.stringify(R('completionView')).includes('Privāta testa piezīme'));
+    assert.equal(P('saveDraft()'), undefined, 'an earlier open tab cannot resurrect the draft');
+    coach.ctx.packet = R('packetLink');
+    await C('importSubmission(packet)');
+    assert.equal(C('subs[0].answers[0].notes'), 'Privāta testa piezīme');
+    const feedbackLink = await C('feedbackLink(subs[0])');
+    reopened.ctx.feedbackLink = feedbackLink;
+    await R('openFeedback(feedbackLink)');
+    const resultExpiry = R('completionView.expiresAt');
+    assert.equal(R('completionView.packetLink'), undefined);
+    assert.ok(resultExpiry <= Date.now() + 600000);
+    const resultReload = await makeContext(feedbackLink, pupil.storage);
+    assert.equal(resultReload.run('completionView.expiresAt'), resultExpiry);
+    R('writeCompletion({...completionView,expiresAt:Date.now()-1});refreshStudentCompletion()');
+    assert.equal(R('page'), 'studentStart');
+    assert.equal(R('fbView'), null);
+    assert.deepEqual(JSON.parse(pupil.storage.get('routecheck:completion:'+id)), {id, closed:true});
+    assert.equal((await makeContext(feedbackLink, pupil.storage)).run('page'), 'studentStart');
+    assert.equal((await makeContext(link, pupil.storage)).run('page'), 'studentStart');
+    const second = await student(link), S = second.run;
+    S("name='Testa Persona';studentGroup='Testa grupa';studentIns='Testa vadītājs'");
+    await S('submit()');
+    S('writeCompletion({...completionView,expiresAt:Date.now()-1});refreshStudentCompletion()');
+    assert.equal(S('page'), 'studentStart');
+    assert.equal(S('packetLink'), '');
+    pass('review auto-submits, a stale tab cannot restore answers, and QR and feedback expire on independent deadlines');
+  }
+  {
+    const teacher = await makeContext(), C = teacher.run;
+    await C("refs=sampleRefs().slice(0,3);cfg.limit=0;publish(true)");
+    const link = C('assignmentLink'), id = C('publicTask.id');
+    const learner = await student(link), L = learner.run;
+    L("name='Testa Persona';studentGroup='Testa grupa';studentIns='Testa vadītājs';answers[0].notes='Testa atbilde';subview='preview';render()");
+    await L("violation('Testa incidents',{forced:true})");
+    const stored = JSON.parse(learner.storage.get('rc32-lock-'+id));
+    stored.lockStart -= 2 * 3600000;
+    stored.reviewUntil -= 2 * 3600000;
+    learner.storage.set('rc32-lock-'+id,JSON.stringify(stored));
+    const locked = await makeContext(link, learner.storage);
+    assert.ok(locked.run('lockedUntil>Date.now()'));
+    teacher.ctx.incidentQR = locked.run('incidentLink');
+    await C('importSubmission(incidentQR)');
+    await C('makeUnlock()');
+    const restored = await makeContext(C("link('unlock',unlockToken)"),learner.storage);
+    assert.equal(restored.run('lockedUntil'),0);
+    assert.equal(restored.run('answers[0].notes'),'Testa atbilde');
+    assert.equal(restored.run('studentSchool'),'Testa skola');
+    assert.ok(restored.run('reviewUntil>Date.now()'));
+    pass('a review locked for two hours can still be unlocked without losing the answers or the review time');
+  }
 
   // Nodarbību vadītāja "pārlāde": jauns konteksts ar to pašu localStorage.
   const t2 = await makeContext(url, instrStore); assert.equal(t2.run('publicTask.id'), taskId); assert.equal(t2.run('incidents.length'), 1);
@@ -293,7 +358,7 @@ async function student(taskLink, storage) {
     const flat = JSON.stringify({ ...v, answers: null }); const correct = t2.run('refs.map(r=>r.from)'); assert.ok(!correct.some(c => flat.includes(c)), 'no correct answers in feedback');
     assert.equal(v.r[0][1 + 1], '6'); assert.equal(v.r[1][0], '3'); assert.equal(st3.run("fbText(6,'angle')"), 'novirze 10–30°');
     assert.ok(st3.run('feedbackPage()').includes('Ārpus pielaides ±2° (novirze 10–30°)'));
-    assert.match(st3.run('student()'), /data-a="scanFeedback"/);
+    assert.equal(st3.run('page'), 'result');
     const other3 = await student(taskLink); other3.ctx.fl = fl; other3.run("saveDraft()"); await assert.rejects(other3.run('openFeedback(fl)'), /nav tavs|nav tava darba/);
     const oldLink = await t2.run("encodeFeedback(subs.at(-1).task, subs.at(-1).id, { ...feedbackData(subs.at(-1)), exp: now() - 86400000 })");
     const reopened = await makeContext(oldLink, st3.storage);
@@ -390,7 +455,7 @@ async function student(taskLink, storage) {
     assert.match(A('review()'), /data-a="fbShow" data-v=""\s*>/);
     pupil.ctx.archiveCode = await A('feedbackLink(subs[0])');
     assert.match(pupil.ctx.archiveCode, /#result=~archive\./);
-    assert.doesNotMatch(pupil.ctx.archiveCode, new RegExp(P('attempt')));
+    assert.doesNotMatch(pupil.ctx.archiveCode, new RegExp(P('completionView.attempt')));
     assert.equal((await P('openFeedback(archiveCode,{fromScanner:true})')).name, 'Testa Persona');
     const fromPhoneCamera = await makeContext(pupil.ctx.archiveCode, pupil.storage);
     assert.equal(fromPhoneCamera.run('page'), 'result');
@@ -797,10 +862,15 @@ async function student(taskLink, storage) {
   pass('a legacy pending leave is counted once when the work is reopened');
   run('cfg.leaveLimit=0'); assert.equal(run('draftTask().leaves'), 0); run('cfg.leaveLimit=3'); pass('instructor can switch leave counting off');
 
-  // Labots darbs pēc iesniegšanas aizstāj veco versiju.
+  // Jaunais RouteWrite aizver kartīti; vecā pārlūka labotais QR vēl ir saņemams.
   const ed = await student(taskLink); ed.run("name='Ilze Liepa';studentGroup='9.b';studentIns='A. Kalns';answers.forEach(a=>Object.assign(a,{from:'02158932',to:'02318901',angle:'341',distance:'100',mark:'RC'}));subview='preview'"); await ed.run('submit()'); t2.ctx.p1 = ed.run('packetLink');
   const before = t2.run('subs.length'); await t2.run('importSubmission(p1,{quiet:true})');
-  ed.run("answers[0].angle='342';subview='preview'"); await ed.run('submit()'); t2.ctx.p2 = ed.run('packetLink');
+  assert.equal(ed.run('answers.length'), 0);
+  assert.doesNotMatch(ed.run('student()'), /data-v="review"/);
+  await ed.run('submit()'); assert.equal(ed.run('packetLink'), t2.ctx.p1);
+  t2.ctx.oldAttempt = ed.run('completionView.attempt');
+  t2.ctx.p2 = await t2.run(`encryptPacket({id:oldAttempt,task:publicTask.id,name:'Ilze Liepa',group:'9.b',ins:'A. Kalns',
+    a:refs.map(r=>fields.map(([k])=>k==='angle'?'342':r[k]||''))})`);
   assert.equal((await t2.run('importSubmission(p2,{quiet:true})')).kind, 'update'); assert.equal(t2.run('subs.length'), before + 1); assert.equal(t2.run("subs.find(s=>s.name==='Ilze Liepa').answers[0].angle"), '342');
   assert.equal((await t2.run('importSubmission(p2,{quiet:true})')).kind, 'dup'); pass('corrected resubmission replaces the old version; identical one is a duplicate');
   // Testa skats nepublicētam uzdevumam: uzreiz rezultāts, uzdevums netiek publicēts.
@@ -903,7 +973,7 @@ async function student(taskLink, storage) {
     assert.ok(studentLog.events.some(e => e.event === 'unlock' && e.outcome === 'unlocked'));
     for (const log of [ownLog, studentLog]) {
       const content = JSON.stringify(log);
-      for (const secret of [packet, token, r('attempt'), 'Testa izglītojamais', '02178934']) assert.ok(!content.includes(secret));
+      for (const secret of [packet, token, r('completionView.attempt'), 'Testa izglītojamais', '02178934']) assert.ok(!content.includes(secret));
     }
     pass('instructor and student unlock diagnostics contain outcomes without submission data');
   }
@@ -1191,22 +1261,25 @@ async function student(taskLink, storage) {
     assert.match(view('reminder.innerHTML'), /Darba izpildes noteikumi[^]*Kalkulators/);
     assert.doesNotMatch(view('reminder.innerHTML'), /Koordinātu spēle/);
     assert.equal(view('subview'), 'form');
+    const finishedId = view('task().id'), originalDraftKey = view('draftKey()');
     await view('submit()');
-    const original = view('localStorage.getItem(draftKey())');
+    const original = view('completionView');
+    assert.equal(learner.storage.has(originalDraftKey), false);
+    const returned = await makeContext(url, learner.storage);
+    assert.equal(returned.run('page'), 'student');
+    assert.equal(returned.run('subview'), 'sent');
+    assert.equal(returned.run('packetLink'), original.packetLink);
+    const fromScanPage = await makeContext(url + '#scan-task', learner.storage);
+    assert.equal(fromScanPage.run('subview'), 'sent');
+    assert.equal(fromScanPage.run('packetLink'), original.packetLink);
     view("const transition = $('studentTransition'); transition.dataset = {}; transition.showModal = () => { transition.open = true; }; transition.close = () => { transition.open = false; }; window.scrollTo = () => {};");
     view("showStudentTransition('new'); transition.close(); confirmStudentTransition();");
     assert.equal(view('subview'), 'sent');
     view("showStudentTransition('new'); confirmStudentTransition();");
     assert.equal(view('page'), 'studentStart');
     assert.match(view('studentStartPage()'), /Skenēt QR/);
-    assert.equal(view('localStorage.getItem(draftKey())'), original);
-    const returned = await makeContext(url, learner.storage);
-    assert.equal(returned.run('page'), 'student');
-    assert.equal(returned.run('subview'), 'sent');
-    assert.equal(returned.run('packetLink'), JSON.parse(original).packetLink);
-    const fromScanPage = await makeContext(url + '#scan-task', learner.storage);
-    assert.equal(fromScanPage.run('subview'), 'sent');
-    assert.equal(fromScanPage.run('packetLink'), JSON.parse(original).packetLink);
+    assert.equal(view(`readCompletion('${finishedId}').closed`), true);
+    assert.equal((await makeContext(taskLink, learner.storage)).run('page'), 'studentStart');
     const nextTask = await makeContext(url);
     const nextLink = await nextTask.run("refs = sampleRefs(); title = 'Nākamais uzdevums'; publish(true).then(() => assignmentLink)");
     const next = await makeContext(nextLink, learner.storage);
@@ -1217,8 +1290,8 @@ async function student(taskLink, storage) {
     assert.equal(reopened.run('publicTask.title'), 'Nākamais uzdevums');
     assert.equal(reopened.run('packetLink'), '');
     assert.deepEqual(reopened.run('[tutorialStep,tutorialAngle,tutorialDistance]').join(','), '1,126,35');
-    assert(reopened.run('studentDrafts()').some(draft => draft.packetLink === JSON.parse(original).packetLink));
-    pass('student QR returns on reopening until a new assignment is scanned');
+    assert(reopened.run('studentDrafts()').every(draft => !draft.packetLink));
+    pass('student QR reopens within the retention window and new-task confirmation destroys the receipt');
   }
   {
     const teacher = await makeContext(url);

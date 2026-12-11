@@ -68,11 +68,11 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 - Sadaļā **Saņemt darbus** iesniegumi ar pieejamām uzdevuma atslēgām tiek apstrādāti automātiski. Izvērs **Gaida apstrādi**, lai ielādētu sākotnējo rezerves kopiju vai pārsūtītu šifrētos kodus uz ierīci ar atslēgām. Pēc kopijas ielādes rīks mēģina apstrādāt saglabātos kodus.
 
 - **Rezultāti:** tabulā ir punkti, procenti, izvēlētais vērtējums, darba laiks un pārkāpumi. Atlasi šūnu, lai salīdzinātu ievadīto vērtību ar pareizo atbildi. Rezultātu tabulā koordinātes lasa divās četrciparu grupās, piemēram, `0231 8901`. Ievades laukā raksti visus astoņus ciparus kopā.
-- Izglītojamais apstiprina ar slīdni, ja no iesnieguma QR atgriežas kartītes pārskatā vai sāk jaunu uzdevumu. Uzsākot citu uzdevumu, sākuma skatā izvēlas **Skenēt QR** vai ielīmē pilnu uzdevuma saiti laukā **Uzdevuma saite vai kods** un spiež **Atvērt uzdevumu**. Īsie kodi būs pieejami vēlāk. Ja izglītojamais aizver lapu pirms cita uzdevuma atvēršanas, atkārtoti atverot RouteWrite tajā pašā pārlūkā, atkal redzams iesnieguma QR.
+- Pārskats pieejams līdz **3 minūtēm**. Izvēloties **Iesniegt darbu** un apstiprinot nepilnīgu kartīti, ja vajadzīgs, QR atveras uzreiz. Pēc pārskata termiņa rīks sagatavo QR, kad lapa darbojas un izglītojamā dati ir aizpildīti. Atbildes tiek dzēstas no izglītojamā darba vides. Saņem iesnieguma QR **10 minūšu** laikā.
 - **Rezultāts izglītojamajam:** darba skatā **Rādīt rezultātu izglītojamajam** vai kopsavilkumā **Rezultāti izglītojamajiem** atver lielu QR ar izglītojamā vārdu. Izglītojamais to noskenē ar to pašu telefonu un pārlūku, kurā pildīja kartīti, un redz savu rezultātu un kurā posmā un laukā ir kļūda — koordinātēm, kura daļa nepareiza (X, Y, abi vai sajaukti vietām), leņķim un attālumam aptuvena novirze (piem., „novirze 10–30°”). Izglītojamais redz arī sadalījumu pa lauku veidiem un skaidrojumu, ko nozīmē „pielaidē”.
   - Pareizās atbildes un paša ievadītās vērtības netiek rādītas, tāpēc ekrānuzņēmums nekļūst par atbilžu lapu.
   - Kodu var atvērt tikai attiecīgā izglītojamā telefons — to droši var rādīt uz projektora visiem pēc kārtas (**Automātiski** pārslēdz ik pēc 6 s).
-  - Saglabātu rezultāta saiti var atvērt vēlāk tajā pašā telefonā un pārlūkā, kamēr tur saglabāts darbs. Ekrānuzņēmumu tīmekļa lapa aizliegt nevar, tāpēc konsultācijā labāk dot citu kartīti vai citus posmus.
+  - Kopsavilkums atveras tajā pašā telefonā un pārlūkā. Tā skats aizveras pēc 10 minūtēm no pirmās saņemšanas. Ekrānuzņēmumu tīmekļa lapa aizliegt nevar, tāpēc konsultācijā labāk dot citu kartīti vai citus posmus.
 - **Lejupielādēt CSV** atveras Excel. **CSV pa laukiem** satur katru atbildi. Ir arī poga **Drukāt**.
 - **Dati un kopija → Lejupielādēt kopiju** dari pēc katras nodarbības.
 
@@ -80,8 +80,8 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 
 1. Atver RouteWrite parastā pārlūka logā ar nodarbību vadītāja uzdevuma QR. Privātajā režīmā pēc sesijas aizvēršanas darba dati tiek dzēsti, un darba izpildes noteikumi ir spēkā arī privātajā režīmā. Izpildi pamācību un norādi vārdu, uzvārdu, grupu vai kursu, skolu un nodarbību vadītāju. Ar informācijas pogu vari atvērt sadaļu **Par rīku** un izlasīt privātuma politiku, paliekot savā darba lapā. Valodu abās darba vidēs var mainīt augšējā joslā ar pogu **LV** vai **EN**.
 2. Aizpildi kartīti. Atkārtotiem punktiem ar vienādu nosaukumu ievadītās koordinātes aizpildās arī pārējos šā punkta laukos. Spied **Pārskatīt kartīti** vai datorā izvēlies **Iesniegt darbu** uzreiz zem tabulas. Papīra kartītes skats un iebūvētais kalkulators ir pieejami, ja nodarbību vadītājs tos ir atļāvis. Datorā kalkulators atveras līdzās kartītei, telefonā pilnekrānā.
-3. Iesniedz darbu un parādi nodarbību vadītājam iesnieguma QR. Ja lapa aizveras, atver RouteWrite tajā pašā pārlūkā, lai atgrieztos pie darba vai iesnieguma.
-4. Kad nodarbību vadītājs parāda tavu rezultāta QR, iesnieguma skatā spied **Skenēt rezultāta QR**. Skaties rezultātu tajā pašā telefonā un pārlūkā, kurā pildīji kartīti. Redzēsi punktus, procentus un nodarbību vadītāja izvēlēto vērtējumu.
+3. Pārskati atbildes trīs minūšu laikā un iesniedz darbu. Parādi nodarbību vadītājam iesnieguma QR desmit minūšu laikā. Pēc iesnieguma QR izveides kartītes atbildes šajā ierīcē tiek dzēstas.
+4. Kad nodarbību vadītājs parāda tavu rezultāta QR, iesnieguma skatā spied **Skenēt rezultāta QR**. Skaties rezultātu tajā pašā telefonā un pārlūkā, kurā pildīji kartīti. Desmit minūtes no saņemšanas redzēsi punktus, procentus un nodarbību vadītāja izvēlēto vērtējumu.
 
 ## Dati
 

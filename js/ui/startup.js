@@ -55,7 +55,7 @@ function finishStartup(student, quick = false) {
     }, Math.max(0, (quick ? 500 : 3000) - (Date.now() - startupShownAt)));
 }
 // Tiešajām saitēm zīmols ir zināms uzreiz. Atsākot darbu no pamatsaites, to nosaka ielādētais skats.
-if (previewMode || /^#(?:task=|result=|unlock=|student$|scan-task$)/.test(location.hash)) showStartup(true);
+if (previewMode || /^#(?:task=|receipt=|result=|unlock=|student$|scan-task$)/.test(location.hash)) showStartup(true);
 else if (/[?&]feedbackPresent=1(&|$)/.test(location.search)) {
     $('startup').classList.add?.('startup-quick');
     showStartup(false);

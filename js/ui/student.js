@@ -21,22 +21,21 @@ function practiceButton(label, action, style = '') {
 }
 const leavingStudentQR = () => (standalone || previewMode) && (page === 'result' || (page === 'student' && subview === 'sent' && lockedUntil <= Date.now()));
 function showStudentTransition(destination) {
-    if (!leavingStudentQR() || (destination === 'review' && (page !== 'student' || timeUp()))) return;
-    const dialog = $('studentTransition'), review = destination === 'review';
-    dialog.dataset.destination = review ? 'review' : 'new';
-    dialog.innerHTML = uiText`<h2 id="studentTransitionTitle">${review ? uiText('Atgriezties kartītes pārskatā?') : uiText('Sākt jaunu uzdevumu?')}</h2><p>${review ? uiText('Iesnieguma QR tiks aizvērts.') : uiText('Sākuma skatā vari noskenēt nākamā uzdevuma QR vai ielīmēt saiti.')}</p>${slideConfirm(uiText('Velc, lai apstiprinātu'), 'studentTransitionConfirm')}<form method="dialog"><button class="ghost full" autofocus>Atcelt</button></form>`;
+    if (!leavingStudentQR() || destination !== 'new') return;
+    const dialog = $('studentTransition');
+    dialog.innerHTML = uiText`<h2 id="studentTransitionTitle">Sākt jaunu uzdevumu?</h2><p>Pašreizējais QR vai kopsavilkums tiks aizvērts. Sākuma skatā vari atvērt nākamo uzdevumu.</p>${slideConfirm(uiText('Velc, lai apstiprinātu'), 'studentTransitionConfirm')}<form method="dialog"><button class="ghost full" autofocus>Atcelt</button></form>`;
     dialog.showModal();
 }
 function confirmStudentTransition() {
     const dialog = $('studentTransition');
     if (!dialog.open || !leavingStudentQR()) return;
     dialog.close();
-    if (dialog.dataset.destination === 'review') {
-        if (timeUp()) return;
-        subview = 'preview';
-        logWorkDiagnostic('reopened_for_edit');
-        saveDraft();
-    } else { logWorkDiagnostic('new_task_requested'); openStudentStart(); }
+    logWorkDiagnostic('new_task_requested');
+    if (completionView) {
+        writeCompletion({ id: completionView.id, closed: true });
+        clearStudentWorkMemory();
+    }
+    openStudentStart();
     render();
     window.scrollTo(0, 0);
 }
@@ -114,7 +113,9 @@ function logStartedWork() {
 // Katru sekundi: atjauno taimeri; kad laiks beidzas — aizver labošanu un pāriet uz pārskatu.
 function tickTimer() {
     tickSession();
+    if (standalone && !previewMode) updateRetentionTimers();
     if (page !== 'student') return;
+    tickStudentReview();
     if (finishExpiredStudentWork()) { saveDraft(); render(); return; }
     const w = windowOf(task());
     if (w && tutorialDone && subview !== 'sent' && subview !== 'tutorial') {
@@ -132,6 +133,11 @@ function student() {
         return uiText`<div class="student card center"><div class="done-mark warn-mark">!</div><h1>Šis ir cita izglītojamā iesniegums</h1><p class="lead" style="margin:8px auto 0">To var atvērt tikai nodarbību vadītājs. Darba laikā šāda darbība bloķē ierīci kā incidentu.</p><div class="unlock-actions">${btn(uiText('Saprotu'), 'foreignOk', '', 'primary lg')}</div></div>`;
     if (lockedUntil > Date.now())
         return uiText`<div class="student card center"><div class="done-mark locked-mark">!</div><h1>Darbs apturēts</h1><p class="lead" style="margin:8px auto 0">Parādi incidenta QR nodarbību vadītājam. Tavas atbildes ir saglabātas.</p>${incident?.type ? uiText`<p class="note mt-s"><strong>Apturēšanas iemesls</strong><br>${E(uiMessage(incident.type))}</p>` : ''}${incidentLink ? qrCanvas() : !task().ek && !standalone ? uiText`<div class="notice warn mt">Testa skats: uzdevums nav publicēts, tāpēc incidenta QR netiek veidots.</div><div class="unlock-actions">${practiceButton('Atbloķēt testu', 'testUnlock', 'primary')}</div>` : uiText`<p class="muted mt">Gatavo incidenta QR…</p><div class="unlock-actions">${btn(uiText('Izveidot QR vēlreiz'), 'retryIncident')}</div>`}<div class="unlock-separator"></div><h2>Nodarbību vadītāja atļauja turpināt</h2><p class="muted mt-s">Kad nodarbību vadītājs parāda atbloķēšanas QR, noskenē to. Tavas atbildes ir saglabātas.</p><div class="unlock-actions">${btn(icon('scan') + uiText('Skenēt nodarbību vadītāja QR'), 'scanUnlock', '', 'primary lg')}${!standalone && incidentLink ? practiceButton('Simulēt incidenta saņemšanu', 'receiveIncident') : ''}${!standalone && unlockToken ? practiceButton('Simulēt atbloķēšanu', 'demoUnlock') : ''}</div><p class="unlock-caption mt">Ja skenēšana nedarbojas, noskenē QR ar telefona kameru un atver saiti tajā pašā pārlūkā.</p></div>`;
+    if (subview !== 'sent' && (studentReviewDue() || (standalone && !previewMode && submitting))) {
+        return uiText`<section class="student card">${submitting
+            ? uiText('<h1>Iesnieguma QR tiek sagatavots…</h1>')
+            : `${uiText('<h1>Pārskata laiks ir beidzies</h1>')}${whoError() ? whoBlock(t) : ''}<div class="mt">${btn(uiText('Iesniegt darbu'), 'submit', '', 'primary lg')}</div>`}</section>`;
+    }
     const w = windowOf(t), ph = phaseOf(t);
     if (subview !== 'sent' && timeUp() && !canSubmitExpiredWork())
         return uiText`<div class="student card center"><div class="done-mark locked-mark">⏱</div><h1>Darba laiks ir beidzies</h1><p class="lead" style="margin:8px auto 0">Šī uzdevuma laiks beidzās ${clockHM(w?.end ?? startedAt + t.limit * 60000 + timeExtra)}. Lūdz nodarbību vadītājam jaunu QR kodu.</p></div>`;
@@ -146,7 +152,7 @@ function student() {
         const showPaperCard = t.paper !== 0;
         const showPaper = showPaperCard && paperView;
         const viewSwitch = showPaperCard ? uiText`<div class="rv-switch mt" role="group" aria-label="Skats">${btn(uiText('Saraksts'), 'paperView', '0', showPaper ? '' : 'on')}${btn(uiText('Papīra kartīte'), 'paperView', '1', showPaper ? 'on' : '')}</div>` : '';
-        return uiText`<div class="student wide">${t.limit ? `<div class="row between">${timerChip()}</div>` : ''}<section class="card"><div class="leg-head" style="margin-top:0"><h2>Pārskati kartīti</h2><span class="chip">${count} no ${n} posmiem</span></div><p class="muted">Šeit ir tikai tavas atbildes. ${up ? uiText('Laiks ir beidzies, tāpēc labot vairs nevar.') : uiText('Ja pamani kļūdu, atgriezies un izlabo.')}</p><div class="mt prev-who">${whoCard(t)}</div>${issuesNote()}${viewSwitch}<div class="mt">${showPaper ? uiText`<p class="muted small">Tā kartīte izskatītos, aizpildot ar roku.</p>${sheet()}` : reviewList(t, up)}</div></section><div class="actionbar ${up ? 'full' : ''}">${up ? '' : btn(uiText('Labot'), 'backForm', '', 'lg')}${btn(uiText('Iesniegt darbu'), 'submit', '', 'primary lg')}</div>${submitAsk ? submitModal() : ''}</div>`;
+        return uiText`<div class="student wide">${t.limit ? `<div class="row between">${timerChip()}</div>` : ''}<section class="card"><div class="leg-head" style="margin-top:0"><h2>Pārskati kartīti</h2><span class="chip">${count} no ${n} posmiem</span></div><p class="muted">Šeit ir tikai tavas atbildes. ${up ? uiText('Laiks ir beidzies, tāpēc labot vairs nevar.') : uiText('Ja pamani kļūdu, atgriezies un izlabo.')}</p> ${reviewUntil ? uiText`<p class="muted mt-s">Pārskats beidzas pēc ${retentionTimer('reviewTimer', reviewUntil)}. Tad rīks izveidos iesnieguma QR.</p>` : ''}<div class="mt prev-who">${whoCard(t)}</div>${issuesNote()}${viewSwitch}<div class="mt">${showPaper ? uiText`<p class="muted small">Tā kartīte izskatītos, aizpildot ar roku.</p>${sheet()}` : reviewList(t, up)}</div></section><div class="actionbar ${up ? 'full' : ''}">${up ? '' : btn(uiText('Labot'), 'backForm', '', 'lg')}${btn(uiText('Iesniegt darbu'), 'submit', '', 'primary lg')}</div>${submitAsk ? submitModal() : ''}</div>`;
     }
     if (subview === 'testResult') {
         const r = assess({ answers }), cols = fields.filter(([k]) => r.rows.some(row => row[k].score !== null)), empty = r.rows.flatMap(row => cols.map(([k]) => row[k])).filter(c => c.score !== null && !String(c.v || '').trim()).length;
@@ -158,7 +164,7 @@ function student() {
             uiText`<div class="unlock-actions">${btn(uiText('Labot atbildes'), 'backForm', '', 'primary')}${btn(uiText('Sākt no jauna'), 'reset', '', 'ghost')}</div><p class="note">Uzdevums nav publicēts, tāpēc QR netiek veidots. Publicē to, lai izglītojamie varētu iesniegt darbus.</p></div>`;
     }
     if (subview === 'sent')
-        return uiText`<div class="student center"><section class="card"><div class="done-mark">✓</div><h1>Darbs gatavs iesniegšanai</h1><p class="lead" style="margin:8px auto 0">Parādi šo QR nodarbību vadītājam. Darbs ir iesniegts tikai tad, kad nodarbību vadītājs to noskenējis.</p>${qrCanvas()}<p class="muted small">Ja QR neizdodas nolasīt, palielini ekrāna spilgtumu vai nokopē kodu un nosūti nodarbību vadītājam.</p><p class="muted small">Kad nodarbību vadītājs parāda tavu rezultāta QR, noskenē to šeit.</p><div class="unlock-actions">${btn(uiText('Skenēt rezultāta QR'), 'scanFeedback', '', 'primary')}${!standalone ? practiceButton('Simulēt saņemšanu', 'receiveDemo') : ''}${btn(uiText('Kopēt iesnieguma kodu'), 'copySubmission')}${timeUp() ? '' : btn(uiText('Atpakaļ uz pārskatu'), 'studentTransitionAsk', 'review')}${btn(uiText('Sākt jaunu uzdevumu'), 'studentTransitionAsk', 'new')}</div><p class="muted small mt">Atver RouteWrite vēlreiz tajā pašā pārlūkā, lai parādītu šo QR. Tas būs redzams, līdz atvērsi citu uzdevumu.</p></section></div>`;
+        return uiText`<div class="student center"><section class="card"><div class="done-mark">✓</div><h1>Darbs gatavs iesniegšanai</h1><p class="lead" style="margin:8px auto 0">Parādi šo QR nodarbību vadītājam. Darbs ir iesniegts tikai tad, kad nodarbību vadītājs to noskenējis.</p>${completionView ? uiText`<p class="mt"><strong>Laiks iesniegšanai</strong> ${retentionTimer('receiptTimer', completionView.expiresAt)}</p>` : ''}${qrCanvas()}<p class="muted small">Ja QR neizdodas nolasīt, palielini ekrāna spilgtumu vai nokopē kodu un nosūti nodarbību vadītājam.</p><p class="muted small">Kad nodarbību vadītājs parāda tavu rezultāta QR, noskenē to šeit.</p><div class="unlock-actions">${btn(uiText('Skenēt rezultāta QR'), 'scanFeedback', '', 'primary')}${!standalone ? practiceButton('Simulēt saņemšanu', 'receiveDemo') : ''}${btn(uiText('Kopēt iesnieguma kodu'), 'copySubmission')}${btn(uiText('Sākt jaunu uzdevumu'), 'studentTransitionAsk', 'new')}</div></section></div>`;
     const ro = timeUp() ? 'readonly' : '', digits = coordinateDigits(t.digits);
     const fieldHtml = k => {
         const l = fields.find(f => f[0] === k)[1], err = touched.has(step + ':' + k) || visited.has(step) ? fieldError(k, a[k], t) : '';
@@ -230,7 +236,7 @@ function issuesNote() {
 // Apstiprinājums nepilnīgai kartītei: jāpavelk slīdnis līdz galam.
 function submitModal() {
     const c = issueCount();
-    return uiText`<div class="modal-back" role="dialog" aria-modal="true" aria-labelledby="smT"><div class="modal"><h2 id="smT">Iesniegt nepabeigtu kartīti?</h2><p>${c.empty ? `<b>${c.empty}</b> ${c.empty === 1 ? uiText('lauks nav aizpildīts') : uiText('lauki nav aizpildīti')}` : ''}${c.empty && c.bad ? ' un ' : ''}${c.bad ? uiText`<b>${c.bad}</b> ar nepareizu formātu` : ''} (${c.legs} ${c.legs === 1 ? uiText('posmā') : uiText('posmos')}). Pēc iesniegšanas labot nevarēs.</p>${slideConfirm(uiText('Velc līdz galam, lai iesniegtu'), 'submitForce')}${timeUp() ? '' : btn(uiText('Atgriezties un aizpildīt'), 'submitBack', '', 'lg ghost full')}${btn(uiText('Atcelt'), 'submitCancel', '', 'lg ghost full')}</div></div>`;
+    return uiText`<div class="modal-back" role="dialog" aria-modal="true" aria-labelledby="smT"><div class="modal"><h2 id="smT">Iesniegt nepabeigtu kartīti?</h2><p>${c.empty ? `<b>${c.empty}</b> ${c.empty === 1 ? uiText('lauks nav aizpildīts') : uiText('lauki nav aizpildīti')}` : ''}${c.empty && c.bad ? ' un ' : ''}${c.bad ? uiText`<b>${c.bad}</b> ar nepareizu formātu` : ''} (${c.legs} ${c.legs === 1 ? uiText('posmā') : uiText('posmos')}). Pēc iesniegšanas atbildes no šīs ierīces tiks dzēstas.</p>${slideConfirm(uiText('Velc līdz galam, lai iesniegtu'), 'submitForce')}${timeUp() ? '' : btn(uiText('Atgriezties un aizpildīt'), 'submitBack', '', 'lg ghost full')}${btn(uiText('Atcelt'), 'submitCancel', '', 'lg ghost full')}</div></div>`;
 }
 function slideConfirm(label, action) {
     return uiText`<div class="slide" data-slide="${action}"><div class="slide-fill"></div><span class="slide-txt">${E(label)}</span><button type="button" class="slide-knob" aria-label="${E(label)} ${E(uiText('(vai spied bultiņu pa labi)'))}">${icon('arrow')}</button><button type="button" hidden data-a="${action}"></button></div>`;

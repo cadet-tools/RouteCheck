@@ -16,8 +16,8 @@ The privacy policy opens within the RouteCheck workspace from **About** or the f
 
 1. Scan the session leader’s task QR code. Complete the tutorial and enter your name, group or course, school, and session leader.
 2. Complete the card and choose **Review card** before submitting. If enabled for your task, the calculator opens beside the card on a computer and full screen on a phone.
-3. Show your submission QR code to the session leader. Return to the same browser to reopen your work or find the submission QR again. After time runs out, reopen the same task to submit your saved answers.
-4. When the session leader displays your result QR, choose **Scan result QR** on your submission screen and scan it on the phone and browser you used for the task. Save the result link to reopen it later in that browser.
+3. Show your submission QR code to the session leader. You have three minutes to review. Generating a submission QR removes your local answers and starts a ten-minute QR window. After time runs out, reopen the same task to submit your saved answers.
+4. When the session leader displays your result QR, choose **Scan result QR** on your submission screen and scan it on the phone and browser you used for the task. The summary closes ten minutes after it is first opened in that browser.
 
 Open **About → Privacy policy** to read the policy inside RouteWrite. On a previously loaded device you can open it offline. The line under the header shows connection status: green is online, and red is offline.
 

@@ -33,14 +33,14 @@ document.addEventListener('input', e => {
         if (d.k === 'to' && refs[+d.ref + 1]) { const nx = refs[+d.ref + 1]; if (!nx.from || nx.from === nx._autoFrom) { nx.from = t.value; nx._autoFrom = t.value; const el = document.querySelector(`[data-ref="${+d.ref + 1}"][data-k="from"]`); if (el) el.value = t.value; } }
     }
     if (d.cell) {
-        if (timeUp() || t.readOnly) return;
+        if (timeUp() || studentReviewDue() || t.readOnly) return;
         const [k, j] = d.cell.split(':'), f = k === 'pt' ? 'from' : k, clean = sanitizeField(f, t.value);
         if (clean !== t.value) t.value = clean;
         if (['angle', 'distance'].includes(k) && clean.trim()) nudgeCalculator();
         cellSet(k, +j, clean); refreshResume(); cellError(k, +j); updateCardProgress(); updateCourseProgress(); return;
     }
     if (d.answer) {
-        if (timeUp() || t.readOnly) return;
+        if (timeUp() || studentReviewDue() || t.readOnly) return;
         const li = Number(d.leg);
         const clean = sanitizeField(d.answer, t.value); if (clean !== t.value) t.value = clean;
         if (['angle', 'distance'].includes(d.answer) && clean.trim()) nudgeCalculator();
@@ -168,6 +168,7 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
 }));
 document.addEventListener('click', trackUpdateAction(async (e) => {
     let el = e.target.closest('[data-a]'); if (!el) return;
+    if (refreshStudentCompletion()) { render(); return; }
     if (el.dataset.a === 'toggleDesktopNav') { toggleDesktopNav(el); return; }
     if (el.dataset.a === 'deviceInternet') { togglePreviewConnection(el); return; }
     if (el.dataset.a === 'language') { changeLanguage(el.dataset.v); return; }
@@ -324,22 +325,22 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 if (who) { whoOpen = true; throw Error(who); }
                 subview = 'preview'; logWorkDiagnostic('preview_opened'); void errs; break;
             }
-            case 'backForm': if (timeUp()) throw Error('Laiks ir beidzies — atbildes vairs nevar mainīt.'); subview = 'form'; break;
+            case 'backForm': if (timeUp() || studentReviewDue() || completionView) throw Error('Laiks ir beidzies — atbildes vairs nevar mainīt.'); subview = 'form'; break;
             case 'whoGo': touched.add('name'); touched.add('studentGroup'); touched.add('studentSchool'); touched.add('studentIns'); if (whoError()) throw Error(whoError()); saveDraft(); notice = ''; break;
             case 'submit': {
                 touched.add('name'); touched.add('studentGroup'); touched.add('studentSchool'); touched.add('studentIns');
                 const desktopCard = subview === 'form' && fillMode === 'card' && learnerDesktopLayout();
                 if (page !== 'student' || (!tutorialDone && !canSubmitExpiredWork()) || phaseOf(task()) === 'before' || lockedUntil > Date.now() ||
                     (subview !== 'preview' && !desktopCard)) throw Error('Vispirms pabeidz pamācību un pārskati kartīti.');
-                if (await askSubmit()) return;
+                if (await askSubmit(studentReviewDue())) return;
                 subview = 'preview';
                 break;
             }
             case 'submitForce': if (subview !== 'preview' || !submitAsk) return; await askSubmit(true); return;
             case 'submitCancel': submitAsk = false; break;
-            case 'submitBack': { submitAsk = false; if (timeUp()) break; const e = cardErrors()[0]; subview = 'form'; if (e) step = e[0]; answers.forEach((_, i) => visited.add(i)); break; }
+            case 'submitBack': { submitAsk = false; if (timeUp() || studentReviewDue()) break; const e = cardErrors()[0]; subview = 'form'; if (e) step = e[0]; answers.forEach((_, i) => visited.add(i)); break; }
             case 'paperView': paperView = task().paper !== 0 && v === '1'; break;
-            case 'editLeg': if (timeUp()) throw Error('Laiks ir beidzies — atbildes vairs nevar mainīt.'); subview = 'form'; step = +v; break;
+            case 'editLeg': if (timeUp() || studentReviewDue() || completionView) throw Error('Laiks ir beidzies — atbildes vairs nevar mainīt.'); subview = 'form'; step = +v; break;
             case 'fillMode': {
                 const was = fillMode; fillMode = v === 'legs' ? 'legs' : 'card';
                 // No kartītes uz posmiem: atver pirmo nepabeigto posmu (sākumā — 1. posmu), nevis pēdējo skatīto.
@@ -550,6 +551,10 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 if (presentWin) window.addEventListener('storage', async e => { if (e.key === WS_KEY) { await loadWorkspace(); page = 'qr'; presentMode = true; if (publicTask) await publish(true); render(); } });
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (themePref() === 'auto') { applyTheme(); } });
 setInterval(() => {
+    if (standalone && !previewMode) {
+        for (const id of completionIds()) readCompletion(id);
+        if (refreshStudentCompletion()) render();
+    }
     tickTimer();
     const time = Date.now(), deviceClock = document.querySelector('#devClock');
     if (deviceClock) {
@@ -583,6 +588,7 @@ function replaceRoute(hash) {
 }
 function openStudentStart() {
     page = 'studentStart';
+    completionView = null;
     fbView = null;
     fbRouteHash = '';
     if (previewMode) return;
@@ -608,7 +614,7 @@ async function openTaskFromStart(hash, assignment) {
     if (previewMode) setSimulationTask({ ...assignment, id: 'DRAFT' });
     else {
         await openStudentTask(hash, assignment);
-        replaceRoute(hash);
+        if (page === 'student' && !completionView) replaceRoute(taskHash);
     }
     render();
     window.scrollTo(0, 0);
@@ -666,6 +672,13 @@ async function scanStudentTask() {
 }
 async function openStudentTask(hash, t) {
     t ??= await readTaskLink(hash);
+    if (lockedUntil > Date.now() && standalone && page === 'student' && publicTask?.id !== t.id) {
+        replaceRoute(taskHash);
+        notice = uiText('Vispirms lūdz nodarbību vadītājam atbloķēt iesākto darbu.');
+        return;
+    }
+    const finished = !previewMode && !activeStudentLock(t.id) && readCompletion(t.id);
+    if (finished) { await openStudentCompletion(finished); return; }
     if (standalone && page === 'student' && attempt && publicTask?.id === t.id) {
         if (publicTask.ek !== t.ek || publicTask.vk !== t.vk || publicTask.n !== t.n) {
             throw Error('QR neatbilst iesāktajam uzdevumam.');
@@ -677,11 +690,6 @@ async function openStudentTask(hash, t) {
         }
         publicTask = t; taskHash = hash; saveDraft(); return;
     }
-    if (standalone && page === 'student' && lockedUntil > Date.now()) {
-        replaceRoute(taskHash);
-        notice = uiText('Vispirms lūdz nodarbību vadītājam atbloķēt iesākto darbu.');
-        return;
-    }
     publicTask = t; standalone = true; page = 'student'; taskHash = hash;
     logWorkDiagnostic('opened', t);
     showStartup(true);
@@ -691,6 +699,8 @@ async function openStudentTask(hash, t) {
 }
 async function restoreStudentRoute({ includeFinished = false, includeSavedWork = false } = {}) {
     if (instructorDevice()) return false;
+    const finished = lastStudentCompletion();
+    if (finished) { await openStudentCompletion(finished); return true; }
     const draft = latestStudentDraft();
     if (!draft) return false;
     let t;
@@ -702,7 +712,7 @@ async function restoreStudentRoute({ includeFinished = false, includeSavedWork =
         if (!lock?.incident || lock.lockedUntil <= Date.now()) return false;
     }
     await openStudentTask(draft.th, t);
-    replaceRoute(draft.th);
+    if (page === 'student' && !completionView) replaceRoute(taskHash);
     return true;
 }
 async function openQRRoute(hash) {
@@ -710,6 +720,12 @@ async function openQRRoute(hash) {
     $('studentReminder')?.close?.();
     notice = ''; noticeTone = '';
     if (hash.startsWith('#task=')) await openStudentTask(hash);
+    else if (hash.startsWith('#receipt=')) {
+        if (lockedUntil > Date.now() && standalone && page === 'student') { replaceRoute(taskHash); return; }
+        const record = readCompletion(hash.slice(9));
+        if (record) await openStudentCompletion(record);
+        else showEndedStudentTask();
+    }
     else if (hash === '#scan-task') {
         if (standalone && page === 'student' && subview !== 'sent') replaceRoute(taskHash);
         else if (page !== 'home' || !await restoreStudentRoute({ includeSavedWork: true })) openStudentStart();
@@ -718,6 +734,7 @@ async function openQRRoute(hash) {
     else if (hash.startsWith('#submit=')) {
         if (!(await foreignSubmission(location.href))) { standalone = true; page = 'transfer'; transfer = location.href; }
     } else if (hash.startsWith('#result=')) {
+        if (lockedUntil > Date.now() && standalone && page === 'student') { replaceRoute(taskHash); return; }
         await openFeedback(hash);
         standalone = true; page = 'result';
     } else if (hash.startsWith('#share=')) {
@@ -737,6 +754,7 @@ async function openQRRoute(hash) {
 function qrRouteError(err) {
     if (location.hash.startsWith('#result=')) logDiagnostic('result', 'open_error');
     if (location.hash.startsWith('#task=')) logDiagnostic('work', 'open_error');
+    if (err.name === 'ExpiredStudentResult') { showEndedStudentTask(); return; }
     notice = uiText('Saiti nevar atvērt: ') + err.message; noticeTone = 'bad';
     if (standalone && page === 'student' && taskHash) {
         replaceRoute(taskHash);
@@ -746,6 +764,10 @@ function qrRouteError(err) {
 }
 const appReady = (async () => {
     try {
+        if (!previewMode && !presentWin && !feedbackPresent) {
+            migrateStudentCompletions();
+            for (const id of completionIds()) readCompletion(id);
+        }
         if (phoneSimulation) await loadPhoneSimulation();
         else if (feedbackPresent && !location.hash) { standalone = true; page = 'feedbackPresent'; initFeedbackPresentation(); }
         else if (location.hash) await openQRRoute(location.hash);
@@ -778,6 +800,16 @@ window.addEventListener('hashchange', async () => {
     try { closeScanOverlay(false); await openQRRoute(hash); }
     catch (err) { qrRouteError(err); }
     render(); try { window.scrollTo(0, 0); } catch { }
+});
+window.addEventListener('storage', e => {
+    if (!standalone || previewMode || !e.key?.startsWith(COMPLETION_PREFIX)) return;
+    if (refreshStudentCompletion()) render();
+});
+window.addEventListener('pageshow', () => { if (refreshStudentCompletion()) render(); else if (page === 'student') tickTimer(); });
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (refreshStudentCompletion()) render();
+    else if (page === 'student') tickTimer();
 });
 
 // Izglītojamā skata situāciju simulācija (iframe ?preview=1&sc=…). Nekas netiek saglabāts.

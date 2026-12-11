@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.16.16 — RouteWrite iesniegšanas drošība
+- Pārskats aizveras pēc trīs minūtēm. Iesniedzot atbildes tiek dzēstas no izglītojamā darba vides. Iesnieguma QR un rezultāta kopsavilkums pieejami desmit minūtes katrs.
+
 ## 6.16.15 — izvērsts diagnostikas pārskats
 - Darbību žurnāla eksportā pievienots pārlūka un glabātuves stāvoklis, kartīšu un atslēgu pārbaude un gaidošo QR pārbaude. Pārbaude nemaina QR rindu vai rezultātus.
 

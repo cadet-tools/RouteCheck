@@ -5,7 +5,12 @@ const tutorialKey = () => tutorialSteps()[tutorialStep];
 const tutorialNeedsCalc = () => page === 'student' && subview === 'tutorial' &&
     tutorialKey() === 'rules' && !tutorialHelp && !tutorialCalcOpened && studentCalculatorAllowed();
 function tutorialRules(t, reminder = false) {
-    return uiText`<div class="tutorial-example"><strong>Darba izpildes noteikumi</strong><p class="mt">Darbu izpildi patstāvīgi. Pārkāpumu gadījumā rīks reģistrē darbību un bloķē iespēju turpināt darba aizpildīšanu. Vērsies pie nodarbību vadītāja.</p>${t.leaves ? uiText`<p class="mt-s"><b>Neizej no darba lapas</b>: nepārslēdzies uz citu logu, lietotni, cilni vai sākuma ekrānu. Pēc ${t.leaves}. iziešanas darbs tiks apturēts.</p>` : ''}${t.limit ? uiText`<p class="mt-s"><b>Darba laiks: ${t.limit} min.</b>${reminder ? '' : uiText(' Laiks sākas, kad nospied „Sākt darbu”.')} Kad laiks beidzas, atbildes vairs nevar mainīt.</p>` : ''}</div>`;
+    const timeStart = reminder ? '' : windowOf(t)
+        ? uiText(' Darba laiks sākas visai grupai nodarbību vadītāja norādītajā brīdī.')
+        : uiText(' Darba laiks sākas pēc pamācības pabeigšanas.');
+    return uiText`<div class="tutorial-example"><strong>Darba izpildes noteikumi</strong><p class="mt">Darbu izpildi patstāvīgi. Pārkāpumu gadījumā rīks reģistrē darbību un bloķē iespēju turpināt darba aizpildīšanu. Vērsies pie nodarbību vadītāja.</p>${t.leaves ? uiText`<p class="mt-s"><b>Neizej no darba lapas</b>: nepārslēdzies uz citu logu, lietotni, cilni vai sākuma ekrānu. Pēc ${t.leaves}. iziešanas darbs tiks apturēts.</p>` : ''}${t.limit ? uiText`<p class="mt-s"><b>Darba laiks: ${t.limit} min.</b>${timeStart} Kad laiks beidzas, atbildes vairs nevar mainīt.</p>` : ''}
+        <p class="mt-s">Pārskatam ir 3 minūtes. Iesniedzot kartīti, rīks dzēš atbildes no šīs ierīces.</p>
+        <p class="mt-s">Parādi iesnieguma QR 10 minūšu laikā. Kopsavilkumu vari skatīt 10 minūtes pēc tā saņemšanas.</p></div>`;
 }
 function showStudentReminder() {
     const dialog = $('studentReminder');
@@ -34,7 +39,7 @@ function tutorial() {
                 <input id="tDistance" inputmode="decimal" value="${E(tutorialDistance)}" placeholder="Ieraksti 350" aria-describedby="tutorialDistanceSample">
             </div>
         </div>`;
-    if (k === 'submit') content = uiText`<h2>Pārskati un iesniedz</h2><p class="lead">Kad visi prasītie lauki aizpildīti, atver kartītes priekšskatījumu. Ja pamani kļūdu, atgriezies un izlabo.</p><h3 class="mt">Ko dari pēc darba iesniegšanas?</h3>${[['save', uiText('Saglabāju ekrānuzņēmumu un aizveru lapu')], ['qr', uiText('Parādu iesnieguma QR kodu nodarbību vadītājam')], ['leave', uiText('Aizveru lapu bez iesniegšanas')]].map(([v, l]) => btn(l, 'tutorialChoice', v, 'choice ' + (tutorialChoice === v ? 'picked' : ''))).join('')}<p class="muted mt">Sagaidi nodarbību vadītāja apstiprinājumu, ka darbs ir saņemts.</p>`;
+    if (k === 'submit') content = uiText`<h2>Pārskati un iesniedz</h2><p class="lead">Atver kartītes pārskatu. Tev ir 3 minūtes, lai pārbaudītu atbildes un iesniegtu darbu. Pēc tam rīks sagatavos iesnieguma QR, ja esi aizpildījis savus datus.</p><h3 class="mt">Ko dari pēc darba iesniegšanas?</h3>${[['save', uiText('Saglabāju ekrānuzņēmumu un aizveru lapu')], ['qr', uiText('Parādu iesnieguma QR kodu nodarbību vadītājam')], ['leave', uiText('Aizveru lapu bez iesniegšanas')]].map(([v, l]) => btn(l, 'tutorialChoice', v, 'choice ' + (tutorialChoice === v ? 'picked' : ''))).join('')}<p class="muted mt">Sagaidi nodarbību vadītāja apstiprinājumu, ka darbs ir saņemts.</p>`;
     if (['game', 'point'].includes(k)) content = (k === 'game' ? uiText('<p class="chip ok">Atkārtojums pirms darba</p>') : '') + coordStep(k);
     if (k === 'rules') content = uiText`<h2>Godīga darba izpilde</h2><p class="lead">Pirms darba uzsākšanas iepazīsties ar noteikumiem.</p>${tutorialRules(t)}${!tutorialHelp && studentCalculatorAllowed(t) ? uiText`<div class="tutorial-example mt"><strong>Izmēģini iebūvēto kalkulatoru</strong>
         <p class="mt-s">Pieskaries kalkulatora ikonai augšā un aizver kalkulatoru. Darba laikā izmanto to pašu ikonu.</p>

@@ -43,13 +43,13 @@ window.addEventListener('storage', async (e) => { if (standalone && page === 'st
     catch { }
 } });
 function lockKey() { return 'rc32-lock-' + task().id; }
-function persistLock() { if (previewMode) return; try {
-    localStorage.setItem(lockKey(), JSON.stringify({ lockedUntil, incident, incidentLink, name, studentGroup, studentSchool, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, publicTask: task().ek ? task() : null }));
+function persistLock() { if (previewMode || (standalone && readCompletion(task().id) && !activeStudentLock(task().id))) return; try {
+    localStorage.setItem(lockKey(), JSON.stringify({ lockedUntil, incident, incidentLink, name, studentGroup, studentSchool, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, reviewUntil, publicTask: task().ek ? task() : null }));
 }
 catch { } }
-function persistResume(token) { try {
+function persistResume(token) { if (standalone && readCompletion(task().id)) return; try {
     let key = lockKey(), old = JSON.parse(localStorage.getItem(key) || '{}');
-    localStorage.setItem(key, JSON.stringify({ lockedUntil: 0, incident: null, incidentLink: '', name, studentGroup, studentSchool, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, publicTask: task(), resumed: true, unlockProof: token || old.unlockProof || '' }));
+    localStorage.setItem(key, JSON.stringify({ lockedUntil: 0, incident: null, incidentLink: '', name, studentGroup, studentSchool, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, reviewUntil, publicTask: task(), resumed: true, unlockProof: token || old.unlockProof || '' }));
 }
 catch { } }
 function refreshResume() { if (standalone && resumedAttempt === attempt && attempt && lockedUntil === 0 && subview !== 'sent')
@@ -67,7 +67,8 @@ function latestStudentDraft() {
     } catch { }
     return studentDrafts()[0];
 }
-function saveDraft() { if (adoptingDraft || previewMode || !standalone || page !== 'student' || !attempt || !task().ek) return; try {
+function saveDraft() { if (adoptingDraft || previewMode || !standalone || page !== 'student' || !attempt || !task().ek ||
+    (lockedUntil <= Date.now() && readCompletion(task().id))) return; try {
     const tut = tutorialDone ? null : {
         step: tutorialStep, ex: coordEx, g: game.stage + Number(game.busy), got: game.got || 0,
         agree: tutorialAgree, calcOpened: tutorialCalcOpened, angle: tutorialAngle, distance: tutorialDistance,
@@ -77,7 +78,7 @@ function saveDraft() { if (adoptingDraft || previewMode || !standalone || page !
         attempt, name, studentGroup, studentSchool, studentIns, insOther, answers, step, fillMode, colIdx,
         th: taskHash, at: Date.now(), events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview,
         packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, tut, saved: Date.now(),
-        workStarted: lastStartedAttempt === attempt
+        workStarted: lastStartedAttempt === attempt, reviewUntil
     })); draftSavedAt = Date.now();
     return true;
 } catch { logDiagnostic('storage', 'save_failed', { taskId: publicTask?.id }); } }
@@ -87,6 +88,7 @@ function loadDraft() { if (!standalone) return; try {
     logWorkDiagnostic('resumed');
     ({ attempt, answers } = x); name = String(x.name || ''); studentGroup = String(x.studentGroup ?? task().group ?? ''); step = Math.max(0, Math.min(task().n - 1, +x.step || 0));
     if (x.workStarted === true) lastStartedAttempt = attempt;
+    reviewUntil = Number.isFinite(x.reviewUntil) ? x.reviewUntil : 0;
     fillMode = x.fillMode === 'legs' ? 'legs' : 'card'; colIdx = Math.max(0, +x.colIdx || 0); studentSchool = String(x.studentSchool ?? task().school ?? '').trim().slice(0, 100); studentIns = String(x.studentIns || ''); insOther = !!x.insOther; startedAt = +x.startedAt || 0; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || 0; hiddenAt = +x.hiddenAt || 0; events = Array.isArray(x.events) ? x.events : []; packetLink = typeof x.packetLink === 'string' ? x.packetLink : '';
     if (packetLink) { subview = 'sent'; tutorialDone = !!x.tutorialDone; }
     else if (x.tutorialDone) { tutorialDone = true; tutorialHelp = false; subview = x.subview === 'preview' ? 'preview' : 'form'; events.push({ time: dt(), type: 'Darbs atvērts no jauna; atbildes atjaunotas no ierīces' }); }
@@ -120,14 +122,15 @@ function restoreTutorialDraft(tut) {
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('storage', e => {
     if (!standalone || page !== 'student' || e.key !== draftKey() || !e.newValue) return;
     try { const x = JSON.parse(e.newValue); if (x.attempt !== attempt || subview === 'sent' || !Array.isArray(x.answers) || x.answers.length !== task().n) return;
-        ({ name, studentGroup, answers, step } = x); studentSchool = String(x.studentSchool ?? task().school ?? '').trim().slice(0, 100); studentIns = String(x.studentIns || ''); insOther = !!x.insOther; if (x.tutorialDone && !tutorialDone) { tutorialDone = true; subview = 'form'; } adoptingDraft = true; try { render(); } finally { adoptingDraft = false; } } catch { }
+        ({ name, studentGroup, answers, step } = x); studentSchool = String(x.studentSchool ?? task().school ?? '').trim().slice(0, 100); studentIns = String(x.studentIns || ''); insOther = !!x.insOther;
+        if (x.reviewUntil > 0) reviewUntil = reviewUntil ? Math.min(reviewUntil, x.reviewUntil) : x.reviewUntil;
+        if (x.tutorialDone && !tutorialDone) { tutorialDone = true; subview = 'form'; } adoptingDraft = true; try { render(); } finally { adoptingDraft = false; } } catch { }
 });
 // Vai šis pārlūks ļauj saglabāt (privātais režīms vai iebūvēts lietotnes pārlūks var neļaut vai dzēst).
 let storageOkCache;
 function storageOk() { if (storageOkCache !== undefined) return storageOkCache; try { localStorage.setItem('rc-test', '1'); localStorage.removeItem('rc-test'); storageOkCache = true; } catch { storageOkCache = false; } return storageOkCache; }
 const inAppBrowser = () => /FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|Telegram|MicroMessenger|; wv\)/i.test(navigator.userAgent || '');
 function askPersist() { try { navigator.storage?.persist?.().catch(() => { }); } catch { } }
-function clearDraft() { try { localStorage.removeItem(draftKey()); } catch { } }
 function restoreLock() { if (previewMode) return; try {
     const raw = localStorage.getItem(lockKey());
     if (!raw)
@@ -138,6 +141,8 @@ function restoreLock() { if (previewMode) return; try {
         return;
     }
     ({ lockedUntil, incident, incidentLink, name, studentGroup, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview } = x); studentIns = String(studentIns || ''); insOther = !!insOther; startedAt = +x.startedAt || startedAt; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || leaveCount;
+    studentSchool = String(x.studentSchool ?? studentSchool);
+    if (Number.isFinite(x.reviewUntil)) reviewUntil = x.reviewUntil;
     if (x.resumed) {
         resumedAttempt = attempt;
         violationCount = 0;
@@ -149,8 +154,8 @@ function restoreLock() { if (previewMode) return; try {
 }
 catch { } }
 function resetStudent() { if (lockedUntil > Date.now())
-    return; resumedAttempt = ''; name = ''; studentGroup = String(task().group || '').slice(0, 60); studentSchool = String(task().school || '').slice(0, 100); studentIns = ''; insOther = false; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startedAt = 0; timeExtra = 0; lockStart = 0; timeUpLogged = false; leaveCount = 0; hiddenAt = 0; workAway = false; touched = new Set(); visited = new Set(); startTutorial(); loadDraft(); restoreLock(); }
-async function violation(kind, { forced = false } = {}) { if (lockedUntil > Date.now() || (!forced && (page !== 'student' || !task().strict || subview === 'sent' || !tutorialDone)))
+    return; completionView = null; reviewUntil = 0; autoSubmitFailed = false; reviewSealed = false; resumedAttempt = ''; name = ''; studentGroup = String(task().group || '').slice(0, 60); studentSchool = String(task().school || '').slice(0, 100); studentIns = ''; insOther = false; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startedAt = 0; timeExtra = 0; lockStart = 0; timeUpLogged = false; leaveCount = 0; hiddenAt = 0; workAway = false; touched = new Set(); visited = new Set(); startTutorial(); loadDraft(); restoreLock(); }
+async function violation(kind, { forced = false } = {}) { if (lockedUntil > Date.now() || (standalone && readCompletion(task().id)) || (!forced && (page !== 'student' || !task().strict || subview === 'sent' || !tutorialDone)))
     return; events.push({ time: dt(), type: kind }); violationCount = 1; lockedUntil = Date.now() + 86400000; lockStart = Date.now(); unlockCode = ''; incidentLink = ''; incident = { kind: 'incident', incidentId: id(), id: attempt, task: task().id, name: name.trim(), group: studentGroup.trim(), ...(studentSchool.trim() ? { school: studentSchool.trim() } : {}), type: kind, time: dt(), until: lockedUntil, pos: seg(step, task().n), view: subview }; notice = ''; persistLock(); startAlarm(); render(); try {
     logWorkDiagnostic('incident_locked');
     // Nodarbību vadītāja testa skats nepublicētam uzdevumam: bloķējums bez QR (atbloķē ar pogu „Atbloķēt testu”).
@@ -172,7 +177,9 @@ for (const event of ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'])
         if (['copy', 'cut', 'paste'].includes(event))
             violation('Bloķēts ' + ({ copy: 'kopēšanas', cut: 'izgriešanas', paste: 'ielīmēšanas' }[event]) + ' mēģinājums');
     } }, true);
-const guarding = () => !languageReloading && !canSkipPractice && page === 'student' && task().strict && subview !== 'sent' && tutorialDone && lockedUntil <= Date.now() && phaseOf(task()) !== 'before' && !timeUp();
+const guarding = () => !languageReloading && !canSkipPractice && page === 'student' && task().strict && subview !== 'sent' &&
+    tutorialDone && !submitting && lockedUntil <= Date.now() && phaseOf(task()) !== 'before' && !timeUp() && !studentReviewDue() &&
+    !(standalone && readCompletion(task().id));
 let lastBlurLog = 0;
 const infoEvent = type => { if (Date.now() - lastBlurLog < 15000) return; lastBlurLog = Date.now(); events.push({ time: dt(), type }); saveDraft(); };
 document.addEventListener('keydown', e => {
@@ -264,8 +271,15 @@ function instructorDevice() { try { const w = JSON.parse(localStorage.getItem(WS
 // Atgriež true, ja šī ir izglītojamā ierīce un iesniegums apstrādāts (bloķēts vai paziņots).
 async function foreignSubmission(value) {
     if (instructorDevice()) return false;
-    const d = latestStudentDraft(); if (!d) return false;
     const tok = String(value).match(/submit=([A-Za-z0-9_-]+)/)?.[1] || '';
+    const d = latestStudentDraft();
+    if (!d) {
+        const receipt = lastStudentCompletion();
+        if (!receipt) return false;
+        if (tok && receipt.packetLink && extract(receipt.packetLink, 'submit') === tok) showStudentReceipt(receipt);
+        else showEndedStudentTask();
+        return true;
+    }
     let t; try { t = await unpackObj(extract(d.th, 'task')); } catch { return false; }
     publicTask = t; standalone = true; page = 'student'; taskHash = d.th;
     try { history.replaceState(null, '', location.pathname + location.search + d.th); } catch { }

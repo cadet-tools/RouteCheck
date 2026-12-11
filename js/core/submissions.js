@@ -91,6 +91,7 @@ async function nextGroup(groupName, schoolName = school) {
     page = 'qr'; notice = 'Jauns kods' + (gname ? ' grupai ' + gname : '') + (publicTask.start ? uiText('. Darbs sāksies ') + clockTime(publicTask.start) + '.' : '.');
 }
 async function submit() {
+    if (submitting || (standalone && !previewMode && (completionView || readCompletion(task().id)))) return;
     if (whoError()) throw Error(whoError());
     if (canSkipPractice) {
         name ||= uiText('Testa Izglītojamais'); studentGroup ||= uiText('Testa grupa'); studentSchool ||= uiText('Testa skola'); studentIns ||= uiText('Testa nodarbību vadītājs');
@@ -99,13 +100,22 @@ async function submit() {
     if (!task().ek && !sampleSubmission()) { if (standalone) throw Error('Uzdevumam nav publiskās atslēgas.'); subview = 'testResult'; render(); return; }
     let t = task(), data = { id: attempt, task: t.id, name: name.trim().slice(0, 120), group: studentGroup.trim().slice(0, 60), school: studentSchool.trim().slice(0, 100), ins: studentIns.trim().slice(0, 60), sent: dt(), ...timing(t), leaves: leaveCount, a: answers.map(a => fields.map(([k]) => String(a[k] || '').slice(0, 200))), events };
     let packet;
+    submitting = true;
+    if (standalone && !previewMode) render();
     try { packet = sampleSubmission() ? link('simwork', attempt) : await encryptPacket(data); }
     catch (e) { logWorkDiagnostic('submission_error', t); throw e; }
-    if (lockedUntil > Date.now()) return;
+    finally { submitting = false; }
+    if (lockedUntil > Date.now() || attempt !== data.id || task().id !== t.id) return;
+    if (standalone && !previewMode) {
+        if (activeStudentLock(t.id)) { restoreLock(); render(); return; }
+        finaliseStudentSubmission(t, data.id, packet);
+        render();
+        logWorkDiagnostic('submission_ready', t, { ref: await diagnosticRef(extract(packet, 'submit')) });
+        return;
+    }
     packetLink = packet; qrText = packetLink; qrRender = true; subview = 'sent'; page = 'student';
     if (resumedAttempt === attempt) { try { localStorage.removeItem(lockKey()); } catch { } resumedAttempt = ''; }
     saveDraft(); render();
-    if (standalone && !previewMode) logWorkDiagnostic('submission_ready', t, { ref: await diagnosticRef(extract(packet, 'submit')) });
 }
 const cleanEvents = ev => (Array.isArray(ev) ? ev : []).slice(0, 200).map(e => ({ time: String(e?.time ?? '').slice(0, 40), type: String(e?.type ?? '').slice(0, 160) }));
 // Importē iesniegumu vai incidentu. quiet=true: nepārslēdz lapu (sērijveida skenēšanai), atgriež rezultātu.
