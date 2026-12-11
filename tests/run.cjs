@@ -768,9 +768,18 @@ async function student(taskLink, storage) {
     C("answers[1].from=''; cellSet('to',0,'11112225'); cellSet('to',0,'11112226')");
     assert.equal(C('answers[1].from'), '11112226', 'an auto-filled value follows subsequent edits');
     cm.ctx.innerWidth = 390;
-    C("subview='preview'"); const rv = C('student()'); assert.match(rv, /data-peek/); assert.match(rv, /class="rvt"/); assert.match(rv, /tukšs/);
+    C("subview='preview'"); const rv = C('student()'); assert.match(rv, /data-field-reveal/); assert.doesNotMatch(rv, /data-field-edit/); assert.match(rv, /class="rvt"/); assert.match(rv, /tukšs/);
+    C("publicTask={...task(),given:defaultGiven()}; subview='form'; Object.assign(answers[0],{from:'76543210',to:'12345678',angle:'250',distance:'420',legend:'Testa leģenda',notes:'Testa piezīme',mark:'TEST'})");
+    for (const field of ['from', 'to', 'angle', 'distance', 'legend', 'notes', 'mark']) {
+      const rendered = C(`cellInput('${field}',0)`);
+      assert.match(rendered, /class="field-box"/);
+      assert.match(rendered, /data-field-reveal/);
+      assert.match(rendered, /data-field-edit[^>]*><svg/);
+      assert.match(rendered, /readonly data-field-value/);
+      assert.doesNotMatch(rendered, new RegExp(`value="${C(`cellGet('${field}',0)`)}"`));
+    }
   }
-  pass('"Kartīte" fill mode by points (start, KP…, finish) like the paper card; review is a real card table with blurred values and visible empty cells');
+  pass('"Kartīte" fill mode by points (start, KP…, finish) like the paper card; field types share reveal and edit controls and review omits editing controls');
   {
     const leader = await makeContext(), L = leader.run;
     L("refs=sampleRefs().slice(0,3); cfg.ptMode='custom'; cfg.ptCustom='A,B,C,A'; cfg.revealLimit=2; cfg.editLimit=1; cfg.fieldTypingSeconds=3; cfg.fieldRevealSeconds=1; cfg.limit=0; cfg.strict=false");

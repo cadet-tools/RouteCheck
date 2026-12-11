@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.16.22 — Vienāds atbilžu lauku izkārtojums
+- Izglītojamo koordinātu un pārējo kolonnu lauki aizņem pilnu kolonnas platumu. Acs un zīmuļa ikona ir vienā rindā lauka iekšpusē un atklāšana vai labošana nemaina tā izmēru.
+
 ## 6.16.21 — Iesniegumu labošanas atļauju žurnāls
 - Labošanas pieprasījumi un atļaujas izsniegšanas laiks glabājas sadaļā „Atļaujas”. Līdzšinējos pieprasījumus pārvieto no incidentu saraksta, saglabājot jau izsniegto QR derīgumu.
 

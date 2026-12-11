@@ -103,6 +103,7 @@ const EN_TEXT = Object.freeze({
     "Lauks bloķēts": "Field locked",
     "Saglabāt lauka vērtību": "Save field value",
     "Atcelt labošanu": "Cancel edit",
+    "Aizpildītā laukā acs ikona atklāj atbildi, zīmulis sāk labošanu.": "In a completed field, use the eye icon to reveal the answer or the pencil icon to edit it.",
     "Ritini tabulu uz sāniem. Atbildes vari apskatīt ar pogu „Atklāt”.": "Scroll sideways to see more of the table. Use Reveal to view an answer.",
     "Šajā kartītē atbilžu laukiem ir limiti. Ievadīto vērtību apstiprini ar ✓. Pirmā ievade neskaitās labojums.": "This card has answer field limits. Save your entry with ✓. The first entry does not count as an edit.",
     "Atklāšanas reizes katrā laukā:": "Reveals per field:",

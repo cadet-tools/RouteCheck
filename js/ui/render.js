@@ -115,6 +115,7 @@ function showStudentAbout() {
         <ol class="guide mt-s">
             <li>Noskenē nodarbību vadītāja uzdevuma QR vai ielīmē saiti RouteWrite sākuma ekrānā. Izpildi pamācību un norādi vārdu, uzvārdu, grupu vai kursu un skolu. Izvēlies vai ieraksti nodarbību vadītāju.</li>
             <li>Ievadi tik ciparu, cik norādīts koordinātu laukā. Raksti X un tad Y vienā laukā bez atstarpēm.</li>
+            <li>Aizpildītā laukā acs ikona atklāj atbildi, zīmulis sāk labošanu.</li>
             <li>Ja maršrutā atkārtojas punkta nosaukums, ievadītās koordinātes aizpildās arī citos šā punkta laukos. Pārskati atbildes ar <b>Pārskatīt kartīti</b>. Datorā vari arī uzreiz spiest <b>Iesniegt darbu</b> zem tabulas.</li>
             <li>Ja kartītei ir lauku limiti, ievade tiek saglabāta, pārejot citā laukā vai nospiežot Enter. Rakstzīmes pēc noteiktā laika tiek paslēptas. Bloķētam laukam vari lūgt labošanas atļauju ar atslēgas pogu.</li>
             <li>Papīra kartītes skats un kalkulators ir pieejami, ja nodarbību vadītājs tos atļāvis šajā uzdevumā.</li>
