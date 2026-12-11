@@ -34,8 +34,9 @@ function confirmStudentTransition() {
     if (dialog.dataset.destination === 'review') {
         if (timeUp()) return;
         subview = 'preview';
+        logWorkDiagnostic('reopened_for_edit');
         saveDraft();
-    } else openStudentStart();
+    } else { logWorkDiagnostic('new_task_requested'); openStudentStart(); }
     render();
     window.scrollTo(0, 0);
 }
@@ -96,10 +97,19 @@ function finishExpiredStudentWork() {
     subview = 'preview';
     if (!timeUpLogged) {
         timeUpLogged = true;
+        logWorkDiagnostic('time_ended');
         events.push({ time: dt(), type: 'Laiks beidzās' });
         noticeTone = 'warn'; notice = uiText('Laiks beidzies. Atbildes vairs nevar mainīt — pārbaudi vārdu un iesniedz darbu.');
     }
     return changed;
+}
+let lastStartedAttempt = '';
+function logStartedWork() {
+    if (!standalone || !attempt || attempt === lastStartedAttempt || !tutorialDone ||
+        subview !== 'form' || lockedUntil > Date.now() || foreignWarn ||
+        phaseOf(task()) === 'before' || timeUp() || whoError()) return;
+    lastStartedAttempt = attempt;
+    logWorkDiagnostic('started');
 }
 // Katru sekundi: atjauno taimeri; kad laiks beidzas — aizver labošanu un pāriet uz pārskatu.
 function tickTimer() {

@@ -90,9 +90,9 @@ async function pendShare() {
     const text = pendingFile(), nameF = `RouteCheck darbi ${today()}.json`;
     try {
         const file = new File([text], nameF, { type: 'application/json' });
-        if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'RouteCheck darbi' }); notice = uiText('Fails nosūtīts. Datorā: „Saņemt darbus” → „Ielādēt failu”.'); render(); return; }
+        if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'RouteCheck darbi' }); logDiagnostic('submission', 'pending_exported'); notice = uiText('Fails nosūtīts. Datorā: „Saņemt darbus” → „Ielādēt failu”.'); render(); return; }
     } catch (e) { if (e?.name === 'AbortError') return; }
-    downloadFile(nameF, text, 'application/json'); notice = uiText('Fails lejupielādēts. Nosūti to uz datoru un tur spied „Ielādēt failu”.'); render();
+    downloadFile(nameF, text, 'application/json'); logDiagnostic('submission', 'pending_exported'); notice = uiText('Fails lejupielādēts. Nosūti to uz datoru un tur spied „Ielādēt failu”.'); render();
 }
 
 // Pilnekrāna QR projektoram: kreisajā pusē nosaukums, laiks un trīs soļi, labajā — liels QR.

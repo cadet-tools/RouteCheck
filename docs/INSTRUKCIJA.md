@@ -196,3 +196,8 @@ Tajā pašā ierīcē, kurā kļūda notika, atver **Par rīku** un piecas reize
 - **Pa posmiem**: viens posms ar visiem laukiem. Izglītojamais pārslēdz jebkurā brīdī.
 - „Koordinātes uz” automātiski aizpilda nākamā posma „Koordinātes no”.
 - Aizpildītie lauki un pārskata vērtības ir aizmiglotas; pieskaroties atveras viena. Ekrānuzņēmumu pilnībā aizliegt nevar, bet visu vienā attēlā vairs neiegūst.
+
+### Darbību žurnāls
+
+- Telefonā un datorā atver **Par rīku**, piecas reizes pieskaries tā virsrakstam un izvēlies **Lejupielādēt darbību žurnālu**. Žurnāls glabā līdz 1000 pēdējām darbībām, arī pēc kartītes dzēšanas.
+- Vienāds `cardId` apzīmē to pašu kartīti, `sourceCardId` norāda kopijas avotu, un `taskId` apzīmē konkrēto publicējumu. Vienāds `ref` norāda uz to pašu šifrēto pārnesi, QR vai rezerves kopiju. `keys` rāda atslēgu pieejamību: `both` ir abas, `decrypt_only` ir tikai atšifrēšanai, `sign_only` ir tikai atbloķēšanas parakstīšanai, `none` nozīmē, ka nav nevienas.

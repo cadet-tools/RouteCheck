@@ -40,7 +40,10 @@ async function makeShare(mode, password) {
     if (mode === 'session' && (!r.keys || !r.published)) throw Error('Kopīgai nodarbībai kartīte vispirms jāpublicē (Uzdevuma QR).');
     const rec = mode === 'session' ? { ...cp(r), subs: [], incidents: [] } : { title: r.title, refs: cp(r.refs), cfg: cp(r.cfg), given: cp(r.given), graded: cp(r.graded) };
     const sealed = await sealWithPin({ format: 'routecheck-share', v: 1, mode, from: profileName(), made: Date.now(), record: rec }, password);
-    logDiagnostic('share', mode === 'session' ? 'session_created' : 'card_created');
+    logCardDiagnostic('share', mode === 'session' ? 'session_created' : 'card_created', r, {
+        ref: await diagnosticRef(sealed),
+        keys: mode === 'session' ? diagnosticKeyState({ enc: encPrivate, sign: signPrivate }) : 'none'
+    });
     return { sealed, link: link('share', sealed), title: r.title };
 }
 function shareFile(s) { return JSON.stringify({ format: 'routecheck-share-file', v: 1, share: s.sealed }); }
@@ -54,29 +57,32 @@ function shareToken(text) {
 }
 async function openShare(token, password, { directLink = false } = {}) {
     let x;
+    const ref = await diagnosticRef(token);
     try { x = await openWithPin(token, String(password || '')); }
     catch (e) {
-        logDiagnostic('share', 'open_error');
+        logDiagnostic('share', 'open_error', { ref });
         throw Error(/bojāti/.test(e.message) ? 'Koplietošanas dati ir bojāti.' : 'Nepareiza parole.');
     }
     if (x?.format !== 'routecheck-share' || !x.record || !Array.isArray(x.record.refs)) {
-        logDiagnostic('share', 'open_error');
+        logDiagnostic('share', 'open_error', { ref });
         throw Error('Tā nav koplietota RouteCheck kartīte.');
     }
     if (x.mode === 'session' && typeof x.record.id !== 'string') throw Error('Bojāti kopīgās nodarbības dati.');
     if (directLink) await loadWorkspace();
     if (x.mode === 'session') {
         const res = await mergeTasks({ [x.record.id]: x.record }); await activate(x.record.id);
-        logDiagnostic('share', res.merged ? 'session_merged' : 'session_opened');
+        logCardDiagnostic('share', res.merged ? 'session_merged' : 'session_opened', activeRecord(), {
+            ref, keys: diagnosticKeyState({ enc: encPrivate, sign: signPrivate })
+        });
         if (res.merged && x.record.published?.start &&
             (publicTask?.start !== x.record.published.start || publicTask?.end !== x.record.published.end)) {
-            logDiagnostic('share', 'session_timing_unchanged');
+            logCardDiagnostic('share', 'session_timing_unchanged', activeRecord(), { ref });
         }
         return uiText`Kopīga nodarbība „${x.record.title}” atvērta${x.from ? ' (no ' + x.from + ')' : ''}${res.merged ? uiText(' un apvienota ar esošo') : ''}. Izglītojamie izmanto to pašu QR; darbus saņem katrs nodarbību vadītājs pats.`;
     }
     const r = newRecord();
     Object.assign(r, { title: String(x.record.title || uiText('Kartīte')), refs: cp(x.record.refs), cfg: { ...defaultCfg(), ...cp(x.record.cfg || {}) }, given: { ...defaultGiven(), ...(x.record.given || {}) }, graded: { ...defaultGraded(), ...(x.record.graded || {}) } });
     workspace.tasks[r.id] = r; await activate(r.id);
-    logDiagnostic('share', 'card_opened');
+    logCardDiagnostic('share', 'card_opened', r, { ref, keys: 'none' });
     return uiText`Kartīte „${r.title}” pievienota${x.from ? ' (no ' + x.from + ')' : ''}. Pārbaudi to un publicē ar savu QR.`;
 }

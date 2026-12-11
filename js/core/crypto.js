@@ -79,18 +79,21 @@ function extract(value, kind) { let s = String(value).trim(), p = s.indexOf(kind
 
 async function makeUnlock() {
     if (!selectedIncident || !signPrivate) {
-        logDiagnostic('unlock', 'no_signing_key');
+        logCardDiagnostic('unlock', 'no_signing_key', activeRecord(), {
+            taskId: selectedIncident?.task || publicTask?.id,
+            keys: diagnosticKeyState({ enc: encPrivate, sign: signPrivate })
+        });
         throw Error('Šim incidentam nav atbilstošā uzdevuma atslēgu. Atver uzdevumu, kurā tas saņemts.');
     }
     const o = selectedIncident;
     const payload = encodeObj({ task: o.task, id: o.id, incidentId: o.incidentId, expires: Date.now() + 15 * 60000 });
     const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, signPrivate, enc.encode(payload));
     unlockToken = payload + '.' + b64(sig); unlockCode = unlockToken;
-    logDiagnostic('unlock', 'signed');
+    logCardDiagnostic('unlock', 'signed', activeRecord(), { taskId: o.task });
 }
 async function verifyUnlock(code, { persist = true } = {}) {
     if (!incident || lockedUntil <= Date.now() || !task().vk) {
-        logDiagnostic('unlock', 'no_active_lock');
+        logDiagnostic('unlock', 'no_active_lock', { taskId: publicTask?.id });
         throw Error('Nav aktīva incidenta.');
     }
     const raw = String(code).includes('unlock=') ? extract(code, 'unlock') : String(code).trim();
@@ -108,7 +111,7 @@ async function verifyUnlock(code, { persist = true } = {}) {
         : o.incidentId !== incident.incidentId ? 'wrong_incident'
         : o.expires < Date.now() ? 'expired' : null;
     if (failure) {
-        logDiagnostic('unlock', failure);
+        logDiagnostic('unlock', failure, { taskId: publicTask?.id });
         throw Error('Nederīgs vai beidzies atbloķēšanas kods.');
     }
     lockedUntil = 0; violationCount = 0; stopAlarm(); if (lockStart) { timeExtra += Date.now() - lockStart; lockStart = 0; } events.push({ time: dt(), type: 'Nodarbību vadītājs atbloķēja darbu' });
@@ -116,7 +119,7 @@ async function verifyUnlock(code, { persist = true } = {}) {
     if (persist && standalone) persistResume(raw);
     else if (persist) { try { localStorage.removeItem(lockKey()); } catch { } }
     saveDraft();
-    logDiagnostic('unlock', 'unlocked');
+    logDiagnostic('unlock', 'unlocked', { taskId: publicTask?.id });
     notice = uiText('Darbs atbloķēts. Atbildes saglabātas.');
 }
 

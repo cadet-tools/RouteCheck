@@ -849,16 +849,17 @@ async function student(taskLink, storage) {
     assert.equal(diag.run('tapAbout()'), true);
     assert.match(diag.run('aboutPage()'), /Esat izstrādātāja režīmā/);
     assert.match(diag.run('aboutPage()'), /diagnosticsExport/);
-    diag.run("for (let i = 0; i < 205; i++) logDiagnostic('unlock', i % 2 ? 'wrong_attempt' : 'no_active_lock')");
+    diag.run("for (let i = 0; i < DIAGNOSTIC_LIMIT + 5; i++) logDiagnostic('unlock', i % 2 ? 'wrong_attempt' : 'no_active_lock')");
     const log = JSON.parse(diag.run('diagnosticsJSON()'));
-    assert.equal(log.events.length, 200);
-    assert.deepEqual(Object.keys(log.events[0]), ['time', 'event', 'outcome']);
+    assert.equal(log.events.length, diag.run('DIAGNOSTIC_LIMIT'));
+    assert.deepEqual(Object.keys(log.events[0]), ['time', 'event', 'outcome', 'version']);
+    assert.equal(log.v, 2);
     assert(!diag.run('backupJSON()').includes('wrong_attempt'));
     const savedDiag = await makeContext(url, diagStore);
     assert.equal(savedDiag.run('developerMode'), true);
     savedDiag.run('setDeveloperMode(false)');
     assert.doesNotMatch(savedDiag.run('aboutPage()'), /diagnosticsExport/);
-    assert.equal(JSON.parse(savedDiag.run('diagnosticsJSON()')).events.length, 200);
+    assert.equal(JSON.parse(savedDiag.run('diagnosticsJSON()')).events.length, diag.run('DIAGNOSTIC_LIMIT'));
     assert.equal((await makeContext(url, diagStore)).run('developerMode'), false);
     pass('hidden diagnostics mode requires five taps and exports only bounded local events');
   }
@@ -869,9 +870,44 @@ async function student(taskLink, storage) {
     assert.ok(studentLog.events.some(e => e.event === 'unlock' && e.outcome === 'unlocked'));
     for (const log of [ownLog, studentLog]) {
       const content = JSON.stringify(log);
-      for (const secret of [packet, token, taskId, 'Testa izglītojamais', '02178934']) assert.ok(!content.includes(secret));
+      for (const secret of [packet, token, r('attempt'), 'Testa izglītojamais', '02178934']) assert.ok(!content.includes(secret));
     }
     pass('instructor and student unlock diagnostics contain outcomes without submission data');
+  }
+  {
+    const computer = await makeContext(), phone = await makeContext();
+    const A = computer.run, B = phone.run;
+    await A('createTask(true)');
+    A("cfg.limit=20;title='Datu privātuma tests'");
+    await A('startSession()');
+    const cardId = A('workspace.activeId'), taskId = A('publicTask.id');
+    const hand = await A('makeHandover()');
+    const submitted = await A("encryptPacket({id:id(),task:publicTask.id,name:'Testa Persona',a:refs.map(r=>fields.map(([k])=>r[k]||''))})");
+    phone.ctx.submitted = submitted; phone.ctx.handover = hand;
+    assert.equal((await B('importSubmission(submitted,{quiet:true})')).kind,'pending');
+    await B('openHandover(handover.sealed,handover.pin)');
+    await B('retryPendingOnReceive()');
+    B('removeSubmission(workspace.activeId,subs[0].id)');
+    await B('deleteTask(workspace.activeId)');
+    const first = JSON.parse(A('diagnosticsJSON()')).events;
+    const second = JSON.parse(B('diagnosticsJSON()')).events;
+    const sent = first.find(e => e.outcome === 'device_created');
+    const opened = second.find(e => e.outcome === 'device_opened');
+    assert.ok(sent.ref);
+    assert.deepEqual([opened.cardId,opened.taskId,opened.ref,opened.keys], [cardId,taskId,sent.ref,'both']);
+    const pending = second.find(e => e.outcome === 'pending');
+    const received = second.find(e => e.outcome === 'received');
+    assert.ok(pending.ref);
+    assert.equal(pending.ref,received.ref);
+    assert.equal(received.taskId,taskId);
+    assert.ok(first.some(e => e.outcome === 'session_scheduled' && e.taskId === taskId));
+    assert.ok(second.some(e => e.event === 'task' && e.outcome === 'deleted' && e.cardId === cardId && e.taskId === taskId));
+    assert.ok(second.some(e => e.event === 'submission' && e.outcome === 'deleted' && e.cardId === cardId));
+    const serialized = JSON.stringify([first,second]);
+    for (const secret of [hand.sealed,submitted,'Datu privātuma tests','Testa Persona']) assert.ok(!serialized.includes(secret));
+    const legacy = await makeContext(url,new Map([['routecheck:diagnostics:v1',JSON.stringify([{at:Date.now(),event:'copy',outcome:'backup_imported'}])]]));
+    assert.equal(JSON.parse(legacy.run('diagnosticsJSON()')).events[0].outcome,'backup_imported');
+    pass('activity logs correlate transfers and queued QR across devices and preserve earlier history');
   }
   {
     const sender = await makeContext(), receiver = await makeContext();

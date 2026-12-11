@@ -73,13 +73,20 @@ function saveDraft() { if (adoptingDraft || previewMode || !standalone || page !
         agree: tutorialAgree, calcOpened: tutorialCalcOpened, angle: tutorialAngle, distance: tutorialDistance,
         coord: tutorialCoord, choice: tutorialChoice, found: game.found, inX: game.inX, inY: game.inY, pt: game.pt
     };
-    localStorage.setItem(draftKey(), JSON.stringify({ attempt, name, studentGroup, studentSchool, studentIns, insOther, answers, step, fillMode, colIdx, th: taskHash, at: Date.now(), events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview, packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, tut, saved: Date.now() })); draftSavedAt = Date.now();
+    localStorage.setItem(draftKey(), JSON.stringify({
+        attempt, name, studentGroup, studentSchool, studentIns, insOther, answers, step, fillMode, colIdx,
+        th: taskHash, at: Date.now(), events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview,
+        packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, tut, saved: Date.now(),
+        workStarted: lastStartedAttempt === attempt
+    })); draftSavedAt = Date.now();
     return true;
-} catch { } }
+} catch { logDiagnostic('storage', 'save_failed', { taskId: publicTask?.id }); } }
 function loadDraft() { if (!standalone) return; try {
     const x = JSON.parse(localStorage.getItem(draftKey()) || 'null');
     if (!x || !Array.isArray(x.answers) || x.answers.length !== task().n || typeof x.attempt !== 'string') return;
+    logWorkDiagnostic('resumed');
     ({ attempt, answers } = x); name = String(x.name || ''); studentGroup = String(x.studentGroup ?? task().group ?? ''); step = Math.max(0, Math.min(task().n - 1, +x.step || 0));
+    if (x.workStarted === true) lastStartedAttempt = attempt;
     fillMode = x.fillMode === 'legs' ? 'legs' : 'card'; colIdx = Math.max(0, +x.colIdx || 0); studentSchool = String(x.studentSchool ?? task().school ?? '').trim().slice(0, 100); studentIns = String(x.studentIns || ''); insOther = !!x.insOther; startedAt = +x.startedAt || 0; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || 0; hiddenAt = +x.hiddenAt || 0; events = Array.isArray(x.events) ? x.events : []; packetLink = typeof x.packetLink === 'string' ? x.packetLink : '';
     if (packetLink) { subview = 'sent'; tutorialDone = !!x.tutorialDone; }
     else if (x.tutorialDone) { tutorialDone = true; tutorialHelp = false; subview = x.subview === 'preview' ? 'preview' : 'form'; events.push({ time: dt(), type: 'Darbs atvērts no jauna; atbildes atjaunotas no ierīces' }); }
@@ -145,14 +152,17 @@ function resetStudent() { if (lockedUntil > Date.now())
     return; resumedAttempt = ''; name = ''; studentGroup = String(task().group || '').slice(0, 60); studentSchool = String(task().school || '').slice(0, 100); studentIns = ''; insOther = false; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startedAt = 0; timeExtra = 0; lockStart = 0; timeUpLogged = false; leaveCount = 0; hiddenAt = 0; workAway = false; touched = new Set(); visited = new Set(); startTutorial(); loadDraft(); restoreLock(); }
 async function violation(kind, { forced = false } = {}) { if (lockedUntil > Date.now() || (!forced && (page !== 'student' || !task().strict || subview === 'sent' || !tutorialDone)))
     return; events.push({ time: dt(), type: kind }); violationCount = 1; lockedUntil = Date.now() + 86400000; lockStart = Date.now(); unlockCode = ''; incidentLink = ''; incident = { kind: 'incident', incidentId: id(), id: attempt, task: task().id, name: name.trim(), group: studentGroup.trim(), ...(studentSchool.trim() ? { school: studentSchool.trim() } : {}), type: kind, time: dt(), until: lockedUntil, pos: seg(step, task().n), view: subview }; notice = ''; persistLock(); startAlarm(); render(); try {
+    logWorkDiagnostic('incident_locked');
     // Nodarbību vadītāja testa skats nepublicētam uzdevumam: bloķējums bez QR (atbloķē ar pogu „Atbloķēt testu”).
     if (!task().ek) { if (standalone) throw Error('Nav uzdevuma atslēgas.'); return; }
     incidentLink = await encryptPacket(incident);
     persistLock();
     saveDraft();
     render();
+    if (standalone && !previewMode) logWorkDiagnostic('incident_ready', task(), { ref: await diagnosticRef(extract(incidentLink, 'submit')) });
 }
 catch (err) {
+    logWorkDiagnostic('incident_error');
     noticeTone = 'bad'; notice = uiText('Incidenta QR neizdevās izveidot. Spied „Izveidot QR vēlreiz” vai vērsies pie nodarbību vadītāja.');
     render();
 } }

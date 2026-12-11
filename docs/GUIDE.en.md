@@ -22,3 +22,5 @@ The privacy policy opens within the RouteCheck workspace from **About** or the f
 Open **About → Privacy policy** to read the policy inside RouteWrite. On a previously loaded device you can open it offline. The line under the header shows connection status: green is online, and red is offline.
 
 [Public privacy policy](https://cadet-tools.github.io/RouteCheck/privacy-en.html)
+
+For troubleshooting, open **About**, tap its heading five times and choose **Download activity log** on each device. The log keeps up to 1,000 actions. Matching task IDs and package references help correlate events across devices, and key status shows whether decryption and signing are available. Earlier log entries are kept with the information they originally recorded.
