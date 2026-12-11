@@ -24,18 +24,39 @@ function renderNav() {
 function sessionLabel(record) {
     return [record.group, record.school || record.published?.school].filter(Boolean).join(' · ') || uiText('Grupa nav norādīta');
 }
+function sessionCategory(record) {
+    return !record.published ? 'draft' : phaseOf(record.published) === 'ended' ? 'ended' : 'published';
+}
 function sessionStatus(record) {
-    return !record.published ? uiText('Melnraksts') : phaseOf(record.published) === 'ended' ? uiText('Laiks beidzies') : uiText('Publicēts');
+    return { draft: uiText('Melnraksts'), ended: uiText('Laiks beidzies'), published: uiText('Publicēts') }[sessionCategory(record)];
+}
+function cardCategory(family) {
+    const categories = family.sessions.map(sessionCategory);
+    if (!categories.length) return sessionCategory(family.card);
+    return categories.includes('published') ? 'published' : categories.includes('draft') ? 'draft' : 'ended';
+}
+function groupedTaskOptions(items, category, option) {
+    const groups = { published: [], draft: [], ended: [] };
+    for (const item of items) groups[category(item)].push(option(item));
+    return [
+        ['published', uiText('Publicētie uzdevumi')],
+        ['draft', uiText('Melnraksti un kopijas')],
+        ['ended', uiText('Noslēgtās nodarbības')],
+    ].filter(([key]) => groups[key].length)
+        .map(([key, label]) => `<optgroup label="${E(label)}">${groups[key].join('')}</optgroup>`).join('');
+}
+function cardOptionLabel(record) {
+    return record.title + (record.group && !record.cardTemplate ? ' (' + sessionLabel(record) + ')' : '');
 }
 function taskSwitcher() {
     const current = cardRootId(activeRecord()), families = cardFamilies();
     const card = families.find(item => item.id === current);
-    const select = uiText`<select class="taskswitch" id="cardSwitch" aria-label="Maršruta kartīte">${families.map(family =>
-        `<option value="${E(family.card.id)}" ${family.id === current ? 'selected' : ''}>${E(family.card.title)}</option>`).join('')}</select>`;
+    const select = uiText`<select class="taskswitch" id="cardSwitch" aria-label="Maršruta kartīte">${groupedTaskOptions(families, cardCategory, family =>
+        `<option value="${E(family.card.id)}" ${family.id === current ? 'selected' : ''}>${E(cardOptionLabel(family.card))}</option>`)}</select>`;
     if (!card?.sessions.length) return select;
     return uiText`<div class="session-switcher">${select}<select class="taskswitch" id="taskSwitch" aria-label="Aktīvā nodarbība">
         ${card.card.cardTemplate ? uiText`<option value="${E(card.card.id)}" ${workspace.activeId === card.card.id ? 'selected' : ''}>Kartītes noklusējumi</option>` : ''}
-        ${card.sessions.map(record => `<option value="${E(record.id)}" ${record.id === workspace.activeId ? 'selected' : ''}>${E(sessionLabel(record))} · ${E(sessionStatus(record))}</option>`).join('')}</select></div>`;
+        ${groupedTaskOptions(card.sessions, sessionCategory, record => `<option value="${E(record.id)}" ${record.id === workspace.activeId ? 'selected' : ''}>${E(sessionLabel(record))} · ${E(sessionStatus(record))}</option>`)}</select></div>`;
 }
 function renderTop() {
     const tp = themePref();
@@ -74,10 +95,13 @@ function placeInstructorControls(controls) {
     parent?.prepend?.(controls);
 }
 mobileInstructorLayout?.addEventListener('change', () => placeInstructorControls($('instructorControls')));
-document.addEventListener('click', e => {
+function dismissOutsideCreateMenu(event) {
     const menu = $('createMenu');
-    if (menu?.open && !menu.contains(e.target)) menu.open = false;
-});
+    if (menu?.open && !event.composedPath().includes(menu)) menu.open = false;
+}
+for (const event of ['pointerdown', 'touchstart', 'click', 'focusin']) {
+    document.addEventListener(event, dismissOutsideCreateMenu, { capture: true, passive: true });
+}
 document.addEventListener('keydown', e => {
     const menu = $('createMenu');
     if (e.key !== 'Escape' || !menu?.open || !menu.contains(e.target)) return;

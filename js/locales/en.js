@@ -595,6 +595,7 @@ const EN_TEXT = Object.freeze({
     "Ja vēlies apskatīt vēlreiz, lūdz nodarbību vadītājam parādīt tavu rezultāta kodu.": "Ask the session leader to display your result code again.",
     "Jau saņemts uzdevumam „": "Already received for task “",
     "Jauna kartīte": "New card",
+    "Kartītes un grupu nodarbības izvēlnēs ir sadalītas pēc statusa. Pieskaries ārpus izvēlnes vai vēlreiz tās laukam, lai to aizvērtu.": "The card and group session lists are grouped by status. Tap outside a list or tap its selector again to close it.",
     "Jauna grupas nodarbība": "New group session",
     "Ievadi kartītes nosaukumu.": "Enter a card name.",
     "Kartīte ar šādu nosaukumu jau pastāv. Izvēlies citu nosaukumu.": "A card with this name already exists. Choose another name.",
