@@ -273,8 +273,8 @@ function reviewList(t = task(), up = timeUp()) {
     const rows = answers.map((a, i) => {
         const errs = Object.fromEntries(legErrors(a, t).map(([k, , e]) => [k, e]));
         const cells = fields.map(([k]) => {
-            const v = String(a[k] ?? '').trim(), e = errs[k], tag = k === 'from' ? pn[i] : k === 'to' ? pn[i + 1] : '';
-            return `<td class="${e ? (v ? 'bad' : 'empty') : ''} ${k === 'from' || k === 'to' ? 'mono' : ''}">${tag ? `<span class="rt-pt">${E(ptShort(tag))}</span>` : ''}${v ? reviewValue(k, i, v, t) : `<span class="rt-empty">${e ? uiText('tukšs') : '—'}</span>`}${v && e ? `<small>${E(e)}</small>` : ''}</td>`;
+            const v = String(a[k] ?? '').trim(), rejected = limitedAnswer(k, i, t) && answerAllowance(k, i, t).rejected, e = errs[k], tag = k === 'from' ? pn[i] : k === 'to' ? pn[i + 1] : '';
+            return `<td class="${rejected ? 'bad' : e ? (v ? 'bad' : 'empty') : ''} ${k === 'from' || k === 'to' ? 'mono' : ''}">${tag ? `<span class="rt-pt">${E(ptShort(tag))}</span>` : ''}${rejected || v ? reviewValue(k, i, v, t) : `<span class="rt-empty">${e ? uiText('tukšs') : '—'}</span>`}${v && e ? `<small>${E(e)}</small>` : ''}</td>`;
         }).join('');
         return `<tr><th scope="row"><div class="rt-n"><span>${i + 1}.</span>${up ? '' : uiText`<button type="button" class="rt-edit" data-a="editLeg" data-v="${i}" aria-label="Labot ${E(seg(i, n))}">${icon('edit')}</button>`}</div></th>${cells}</tr>`;
     }).join('');
@@ -420,30 +420,38 @@ function limitedReveal(k, j, t, label = '') {
     const { key, mayReveal } = answerAllowance(k, j, t);
     return `<button type="button" class="field-reveal" data-field-reveal="${k}:${j}" data-usage-key="${E(key)}"
         aria-label="${E(limitLabel(uiText('Atklāt'), mayReveal))}${label ? ', ' + E(label) : ''}" data-field-label="${E(label)}"
-        ${mayReveal ? '' : 'disabled'}>${icon('eye')}<span>${E(limitLabel(uiText('Atklāt'), mayReveal))}</span></button><span class="field-value" hidden></span>`;
+        ${mayReveal && fieldVisibilityMs('fieldRevealSeconds', t) ? '' : 'disabled'}>${icon('eye')}<span>${E(limitLabel(uiText('Atklāt'), mayReveal))}</span></button><span class="field-value" hidden></span>`;
 }
 function reviewValue(k, j, value, t = task()) {
+    if (limitedAnswer(k, j, t) && answerAllowance(k, j, t).rejected) {
+        return `<span class="field-err">${E(uiText('Lauks bloķēts un nav aizpildīts.'))}</span>`;
+    }
     if (t.given[k] && hasFieldLimits(t)) return E(value);
     return limitedAnswer(k, j, t)
         ? limitedReveal(k, j, t, fields.find(([field]) => field === k)?.[1])
         : uiText`<span class="bl" data-peek tabindex="0" role="button" aria-label="Pieskaries, lai redzētu">${E(value)}</span>`;
 }
-function limitedInput(k, j, field, attrs, placeholder, digits, label) {
-    const t = task(), { filled, mayEdit } = answerAllowance(k, j, t);
-    const editable = !timeUp() && !studentReviewDue() && mayEdit > 0;
-    const showActions = filled;
-    const editor = editable ? uiText`<div class="field-editor" ${filled ? 'hidden' : ''}>
-        <div class="field-actions">${input(field, '', `${attrs} data-field-entry="${k}:${j}" aria-label="${E(label)}"`, placeholder, digits)}
-        <button type="button" data-field-save class="iconbtn" aria-label="Saglabāt lauka vērtību" data-tooltip="Saglabāt lauka vērtību">✓</button>
-        ${filled ? '<button type="button" data-field-cancel class="iconbtn" aria-label="' + E(uiText('Atcelt labošanu')) + '">×</button>' : ''}</div>
-        <p class="field-err" role="alert" hidden></p></div>` : '';
-    return `<div class="limited-field">${showActions ? `<div class="field-actions" data-field-actions>
-        ${filled ? limitedReveal(k, j, t, label) : ''}
-        ${filled && editable ? `<button type="button" data-field-edit aria-label="${E(limitLabel(uiText('Labot'), mayEdit) + ', ' + label)}">${E(limitLabel(uiText('Labot'), mayEdit))}</button>`
-            : !mayEdit ? `<span class="muted small">${E(uiText('Lauks bloķēts'))}</span>` : ''}</div>` : ''}${editor}</div>`;
+function limitedFieldActions(k, j, label, t) {
+    const { filled, mayEdit, rejected } = answerAllowance(k, j, t);
+    if (!filled && !rejected) return '';
+    const status = rejected ? `<span class="field-err">${E(uiText('Atkārtota tā pati vērtība. Lauks nav aizpildīts.'))}</span>` : '';
+    const editable = !timeUp() && !studentReviewDue();
+    return `${filled ? limitedReveal(k, j, t, label) : ''}${status}${editable && mayEdit
+        ? `<button type="button" data-field-edit aria-label="${E(limitLabel(uiText('Labot'), mayEdit) + ', ' + label)}">${E(limitLabel(uiText('Labot'), mayEdit))}</button>`
+        : editable ? uiText`<button type="button" class="iconbtn field-unlock" data-field-unlock
+            aria-label="Lūgt atļauju lauka labošanai" data-tooltip="Lūgt atļauju lauka labošanai">${icon('key')}</button>`
+        : ''}`;
 }
-let visibleAnswer;
-let visibleAnswerTimer;
+function limitedInput(k, j, field, attrs, placeholder, digits, label) {
+    const t = task(), { key, filled, rejected } = answerAllowance(k, j, t);
+    const editor = uiText`<div class="field-editor" ${filled || rejected ? 'hidden' : ''}>
+        <div class="field-entry-wrap">${input(field, '', `${attrs} type="password" data-field-entry="${k}:${j}" aria-label="${E(label)}"`, placeholder, digits)}
+        <span class="field-echo" aria-hidden="true"></span></div>
+        <p class="field-err" role="alert" hidden></p></div>`;
+    return `<div class="limited-field ${rejected ? 'rejected' : ''}" data-limited-field="${k}:${j}" data-usage-key="${E(key)}" data-field-label="${E(label)}">
+        <div class="field-actions" data-field-actions>${limitedFieldActions(k, j, label, t)}</div>${editor}</div>`;
+}
+let visibleAnswer, visibleAnswerTimer, activeTyping, pendingFieldCommit;
 function hideLimitedAnswer() {
     clearTimeout(visibleAnswerTimer);
     if (!visibleAnswer) return;
@@ -451,31 +459,119 @@ function hideLimitedAnswer() {
     visibleAnswer.hidden = true;
     visibleAnswer = null;
 }
-async function saveLimitedInput(editor) {
-    const entry = editor?.querySelector('[data-field-entry]');
-    if (!entry || !entry.isConnected) return;
-    const [k, j] = entry.dataset.fieldEntry.split(':');
-    await withFieldAction(() => {
+function paintTyping(edit) {
+    clearTimeout(edit.timer);
+    if (!edit.entry.isConnected) { if (activeTyping === edit) activeTyping = null; return; }
+    const now = Date.now(), echo = edit.entry.nextElementSibling;
+    echo.textContent = edit.symbols.map((symbol, i) => edit.until[i] > now ? symbol : '•').join('');
+    echo.style.transform = `translateX(-${edit.entry.scrollLeft}px)`;
+    const next = edit.until.filter(end => end > now);
+    if (next.length) edit.timer = setTimeout(() => paintTyping(edit), Math.min(...next) - now);
+}
+function maskTyping() {
+    if (!activeTyping) return;
+    activeTyping.until.fill(0);
+    paintTyping(activeTyping);
+}
+function updateTyping(entry) {
+    hideLimitedAnswer();
+    if (activeTyping?.entry !== entry) {
+        maskTyping();
+        activeTyping = { entry, symbols: [], until: [] };
+    }
+    const edit = activeTyping, [k, j] = entry.dataset.fieldEntry.split(':');
+    const t = task(), [field] = answerLocation(k, +j, t), duration = fieldVisibilityMs('fieldTypingSeconds', t);
+    entry.value = sanitizeField(field, entry.value);
+    const error = entry.closest('.field-editor').querySelector('[role="alert"]');
+    error.hidden = true;
+    entry.removeAttribute('aria-invalid');
+    clearTimeout(edit.commitTimer);
+    if (isCoordinateField(field) && validCoordinate(entry.value, coordinateDigits(t.digits))) {
+        edit.commitTimer = setTimeout(() => saveLimitedInput(entry), duration);
+    }
+    const symbols = Array.from(entry.value), previous = edit.symbols;
+    let prefix = 0, suffix = 0;
+    while (prefix < Math.min(symbols.length, previous.length) && symbols[prefix] === previous[prefix]) prefix++;
+    while (suffix < Math.min(symbols.length, previous.length) - prefix &&
+        symbols[symbols.length - 1 - suffix] === previous[previous.length - 1 - suffix]) suffix++;
+    const until = Date.now() + duration;
+    edit.until = [...edit.until.slice(0, prefix), ...Array(symbols.length - prefix - suffix).fill(until), ...(suffix ? edit.until.slice(-suffix) : [])];
+    edit.symbols = symbols;
+    paintTyping(edit);
+}
+function updateLimitedControls(key, current) {
+    const t = task();
+    document.querySelectorAll('[data-limited-field]').forEach(field => {
+        if (field.dataset.usageKey !== key) return;
+        const [k, j] = field.dataset.limitedField.split(':'), entry = field.querySelector('[data-field-entry]');
+        const { filled, rejected } = answerAllowance(k, +j, t);
+        field.classList.toggle('rejected', !!rejected);
+        const actions = field.querySelector('[data-field-actions]');
+        actions.innerHTML = limitedFieldActions(k, +j, field.dataset.fieldLabel, t);
+        actions.hidden = false;
+        entry.closest('.field-editor').hidden = filled || !!rejected;
+        entry.value = '';
+        entry.nextElementSibling.textContent = '';
+        entry.removeAttribute('aria-invalid');
+        if (entry === current && (filled || rejected) && document.activeElement === entry) {
+            actions.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+        }
+    });
+    updateCardProgress();
+    updateCourseProgress();
+}
+function saveLimitedInput(entry) {
+    if (activeTyping?.entry === entry) {
+        clearTimeout(activeTyping.commitTimer);
+        maskTyping();
+        activeTyping = null;
+    }
+    if (!entry.isConnected || entry.dataset.saving) return;
+    const raw = entry.value, [k, j] = entry.dataset.fieldEntry.split(':');
+    if (!raw.trim()) {
+        const { filled, rejected } = answerAllowance(k, +j);
+        if (filled || rejected) {
+            const field = entry.closest('.limited-field');
+            field.querySelector('[data-field-actions]').hidden = false;
+            entry.closest('.field-editor').hidden = true;
+        }
+        return;
+    }
+    entry.dataset.saving = '1';
+    const operation = Promise.resolve(withFieldAction(() => {
         if (!entry.isConnected) return;
-        const result = commitLimitedAnswer(k, +j, entry.value);
+        if (entry.value !== raw) return;
+        const result = commitLimitedAnswer(k, +j, raw);
         if (result?.error) {
-            const error = editor.querySelector('[role="alert"]');
+            const error = entry.closest('.field-editor').querySelector('[role="alert"]');
             error.textContent = result.error;
             error.hidden = false;
             entry.setAttribute('aria-invalid', 'true');
-            entry.focus({ preventScroll: true });
-        } else if (result?.saved || result?.locked) {
-            const id = entry.id;
-            render();
-            const updated = document.getElementById(id) ||
-                [...document.querySelectorAll('[data-field-reveal]')].find(button => button.dataset.fieldReveal === `${k}:${j}`);
-            updated?.closest('.limited-field')?.querySelector('[data-field-edit], [data-field-reveal]:enabled')?.focus({ preventScroll: true });
+            return;
         }
+        if (result) updateLimitedControls(answerUsageKey(k, +j, task()), entry);
+    }));
+    pendingFieldCommit = operation;
+    operation.finally(() => {
+        delete entry.dataset.saving;
+        if (pendingFieldCommit === operation) pendingFieldCommit = null;
     });
 }
 document.addEventListener('click', async e => {
-    const target = e.target.closest?.('[data-field-reveal], [data-field-edit], [data-field-save], [data-field-cancel]');
+    const target = e.target.closest?.('[data-field-reveal], [data-field-edit], [data-field-unlock]');
     if (!target) return;
+    if (pendingFieldCommit) await pendingFieldCommit;
+    if (!target.isConnected) return;
+    const field = target.closest('.limited-field');
+    if (target.hasAttribute('data-field-unlock')) {
+        const [k, j] = field.dataset.limitedField.split(':');
+        await withFieldAction(() => {
+            if (subview !== 'form' || timeUp() || answerAllowance(k, +j).mayEdit) return;
+            const key = answerUsageKey(k, +j, task());
+            return violation('Lūgta atļauja bloķēta lauka labošanai', { forced: true, fieldKey: key });
+        });
+        return;
+    }
     if (target.hasAttribute('data-field-reveal')) {
         if (visibleAnswer && visibleAnswer === target.nextElementSibling) { hideLimitedAnswer(); return; }
         const [k, j] = target.dataset.fieldReveal.split(':');
@@ -484,10 +580,11 @@ document.addEventListener('click', async e => {
             const reveal = consumeReveal(k, +j);
             if (!reveal) return;
             hideLimitedAnswer();
+            maskTyping();
             visibleAnswer = target.nextElementSibling;
             visibleAnswer.textContent = reveal.value;
             visibleAnswer.hidden = false;
-            visibleAnswerTimer = setTimeout(hideLimitedAnswer, 3000);
+            visibleAnswerTimer = setTimeout(hideLimitedAnswer, fieldVisibilityMs('fieldRevealSeconds'));
             document.querySelectorAll('[data-field-reveal]').forEach(button => {
                 if (button.dataset.usageKey !== target.dataset.usageKey) return;
                 const text = limitLabel(uiText('Atklāt'), reveal.remaining);
@@ -498,22 +595,29 @@ document.addEventListener('click', async e => {
         });
         return;
     }
-    const field = target.closest('.limited-field'), editor = field.querySelector('.field-editor');
-    if (target.hasAttribute('data-field-save')) { await saveLimitedInput(editor); return; }
-    const start = target.hasAttribute('data-field-edit');
-    const entry = editor.querySelector('[data-field-entry]');
     hideLimitedAnswer();
-    editor.hidden = !start;
-    field.querySelector('[data-field-actions]').hidden = start;
-    entry.value = '';
-    editor.querySelector('[role="alert"]').hidden = true;
-    if (start) entry.focus();
-    else field.querySelector('[data-field-edit]').focus();
+    const editor = field.querySelector('.field-editor');
+    editor.hidden = false;
+    field.querySelector('[data-field-actions]').hidden = true;
+    editor.querySelector('[data-field-entry]').focus();
 });
+document.addEventListener('input', e => {
+    if (e.target.dataset?.fieldEntry) updateTyping(e.target);
+});
+document.addEventListener('focusin', e => {
+    if (e.target.dataset?.fieldEntry) hideLimitedAnswer();
+});
+document.addEventListener('focusout', e => {
+    if (e.target.dataset?.fieldEntry) saveLimitedInput(e.target);
+});
+document.addEventListener('scroll', e => {
+    if (activeTyping && e.target === activeTyping.entry) paintTyping(activeTyping);
+}, true);
 document.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || !e.target.dataset?.fieldEntry) return;
     e.preventDefault();
-    void saveLimitedInput(e.target.closest('.field-editor'));
+    e.target.blur();
 });
-document.addEventListener('visibilitychange', hideLimitedAnswer);
-window.addEventListener('pagehide', hideLimitedAnswer);
+function hideFieldValues() { hideLimitedAnswer(); maskTyping(); }
+document.addEventListener('visibilitychange', hideFieldValues);
+window.addEventListener('pagehide', hideFieldValues);

@@ -160,8 +160,8 @@ function restoreLock() { if (previewMode) return; try {
 catch { } }
 function resetStudent() { if (lockedUntil > Date.now())
     return; completionView = null; fieldUsage = {}; reviewUntil = 0; autoSubmitFailed = false; reviewSealed = false; resumedAttempt = ''; name = ''; studentGroup = String(task().group || '').slice(0, 60); studentSchool = String(task().school || '').slice(0, 100); studentIns = ''; insOther = false; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startedAt = 0; timeExtra = 0; lockStart = 0; timeUpLogged = false; leaveCount = 0; hiddenAt = 0; workAway = false; touched = new Set(); visited = new Set(); startTutorial(); loadDraft(); restoreLock(); }
-async function violation(kind, { forced = false } = {}) { if (lockedUntil > Date.now() || (standalone && readCompletion(task().id)) || (!forced && (page !== 'student' || !task().strict || subview === 'sent' || !tutorialDone)))
-    return; events.push({ time: dt(), type: kind }); violationCount = 1; lockedUntil = Date.now() + 86400000; lockStart = Date.now(); unlockCode = ''; incidentLink = ''; incident = { kind: 'incident', incidentId: id(), id: attempt, task: task().id, name: name.trim(), group: studentGroup.trim(), ...(studentSchool.trim() ? { school: studentSchool.trim() } : {}), type: kind, time: dt(), until: lockedUntil, pos: seg(step, task().n), view: subview }; notice = ''; persistLock(); startAlarm(); render(); try {
+async function violation(kind, { forced = false, fieldKey } = {}) { if (lockedUntil > Date.now() || (standalone && readCompletion(task().id)) || (!forced && (page !== 'student' || !task().strict || subview === 'sent' || !tutorialDone)))
+    return; events.push({ time: dt(), type: kind }); violationCount = 1; lockedUntil = Date.now() + 86400000; lockStart = Date.now(); unlockCode = ''; incidentLink = ''; incident = { kind: 'incident', incidentId: id(), id: attempt, task: task().id, name: name.trim(), group: studentGroup.trim(), ...(studentSchool.trim() ? { school: studentSchool.trim() } : {}), type: kind, time: dt(), until: lockedUntil, pos: seg(step, task().n), view: subview, ...(fieldKey ? { fieldKey } : {}) }; notice = ''; persistLock(); startAlarm(); render(); try {
     logWorkDiagnostic('incident_locked');
     // Nodarbību vadītāja testa skats nepublicētam uzdevumam: bloķējums bez QR (atbloķē ar pogu „Atbloķēt testu”).
     if (!task().ek) { if (standalone) throw Error('Nav uzdevuma atslēgas.'); return; }
@@ -245,6 +245,7 @@ function confirmWorkExit(e) {
 }
 window.addEventListener('beforeunload', confirmWorkExit);
 window.addEventListener('blur', () => {
+    hideFieldValues();
     if (guarding()) markWorkAway();
 });
 window.addEventListener('focus', markWorkReturned);

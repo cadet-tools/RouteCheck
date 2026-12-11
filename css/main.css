@@ -1707,3 +1707,11 @@ table.editor td.rowtools .rt{width:44px;height:44px;margin-left:6px;border-radiu
 .field-editor[hidden],.field-actions[hidden],.field-value[hidden]{display:none}
 .field-value{display:block;overflow-wrap:anywhere;user-select:none}
 .rvt td .field-reveal span{display:inline}
+.field-entry-wrap{position:relative;overflow:hidden}
+.field-entry-wrap input[data-field-entry]{color:transparent!important;caret-color:var(--ink);font-family:var(--mono,ui-monospace,monospace);letter-spacing:normal}
+.field-entry-wrap input[data-field-entry]::placeholder{color:var(--muted)}
+.field-echo{position:absolute;inset:0 auto 0 12px;display:flex;align-items:center;font-family:var(--mono,ui-monospace,monospace);font-size:16px;white-space:pre;pointer-events:none;user-select:none;-webkit-user-select:none;color:var(--ink)}
+.field-actions:empty{display:none}
+.limited-field.rejected{border:1px solid var(--bad);border-radius:8px;padding:4px;background:var(--bad-soft)}
+.field-unlock{color:var(--bad)}
+.field-entry-wrap input[data-field-entry]::-ms-reveal{display:none}

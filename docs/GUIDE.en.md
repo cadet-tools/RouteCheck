@@ -1,6 +1,6 @@
 # RouteCheck quick guide
 
-Under **Grading and timing → Answer field limits**, set the number of reveals and edits allowed per field. Leave a setting blank for unlimited use. **0** disallows that action. The first saved entry does not count as an edit. Once a limit is reached, that action becomes unavailable. Coordinates for a repeated point share counters across the entry and review views.
+Under **Grading and timing → Answer field limits**, set the number of reveals and edits allowed per field. Leave a setting blank for unlimited use. **0** disallows that action. The first saved entry does not count as an edit. Once a limit is reached, that action becomes unavailable. Coordinates for a repeated point share counters across the entry and review views. Set separate visibility durations for typed characters and full answer reveals. Both default to 2 seconds. With identical edits blocked, repeating the same answer empties and locks the field and records a violation. Learners can request an extra edit using the key button. Scan their incident QR and issue a signed unlock QR to allow one edit for that field. Reveal counts stay in effect.
 
 RouteCheck is the session leader’s workspace. RouteWrite is the learner’s workspace. Use **Settings → Interface language** in RouteCheck, or choose **English** under **About** on the RouteWrite start screen or before starting the task.
 

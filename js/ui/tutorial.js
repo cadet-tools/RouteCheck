@@ -9,7 +9,9 @@ function tutorialRules(t, reminder = false) {
         ? uiText(' Darba laiks sākas visai grupai nodarbību vadītāja norādītajā brīdī.')
         : uiText(' Darba laiks sākas pēc pamācības pabeigšanas.');
     return uiText`<div class="tutorial-example"><strong>Darba izpildes noteikumi</strong><p class="mt">Darbu izpildi patstāvīgi. Pārkāpumu gadījumā rīks reģistrē darbību un bloķē iespēju turpināt darba aizpildīšanu. Vērsies pie nodarbību vadītāja.</p>${t.leaves ? uiText`<p class="mt-s"><b>Neizej no darba lapas</b>: nepārslēdzies uz citu logu, lietotni, cilni vai sākuma ekrānu. Pēc ${t.leaves}. iziešanas darbs tiks apturēts.</p>` : ''}${t.limit ? uiText`<p class="mt-s"><b>Darba laiks: ${t.limit} min.</b>${timeStart} Kad laiks beidzas, atbildes vairs nevar mainīt.</p>` : ''}
-        ${hasFieldLimits(t) ? uiText`<p class="mt-s">Šajā kartītē atbilžu laukiem ir limiti. Ievadīto vērtību apstiprini ar ✓. Pirmā ievade neskaitās labojums.</p>
+        ${hasFieldLimits(t) ? uiText`<p class="mt-s">Ievadītās rakstzīmes nodziest pēc ${fieldVisibilityMs('fieldTypingSeconds', t) / 1000} s. Vērtību saglabā, pārejot uz nākamo lauku vai nospiežot Enter. Pirmā ievade neskaitās labojums.</p>
+        <p class="mt-s">Ar acs pogu visu vērtību vari atklāt uz ${fieldVisibilityMs('fieldRevealSeconds', t) / 1000} s.</p>
+        ${t.blockSameField !== false ? uiText`<p class="mt-s">Labojot ievadi citu vērtību. Ja atkārtosi iepriekšējo, atbilde tiks dzēsta, lauku skaitīs par neaizpildītu un reģistrēs pārkāpumu. Ar atslēgas pogu vari lūgt nodarbību vadītājam vienu papildu labojumu.</p>` : ''}
         ${fieldLimit(t.revealLimit) !== null ? uiText`<p class="mt-s">Atklāšanas reizes katrā laukā: ${t.revealLimit}. Sasniedzot limitu, vērtību vairs nevar atklāt.</p>` : ''}
         ${fieldLimit(t.editLimit) !== null ? uiText`<p class="mt-s">Labojumi katrā laukā: ${t.editLimit}. Kad labojumi izlietoti, lauks tiek bloķēts.</p>` : ''}
         <p class="mt-s">Viena punkta koordinātēm ir kopīgi skaitītāji visā kartītē.</p>` : ''}
