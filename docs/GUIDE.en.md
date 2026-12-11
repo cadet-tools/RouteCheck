@@ -12,7 +12,7 @@ RouteCheck is the session leader’s workspace. RouteWrite is the learner’s wo
 4. Publish the task and show its QR code. Use **Receive submissions** to scan learners’ submission QRs. If the browser blocks access to the camera, allow it in browser or device settings and choose **Resume**. You can also use **Read from image**. In **Results**, select a cell to compare the submitted and correct answers. Download CSV results or save a workspace backup. If this device lacks the task keys, expand **Awaiting processing** to import the original backup or transfer the encrypted codes to the device with the keys. Importing a backup retries the saved codes.
 5. To give feedback, select **Show result to learner** for one submission or **Present results** to display QR codes in turn.
 
-While the submission QR is valid, a learner can select **Request to edit submission**. Scan their incident QR in **Receive submissions**, select **Allow editing the submission**, and show the unlock QR. The learner scans it in the original browser and has three minutes to edit. Scanning the replacement submission updates the result for that attempt.
+While the submission QR is valid, a learner can select **Request to edit submission**. Scan the request QR in **Receive submissions**, open **Permissions**, select **Allow editing the submission**, and show the permission QR. The Permissions view records requests and when permission was issued. Incident records are kept in the Violations view. The learner scans it in the original browser and has three minutes to edit. Scanning the replacement submission updates the result for that attempt.
 
 The privacy policy opens within the RouteCheck workspace from **About** or the footer. The header, navigation and footer stay available.
 

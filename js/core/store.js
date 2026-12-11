@@ -5,7 +5,21 @@ let workspace = { v: 4, activeId: '', tasks: {}, base: '' }, activeKeys = null, 
 const keyCache = new Map();
 
 function newRecord(sample = false) {
-    return { id: id(), title: sample ? uiText('Parauga maršruts') : uiText('Jauna maršruta kartīte'), group: '', school: '', refs: sample ? sampleRefs() : [blankLeg(), blankLeg(), blankLeg()], cfg: { ...defaultCfg(), instructors: [...(workspace.insDefault || [])] }, given: defaultGiven(), graded: defaultGraded(), published: null, keys: null, subs: [], incidents: [], created: Date.now() };
+    return { id: id(), title: sample ? uiText('Parauga maršruts') : uiText('Jauna maršruta kartīte'), group: '', school: '', refs: sample ? sampleRefs() : [blankLeg(), blankLeg(), blankLeg()], cfg: { ...defaultCfg(), instructors: [...(workspace.insDefault || [])] }, given: defaultGiven(), graded: defaultGraded(), published: null, keys: null, subs: [], incidents: [], permissions: [], created: Date.now() };
+}
+// 6.16.20 glabāja iesnieguma labošanas pieprasījumus incidentu sarakstā.
+function mergePermission(list, record) {
+    const saved = list.find(entry => entry.incidentId === record.incidentId);
+    if (!saved) list.push(record);
+    else if ((record.issuedAt || 0) > (saved.issuedAt || 0)) saved.issuedAt = record.issuedAt;
+}
+function migratePermissions(record) {
+    record.permissions = Array.isArray(record.permissions) ? record.permissions : [];
+    record.incidents = (record.incidents || []).filter(entry => {
+        if (entry?.kind !== 'receipt_return' && !entry?.returnToken) return true;
+        mergePermission(record.permissions, entry);
+        return false;
+    });
 }
 function activeRecord() { return workspace.tasks[workspace.activeId]; }
 const cardRootId = record => typeof record?.cardId === 'string' && diagnosticId.test(record.cardId) ? record.cardId : record?.id;
@@ -65,7 +79,7 @@ function recordTaskOpened() {
 }
 function captureActive() {
     const r = activeRecord(); if (!r) return;
-    Object.assign(r, { title, group, school, refs: cp(refs), cfg: cp(cfg), given: cp(given), graded: cp(graded), published: publicTask ? cp(publicTask) : null, keys: activeKeys, subs: cp(subs), incidents: cp(incidents) });
+    Object.assign(r, { title, group, school, refs: cp(refs), cfg: cp(cfg), given: cp(given), graded: cp(graded), published: publicTask ? cp(publicTask) : null, keys: activeKeys, subs: cp(subs), incidents: cp(incidents), permissions: cp(permissions) });
 }
 function saveWorkspace() {
     if (standalone || previewMode || presentWin || !workspace.activeId) return;
@@ -89,9 +103,9 @@ async function activate(taskId) {
     const r = workspace.tasks[taskId]; if (!r) throw Error('Uzdevums nav atrasts.');
     workspace.activeId = taskId;
     title = r.title; group = r.group; school = String(r.school ?? r.published?.school ?? '').trim().slice(0, 100); refs = cp(r.refs); cfg = migrateDist({ ...defaultCfg(), ...r.cfg }); given = { ...defaultGiven(), ...r.given }; graded = { ...defaultGraded(), ...r.graded };
-    publicTask = r.published ? cp(r.published) : null; activeKeys = r.keys || null; subs = cp(r.subs || []); incidents = cp(r.incidents || []);
+    publicTask = r.published ? cp(r.published) : null; activeKeys = r.keys || null; subs = cp(r.subs || []); incidents = cp(r.incidents || []); permissions = cp(r.permissions || []);
     const k = await encKeyFor(r); encPrivate = k?.enc || null; signPrivate = k?.sign || null;
-    assignmentLink = ''; selectedIncident = null; unlockToken = ''; active = Math.max(0, subs.length - 1); rowIndex = 0; confirmAction = '';
+    assignmentLink = ''; selectedIncident = null; unlockToken = ''; selectedPermission = null; permissionToken = ''; active = Math.max(0, subs.length - 1); rowIndex = 0; confirmAction = '';
     attempt = ''; answers = empty(); subview = 'form'; packetLink = ''; incident = null; incidentLink = ''; lockedUntil = 0; events = [];
     saveWorkspace();
 }
@@ -99,6 +113,7 @@ async function loadWorkspace() {
     let x = null;
     try { x = JSON.parse(localStorage.getItem(WS_KEY) || 'null'); } catch { }
     if (x && x.v === 4 && x.tasks && typeof x.tasks === 'object') workspace = { v: 4, activeId: x.activeId, tasks: x.tasks, base: x.base || '', pending: Array.isArray(x.pending) ? x.pending : [], insDefault: Array.isArray(x.insDefault) ? x.insDefault : [], profile: x.profile && typeof x.profile === 'object' ? { name: String(x.profile.name || '').slice(0, 60), check: x.profile.check !== false, sound: x.profile.sound !== false } : { name: '', check: true, sound: true } };
+    Object.values(workspace.tasks).forEach(migratePermissions);
     groupOldCopies();
     if (workspace.base && !base) base = workspace.base;
     if (!Object.keys(workspace.tasks).length) { const r = newRecord(); workspace.tasks[r.id] = r; workspace.activeId = r.id; }
@@ -138,6 +153,10 @@ function hasIncident(taskId, incidentId) {
     const list = taskId === workspace.activeId ? incidents : workspace.tasks[taskId]?.incidents;
     return !!list?.some(record => record.incidentId === incidentId);
 }
+function findPermission(taskId, permissionId) {
+    const list = taskId === workspace.activeId ? permissions : workspace.tasks[taskId]?.permissions;
+    return list?.find(record => record.incidentId === permissionId);
+}
 function removeSubmission(taskId, subId) {
     if (!hasSubmission(taskId, subId)) return false;
     const record = workspace.tasks[taskId];
@@ -175,7 +194,7 @@ async function resolvePacketTask(token, list, keyFor) {
             if (typeof o?.task !== 'string' || !o.task) throw Error('Nederīgs vai bojāts iesnieguma kods.');
             const hit = { id: r.id, o };
             if (o.task === r.published?.id) return { hit, status: 'matched' };
-            const known = r.subs?.some(s => s.task === o.task) || r.incidents?.some(i => i.task === o.task);
+            const known = r.subs?.some(s => s.task === o.task) || r.incidents?.some(i => i.task === o.task) || r.permissions?.some(p => p.task === o.task);
             matched.push({ hit, known });
         }
         catch (e) { if (/3\.4|bojāts|atjaunini/i.test(e.message)) lastErr = e; }
@@ -238,6 +257,7 @@ async function mergeTasks(tasks) {
     captureActive(); let added = 0, merged = 0;
     for (const r of Object.values(tasks)) {
         if (!r || typeof r.id !== 'string' || !Array.isArray(r.refs)) continue;
+        migratePermissions(r);
         const cur = workspace.tasks[r.id];
         if (!cur) {
             workspace.tasks[r.id] = r;
@@ -284,6 +304,7 @@ async function mergeTasks(tasks) {
             else if (!saved.task && s.task) saved.task = s.task;
         }
         for (const s of r.incidents || []) if (!cur.incidents.some(y => y.incidentId === s.incidentId)) cur.incidents.push(s);
+        for (const permission of r.permissions) mergePermission(cur.permissions ||= [], permission);
         merged++;
         logCardDiagnostic('copy', 'record_merged', cur, { keys: diagnosticKeyState(await importTaskKeys(cur.keys, cur.published)) });
     }
@@ -303,7 +324,7 @@ async function makeHandover({ ids = null } = {}) {
     captureActive();
     const r0 = activeRecord(); if (!r0) throw Error('Nav atvērta uzdevuma.');
     const r = cp(r0), kind = ids ? 'results' : 'device';
-    if (ids) { r.subs = (r.subs || []).filter(s => ids.includes(s.id)); if (!r.subs.length) throw Error('Atzīmē vismaz vienu personu.'); r.keys = null; r.incidents = []; delete r.retake; }
+    if (ids) { r.subs = (r.subs || []).filter(s => ids.includes(s.id)); if (!r.subs.length) throw Error('Atzīmē vismaz vienu personu.'); r.keys = null; r.incidents = []; r.permissions = []; delete r.retake; }
     const pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
     const tasks = { [r.id]: r };
     const card = r.cardId && workspace.tasks[r.cardId];

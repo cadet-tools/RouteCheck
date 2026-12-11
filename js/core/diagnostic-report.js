@@ -66,8 +66,8 @@ async function reportKeyStatus(result, publishedKey, storedPublicKey) {
 async function reportCard(record, diskRecord, keys) {
     const published = record.published;
     const saved = await checkTaskKeys(diskRecord?.keys, diskRecord?.published);
-    const results = reportList(record.subs), incidents = reportList(record.incidents);
-    const recordedTaskIds = [...new Set([...results, ...incidents].map(r => r?.task)
+    const results = reportList(record.subs), incidents = reportList(record.incidents), permissions = reportList(record.permissions);
+    const recordedTaskIds = [...new Set([...results, ...incidents, ...permissions].map(r => r?.task)
         .filter(id => typeof id === 'string' && diagnosticId.test(id)))];
     return {
         ...diagnosticDetails({ cardId: record.id, taskId: published?.id }),
@@ -75,7 +75,7 @@ async function reportCard(record, diskRecord, keys) {
         startsAt: reportTime(published?.start), endsAt: reportTime(published?.end),
         phase: published ? phaseOf(published) : 'unpublished',
         legs: reportList(record.refs).length, publishedLegs: reportNumber(published?.n),
-        settings: reportTaskSettings(record), records: { submissions: results.length, incidents: incidents.length, recordedTaskIds },
+        settings: reportTaskSettings(record), records: { submissions: results.length, incidents: incidents.length, permissions: permissions.length, recordedTaskIds },
         persisted: !!diskRecord,
         persistedTaskId: diagnosticDetails({ taskId: diskRecord?.published?.id }).taskId,
         persistedKeys: { decrypt: saved.decrypt.status, sign: saved.sign.status },
@@ -94,9 +94,9 @@ async function reportPending(entry, records, keysByRecord) {
         const { hit, status } = await resolvePacketTask(token, records, record => keysByRecord.get(record).decrypt.key);
         if (!hit) return { ...details, status };
         const payload = hit.o;
-        const kind = payload.kind === 'incident' ? 'incident' : 'submission';
-        const shape = kind === 'incident'
-            ? validIncidentShape(payload)
+        const kind = payload.kind === 'receipt_return' ? 'permission' : payload.kind === 'incident' ? 'incident' : 'submission';
+        const shape = kind !== 'submission'
+            ? validIncidentShape(payload) && (kind === 'incident' || validReceiptRequest(payload))
             : validSubmissionShape(payload, records.find(record => record.id === hit.id).refs.length);
         return { ...details, ...diagnosticDetails({ cardId: hit.id, taskId: payload.task }), kind,
             status: shape ? 'decryptable' : 'invalid_payload' };
@@ -108,7 +108,7 @@ async function collectDiagnosticReport() {
     const cameraPermission = reportCameraPermission();
     const { persistedWorkspace, ...storage } = reportStorage();
     const records = sortedTasks().map(record => cp(record.id === workspace.activeId
-        ? { ...record, refs, cfg, given, graded, published: publicTask, keys: activeKeys, subs, incidents }
+        ? { ...record, refs, cfg, given, graded, published: publicTask, keys: activeKeys, subs, incidents, permissions }
         : record));
     const activeCardId = workspace.activeId;
     const queue = reportList(workspace.pending).slice();

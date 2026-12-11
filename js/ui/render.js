@@ -1,6 +1,6 @@
 // Apvalks: augšējā josla, sānu izvēlne (dators), apakšējā josla (telefons), kājene, ūdenszīme.
 const NAV = () => [
-    [uiText('Nodarbība'), [['home', 'home', uiText('Pārskats')], ['qr', 'qr', uiText('Uzdevuma QR')], ['transfer', 'scan', uiText('Saņemt darbus')], ['review', 'results', uiText('Rezultāti'), subs.length], ['incidents', 'flag', uiText('Pārkāpumi'), incidents.length, incidents.length > 0]]],
+    [uiText('Nodarbība'), [['home', 'home', uiText('Pārskats')], ['qr', 'qr', uiText('Uzdevuma QR')], ['transfer', 'scan', uiText('Saņemt darbus')], ['review', 'results', uiText('Rezultāti'), subs.length], ['incidents', 'flag', uiText('Pārkāpumi'), incidents.length, incidents.length > 0], ['permissions', 'key', uiText('Atļaujas'), permissions.length]]],
     [uiText('Uzdevums'), [['editor', 'route', uiText('Maršruta kartīte')], ['settings', 'sliders', uiText('Vērtēšana un laiks')], ['student', 'phone', uiText('Izglītojamā skats')]]],
     [uiText('Vispārīgi'), [['tasks', 'list', uiText('Visi uzdevumi'), cardFamilies().length], ['move', 'share', uiText('Pārsūtīšana')], ['data', 'data', uiText('Dati un kopija')], ['prefs', 'user', uiText('Iestatījumi')], ['help', 'book', 'Instrukcija'], ['about', 'info', uiText('Par rīku')]]],
 ];
@@ -120,7 +120,7 @@ function showStudentAbout() {
             <li>Papīra kartītes skats un kalkulators ir pieejami, ja nodarbību vadītājs tos atļāvis šajā uzdevumā.</li>
             <li>Parādi nodarbību vadītājam iesnieguma QR. Ja lapa aizveras, atver RouteWrite tajā pašā pārlūkā, lai atgrieztos pie sava darba vai vēl pieejamā iesnieguma QR.</li>
             <li>Iesnieguma skatā vari lūgt atļauju labot darbu, kamēr iesnieguma QR vēl ir derīgs.</li>
-            <li>Pēc iesniegšanas ar „Lūgt labot iesniegumu” parādi incidenta QR. Pēc nodarbību vadītāja atļaujas nolasīšanas tev ir 3 minūtes labošanai.</li>
+            <li>Pēc iesniegšanas ar „Lūgt labot iesniegumu” parādi atļaujas pieprasījuma QR. Pēc nodarbību vadītāja atļaujas nolasīšanas tev ir 3 minūtes labošanai.</li>
         </ol>
         <h3>Kā apskatīt vērtējumu</h3>
         <p>Iesnieguma skatā spied <b>Skenēt rezultāta QR</b> un noskenē tieši tev parādīto kodu tajā pašā telefonā un pārlūkā. Redzēsi punktus, procentus un nodarbību vadītāja izvēlēto vērtējumu, kā arī to, kuros laukos kļūdījies.</p>
@@ -194,13 +194,13 @@ function render() {
     renderTop(); renderNav(); renderFoot();
     const warn = !standalone && storageError ? `<div class="notice bad">${E(storageError)}</div>` : '';
     const editorScroll = page === 'editor' && editorTable ? document.querySelector('.editor-scroll')?.scrollLeft : 0;
-    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(uiMessage(notice))}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, retake: retakeSetupPage, transfer: transferPage, incidents: incidentsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, privacy: privacyPage, menu: menuPage, unlockError: unlockErrorPage, invalidLink: () => header(uiText('Šo QR nevar atvērt'), uiText('Palūdz nodarbību vadītājam uzdevuma vai sava rezultāta QR.')), studentStart: studentStartPage, result: feedbackPage, feedbackPresent: feedbackPresentationPage, prefs: prefsPage, shareOpen: shareOpenPage, move: movePage }[page] || home)();
+    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(uiMessage(notice))}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, retake: retakeSetupPage, transfer: transferPage, incidents: incidentsPage, permissions: permissionsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, privacy: privacyPage, menu: menuPage, unlockError: unlockErrorPage, invalidLink: () => header(uiText('Šo QR nevar atvērt'), uiText('Palūdz nodarbību vadītājam uzdevuma vai sava rezultāta QR.')), studentStart: studentStartPage, result: feedbackPage, feedbackPresent: feedbackPresentationPage, prefs: prefsPage, shareOpen: shareOpenPage, move: movePage }[page] || home)();
     if (page === 'privacy') loadPrivacyBody($('privacyPageBody'));
     if (editorScroll) document.querySelector('.editor-scroll').scrollLeft = editorScroll;
     enhanceSelectMenus();
     if (menuFocus) $(menuFocus)?.focus({ preventScroll: true });
     if ($('qrcanvas')) {
-        let data = relay.on && (page === 'transfer' || page === 'move') ? relayLink() : page === 'incidents' ? link('unlock', unlockToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : receiptReturnOpen ? completionView?.returnInfo?.request : packetLink) : page === 'feedbackPresent' ? fbShow?.code : assignmentLink;
+        let data = relay.on && (page === 'transfer' || page === 'move') ? relayLink() : page === 'incidents' ? link('unlock', unlockToken) : page === 'permissions' ? link('unlock', permissionToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : receiptReturnOpen ? completionView?.returnInfo?.request : packetLink) : page === 'feedbackPresent' ? fbShow?.code : assignmentLink;
         if (data) {
             const canvas = $('qrcanvas');
             try {

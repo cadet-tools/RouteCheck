@@ -166,7 +166,7 @@ function student() {
     }
     if (subview === 'sent' && receiptReturnOpen && completionView?.returnInfo) {
         return uiText`<section class="student card center"><h1>Lūgt labot iesniegumu</h1>
-            <p class="lead">Parādi šo incidenta QR nodarbību vadītājam. Lai atvērtu kartīti, noskenē viņa izsniegto atbloķēšanas QR šajā ierīcē.</p>
+            <p class="lead">Parādi šo labošanas atļaujas pieprasījuma QR nodarbību vadītājam. Pēc tam šajā ierīcē noskenē viņa izsniegto atļaujas QR.</p>
             <p class="mt"><strong>Laiks atļaujas saņemšanai</strong> ${retentionTimer('receiptTimer', completionView.expiresAt)}</p>
             ${qrCanvas()}
             <div class="unlock-actions">${btn(icon('scan') + uiText('Skenēt nodarbību vadītāja QR'), 'scanUnlock', '', 'primary lg')}
