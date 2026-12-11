@@ -94,7 +94,7 @@ async function makeUnlock() {
         throw Error('Šim incidentam nav atbilstošā uzdevuma atslēgu. Atver uzdevumu, kurā tas saņemts.');
     }
     const o = selectedIncident;
-    const payload = encodeObj({ task: o.task, id: o.id, incidentId: o.incidentId, expires: Date.now() + 15 * 60000 });
+    const payload = encodeObj({ task: o.task, id: o.id, incidentId: o.incidentId, ...(o.fieldKey ? { fieldKey: o.fieldKey } : {}), expires: Date.now() + 15 * 60000 });
     const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, signPrivate, enc.encode(payload));
     unlockToken = payload + '.' + b64(sig); unlockCode = unlockToken;
     logCardDiagnostic('unlock', 'signed', activeRecord(), { taskId: o.task });
@@ -116,12 +116,13 @@ async function verifyUnlock(code, { persist = true } = {}) {
     const failure = !signatureValid ? 'invalid_signature'
         : o?.task !== task().id ? 'wrong_task'
         : o.id !== attempt ? 'wrong_attempt'
-        : o.incidentId !== incident.incidentId ? 'wrong_incident'
+        : (o.incidentId !== incident.incidentId || o.fieldKey !== incident.fieldKey) ? 'wrong_incident'
         : o.expires < Date.now() ? 'expired' : null;
     if (failure) {
         logDiagnostic('unlock', failure, { taskId: publicTask?.id });
         throw Error('Nederīgs vai beidzies atbloķēšanas kods.');
     }
+    if (incident.fieldKey) { syncFieldUsage(); grantFieldEdit(incident.fieldKey, incident.incidentId); }
     lockedUntil = 0; violationCount = 0; stopAlarm();
     if (lockStart) {
         const paused = Math.max(0, Date.now() - lockStart);
@@ -133,9 +134,9 @@ async function verifyUnlock(code, { persist = true } = {}) {
     incident = null; incidentLink = ''; unlockCode = ''; resumedAttempt = attempt; stopUnlockCamera();
     if (persist && standalone) persistResume(raw);
     else if (persist) { try { localStorage.removeItem(lockKey()); } catch { } }
-    saveDraft();
+    saveDraft(!!o.fieldKey);
     logDiagnostic('unlock', 'unlocked', { taskId: publicTask?.id });
-    notice = uiText('Darbs atbloķēts. Atbildes saglabātas.');
+    notice = o.fieldKey ? uiText('Atļauts viens labojums pieprasītajā laukā.') : uiText('Darbs atbloķēts. Atbildes saglabātas.');
 }
 
 // Darba vides pārnešana uz citu ierīci: saturs šifrēts ar vienreizēju 6 ciparu kodu (PBKDF2-SHA-256 → AES-GCM).

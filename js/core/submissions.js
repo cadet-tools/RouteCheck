@@ -17,7 +17,7 @@ function validateRefs() {
 const settingsLocked = () => !!publicTask && (subs.length > 0 || !!publicTask.start);
 function syncPublic() {
     if (!publicTask || settingsLocked()) return;
-    const d = draftTask(); Object.assign(publicTask, { sc: d.sc, ins: d.ins, graded: d.graded, strict: d.strict, rev: d.rev, calc: d.calc, paper: d.paper, revealLimit: d.revealLimit, editLimit: d.editLimit, alarm: d.alarm, leaves: d.leaves, limit: d.limit, title: d.title, group: d.group, school: d.school });
+    const d = draftTask(); Object.assign(publicTask, { sc: d.sc, ins: d.ins, graded: d.graded, strict: d.strict, rev: d.rev, calc: d.calc, paper: d.paper, revealLimit: d.revealLimit, editLimit: d.editLimit, fieldTypingSeconds: d.fieldTypingSeconds, fieldRevealSeconds: d.fieldRevealSeconds, blockSameField: d.blockSameField, alarm: d.alarm, leaves: d.leaves, limit: d.limit, title: d.title, group: d.group, school: d.school });
     assignmentLink = '';
 }
 async function publish(silent = false) {

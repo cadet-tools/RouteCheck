@@ -101,15 +101,17 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
     if (d.answer) { touched.add(d.leg + ':' + d.answer); if (+d.leg === step) showFieldError(d.answer); return; }
     if (d.fieldLimit) {
         if (settingsLocked()) return;
-        const value = fieldLimit(t.valueAsNumber);
+        const timeSetting = ['fieldTypingSeconds', 'fieldRevealSeconds'].includes(d.fieldLimit);
+        const value = (timeSetting ? fieldSeconds : fieldLimit)(t.valueAsNumber);
         if (value === null && (t.value || t.validity.badInput)) {
-            notice = uiText('Lauka limitam ievadi veselu skaitli no 0 vai atstāj iestatījumu tukšu.');
+            notice = timeSetting ? uiText('Ievadi pilnas sekundes no 0 līdz 60.')
+                : uiText('Lauka limitam ievadi veselu skaitli no 0 vai atstāj iestatījumu tukšu.');
             noticeTone = 'bad';
             render();
             return;
         }
         cfg[d.fieldLimit] = value;
-        t.value = value ?? '';
+        t.value = value ?? (timeSetting ? 2 : '');
         syncPublic();
         saveWorkspace();
         logCardDiagnostic('task', 'edited');
@@ -141,7 +143,7 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
     else if (t.id === 'legCount') { if (!structChange()) { render(); return; } const n = Math.max(1, Math.min(30, Math.round(+t.value || 1))); while (refs.length < n) refs.push(blankLeg(refs.at(-1)?.to || '')); if (refs.length > n) refs = refs.slice(0, n); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); }
     else if (t.id === 'rowIndex') rowIndex = +t.value;
     else if (t.id === 'active') active = +t.value;
-    else if (d.cfg && t.type === 'checkbox') { if (['strict', 'coordReview', 'alarm', 'allowCalculator', 'showPaperCard'].includes(d.cfg) && settingsLocked()) return; cfg[d.cfg] = t.checked; syncPublic(); }
+    else if (d.cfg && t.type === 'checkbox') { if (['strict', 'coordReview', 'alarm', 'allowCalculator', 'showPaperCard', 'blockSameField'].includes(d.cfg) && settingsLocked()) return; cfg[d.cfg] = t.checked; syncPublic(); }
     else if (d.cfg && t.tagName === 'SELECT') cfg[d.cfg] = t.value;
     else if (d.given) { if (!structChange()) { render(); return; } given[d.given] = t.checked; autoGraded(); }
     else if (t.id === 'handFileIn') { const f = t.files?.[0]; t.value = ''; if (!f) return; try { const x = JSON.parse(await f.text()); if (x?.format !== 'routecheck-handover-file' || !x.sealed) throw Error('Tas nav RouteCheck pārneses fails.'); handIn = { sid: 'file', n: 1, parts: [x.sealed], pin: '', sealed: x.sealed }; } catch (err) { notice = err.message.includes('JSON') ? uiText('Tas nav RouteCheck pārneses fails.') : err.message; noticeTone = 'bad'; } render(); return; }
@@ -184,6 +186,7 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
 }));
 document.addEventListener('click', trackUpdateAction(async (e) => {
     let el = e.target.closest('[data-a]'); if (!el) return;
+    if (pendingFieldCommit) await pendingFieldCommit;
     if (refreshStudentCompletion()) { render(); return; }
     if (el.dataset.a === 'toggleDesktopNav') { toggleDesktopNav(el); return; }
     if (el.dataset.a === 'deviceInternet') { togglePreviewConnection(el); return; }
@@ -268,7 +271,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'gradeToggle': if (settingsLocked()) throw Error('Darbs jau sākts — vērtējamās kolonnas mainīt nevar.'); cfg.gradeOff = { ...(cfg.gradeOff || {}), [v]: !cfg.gradeOff?.[v] }; autoGraded(); syncPublic(); break;
             case 'rfClear': rf = { g: '', s: '', i: '', l: '', q: '' }; break;
             case 'czCheck': if (czCheck()) czAdvance(); else render(); break;
-            case 'testUnlock': if (standalone) break; stopAlarm(); lockedUntil = 0; incident = null; incidentLink = ''; lockStart = 0; if (!previewMode) { try { localStorage.removeItem(lockKey()); } catch { } } notice = uiText('Tests atbloķēts.'); break;
+            case 'testUnlock': if (standalone) break; if (incident?.fieldKey) grantFieldEdit(incident.fieldKey, incident.incidentId); stopAlarm(); lockedUntil = 0; incident = null; incidentLink = ''; lockStart = 0; if (!previewMode) { try { localStorage.removeItem(lockKey()); } catch { } } notice = uiText('Tests atbloķēts.'); break;
             case 'retryIncident': if (incident && !incidentLink) { incidentLink = await encryptPacket(incident); persistLock(); saveDraft(); } break;
             case 'startSession': await startSession(); page = 'qr'; notice = uiText('Laiks sākts. Darbs sāksies ') + clockTime(publicTask.start) + '.'; break;
             case 'unpublish': unpublish(); confirmAction = ''; notice = uiText('QR noņemts. Kartīti var labot un publicēt no jauna') + (subs.length ? uiText('; saņemtie darbi paliek rezultātos.') : '.'); break;
@@ -592,6 +595,8 @@ function validateStudentTask(t) {
     if (t.calc !== 0) delete t.calc;
     if (t.paper !== 0) delete t.paper;
     for (const key of ['revealLimit', 'editLimit']) if (fieldLimit(t[key]) === null) delete t[key];
+    for (const key of ['fieldTypingSeconds', 'fieldRevealSeconds']) if (fieldSeconds(t[key]) === null) delete t[key];
+    if (t.blockSameField !== false) delete t.blockSameField;
     return t;
 }
 async function readTaskLink(hash) {
