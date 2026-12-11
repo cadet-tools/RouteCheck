@@ -81,6 +81,7 @@ function updateCourseProgress() {
 // Atlikušais laiks: kopīgais grupas beigu laiks (pasaules pulkstenis) vai, ja tāda nav, personīgais limits. Bloķējuma laiks tiek pieskaitīts.
 function timeLeft() {
     const t = task(), live = lockedUntil > Date.now() && lockStart ? Date.now() - lockStart : 0, w = windowOf(t);
+    if (returnEditWindow) return reviewUntil + live - Date.now();
     if (w) return w.end + timeExtra + live - now();
     if (!t.limit || !startedAt) return null;
     return startedAt + t.limit * 60000 + timeExtra + live - Date.now();
@@ -163,8 +164,16 @@ function student() {
             uiText`<section class="card"><h3>Pa posmiem</h3><div class="rt-wrap mt-s"><table class="rvt trt"><thead><tr><th>Posms</th>${cols.map(([k, l]) => `<th>${E(k === 'angle' ? uiText('Direkcijas leņķis') : l)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="muted small mt-s"><span class="tr-key ok"></span>precīzi <span class="tr-key near"></span>pielaidē <span class="tr-key bad"></span>kļūda <span class="tr-key empty"></span>tukšs — zem vērtības pareizā atbilde.</p></section>` +
             uiText`<div class="unlock-actions">${btn(uiText('Labot atbildes'), 'backForm', '', 'primary')}${btn(uiText('Sākt no jauna'), 'reset', '', 'ghost')}</div><p class="note">Uzdevums nav publicēts, tāpēc QR netiek veidots. Publicē to, lai izglītojamie varētu iesniegt darbus.</p></div>`;
     }
+    if (subview === 'sent' && receiptReturnOpen && completionView?.returnInfo) {
+        return uiText`<section class="student card center"><h1>Lūgt labot iesniegumu</h1>
+            <p class="lead">Parādi šo incidenta QR nodarbību vadītājam. Lai atvērtu kartīti, noskenē viņa izsniegto atbloķēšanas QR šajā ierīcē.</p>
+            <p class="mt"><strong>Laiks atļaujas saņemšanai</strong> ${retentionTimer('receiptTimer', completionView.expiresAt)}</p>
+            ${qrCanvas()}
+            <div class="unlock-actions">${btn(icon('scan') + uiText('Skenēt nodarbību vadītāja QR'), 'scanUnlock', '', 'primary lg')}
+                ${btn(uiText('Atpakaļ uz iesnieguma QR'), 'receiptReturnCancel', '', 'ghost')}</div></section>`;
+    }
     if (subview === 'sent')
-        return uiText`<div class="student center"><section class="card"><div class="done-mark">✓</div><h1>Darbs gatavs iesniegšanai</h1><p class="lead" style="margin:8px auto 0">Parādi šo QR nodarbību vadītājam. Darbs ir iesniegts tikai tad, kad nodarbību vadītājs to noskenējis.</p>${completionView ? uiText`<p class="mt"><strong>Laiks iesniegšanai</strong> ${retentionTimer('receiptTimer', completionView.expiresAt)}</p>` : ''}${qrCanvas()}<p class="muted small">Ja QR neizdodas nolasīt, palielini ekrāna spilgtumu vai nokopē kodu un nosūti nodarbību vadītājam.</p><p class="muted small">Kad nodarbību vadītājs parāda tavu rezultāta QR, noskenē to šeit.</p><div class="unlock-actions">${btn(uiText('Skenēt rezultāta QR'), 'scanFeedback', '', 'primary')}${!standalone ? practiceButton('Simulēt saņemšanu', 'receiveDemo') : ''}${btn(uiText('Kopēt iesnieguma kodu'), 'copySubmission')}${btn(uiText('Sākt jaunu uzdevumu'), 'studentTransitionAsk', 'new')}</div></section></div>`;
+        return uiText`<div class="student center"><section class="card"><div class="done-mark">✓</div><h1>Darbs gatavs iesniegšanai</h1><p class="lead" style="margin:8px auto 0">Parādi šo QR nodarbību vadītājam. Darbs ir iesniegts tikai tad, kad nodarbību vadītājs to noskenējis.</p>${completionView ? uiText`<p class="mt"><strong>Laiks iesniegšanai</strong> ${retentionTimer('receiptTimer', completionView.expiresAt)}</p>` : ''}${qrCanvas()}<p class="muted small">Ja QR neizdodas nolasīt, palielini ekrāna spilgtumu vai nokopē kodu un nosūti nodarbību vadītājam.</p><p class="muted small">Kad nodarbību vadītājs parāda tavu rezultāta QR, noskenē to šeit.</p><div class="unlock-actions">${btn(uiText('Skenēt rezultāta QR'), 'scanFeedback', '', 'primary')}${!standalone ? practiceButton('Simulēt saņemšanu', 'receiveDemo') : ''}${btn(uiText('Kopēt iesnieguma kodu'), 'copySubmission')}${completionView?.returnInfo ? btn(uiText('Lūgt labot iesniegumu'), 'receiptReturn') : ''}${btn(uiText('Sākt jaunu uzdevumu'), 'studentTransitionAsk', 'new')}</div></section></div>`;
     const ro = timeUp() ? 'readonly' : '', digits = coordinateDigits(t.digits);
     const fieldHtml = k => {
         const l = fields.find(f => f[0] === k)[1], err = touched.has(step + ':' + k) || visited.has(step) ? fieldError(k, a[k], t) : '';

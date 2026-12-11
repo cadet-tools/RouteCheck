@@ -119,7 +119,8 @@ function showStudentAbout() {
             <li>Ja kartītei ir lauku limiti, ievade tiek saglabāta, pārejot citā laukā vai nospiežot Enter. Rakstzīmes pēc noteiktā laika tiek paslēptas. Bloķētam laukam vari lūgt labošanas atļauju ar atslēgas pogu.</li>
             <li>Papīra kartītes skats un kalkulators ir pieejami, ja nodarbību vadītājs tos atļāvis šajā uzdevumā.</li>
             <li>Parādi nodarbību vadītājam iesnieguma QR. Ja lapa aizveras, atver RouteWrite tajā pašā pārlūkā, lai atgrieztos pie sava darba vai vēl pieejamā iesnieguma QR.</li>
-            <li>Pārskatam ir trīs minūtes. Pēc iesnieguma QR izveides aizpildītā kartīte izglītojamā ierīcē tiek dzēsta.</li>
+            <li>Iesnieguma skatā vari lūgt atļauju labot darbu, kamēr iesnieguma QR vēl ir derīgs.</li>
+            <li>Pēc iesniegšanas ar „Lūgt labot iesniegumu” parādi incidenta QR. Pēc nodarbību vadītāja atļaujas nolasīšanas tev ir 3 minūtes labošanai.</li>
         </ol>
         <h3>Kā apskatīt vērtējumu</h3>
         <p>Iesnieguma skatā spied <b>Skenēt rezultāta QR</b> un noskenē tieši tev parādīto kodu tajā pašā telefonā un pārlūkā. Redzēsi punktus, procentus un nodarbību vadītāja izvēlēto vērtējumu, kā arī to, kuros laukos kļūdījies.</p>
@@ -199,7 +200,7 @@ function render() {
     enhanceSelectMenus();
     if (menuFocus) $(menuFocus)?.focus({ preventScroll: true });
     if ($('qrcanvas')) {
-        let data = relay.on && (page === 'transfer' || page === 'move') ? relayLink() : page === 'incidents' ? link('unlock', unlockToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : packetLink) : page === 'feedbackPresent' ? fbShow?.code : assignmentLink;
+        let data = relay.on && (page === 'transfer' || page === 'move') ? relayLink() : page === 'incidents' ? link('unlock', unlockToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : receiptReturnOpen ? completionView?.returnInfo?.request : packetLink) : page === 'feedbackPresent' ? fbShow?.code : assignmentLink;
         if (data) {
             const canvas = $('qrcanvas');
             try {

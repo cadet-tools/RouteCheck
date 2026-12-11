@@ -423,6 +423,8 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             }
             case 'issueCode': await makeUnlock(); break;
             case 'closeUnlock': unlockToken = ''; break;
+            case 'receiptReturn': if (standalone && subview === 'sent' && completionView?.returnInfo) receiptReturnOpen = true; break;
+            case 'receiptReturnCancel': receiptReturnOpen = false; break;
             case 'scanUnlock': await scanUnlockCamera(); return;
             case 'scanFeedback':
                 if ((standalone || previewMode) && page === 'student' && subview === 'sent') await scanOwnFeedback();

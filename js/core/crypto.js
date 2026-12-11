@@ -94,10 +94,21 @@ async function makeUnlock() {
         throw Error('Šim incidentam nav atbilstošā uzdevuma atslēgu. Atver uzdevumu, kurā tas saņemts.');
     }
     const o = selectedIncident;
-    const payload = encodeObj({ task: o.task, id: o.id, incidentId: o.incidentId, ...(o.fieldKey ? { fieldKey: o.fieldKey } : {}), expires: Date.now() + 15 * 60000 });
+    const reopen = o.returnToken ? await makeReceiptGrant(o) : null;
+    const payload = encodeObj({ task: o.task, id: o.id, incidentId: o.incidentId, ...(o.fieldKey ? { fieldKey: o.fieldKey } : {}),
+        ...(reopen ? { reopen } : {}), expires: reopen ? o.until : Date.now() + 15 * 60000 });
     const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, signPrivate, enc.encode(payload));
     unlockToken = payload + '.' + b64(sig); unlockCode = unlockToken;
     logCardDiagnostic('unlock', 'signed', activeRecord(), { taskId: o.task });
+}
+async function readSignedUnlock(payload, signature, signingPublicKey) {
+    try {
+        if (!payload || !signature) throw Error('Nederīgs kods.');
+        const o = decodeObj(payload);
+        const key = await crypto.subtle.importKey('raw', unb64(signingPublicKey), SIG, false, ['verify']);
+        const signatureValid = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, unb64(signature), enc.encode(payload));
+        return { o, signatureValid };
+    } catch (e) { logDiagnostic('unlock', 'invalid_code'); throw e; }
 }
 async function verifyUnlock(code, { persist = true } = {}) {
     if (!incident || lockedUntil <= Date.now() || !task().vk) {
@@ -106,18 +117,12 @@ async function verifyUnlock(code, { persist = true } = {}) {
     }
     const raw = String(code).includes('unlock=') ? extract(code, 'unlock') : String(code).trim();
     const [p, sig] = raw.split('.');
-    let o, signatureValid;
-    try {
-        if (!p || !sig) throw Error('Nederīgs kods.');
-        o = decodeObj(p);
-        const key = await crypto.subtle.importKey('raw', unb64(task().vk), SIG, false, ['verify']);
-        signatureValid = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, unb64(sig), enc.encode(p));
-    } catch (e) { logDiagnostic('unlock', 'invalid_code'); throw e; }
+    const { o, signatureValid } = await readSignedUnlock(p, sig, task().vk);
     const failure = !signatureValid ? 'invalid_signature'
         : o?.task !== task().id ? 'wrong_task'
         : o.id !== attempt ? 'wrong_attempt'
-        : (o.incidentId !== incident.incidentId || o.fieldKey !== incident.fieldKey) ? 'wrong_incident'
-        : o.expires < Date.now() ? 'expired' : null;
+        : (o.reopen || o.incidentId !== incident.incidentId || o.fieldKey !== incident.fieldKey) ? 'wrong_incident'
+        : !Number.isFinite(o.expires) || o.expires < Date.now() ? 'expired' : null;
     if (failure) {
         logDiagnostic('unlock', failure, { taskId: publicTask?.id });
         throw Error('Nederīgs vai beidzies atbloķēšanas kods.');
