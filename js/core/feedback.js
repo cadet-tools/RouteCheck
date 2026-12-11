@@ -3,7 +3,7 @@
 // Saturs: kopējais rezultāts un katram laukam — precīzi / pielaidē / kļūda ar aptuvenu novirzi (intervālā, bez zīmes).
 // Pareizās atbildes netiek iekļautas, un no intervāla tās nevar atjaunot.
 // Šifrēts ar atslēgu no uzdevuma ID un izglītojamā mēģinājuma ID — atvērt var tikai izglītojamā paša ierīce.
-// Vecās versijas izmanto exp; šeit saite paliek atverama, kamēr saglabāts atbilstošais mēģinājums.
+// Vecās versijas izmanto exp; RouteWrite skata termiņu nosaka pirmā saņemšana šajā pārlūkā.
 const FB_MINUTES = 20, FB_INFO = 'routecheck-fb1|';
 // Kodi: 0 nevērtē, 1 precīzi, 2 pielaidē, 3 nav atbildes, 4 nepareizs formāts, 5–8 novirzes intervāls (leņķis, attālums), 9 atšķirīgs teksts.
 // 6.12 (v: 2): koordinātēm — kura daļa nepareiza (10 X, 11 Y, 12 X un Y, 13 X un Y sajaukti vietām), jo rīks salīdzina ciparus.
@@ -101,32 +101,37 @@ async function encodeFeedback(taskId, attemptId, data) {
 let fbView = null, fbRouteHash = '';
 function savedFeedbackAttempts(taskId, fromScanner) {
     const archived = taskId === FB_ARCHIVE;
-    if (fromScanner && ((previewMode && !standalone) || archived)) {
+    if (previewMode && !fromScanner) return [];
+    if (previewMode || (!standalone && page === 'student' && fromScanner)) {
         // Lietotnes skeneris pārbauda ekrānā atvērto, jau iesniegto mēģinājumu.
-        return page === 'student' && subview === 'sent' && packetLink && (archived ? isArchiveAttempt(attempt) : taskId === task().id) ? [attempt] : [];
+        return page === 'student' && subview === 'sent' && packetLink && (archived ? isArchiveAttempt(attempt) : taskId === task().id) ? [{ attempt }] : [];
     }
-    if (archived) return studentDrafts().filter(d => d.packetLink && isArchiveAttempt(d.attempt)).map(d => d.attempt);
-    try {
-        const draft = JSON.parse(localStorage.getItem('routecheck:draft:' + taskId) || 'null');
-        if (draft?.attempt) return [draft.attempt];
-    } catch { }
-    return [];
+    const records = archived
+        ? (fromScanner ? [completionView] : completionIds().map(readCompletion))
+        : [readCompletion(taskId)];
+    return records.filter(record => record && !record.closed && typeof record.attempt === 'string' &&
+        (!archived || isArchiveAttempt(record.attempt)));
 }
-async function openFeedback(value, { fromScanner = false } = {}) {
+async function openFeedback(value, { fromScanner = false, isCurrent = () => true } = {}) {
     const raw = extract(value, 'result'), dot = raw.lastIndexOf('.'), taskId = raw.slice(0, dot), data = unb64(raw.slice(dot + 1));
     if (dot < 1 || data.length < 30) throw Error('Rezultāta kods ir bojāts. Lūdz nodarbību vadītājam parādīt to vēlreiz.');
+    if (!previewMode && readCompletion(taskId)?.closed) throw expiredStudentResult();
     const attempts = savedFeedbackAttempts(taskId, fromScanner);
+    if (!attempts.length && !previewMode && taskId === FB_ARCHIVE && lastStudentCompletion()?.closed) throw expiredStudentResult();
     if (!attempts.length) throw Error('Šajā pārlūkā nav tava darba šim uzdevumam. Atver kodu tajā pašā telefonā un pārlūkā, kurā pildīji kartīti.');
-    let body;
+    let body, matched;
     for (const resultAttempt of attempts) {
         try {
-            body = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12) }, await fbKey(taskId, resultAttempt), data.slice(12)));
+            body = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12) }, await fbKey(taskId, resultAttempt.attempt), data.slice(12)));
+            matched = resultAttempt;
             break;
         } catch { }
     }
     if (!body) throw Error('Šis rezultāts nav tavs vai ir no cita mēģinājuma. Pagaidi, kad nodarbību vadītājs parāda tavu kodu.');
     const o = JSON.parse(dec.decode(body[0] === 1 ? await unzip(body.slice(1)) : body.slice(1)));
     if (![1, 2].includes(o.v) || !Array.isArray(o.r) || !Array.isArray(o.f)) throw Error('Nederīgs rezultāta kods.');
+    if (!isCurrent()) return null;
+    if (!previewMode && matched.id) retainStudentFeedback(matched, '#result=' + raw);
     fbView = { ...o };
     fbRouteHash = '#result=' + raw;
     logDiagnostic('result', 'opened', { taskId });
@@ -140,7 +145,7 @@ async function scanOwnFeedback() {
         cameraHelp: standalone ? uiText('Ja kamera nav pieejama, atver nodarbību vadītāja rezultāta saiti tajā pašā pārlūkā, kur pildīji darbu.') : '',
         onCode: async value => {
             const overlay = scanOv;
-            try { await openFeedback(value, { fromScanner: true }); }
+            try { await openFeedback(value, { fromScanner: true, isCurrent: () => scanOv === overlay }); }
             catch (e) { logDiagnostic('result', 'open_error', { taskId: publicTask?.id }); if (scanOv === overlay) scanFlash('bad', uiText('Rezultātu nevar atvērt'), e.message); return; }
             if (scanOv !== overlay) return;
             page = 'result'; notice = ''; noticeTone = '';
@@ -176,7 +181,7 @@ function feedbackPage() {
         (legs.length ? uiText`<section class="card"><h2 class="fbx-h">Kur jāpārbauda</h2><p class="fbx-sub">Posmi, kuros ir kļūda vai pielaide. Pārējie lauki šajos posmos — precīzi.</p><div class="fbx-legs">${legHtml}</div></section>` : '') +
         (clean.length ? uiText`<section class="card"><h2 class="fbx-h">Bez kļūdām</h2><div class="fbx-clean">${clean.map(x => `<span>${E(seg(x.i, n, o.pp || null))}</span>`).join('')}</div></section>` : '') +
         uiText`<section class="card fbx-help"><h2 class="fbx-h">Ko nozīmē</h2><dl><dt><i class="ok"></i>Precīzi</dt><dd>Atbilde sakrīt ar pareizo.</dd><dt><i class="near"></i>Pielaidē</dt><dd>Atbilde nav gluži precīza, bet atšķirība ir tik maza, ka nodarbību vadītājs to pieļauj${o.nc != null && o.nc < 100 ? uiText` — par to saņem ${o.nc} % no punktiem` : uiText(' — punkti tiek ieskaitīti')}.</dd><dt><i class="bad"></i>Kļūda</dt><dd>Atšķirība lielāka par pieļauto vai atbilde nav pareizā formā. Koordinātēm norādīts, kura daļa nepareiza (X — pirmā puse, Y — otrā puse), leņķim un attālumam — aptuvena novirze.</dd><dt><i class="empty"></i>Tukšs</dt><dd>Lauks nav aizpildīts.</dd></dl></section>` +
-        uiText`<p class="fbx-note">Saglabā rezultāta saiti, lai to vēlāk atvērtu tajā pašā pārlūkā.<br>Jautājumus pārrunā ar nodarbību vadītāju.</p>${nextTask}</div>`;
+        uiText`<p class="fbx-note">${completionView ? uiText`Kopsavilkums pieejams vēl ${retentionTimer('resultTimer', completionView.expiresAt)}.` : ''}<br>Jautājumus pārrunā ar nodarbību vadītāju.</p>${nextTask}</div>`;
 }
 
 // Rezultātu prezentācijas logs saņem tikai rādīšanai vajadzīgos datus no sava atvērēja.

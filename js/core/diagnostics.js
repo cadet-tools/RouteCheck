@@ -4,13 +4,13 @@ const DEVELOPER_MODE_KEY = 'routecheck:developer-mode';
 const DIAGNOSTIC_LIMIT = 1000;
 const DIAGNOSTIC_OUTCOMES = {
     task: ['created', 'opened', 'published', 'publish_blocked', 'unpublished', 'session_scheduled', 'edited', 'card_cleared', 'answers_cleared', 'leg_added', 'leg_deleted', 'deleted'],
-    work: ['opened', 'open_error', 'resumed', 'tutorial_completed', 'started', 'time_ended', 'preview_opened', 'incident_locked', 'incident_ready', 'incident_error', 'submission_ready', 'submission_error', 'reopened_for_edit', 'new_task_requested'],
+    work: ['opened', 'open_error', 'resumed', 'tutorial_completed', 'started', 'time_ended', 'preview_opened', 'incident_locked', 'incident_ready', 'incident_error', 'submission_ready', 'submission_error', 'receipt_expired', 'reopened_for_edit', 'new_task_requested'],
     copy: ['created', 'backup_exported', 'backup_imported', 'backup_error', 'record_added', 'record_merged', 'keys_restored'],
     share: ['card_created', 'session_created', 'card_opened', 'session_opened', 'session_merged', 'session_timing_unchanged', 'open_error'],
     transfer: ['device_created', 'results_created', 'device_opened', 'device_merged', 'results_opened', 'expired', 'open_error'],
     submission: ['received', 'updated', 'duplicate', 'pending', 'pending_duplicate', 'pending_retry', 'pending_exported', 'other_instructor', 'other_accepted', 'other_declined', 'incident_received', 'incident_duplicate', 'invalid', 'read_error', 'deleted', 'incident_deleted'],
     scanner: ['opened', 'started', 'closed', 'interrupted', 'image_error', 'already_seen', 'already_declined', 'other_declined', 'camera_unavailable'],
-    result: ['presentation_opened', 'opened', 'open_error', 'csv_exported'],
+    result: ['presentation_opened', 'opened', 'open_error', 'expired', 'csv_exported'],
     storage: ['workspace_cleared', 'pending_cleared', 'save_failed'],
     unlock: ['signed', 'no_signing_key', 'no_active_lock', 'no_saved_lock', 'invalid_code', 'invalid_signature', 'wrong_task', 'wrong_attempt', 'wrong_incident', 'expired', 'unlocked', 'camera_unavailable']
 };

@@ -100,7 +100,8 @@ function calcRender() {
     if (calc.open && mode === 'float') { const p = calcClamp(calcPos(), el); el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } else { el.style.left = el.style.top = ''; }
     if (typeof fitDevice === 'function') fitDevice();
 }
-const calculatorAvailable = () => !(standalone || previewMode) || studentCalculatorAllowed();
+const calculatorAvailable = () => !(standalone || previewMode) ||
+    (!completionView && page === 'student' && !submitting && !studentReviewDue() && studentCalculatorAllowed());
 function openCalc(tab) {
     if (!calculatorAvailable()) return;
     clearCalcNudge();

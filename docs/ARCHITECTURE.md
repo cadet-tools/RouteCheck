@@ -51,7 +51,7 @@ Pārnešana uz citu ierīci: `{format:'routecheck-handover', v:1, exp, tasks, in
 
 - Saite `#result=<uzdevuma ID>.<b64(iv ‖ AES-GCM)>`. Atslēga = SHA-256(`routecheck-fb1|` + uzdevuma ID + `|` + mēģinājuma ID). Mēģinājuma ID ir nejaušs un zināms tikai izglītojamā pārlūkam (`routecheck:draft:<id>`) un nodarbību vadītājam (iesniegumā), tāpēc atvērt var tikai izglītojamā paša ierīce.
 - Saturs (JSON, saspiests): vārds, %, līmenis/balles, punkti, skaiti, laiku lauki un katram posmam ciparu virkne: 0 nevērtē, 1 precīzi, 2 pielaidē, 3 nav atbildes, 4 formāts, 5–8 novirzes intervāls (koordinātes 100 m / 300 m / 1 km; leņķis 10° / 30° / 90°; attālums 10 % / 25 % / 50 %), 9 atšķirīgs teksts. Pareizās atbildes, izglītojamā atbildes un novirzes zīme netiek iekļautas.
-- Šifrētā rezultāta saite paliek adreses joslā. Atverot vai pārlādējot saiti, rīks atšifrē rezultātu ar pārlūkā saglabāto atbilstošo mēģinājumu. Lauks `exp` paliek saderībai ar agrākām versijām; atjauninātais rīks to neizmanto kopsavilkuma aizvēršanai.
+- Šifrētā rezultāta saite un mēģinājuma atslēgas sastāvdaļa paliek pārlūkā līdz desmit minūtēm no pirmās atvēršanas. Pārlāde termiņu nepagarina. Lauks `exp` paliek QR saderībai ar agrākām versijām.
 
 ## Profils un koplietošana (6.5)
 
@@ -125,3 +125,5 @@ Godīgas izpildes režīmā `visibilitychange` un `pagehide` reģistrē iziešan
 Uzdevuma QR, atbloķēšanas QR un rezultāta QR apstrādā arī jau atvērtā cilnē. Koplietošanas saite atver paroles skatu bez nodarbību vadītāja navigācijas. Nodarbību vadītāja darba vidi ielādē pēc koplietošanas datu atšifrēšanas un pārbaudes. Ja ierīcē ir iesākts izglītojamā darbs un nav nodarbību vadītāja atslēgu, arī lietotnes pamatsaite atjauno šo darbu. Šie skatu noteikumi neveido lietotāju autentifikāciju.
 
 Pēc kartītes atkārtotas publicēšanas iesniegumam saglabā sākotnējo uzdevuma ID. Saņemot kodu, priekšroka ir publicētajam ID vai pierādāmai saistībai ar agrāk saņemtu darbu. Ja publicētais ID vairs nav atrodams, der viena kartīte, kuras atslēga atšifrē iesniegumu. Vērtēšanai vajadzīga atbilstošā kartītes struktūra.
+
+Pēc iesnieguma QR izveides RouteWrite dzēš aizpildīto `routecheck:draft:<id>` un aizstāj to ar `routecheck:completion:<id>`. Tur līdz desmit minūtēm glabā tikai šifrēto iesnieguma saiti un informāciju, kas vajadzīga sava rezultāta atvēršanai. Pēc rezultāta saņemšanas saglabā tikai šifrēto rezultāta saiti ar atsevišķu desmit minūšu termiņu. Pēc termiņa paliek pabeigšanas atzīme, bez QR un mēģinājuma ID. Vecus iesniegtus melnrakstus pārceļ, skaitot termiņu no to saglabāšanas laika. Aktīvu incidentu glabā atsevišķi un pārskata laiku bloķēšanas laikā aptur.
