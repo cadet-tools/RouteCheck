@@ -1,5 +1,7 @@
 # RouteCheck quick guide
 
+Under **Grading and timing → Answer field limits**, set the number of reveals and edits allowed per field. Leave a setting blank for unlimited use. **0** disallows that action. The first saved entry does not count as an edit. Once a limit is reached, that action becomes unavailable. Coordinates for a repeated point share counters across the entry and review views.
+
 RouteCheck is the session leader’s workspace. RouteWrite is the learner’s workspace. Use **Settings → Interface language** in RouteCheck, or choose **English** under **About** on the RouteWrite start screen or before starting the task.
 
 ## For session leaders
