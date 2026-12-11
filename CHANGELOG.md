@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 6.16.24 — Atgriešanās un izvēļņu sadaļas telefonā
+- Ar pogu „Atpakaļ” vai vilcienu pa labi no satura kreisās malas var atgriezties iepriekšējā vadītāja skatā un tā ritinājuma vietā.
+- Telefonā kartīšu un nodarbību izvēlnē redzama viena statusa sadaļa reizē. Sadaļas pārslēdz ar bultiņām vai velkot uz sāniem. Garas sadaļas ritina pašā izvēlnē.
+- Posma pievienošanas un dzēšanas pogas zem maršruta tabulas ir vienā rindā.
+
 ## 6.16.23 — Kartīšu un nodarbību izvēlnes
 - Pieskāriens ārpus izvēlnes vai atkārtots pieskāriens tās laukam aizver sarakstu arī telefonā.
 - Kartītes un grupu nodarbības izvēlnēs atkal grupē pēc statusa. Katrai kartītei ir viens ieraksts, un tās grupas ir pieejamas blakus izvēlnē.

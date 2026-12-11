@@ -1108,6 +1108,24 @@ async function student(taskLink, storage) {
     pass('task selectors group cards and their sessions by status with one entry per card');
   }
 
+  {
+    const leader = await makeContext(), L = leader.run;
+    L("window.scrollY = 350; window.scrollTo = pos => window.scrollY = pos.top; var firstTask = workspace.activeId; page = 'editor'; render()");
+    L("window.scrollY = 410; rowIndex = 1; render()");
+    await L("createTask(false, true)");
+    L("page = 'settings'; render(); window.scrollY = 20");
+    assert.equal(L('canGoBackInstructor()'), true);
+    await L('goBackInstructor()');
+    assert.equal(L('page'), 'editor');
+    assert.equal(L('workspace.activeId'), L('firstTask'));
+    assert.equal(L('window.scrollY'), 410);
+    assert.equal(L('rowIndex'), 1);
+    await L('goBackInstructor()');
+    assert.equal(L('page'), 'home');
+    assert.equal(L('canGoBackInstructor()'), false);
+    pass('instructor back restores the preceding view, active card and scroll without adding a forward entry');
+  }
+
   // Izglītojamā ievades validācija.
   const sv = (await student(taskLink)).run;
   assert.equal(sv("sanitizeField('from','02a31-8901x9')"), '02318901'); assert.equal(sv("sanitizeField('angle','12,5,3°')"), '12,53'); assert.equal(sv("sanitizeField('distance','350 m')"), '350'); assert.equal(sv("sanitizeField('mark','x'.repeat(50)).length"), 20);
