@@ -14,15 +14,18 @@ function validateRefs() {
 }
 // Publicē aktīvo uzdevumu. Atkārtoti izsaucot, izmanto to pašu uzdevuma ID un atslēgas (jau izdalītie QR paliek derīgi).
 // Publicēta uzdevuma iestatījumus (godīga izpilde, signāls, atkārtojums, iziešanas, laiks) var mainīt, kamēr nav sākts laiks un nav saņemts neviens darbs.
-const settingsLocked = () => !!publicTask && (subs.length > 0 || !!publicTask.start);
+const publishedGroup = () => !!publicTask && !!activeRecord()?.cardId && !standalone && !previewMode;
+const settingsLocked = () => !!publicTask && (publishedGroup() || subs.length > 0 || !!publicTask.start);
 function syncPublic() {
     if (!publicTask || settingsLocked()) return;
     const d = draftTask(); Object.assign(publicTask, { sc: d.sc, ins: d.ins, graded: d.graded, strict: d.strict, rev: d.rev, calc: d.calc, paper: d.paper, revealLimit: d.revealLimit, editLimit: d.editLimit, fieldTypingSeconds: d.fieldTypingSeconds, fieldRevealSeconds: d.fieldRevealSeconds, blockSameField: d.blockSameField, alarm: d.alarm, leaves: d.leaves, limit: d.limit, title: d.title, group: d.group, school: d.school });
     assignmentLink = '';
 }
 async function publish(silent = false) {
+    if (activeRecord()?.cardTemplate) throw Error(uiText('Vispirms izveido grupas nodarbību.'));
     if (!crypto.subtle) throw Error('Šifrēšanai nepieciešams HTTPS savienojums.');
     const newPublication = !publicTask;
+    if (newPublication && activeRecord()?.cardId && !group.trim()) throw Error(uiText('Norādi grupu.'));
     if (!publicTask) {
         validateRefs();
         if (!activeKeys) { activeKeys = await newTaskKeys(); keyCache.delete(workspace.activeId); }
@@ -50,6 +53,7 @@ function timing(t) {
 }
 // Sāk kopīgo laiku grupai: sākums — apaļā minūtē pēc sagatavošanās laika, beigas — pēc darba laika (pasaules pulkstenis).
 async function startSession() {
+    if (publishedGroup() && publicTask.start) throw Error(uiText('Šai nodarbībai laiks jau ir iestatīts.'));
     if (!publicTask) await publish(true);
     const lim = Math.max(0, Math.min(600, Math.round(+cfg.limit || 0)));
     if (!lim) throw Error('Vispirms iestati darba laiku (minūtes).');
@@ -63,32 +67,36 @@ async function startSession() {
 // Noņem QR (publicēšanu un laiku): kartīti var labot un publicēt no jauna. Saņemtie darbi paliek.
 function unpublish() {
     if (!publicTask) return;
+    if (publishedGroup()) throw Error(uiText('Publicētai nodarbībai QR nevar noņemt.'));
     const taskId = publicTask.id;
     publicTask = null; assignmentLink = ''; qrText = ''; qrRender = false; presentMode = false;
     saveWorkspace();
     logCardDiagnostic('task', 'unpublished', activeRecord(), { taskId });
 }
-// Sagatavotās grupas palaišana: neizmantots kods → šis pats; citādi → nākamā grupa (jauns kods).
+// Sagatavotās grupas poga „Sākt” izveido un publicē nodarbību ar ieplānoto laiku.
 async function planStart(i) {
-    const p = (cfg.plan || [])[i]; if (!p) return;
-    const fresh = !publicTask || (!subs.length && !publicTask.start);
-    cfg.prep = Math.max(0, Math.min(60, Math.round(+p.prep || 0))); cfg.limit = Math.max(0, Math.min(600, Math.round(+p.limit || 0)));
-    p.used = Date.now(); saveWorkspace();
-    if (fresh) {
-        group = String(p.g || '').trim().slice(0, 60);
-        school = String(p.school || '').trim().slice(0, 100);
-        if (publicTask && (publicTask.group !== group || (publicTask.school || '') !== school)) { publicTask = null; }
-        if (cfg.limit > 0) await startSession(); else await publish(true);
-        page = 'qr'; notice = uiText('Grupa') + (group ? ' ' + group : '') + (publicTask.start ? uiText(': darbs sāksies ') + clockTime(publicTask.start) + '.' : ': QR gatavs.');
-    } else await nextGroup(p.g, p.school);
+    const template = workspace.tasks[cardRootId(activeRecord())];
+    if (template?.cardTemplate && template.id !== workspace.activeId) await activate(template.id);
+    const p = cfg.plan?.[i]; if (!p) return;
+    if (!String(p.g || '').trim()) throw Error(uiText('Norādi grupu.'));
+    validateRefs();
+    const limits = {
+        prep: Math.max(0, Math.min(60, Math.round(+p.prep || 0))),
+        limit: Math.max(0, Math.min(600, Math.round(+p.limit || 0)))
+    };
+    const record = await createGroupSession(workspace.activeId, p.g.trim().slice(0, 60), String(p.school || '').trim().slice(0, 100), limits);
+    const planned = workspace.tasks[record.cardId].cfg.plan?.[i];
+    if (planned) planned.used = Date.now();
+    if (limits.limit) await startSession(); else await publish(true);
+    page = 'qr';
+    notice = publicTask.start ? uiText('Laiks sākts. Darbs sāksies ') + clockTime(publicTask.start) + '.' : uiText('Nodarbības QR ir gatavs.');
 }
-// Nākamā grupa: tas pats uzdevums ar jaunu kodu, jaunu laiku un atsevišķiem rezultātiem.
-async function nextGroup(groupName, schoolName = school) {
-    const cur = workspace.activeId, gname = String(groupName || '').trim().slice(0, 60);
-    await duplicateTask(cur, { title, group: gname, school: String(schoolName || '').trim().slice(0, 100), keepPlan: true });
-    await publish(true);
-    if (+cfg.limit > 0) await startSession();
-    page = 'qr'; notice = 'Jauns kods' + (gname ? ' grupai ' + gname : '') + (publicTask.start ? uiText('. Darbs sāksies ') + clockTime(publicTask.start) + '.' : '.');
+async function nextGroup(groupName, schoolName = school, taskId = workspace.activeId) {
+    const gname = String(groupName || '').trim().slice(0, 60);
+    if (!gname) throw Error(uiText('Norādi grupu.'));
+    await createGroupSession(taskId, gname, String(schoolName || '').trim().slice(0, 100));
+    page = 'settings';
+    notice = uiText('Nodarbība sagatavota. Pārbaudi iestatījumus un publicē QR.');
 }
 async function submit() {
     if (submitting || (standalone && !previewMode && (completionView || readCompletion(task().id)))) return;

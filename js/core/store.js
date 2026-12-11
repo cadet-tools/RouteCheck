@@ -8,6 +8,58 @@ function newRecord(sample = false) {
     return { id: id(), title: sample ? uiText('Parauga maršruts') : uiText('Jauna maršruta kartīte'), group: '', school: '', refs: sample ? sampleRefs() : [blankLeg(), blankLeg(), blankLeg()], cfg: { ...defaultCfg(), instructors: [...(workspace.insDefault || [])] }, given: defaultGiven(), graded: defaultGraded(), published: null, keys: null, subs: [], incidents: [], created: Date.now() };
 }
 function activeRecord() { return workspace.tasks[workspace.activeId]; }
+const cardRootId = record => typeof record?.cardId === 'string' && diagnosticId.test(record.cardId) ? record.cardId : record?.id;
+const groupSessions = cardId => sortedTasks().filter(record => record.cardId === cardId);
+function cardFamilies() {
+    const families = new Map();
+    for (const record of sortedTasks()) {
+        const cardId = cardRootId(record);
+        if (!families.has(cardId)) families.set(cardId, { id: cardId, card: Object.hasOwn(workspace.tasks, cardId) ? workspace.tasks[cardId] : record, sessions: [] });
+        if (record.cardId) families.get(cardId).sessions.push(record);
+    }
+    return [...families.values()];
+}
+function copyCardSettings(source, record) {
+    Object.assign(record, { title: source.title, refs: cp(source.refs), cfg: cp(source.cfg), given: cp(source.given), graded: cp(source.graded) });
+    return record;
+}
+function ensureCardTemplate(source) {
+    if (source.cardTemplate) return source;
+    if (source.cardId && workspace.tasks[source.cardId]?.cardTemplate) return workspace.tasks[source.cardId];
+    if (!source.cardId && !source.group && !source.published && !source.keys && !source.subs?.length && !source.incidents?.length && !source.retake) {
+        source.cardTemplate = true;
+        return source;
+    }
+    const card = copyCardSettings(source, newRecord());
+    if (source.cardId && !Object.hasOwn(workspace.tasks, source.cardId)) card.id = source.cardId;
+    card.cardTemplate = true;
+    workspace.tasks[card.id] = card;
+    source.cardId = card.id;
+    return card;
+}
+function groupOldCopies() {
+    for (const event of readDiagnostics()) {
+        if (event.event !== 'copy' || event.outcome !== 'created') continue;
+        const copy = workspace.tasks[event.cardId], source = workspace.tasks[event.sourceCardId];
+        // Vecā poga „Nākamā grupa” kopijai deva tieši to pašu nosaukumu un saglabāja grupu.
+        if (!source || !copy || source === copy || copy.cardId || copy.cardTemplate || copy.retake ||
+            !copy.group || copy.title !== source.title) continue;
+        copy.cardId = ensureCardTemplate(source).id;
+    }
+}
+async function createGroupSession(taskId, group, school, overrides = {}) {
+    captureActive();
+    const source = workspace.tasks[taskId];
+    if (!source) throw Error(uiText('Uzdevums nav atrasts.'));
+    const card = ensureCardTemplate(source), record = copyCardSettings(card, newRecord());
+    Object.assign(record, { group, school, cardId: card.id });
+    delete record.cfg.plan;
+    Object.assign(record.cfg, overrides);
+    workspace.tasks[record.id] = record;
+    await activate(record.id);
+    logCardDiagnostic('task', 'group_created', record, { sourceCardId: card.id });
+    return record;
+}
 function recordTaskOpened() {
     logCardDiagnostic('task', 'opened', activeRecord(), { keys: diagnosticKeyState({ enc: encPrivate, sign: signPrivate }) });
 }
@@ -47,6 +99,7 @@ async function loadWorkspace() {
     let x = null;
     try { x = JSON.parse(localStorage.getItem(WS_KEY) || 'null'); } catch { }
     if (x && x.v === 4 && x.tasks && typeof x.tasks === 'object') workspace = { v: 4, activeId: x.activeId, tasks: x.tasks, base: x.base || '', pending: Array.isArray(x.pending) ? x.pending : [], insDefault: Array.isArray(x.insDefault) ? x.insDefault : [], profile: x.profile && typeof x.profile === 'object' ? { name: String(x.profile.name || '').slice(0, 60), check: x.profile.check !== false, sound: x.profile.sound !== false } : { name: '', check: true, sound: true } };
+    groupOldCopies();
     if (workspace.base && !base) base = workspace.base;
     if (!Object.keys(workspace.tasks).length) { const r = newRecord(); workspace.tasks[r.id] = r; workspace.activeId = r.id; }
     if (!workspace.tasks[workspace.activeId]) workspace.activeId = Object.keys(workspace.tasks)[0];
@@ -54,8 +107,9 @@ async function loadWorkspace() {
     await activate(id0);
     if (publicTask) recordTaskOpened();
 }
-async function createTask(sample = false) {
+async function createTask(sample = false, cardTemplate = false) {
     const r = newRecord(sample);
+    if (cardTemplate) r.cardTemplate = true;
     workspace.tasks[r.id] = r;
     await activate(r.id);
     logCardDiagnostic('task', 'created', r);
@@ -70,6 +124,7 @@ async function deleteTask(taskId) {
     captureActive();
     const r = workspace.tasks[taskId];
     if (!r) return;
+    if (r.cardTemplate && groupSessions(r.id).length) throw Error(uiText('Vispirms dzēs kartītes nodarbības.'));
     delete workspace.tasks[taskId]; keyCache.delete(taskId);
     logCardDiagnostic('task', 'deleted', r);
     if (workspace.activeId === taskId) { workspace.activeId = ''; const rest = sortedTasks(); if (rest.length) await activate(rest[0].id); else await createTask(); }
@@ -191,6 +246,8 @@ async function mergeTasks(tasks) {
             continue;
         }
         if (!cur.retake && r.retake) cur.retake = r.retake;
+        if (!cur.cardId && !cur.cardTemplate && r.cardId) cur.cardId = r.cardId;
+        if (!cur.cardId && r.cardTemplate && !cur.published && !cur.keys && !cur.subs?.length && !cur.incidents?.length) cur.cardTemplate = true;
         if (r.keys) {
             const existing = await importTaskKeys(cur.keys, cur.published);
             if (!existing?.enc || !existing?.sign) {
@@ -229,6 +286,7 @@ async function mergeTasks(tasks) {
         merged++;
         logCardDiagnostic('copy', 'record_merged', cur, { keys: diagnosticKeyState(await importTaskKeys(cur.keys, cur.published)) });
     }
+    groupOldCopies();
     keyCache.clear(); const cur = workspace.activeId; workspace.activeId = ''; await activate(workspace.tasks[cur] ? cur : sortedTasks()[0].id);
     return { added, merged };
 }
@@ -246,7 +304,10 @@ async function makeHandover({ ids = null } = {}) {
     const r = cp(r0), kind = ids ? 'results' : 'device';
     if (ids) { r.subs = (r.subs || []).filter(s => ids.includes(s.id)); if (!r.subs.length) throw Error('Atzīmē vismaz vienu personu.'); r.keys = null; r.incidents = []; delete r.retake; }
     const pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
-    const sealed = await sealWithPin({ format: 'routecheck-handover', v: 1, exp: Date.now() + HAND_TTL, tasks: { [r.id]: r }, insDefault: ids ? [] : workspace.insDefault || [], from: profileName(), kind }, pin);
+    const tasks = { [r.id]: r };
+    const card = r.cardId && workspace.tasks[r.cardId];
+    if (!ids && card?.cardTemplate) tasks[card.id] = cp(card);
+    const sealed = await sealWithPin({ format: 'routecheck-handover', v: 1, exp: Date.now() + HAND_TTL, tasks, activeId: r.id, insDefault: ids ? [] : workspace.insDefault || [], from: profileName(), kind }, pin);
     const sid = id().slice(0, 6), n = Math.ceil(sealed.length / HAND_CHUNK);
     handOut = { pin, sealed, kind, ids, count: r.subs?.length || 0, title: r.title, frames: Array.from({ length: n }, (_, i) => `RCH1:${sid}:${i + 1}:${n}:${sealed.slice(i * HAND_CHUNK, (i + 1) * HAND_CHUNK)}`), exp: Date.now() + HAND_TTL };
     const ref = await diagnosticRef(sealed);
@@ -280,7 +341,7 @@ async function openHandover(sealed, pin) {
     }
     if (Array.isArray(x.insDefault) && !workspace.insDefault?.length) workspace.insDefault = x.insDefault;
     if (x.kind === 'results') {
-        const r = Object.values(x.tasks)[0], had = workspace.tasks[r?.id], before = had ? had.subs.length : 0;
+        const r = x.tasks[x.activeId] || Object.values(x.tasks)[0], had = workspace.tasks[r?.id], before = had ? had.subs.length : 0;
         (r.subs || []).forEach(s => { s.via = String(x.from || '').slice(0, 60); });
         await mergeTasks(x.tasks); if (r?.id && workspace.tasks[r.id]) await activate(r.id);
         handIn = { sid: '', n: 0, parts: [], pin: '' };
@@ -290,7 +351,7 @@ async function openHandover(sealed, pin) {
     }
     // Profils: ja šajā ierīcē vārds vēl nav norādīts, piedāvā sūtītāja vārdu (savam telefonam), bet ļauj ierakstīt citu.
     if (!profileName()) profileSuggest = String(x.from || '').slice(0, 60);
-    const r = Object.values(x.tasks)[0], res = await mergeTasks(x.tasks);
+    const r = x.tasks[x.activeId] || Object.values(x.tasks)[0], res = await mergeTasks(x.tasks);
     if (r?.id && workspace.tasks[r.id]) await activate(r.id);
     handIn = { sid: '', n: 0, parts: [], pin: '' };
     logCardDiagnostic('transfer', res.merged ? 'device_merged' : 'device_opened', activeRecord(), { ref, keys: diagnosticKeyState({ enc: encPrivate, sign: signPrivate }) });

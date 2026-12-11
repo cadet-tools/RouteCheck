@@ -38,11 +38,11 @@ function tutorial() {
         <div class="grid2 tutorial-measurements">
             <div>
                 <div class="row between"><label for="tAngle">Direkcijas leņķis</label><span class="chip" id="tutorialAngleSample">Paraugs <b>126°</b></span></div>
-                <input id="tAngle" inputmode="decimal" value="${E(tutorialAngle)}" placeholder="Ieraksti 126" aria-describedby="tutorialAngleSample">
+                <input id="tAngle" ${LEARNER_ENTRY_ATTR} inputmode="decimal" value="${E(tutorialAngle)}" placeholder="Ieraksti 126" aria-describedby="tutorialAngleSample">
             </div>
             <div>
                 <div class="row between"><label for="tDistance">Attālums</label><span class="chip" id="tutorialDistanceSample">Paraugs <b>350 m</b></span></div>
-                <input id="tDistance" inputmode="decimal" value="${E(tutorialDistance)}" placeholder="Ieraksti 350" aria-describedby="tutorialDistanceSample">
+                <input id="tDistance" ${LEARNER_ENTRY_ATTR} inputmode="decimal" value="${E(tutorialDistance)}" placeholder="Ieraksti 350" aria-describedby="tutorialDistanceSample">
             </div>
         </div>`;
     if (k === 'submit') content = uiText`<h2>Pārskati un iesniedz</h2><p class="lead">Atver kartītes pārskatu. Tev ir 3 minūtes, lai pārbaudītu atbildes un iesniegtu darbu. Pēc tam rīks sagatavos iesnieguma QR, ja esi aizpildījis savus datus.</p><h3 class="mt">Ko dari pēc darba iesniegšanas?</h3>${[['save', uiText('Saglabāju ekrānuzņēmumu un aizveru lapu')], ['qr', uiText('Parādu iesnieguma QR kodu nodarbību vadītājam')], ['leave', uiText('Aizveru lapu bez iesniegšanas')]].map(([v, l]) => btn(l, 'tutorialChoice', v, 'choice ' + (tutorialChoice === v ? 'picked' : ''))).join('')}<p class="muted mt">Sagaidi nodarbību vadītāja apstiprinājumu, ka darbs ir saņemts.</p>`;

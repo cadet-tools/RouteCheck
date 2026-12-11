@@ -1,5 +1,12 @@
 # Arhitektūra
 
+## Kartītes un grupu nodarbības
+
+Darba vides formāts paliek `v: 4`. `tasks` ieraksts ar `cardTemplate: true` glabā kartītes pamatdatus un noklusējumus. Nodarbības `cardId` norāda uz šo ierakstu. Nodarbības izveidē pārņem maršrutu un iestatījumu kopiju. Publicējot nodarbībai piešķir savu uzdevuma ID un atslēgas. Iepriekš publicētu iterāciju rezultātu un incidentu apstrāde izmanto tās esošo uzdevuma ID. Tās iestatījumus fiksē publicēšanā. Sagatavoto grupu sarakstu glabā pie kartītes.
+
+Vecos ierakstus var atvērt ar sākotnējiem identifikatoriem. Ja darbību žurnāls sasaista kopiju ar avotu un sakrīt kartītes nosaukums, agrāko grupas kopiju piesaista tai pašai pamatkartītei. Ierakstus bez pārbaudāmas saites saglabā kā atsevišķas kartītes. Pilna rezerves kopija saglabā saites. Nodarbības pārnešana uz savu ierīci pievieno arī tās pamatkartīti, ja tā pieejama.
+
+
 ## Failu atbildība
 
 | Fails | Atbildība |

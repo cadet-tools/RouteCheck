@@ -2,7 +2,7 @@
 const NAV = () => [
     [uiText('Nodarbība'), [['home', 'home', uiText('Pārskats')], ['qr', 'qr', uiText('Uzdevuma QR')], ['transfer', 'scan', uiText('Saņemt darbus')], ['review', 'results', uiText('Rezultāti'), subs.length], ['incidents', 'flag', uiText('Pārkāpumi'), incidents.length, incidents.length > 0]]],
     [uiText('Uzdevums'), [['editor', 'route', uiText('Maršruta kartīte')], ['settings', 'sliders', uiText('Vērtēšana un laiks')], ['student', 'phone', uiText('Izglītojamā skats')]]],
-    [uiText('Vispārīgi'), [['tasks', 'list', uiText('Visi uzdevumi'), Object.keys(workspace.tasks).length], ['move', 'share', uiText('Pārsūtīšana')], ['data', 'data', uiText('Dati un kopija')], ['prefs', 'user', uiText('Iestatījumi')], ['help', 'book', 'Instrukcija'], ['about', 'info', uiText('Par rīku')]]],
+    [uiText('Vispārīgi'), [['tasks', 'list', uiText('Visi uzdevumi'), cardFamilies().length], ['move', 'share', uiText('Pārsūtīšana')], ['data', 'data', uiText('Dati un kopija')], ['prefs', 'user', uiText('Iestatījumi')], ['help', 'book', 'Instrukcija'], ['about', 'info', uiText('Par rīku')]]],
 ];
 const TABS = [['home', 'home', uiText('Pārskats')], ['editor', 'route', uiText('Kartīte')], ['transfer', 'scan', uiText('Saņemt')], ['review', 'results', uiText('Rezultāti')], ['menu', 'menu', uiText('Vairāk')]];
 let navCollapsed = false;
@@ -21,19 +21,21 @@ function renderNav() {
     $('nav').innerHTML = standalone || previewMode ? '' : NAV().map(([g, items]) => `<div class="nav-title">${g}</div>` + items.map(navButton).join('')).join('');
     const tb = $('tabbar'); if (tb) tb.innerHTML = standalone || previewMode ? '' : TABS.map(([p, ic, l]) => `<button class="${page === p || (p === 'menu' && !TABS.some(t => t[0] === page)) ? 'active' : ''}" data-a="page" data-v="${p}">${icon(ic)}<span>${l}</span></button>`).join('');
 }
-function taskOptionLabel(record) {
-    const label = [record.group, record.school || record.published?.school].filter(Boolean).join(' · ');
-    return record.title + (label ? ' (' + label + ')' : '');
+function sessionLabel(record) {
+    return [record.group, record.school || record.published?.school].filter(Boolean).join(' · ') || uiText('Grupa nav norādīta');
+}
+function sessionStatus(record) {
+    return !record.published ? uiText('Melnraksts') : phaseOf(record.published) === 'ended' ? uiText('Laiks beidzies') : uiText('Publicēts');
 }
 function taskSwitcher() {
-    const published = [], drafts = [], ended = [];
-    for (const record of sortedTasks()) {
-        const list = !record.published ? drafts : phaseOf(record.published) === 'ended' ? ended : published;
-        list.push(record);
-    }
-    const groups = [[uiText('Publicētie uzdevumi'), published], [uiText('Melnraksti un kopijas'), drafts], [uiText('Noslēgtās nodarbības'), ended]];
-    return uiText`<select class="taskswitch" id="taskSwitch" aria-label="Aktīvais uzdevums">${groups.filter(([, list]) => list.length).map(([label, list]) =>
-        `<optgroup label="${label}">${list.map(record => `<option value="${E(record.id)}" ${record.id === workspace.activeId ? 'selected' : ''}>${E(taskOptionLabel(record))}</option>`).join('')}</optgroup>`).join('')}</select>`;
+    const current = cardRootId(activeRecord()), families = cardFamilies();
+    const card = families.find(item => item.id === current);
+    const select = uiText`<select class="taskswitch" id="cardSwitch" aria-label="Maršruta kartīte">${families.map(family =>
+        `<option value="${E(family.card.id)}" ${family.id === current ? 'selected' : ''}>${E(family.card.title)}</option>`).join('')}</select>`;
+    if (!card?.sessions.length) return select;
+    return uiText`<div class="session-switcher">${select}<select class="taskswitch" id="taskSwitch" aria-label="Aktīvā nodarbība">
+        ${card.card.cardTemplate ? uiText`<option value="${E(card.card.id)}" ${workspace.activeId === card.card.id ? 'selected' : ''}>Kartītes noklusējumi</option>` : ''}
+        ${card.sessions.map(record => `<option value="${E(record.id)}" ${record.id === workspace.activeId ? 'selected' : ''}>${E(sessionLabel(record))} · ${E(sessionStatus(record))}</option>`).join('')}</select></div>`;
 }
 function renderTop() {
     const tp = themePref();

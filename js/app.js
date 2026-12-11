@@ -1,5 +1,12 @@
+function groupSettingInput(t) {
+    const d = t.dataset;
+    return d.ref !== undefined || d.cfg || d.ins?.startsWith('card:') || d.level || d.gradeidx !== undefined ||
+        d.points || d.over || d.given || d.fieldLimit || d.plan ||
+        ['title', 'qrGroup', 'qrSchool', 'ptCustom', 'scaleSel', 'coordDigits', 'ptMode', 'legCount'].includes(t.id);
+}
 document.addEventListener('input', e => {
     let t = e.target, d = t.dataset;
+    if ((publishedGroup() && groupSettingInput(t)) || (activeRecord()?.cardId && !standalone && !previewMode && (t.id === 'title' || d.ref !== undefined))) return;
     if (t.id === 'czX' || t.id === 'czY') { t.value = t.value.replace(/\D/g, '').slice(0, +t.maxLength || 2); game[t.id === 'czX' ? 'inX' : 'inY'] = t.value; if (t.id === 'czX' && t.value.length >= (+t.maxLength || 2)) $('czY')?.focus(); }
     if (t.id === 'tCoord') { t.value = t.value.replace(/\D/g, '').slice(0, 8); tutorialCoord = t.value; }
     if (t.id === 'tAngle') tutorialAngle = t.value;
@@ -93,6 +100,7 @@ document.addEventListener('drop', e => {
 });
 document.addEventListener('change', trackUpdateAction(async (e) => {
     let t = e.target, d = t.dataset;
+    if ((publishedGroup() && groupSettingInput(t)) || (activeRecord()?.cardId && !standalone && !previewMode && (t.id === 'title' || d.ref !== undefined))) return;
     if (!standalone && !previewMode && (d.ref !== undefined || d.over || d.level || d.gradeidx !== undefined ||
         d.points || (d.cfg && !settingsLocked()) || ['title', 'qrGroup', 'qrSchool', 'ptCustom'].includes(t.id))) {
         logCardDiagnostic('task', 'edited');
@@ -129,8 +137,8 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
             noticeTone = '';
             render();
         } else {
-            const option = $('taskSwitch')?.selectedOptions?.[0];
-            if (option) { option.textContent = taskOptionLabel(activeRecord()); syncSelectMenu($('taskSwitch')); }
+            const switcher = $('taskSwitch'), option = switcher?.selectedOptions?.[0];
+            if (option) { option.textContent = sessionLabel(activeRecord()) + ' · ' + sessionStatus(activeRecord()); syncSelectMenu(switcher); }
         }
         return;
     }
@@ -138,7 +146,10 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
     if (t.id === 'studentInsSel') { touched.add('studentIns'); insOther = t.value === '__other'; studentIns = insOther ? '' : t.value; saveDraft(); render(); if (insOther) setTimeout(() => $('studentIns')?.focus(), 30); return; }
     if (['name', 'studentGroup', 'studentSchool', 'studentIns'].includes(t.id)) { touched.add(t.id); const m = { name: nameError, studentGroup: groupError, studentSchool: schoolError, studentIns: insError }[t.id](), el = $('err-' + t.id); if (el && 'textContent' in el) el.textContent = m; t.setAttribute?.('aria-invalid', m ? 'true' : 'false'); return; }
     if (d.retakeId !== undefined) { if (t.checked) retakeSelected.add(d.retakeId); else retakeSelected.delete(d.retakeId); return; }
-    if (t.id === 'taskSwitch') { await activate(t.value); recordTaskOpened(); notice = uiText('Atvērts: ') + title; if (['student', 'qr', 'retake'].includes(page)) page = 'home'; }
+    if (['cardSwitch', 'taskSwitch'].includes(t.id)) {
+        await activate(t.value); recordTaskOpened(); notice = uiText('Atvērts: ') + title;
+        if (t.id === 'cardSwitch' || activeRecord()?.cardTemplate || ['student', 'qr', 'retake'].includes(page)) page = 'home';
+    }
     else if (d.level || d.gradeidx !== undefined) { refreshGradeRanges(); return; }
     else if (t.id === 'legCount') { if (!structChange()) { render(); return; } const n = Math.max(1, Math.min(30, Math.round(+t.value || 1))); while (refs.length < n) refs.push(blankLeg(refs.at(-1)?.to || '')); if (refs.length > n) refs = refs.slice(0, n); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); }
     else if (t.id === 'rowIndex') rowIndex = +t.value;
@@ -522,8 +533,8 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 unlockToken = ''; page = 'incidents'; break;
             }
             case 'delSub': removeSubmission(workspace.activeId, v); notice = uiText('Darbs dzēsts.'); break;
-            case 'newTask': await createTask(); page = 'editor'; notice = uiText('Jauna kartīte izveidota. Ievadi nosaukumu un pareizās atbildes.'); noticeTone = ''; break;
-            case 'showQr': if (!publicTask) await publish(true); page = 'qr'; await publish(true); break;
+            case 'newTask': await createTask(false, true); page = 'editor'; notice = uiText('Jauna kartīte izveidota. Ievadi nosaukumu un pareizās atbildes.'); noticeTone = ''; break;
+            case 'showQr': page = 'qr'; if (!activeRecord()?.cardTemplate) await publish(true); break;
             case 'openTask': await activate(v); recordTaskOpened(); page = 'home'; break;
             case 'dupTask': await duplicateTask(v); page = 'editor'; notice = uiText('Kopija izveidota. Grupas lauku vari aizpildīt vai atstāt tukšu.'); break;
             case 'delTask': await deleteTask(v); confirmAction = ''; notice = uiText('Uzdevums dzēsts.'); break;

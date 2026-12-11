@@ -1715,3 +1715,23 @@ table.editor td.rowtools .rt{width:44px;height:44px;margin-left:6px;border-radiu
 .limited-field.rejected{border:1px solid var(--bad);border-radius:8px;padding:4px;background:var(--bad-soft)}
 .field-unlock{color:var(--bad)}
 .field-entry-wrap input[data-field-entry]::-ms-reveal{display:none}
+
+/* Kartītes noklusējumi un grupu nodarbības. */
+.session-switcher{display:flex;gap:8px;max-width:min(48vw,620px);min-width:0}
+.session-switcher select{min-width:0;max-width:50%}
+.session-settings{min-inline-size:0;margin:0;padding:0;border:0;display:grid;gap:12px}
+.session-list{margin:8px 0 0 18px;padding-left:12px;border-left:1px solid var(--line)}
+.session-row h3{font-size:1rem}
+.field-reveal-slot,.field-entry-wrap[style]{width:calc(var(--answer-ch, 9ch) + 26px);max-width:100%;font-family:var(--mono,ui-monospace,monospace)}
+.field-reveal-slot{display:grid;min-height:44px}
+.field-reveal-slot>*{grid-area:1/1;width:100%;height:44px;min-height:44px;margin:0}
+.field-reveal-slot input.field-value{min-width:0;padding:0 12px;color:var(--ink);cursor:default}
+.field-reveal-slot>[hidden]{display:none}
+@media(max-width:900px){
+ body.instructor .session-switcher{order:1;flex:0 0 100%;max-width:none}
+ body.instructor .session-switcher .taskswitch{flex:1 1 0;max-width:50%}
+}
+@media(max-width:480px){
+ .task-family .taskrow,.session-row{grid-template-columns:1fr}
+ .session-list{margin-left:8px;padding-left:8px}
+}

@@ -3,7 +3,7 @@ const DIAGNOSTIC_LOG_KEY = 'routecheck:diagnostics:v1';
 const DEVELOPER_MODE_KEY = 'routecheck:developer-mode';
 const DIAGNOSTIC_LIMIT = 1000;
 const DIAGNOSTIC_OUTCOMES = {
-    task: ['created', 'opened', 'published', 'publish_blocked', 'unpublished', 'session_scheduled', 'edited', 'card_cleared', 'answers_cleared', 'leg_added', 'leg_deleted', 'deleted'],
+    task: ['created', 'group_created', 'opened', 'published', 'publish_blocked', 'unpublished', 'session_scheduled', 'edited', 'card_cleared', 'answers_cleared', 'leg_added', 'leg_deleted', 'deleted'],
     work: ['opened', 'open_error', 'resumed', 'tutorial_completed', 'started', 'time_ended', 'preview_opened', 'incident_locked', 'incident_ready', 'incident_error', 'submission_ready', 'submission_error', 'receipt_expired', 'reopened_for_edit', 'new_task_requested'],
     copy: ['created', 'backup_exported', 'backup_imported', 'backup_error', 'record_added', 'record_merged', 'keys_restored'],
     share: ['card_created', 'session_created', 'card_opened', 'session_opened', 'session_merged', 'session_timing_unchanged', 'open_error'],

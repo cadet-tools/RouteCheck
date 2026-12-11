@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.16.19 — Grupu nodarbības zem kartītes
+- „Nākamā grupa” sagatavo atsevišķu nodarbību, kuras iestatījumus var pielāgot pirms QR publicēšanas. Rezultātus un incidentus glabā pie nodarbības.
+- Izglītojamā laukiem noņemtas paroles ievades pazīmes un automātiskās aizpildes pieprasījums. Atklājot vērtību, acs ikonu un skaitītāju aizstāj tikai lasāma vērtība tajā pašā izmērā.
+
 ## 6.16.18 — Īslaicīga atbilžu redzamība
 - Atbilžu ievade glabājas automātiski. Nodarbību vadītājs atsevišķi nosaka rakstzīmes un visas vērtības redzamības ilgumu.
 - Vienāds labojums var iztukšot un bloķēt lauku. Incidenta QR ļauj piešķirt vienu papildu labojumu.
