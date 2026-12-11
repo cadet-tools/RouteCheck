@@ -1087,6 +1087,27 @@ async function student(taskLink, storage) {
     pass('unique card titles are validated and allocated without splitting group sessions');
   }
 
+  {
+    const leader = await makeContext(), L = leader.run;
+    L(`title='Testa kartīte'; saveWorkspace(); var rootCardId=workspace.activeId`);
+    await L("createGroupSession(rootCardId, 'Testa grupa A', '')");
+    L(`publicTask={}; saveWorkspace()`);
+    await L("createGroupSession(rootCardId, 'Testa grupa B', '')");
+    L(`publicTask={start:Date.now()-120000,end:Date.now()-30000,limit:1}; saveWorkspace()`);
+    await L("createGroupSession(rootCardId, 'Testa grupa C', '')");
+    await L('createTask(false, true)');
+    await L('activate(rootCardId)');
+    const menu = L('taskSwitcher()');
+    const [cards, sessions] = menu.split('id="taskSwitch"');
+    assert.match(cards, /label="Publicētie uzdevumi"><option[^>]*>Testa kartīte<\/option>/);
+    assert.match(cards, /label="Melnraksti un kopijas"/);
+    assert.equal((cards.match(/>Testa kartīte</g) || []).length, 1);
+    assert.match(sessions, /label="Publicētie uzdevumi"><option[^>]*>Testa grupa A/);
+    assert.match(sessions, /label="Melnraksti un kopijas"><option[^>]*>Testa grupa C/);
+    assert.match(sessions, /label="Noslēgtās nodarbības"><option[^>]*>Testa grupa B/);
+    pass('task selectors group cards and their sessions by status with one entry per card');
+  }
+
   // Izglītojamā ievades validācija.
   const sv = (await student(taskLink)).run;
   assert.equal(sv("sanitizeField('from','02a31-8901x9')"), '02318901'); assert.equal(sv("sanitizeField('angle','12,5,3°')"), '12,53'); assert.equal(sv("sanitizeField('distance','350 m')"), '350'); assert.equal(sv("sanitizeField('mark','x'.repeat(50)).length"), 20);

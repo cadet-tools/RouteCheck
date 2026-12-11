@@ -34,9 +34,6 @@ function enhanceSelectMenus() {
             else showSelectMenu(select, trigger);
         });
         trigger.addEventListener('keydown', e => selectMenuKey(e, select, trigger));
-        trigger.addEventListener('blur', () => {
-            if (openSelectMenu?.trigger === trigger) closeSelectMenu();
-        });
     });
 }
 
@@ -184,10 +181,16 @@ function selectMenuKey(e, select, trigger) {
     }
 }
 
-document.addEventListener('pointerdown', e => {
+function dismissOutsideSelectMenu(event) {
     const menu = openSelectMenu;
-    if (menu && !menu.trigger.contains(e.target) && !menu.list.contains(e.target)) closeSelectMenu();
-});
+    if (!menu) return;
+    const path = event.composedPath();
+    if (!path.includes(menu.trigger) && !path.includes(menu.list)) closeSelectMenu();
+}
+// Aizver arī uz pieskāriena ārpus saraksta, kad pārlūks neģenerē click vai blur.
+for (const event of ['pointerdown', 'touchstart', 'click', 'focusin']) {
+    document.addEventListener(event, dismissOutsideSelectMenu, { capture: true, passive: true });
+}
 document.addEventListener('scroll', e => { if (e.target !== openSelectMenu?.list) placeSelectMenu(); }, true);
 window.addEventListener('resize', placeSelectMenu);
 window.visualViewport?.addEventListener('resize', placeSelectMenu);

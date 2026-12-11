@@ -192,6 +192,7 @@ function helpPage() {
     return header('Instrukcija', uiText('Kā novadīt nodarbību ar RouteCheck')) +
         sec(uiText('Pirms nodarbības'), [
             uiText`<b>Izveido kartīti.</b> Izvēlies „Izveidot” → „Jauna kartīte” un ievadi unikālu nosaukumu. Telefonā kartītes izvēle un poga „Izveidot” ir virs apakšējās izvēlnes. ${go('tasks', uiText('Visi uzdevumi'))}`,
+            uiText('Kartītes un grupu nodarbības izvēlnēs ir sadalītas pēc statusa. Pieskaries ārpus izvēlnes vai vēlreiz tās laukam, lai to aizvērtu.'),
             uiText`<b>Ievadi pareizās atbildes.</b> Izvēlies, cik ciparu jāievada katrā koordinātu laukā. Direkcijas leņķus ievadi grādos un attālumu metros. Posmus pievieno ar „+ Pievienot posmu”, katrā rindā ir zaļais „+” (ievietot aiz) un sarkanais „×” (dzēst). Atbildes aizmiglotas projektora dēļ — „Rādīt atbildes” tās parāda. ${go('editor', uiText('Maršruta kartīte'))}`,
             uiText`<b>Maršruts ar atkārtotiem punktiem.</b> Ja maršruts atgriežas tajā pašā punktā, lieto vienādu nosaukumu, piemēram, A → B → C → A. Izglītojamā ievadītās A koordinātes aizpildīsies arī finišā.`,
             uiText`<b>Iestati vērtēšanu un laiku.</b> Katrai kartītei izvēlies AP/DA/NA, 10 ballu skalu, abus vai tikai procentus. Norādi sliekšņus, punktus, pielaides un darba laiku. Sadaļā „Rīki izglītojamajam” vari izslēgt kalkulatoru vai papīra kartītes skatu. ${go('settings', uiText('Vērtēšana un laiks'))}`,

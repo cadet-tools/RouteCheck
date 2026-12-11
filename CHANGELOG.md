@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.16.23 — Kartīšu un nodarbību izvēlnes
+- Pieskāriens ārpus izvēlnes vai atkārtots pieskāriens tās laukam aizver sarakstu arī telefonā.
+- Kartītes un grupu nodarbības izvēlnēs atkal grupē pēc statusa. Katrai kartītei ir viens ieraksts, un tās grupas ir pieejamas blakus izvēlnē.
+
 ## 6.16.22 — Atbilžu lauki un nodarbību vadītāja navigācija
 - Izglītojamo koordinātu un pārējo kolonnu lauki aizņem pilnu kolonnas platumu. Acs un zīmuļa ikona ir vienā rindā lauka iekšpusē un atklāšana vai labošana nemaina tā izmēru.
 - Telefonā kartītes un grupas izvēle un izveides poga atrodas virs apakšējās navigācijas. Izveides izvēlnē var sākt jaunu kartīti vai grupas nodarbību.

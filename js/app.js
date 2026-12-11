@@ -120,7 +120,7 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
         logCardDiagnostic('task', 'edited');
         const switcher = $('cardSwitch');
         if (switcher?.selectedOptions?.[0]) {
-            switcher.selectedOptions[0].textContent = title;
+            switcher.selectedOptions[0].textContent = cardOptionLabel(activeRecord());
             syncSelectMenu(switcher);
         }
         return;
@@ -161,8 +161,13 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
             noticeTone = '';
             render();
         } else {
-            const switcher = $('taskSwitch'), option = switcher?.selectedOptions?.[0];
-            if (option) { option.textContent = sessionLabel(activeRecord()) + ' · ' + sessionStatus(activeRecord()); syncSelectMenu(switcher); }
+            const switcher = $('taskSwitch') || $('cardSwitch');
+            const option = switcher?.selectedOptions?.[0];
+            if (option) {
+                const record = activeRecord();
+                option.textContent = switcher.id === 'taskSwitch' ? sessionLabel(record) + ' · ' + sessionStatus(record) : cardOptionLabel(record);
+                syncSelectMenu(switcher);
+            }
         }
         return;
     }
