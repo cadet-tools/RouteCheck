@@ -599,7 +599,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'openTask': await activate(v); recordTaskOpened(); page = 'home'; break;
             case 'dupTask': await duplicateTask(v); page = 'editor'; notice = uiText('Kopija izveidota. Grupas lauku vari aizpildīt vai atstāt tukšu.'); break;
             case 'delTask': await deleteTask(v); confirmAction = ''; notice = uiText('Uzdevums dzēsts.'); break;
-            case 'backup': await exportBackup(); notice = uiText('Rezerves kopija lejupielādēta.'); break;
+            case 'backup': notice = await exportBackup(); break;
             case 'restore': $('backupFile').click(); return;
             case 'wipe':
                 captureActive();
