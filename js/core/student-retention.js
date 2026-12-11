@@ -81,7 +81,7 @@ function migrateStudentCompletions() {
     } catch { }
 }
 function clearStudentWorkMemory() {
-    answers = []; events = []; attempt = ''; taskHash = ''; publicTask = null; packetLink = ''; qrText = '';
+    answers = []; fieldUsage = {}; events = []; attempt = ''; taskHash = ''; publicTask = null; packetLink = ''; qrText = '';
     name = ''; studentGroup = ''; studentSchool = ''; studentIns = ''; insOther = false;
     startedAt = 0; timeExtra = 0; resumedAttempt = ''; lastStartedAttempt = ''; leaveCount = 0;
     if (lockedUntil <= Date.now()) {

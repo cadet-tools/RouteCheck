@@ -683,6 +683,50 @@ async function student(taskLink, storage) {
   }
   pass('"Kartīte" fill mode by points (start, KP…, finish) like the paper card; review is a real card table with blurred values and visible empty cells');
   {
+    const leader = await makeContext(), L = leader.run;
+    L("refs=sampleRefs().slice(0,3); cfg.ptMode='custom'; cfg.ptCustom='A,B,C,A'; cfg.revealLimit=2; cfg.editLimit=1; cfg.limit=0; cfg.strict=false");
+    assert.match(L('settings()'), /id="revealLimit".*id="editLimit"/);
+    await L('publish(true)');
+    const link = L('assignmentLink'), learner = await student(link), R = learner.run;
+    R("tutorialDone=true; subview='form'");
+    assert.equal(R('task().revealLimit'), 2);
+    assert.equal(R('task().editLimit'), 1);
+    assert.equal(R("commitLimitedAnswer('pt',0,'01230001').saved"), true);
+    assert.equal(R("cellGet('to',2)"), '01230001');
+    assert.equal(R("answerAllowance('to',2).mayEdit"), 1);
+    assert.equal(R("commitLimitedAnswer('pt',3,'01230001').saved"), true);
+    assert.ok(R("commitLimitedAnswer('to',2,'12').error"));
+    assert.equal(R("answerAllowance('from',0).mayEdit"), 1);
+    assert.equal(R("consumeReveal('from',0).remaining"), 1);
+    assert.equal(R("commitLimitedAnswer('to',2,'01230002').saved"), true);
+    assert.equal(R("cellGet('pt',0)"), '01230002');
+    assert.equal(R("answerAllowance('pt',0).mayEdit"), 0);
+    assert.equal(R("answerAllowance('pt',1).mayReveal"), 2);
+    assert.equal(R("commitLimitedAnswer('pt',0,'01230003').locked"), true);
+    assert.doesNotMatch(R('cardForm()'), /01230002/);
+    const reloaded = await student(link, learner.storage), V = reloaded.run;
+    assert.equal(V("consumeReveal('pt',3).remaining"), 0);
+    assert.equal(V("consumeReveal('from',0)"), undefined);
+    assert.equal(V("answerAllowance('to',2).mayEdit"), 0);
+    V("subview='preview'");
+    assert.doesNotMatch(V('reviewList(task(),false) + sheet()'), /01230002/);
+    assert.match(V('sheet()'), /data-field-reveal="to:2"/);
+    V("subview='form'; incident={id:attempt}; incidentLink='test'; lockedUntil=Date.now()+60000; persistLock()");
+    assert.equal(V("withFieldAction(()=>commitLimitedAnswer('pt',1,'99990001'))"), undefined);
+    V("fieldUsage={}; restoreLock()");
+    assert.equal(V("answerAllowance('pt',3).mayReveal"), 0);
+    assert.equal(V("answerAllowance('pt',0).mayEdit"), 0);
+    V("lockedUntil=0; localStorage.removeItem(lockKey())");
+    V("publicTask={...publicTask,revealLimit:0,editLimit:0}; subview='form'");
+    assert.equal(V("commitLimitedAnswer('pt',1,'99990001').saved"), true);
+    assert.equal(V("consumeReveal('to',0)"), undefined);
+    assert.equal(V("commitLimitedAnswer('to',0,'99990002').locked"), true);
+    L("cfg.revealLimit=null; cfg.editLimit=null; syncPublic()");
+    assert.equal(L('JSON.parse(JSON.stringify(publicTask)).editLimit'), undefined);
+    assert.equal(L('JSON.parse(JSON.stringify(publicTask)).revealLimit'), undefined);
+    pass('field limits round-trip in the task and share independent counters across repeated points, reload and both review formats');
+  }
+  {
     const cm = await student(taskLink); const C = cm.run;
     C("publicTask={...publicTask,n:9,pts:['1','2','3','1','3','2','4','5','6','2']}; answers=empty()");
     C("cellSet('distance',0,'250'); cellSet('angle',2,'123'); cellSet('pt',0,'01230001'); cellSet('to',0,'01230002')");

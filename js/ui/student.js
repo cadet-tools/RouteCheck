@@ -172,7 +172,12 @@ function student() {
         const max = TEXT_MAX[k] ? `maxlength="${TEXT_MAX[k]}"` : k === 'angle' ? 'maxlength="6"' : k === 'distance' ? 'maxlength="8"' : '';
         const lab = k === 'distance' && t.sc ? uiText`Attālums dabā (m)<span class="lab-sub">kartes mērogs 1:${(t.sc * 1000).toLocaleString('lv-LV').replace(/\u00a0/g, ' ')}</span>` : l;
         const showCalcHint = k === 'distance' && !t.given[k] && !ro && !learnerDesktopLayout() && studentCalculatorAllowed(t);
-        return `<div><div class="lab-row"><label for="f-${k}">${lab}${need}</label></div>${input(k, a[k], `id="f-${k}" name="route-${k}-${step}" data-answer="${k}" data-leg="${step}" ${max} aria-invalid="${err ? 'true' : 'false'}" aria-describedby="err-${k}${showCalcHint ? ' distanceCalcHint' : ''}" ${t.given[k] ? 'readonly' : ro} autocomplete="off"`, isCoordinateField(k) ? digitLabel(digits) : k === 'angle' ? uiText('grādi, piem. 126') : k === 'distance' ? 'metri, piem. 350' : '', digits)}${showCalcHint ? distanceCalcHint('distanceCalcHint') : ''}<p class="field-err" id="err-${k}" role="alert">${E(err)}</p></div>`;
+        const attrs = `id="f-${k}" name="route-${k}-${step}" ${max} aria-invalid="${err ? 'true' : 'false'}" aria-describedby="err-${k}${showCalcHint ? ' distanceCalcHint' : ''}" autocomplete="off"`;
+        const placeholder = isCoordinateField(k) ? digitLabel(digits) : k === 'angle' ? uiText('grādi, piem. 126') : k === 'distance' ? uiText('metri, piem. 350') : '';
+        const control = limitedAnswer(k, step, t)
+            ? limitedInput(k, step, k, attrs, placeholder, digits, l)
+            : input(k, a[k], `${attrs} data-answer="${k}" data-leg="${step}" ${t.given[k] ? 'readonly' : ro}`, placeholder, digits);
+        return `<div><div class="lab-row"><label for="f-${k}">${lab}${need}</label></div>${control}${showCalcHint ? distanceCalcHint('distanceCalcHint') : ''}<p class="field-err" id="err-${k}" role="alert">${E(err)}</p></div>`;
     };
     return uiText`<div class="student ${fillMode === 'card' ? 'wide' : ''}"><div class="stu-top"><div class="stu-head"><span class="t"><b>${E(t.title)}</b></span>${t.leaves && leaveCount ? uiText`<span class="chip warn" data-tooltip="Iziešanas no darba lapas">⚠ ${leaveCount}/${t.leaves}</span>` : ''}<span class="chip route-progress" id="routeProgress" role="status" data-tooltip="Aizpildītie posmi">${count}/${n}</span>${timerChip()}</div>${course(t)}</div>` +
         whoCard(t) + modeSwitch() + (fillMode === 'card' ? cardForm(t) :
@@ -255,6 +260,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 // Iesniegšana: nepilnīgai kartītei vispirms jautā (slīdnis). Atgriež true, ja iesniegts.
 async function askSubmit(force = false) {
     if (whoError()) { whoOpen = true; throw Error(whoError()); }
+    if (hasFieldLimits(task())) syncFieldUsage();
     if (!force && cardErrors().length) { submitAsk = true; return false; }
     submitAsk = false; await submit(); return true;
 }
@@ -268,11 +274,11 @@ function reviewList(t = task(), up = timeUp()) {
         const errs = Object.fromEntries(legErrors(a, t).map(([k, , e]) => [k, e]));
         const cells = fields.map(([k]) => {
             const v = String(a[k] ?? '').trim(), e = errs[k], tag = k === 'from' ? pn[i] : k === 'to' ? pn[i + 1] : '';
-            return `<td class="${e ? (v ? 'bad' : 'empty') : ''} ${k === 'from' || k === 'to' ? 'mono' : ''}">${tag ? `<span class="rt-pt">${E(ptShort(tag))}</span>` : ''}${v ? uiText`<span class="bl" data-peek tabindex="0" role="button" aria-label="Pieskaries, lai redzētu">${E(v)}</span>` : `<span class="rt-empty">${e ? uiText('tukšs') : '—'}</span>`}${v && e ? `<small>${E(e)}</small>` : ''}</td>`;
+            return `<td class="${e ? (v ? 'bad' : 'empty') : ''} ${k === 'from' || k === 'to' ? 'mono' : ''}">${tag ? `<span class="rt-pt">${E(ptShort(tag))}</span>` : ''}${v ? reviewValue(k, i, v, t) : `<span class="rt-empty">${e ? uiText('tukšs') : '—'}</span>`}${v && e ? `<small>${E(e)}</small>` : ''}</td>`;
         }).join('');
         return `<tr><th scope="row"><div class="rt-n"><span>${i + 1}.</span>${up ? '' : uiText`<button type="button" class="rt-edit" data-a="editLeg" data-v="${i}" aria-label="Labot ${E(seg(i, n))}">${icon('edit')}</button>`}</div></th>${cells}</tr>`;
     }).join('');
-    return uiText`<p class="muted small rv-help">Tabula ritinās uz sāniem. Vērtības aizmiglotas — pieskaries vienai, lai to redzētu.</p><div class="rt-wrap"><table class="rvt"><thead><tr><th>N. p. k.</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    return uiText`<p class="muted small rv-help">${hasFieldLimits(t) ? uiText('Ritini tabulu uz sāniem. Atbildes vari apskatīt ar pogu „Atklāt”.') : uiText('Tabula ritinās uz sāniem. Vērtības aizmiglotas — pieskaries vienai, lai to redzētu.')}</p><div class="rt-wrap"><table class="rvt"><thead><tr><th>N. p. k.</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 // ---------- Pildīšana „Kartīte” (6.9): kā papīra kartītē ----------
@@ -324,7 +330,12 @@ function cellInput(k, j) {
     const max = TEXT_MAX[f] ? `maxlength="${TEXT_MAX[f]}"` : f === 'angle' ? 'maxlength="6"' : f === 'distance' ? 'maxlength="8"' : '';
     const hint = k === 'distance' && !ro && !learnerDesktopLayout() && studentCalculatorAllowed(t) ? `distanceCalcHint-${j}` : '';
     const label = k === 'from' || k === 'to' ? `${k === 'from' ? uiText('Koordinātes no') : uiText('Koordinātes uz')}, ${seg(j, t.n, t.pts)}` : rowLabel(k, j, t.n);
-    return input(f, v, `id="c-${k}-${j}" name="route-${k}-${j}" data-cell="${k}:${j}" data-answer-like="1" ${max} ${ro} aria-invalid="${err ? 'true' : 'false'}" aria-label="${E(label)}" ${hint ? `aria-describedby="${hint}"` : ''} autocomplete="off"`, coord ? digitLabel(digits) : f === 'angle' ? uiText('grādi') : f === 'distance' ? uiText('metri') : '', digits) + (hint ? distanceCalcHint(hint) : '');
+    const attrs = `id="c-${k}-${j}" name="route-${k}-${j}" ${max} aria-invalid="${err ? 'true' : 'false'}" ${hint ? `aria-describedby="${hint}"` : ''} autocomplete="off"`;
+    const placeholder = coord ? digitLabel(digits) : f === 'angle' ? uiText('grādi') : f === 'distance' ? uiText('metri') : '';
+    const control = limitedAnswer(k, j, t)
+        ? limitedInput(k, j, f, attrs, placeholder, digits, label)
+        : input(f, v, `${attrs} data-cell="${k}:${j}" aria-label="${E(label)}" ${ro}`, placeholder, digits);
+    return control + (hint ? distanceCalcHint(hint) : '');
 }
 function modeSwitch() {
     return uiText`<div class="fm-switch" role="group" aria-label="Pildīšanas veids">${btn(icon('table') + uiText('Kartīte'), 'fillMode', 'card', fillMode === 'card' ? 'on' : '')}${btn(icon('list') + 'Pa posmiem', 'fillMode', 'legs', fillMode === 'legs' ? 'on' : '')}</div>`;
@@ -380,7 +391,7 @@ function linkPoints(i, k, v, previous = '', t = task()) {
             if (!row || t.given[field] || (leg === i && field === k)) continue;
             const cur = String(row[field] ?? '');
             const auto = '_a' + field;
-            if (cur && cur !== row[auto] && cur !== previous) continue;
+            if (!limitedAnswer(k, i, t) && cur && cur !== row[auto] && cur !== previous) continue;
             row[field] = v;
             row[auto] = v;
             const input = $(`c-${field}-${leg}`);
@@ -401,3 +412,108 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('click', e => { const el = e.target.closest?.('[data-peek]'); if (el) peek(el); });
     document.addEventListener('keydown', e => { const el = e.target.closest?.('[data-peek]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); peek(el); } });
 }
+
+function limitLabel(action, remaining) {
+    return Number.isFinite(remaining) ? `${action} (${remaining})` : action;
+}
+function limitedReveal(k, j, t, label = '') {
+    const { key, mayReveal } = answerAllowance(k, j, t);
+    return `<button type="button" class="field-reveal" data-field-reveal="${k}:${j}" data-usage-key="${E(key)}"
+        aria-label="${E(limitLabel(uiText('Atklāt'), mayReveal))}${label ? ', ' + E(label) : ''}" data-field-label="${E(label)}"
+        ${mayReveal ? '' : 'disabled'}>${icon('eye')}<span>${E(limitLabel(uiText('Atklāt'), mayReveal))}</span></button><span class="field-value" hidden></span>`;
+}
+function reviewValue(k, j, value, t = task()) {
+    if (t.given[k] && hasFieldLimits(t)) return E(value);
+    return limitedAnswer(k, j, t)
+        ? limitedReveal(k, j, t, fields.find(([field]) => field === k)?.[1])
+        : uiText`<span class="bl" data-peek tabindex="0" role="button" aria-label="Pieskaries, lai redzētu">${E(value)}</span>`;
+}
+function limitedInput(k, j, field, attrs, placeholder, digits, label) {
+    const t = task(), { filled, mayEdit } = answerAllowance(k, j, t);
+    const editable = !timeUp() && !studentReviewDue() && mayEdit > 0;
+    const showActions = filled;
+    const editor = editable ? uiText`<div class="field-editor" ${filled ? 'hidden' : ''}>
+        <div class="field-actions">${input(field, '', `${attrs} data-field-entry="${k}:${j}" aria-label="${E(label)}"`, placeholder, digits)}
+        <button type="button" data-field-save class="iconbtn" aria-label="Saglabāt lauka vērtību" data-tooltip="Saglabāt lauka vērtību">✓</button>
+        ${filled ? '<button type="button" data-field-cancel class="iconbtn" aria-label="' + E(uiText('Atcelt labošanu')) + '">×</button>' : ''}</div>
+        <p class="field-err" role="alert" hidden></p></div>` : '';
+    return `<div class="limited-field">${showActions ? `<div class="field-actions" data-field-actions>
+        ${filled ? limitedReveal(k, j, t, label) : ''}
+        ${filled && editable ? `<button type="button" data-field-edit aria-label="${E(limitLabel(uiText('Labot'), mayEdit) + ', ' + label)}">${E(limitLabel(uiText('Labot'), mayEdit))}</button>`
+            : !mayEdit ? `<span class="muted small">${E(uiText('Lauks bloķēts'))}</span>` : ''}</div>` : ''}${editor}</div>`;
+}
+let visibleAnswer;
+let visibleAnswerTimer;
+function hideLimitedAnswer() {
+    clearTimeout(visibleAnswerTimer);
+    if (!visibleAnswer) return;
+    visibleAnswer.textContent = '';
+    visibleAnswer.hidden = true;
+    visibleAnswer = null;
+}
+async function saveLimitedInput(editor) {
+    const entry = editor?.querySelector('[data-field-entry]');
+    if (!entry || !entry.isConnected) return;
+    const [k, j] = entry.dataset.fieldEntry.split(':');
+    await withFieldAction(() => {
+        if (!entry.isConnected) return;
+        const result = commitLimitedAnswer(k, +j, entry.value);
+        if (result?.error) {
+            const error = editor.querySelector('[role="alert"]');
+            error.textContent = result.error;
+            error.hidden = false;
+            entry.setAttribute('aria-invalid', 'true');
+            entry.focus({ preventScroll: true });
+        } else if (result?.saved || result?.locked) {
+            const id = entry.id;
+            render();
+            const updated = document.getElementById(id) ||
+                [...document.querySelectorAll('[data-field-reveal]')].find(button => button.dataset.fieldReveal === `${k}:${j}`);
+            updated?.closest('.limited-field')?.querySelector('[data-field-edit], [data-field-reveal]:enabled')?.focus({ preventScroll: true });
+        }
+    });
+}
+document.addEventListener('click', async e => {
+    const target = e.target.closest?.('[data-field-reveal], [data-field-edit], [data-field-save], [data-field-cancel]');
+    if (!target) return;
+    if (target.hasAttribute('data-field-reveal')) {
+        if (visibleAnswer && visibleAnswer === target.nextElementSibling) { hideLimitedAnswer(); return; }
+        const [k, j] = target.dataset.fieldReveal.split(':');
+        await withFieldAction(() => {
+            if (!target.isConnected) return;
+            const reveal = consumeReveal(k, +j);
+            if (!reveal) return;
+            hideLimitedAnswer();
+            visibleAnswer = target.nextElementSibling;
+            visibleAnswer.textContent = reveal.value;
+            visibleAnswer.hidden = false;
+            visibleAnswerTimer = setTimeout(hideLimitedAnswer, 3000);
+            document.querySelectorAll('[data-field-reveal]').forEach(button => {
+                if (button.dataset.usageKey !== target.dataset.usageKey) return;
+                const text = limitLabel(uiText('Atklāt'), reveal.remaining);
+                button.querySelector('span').textContent = text;
+                button.setAttribute('aria-label', text + (button.dataset.fieldLabel ? ', ' + button.dataset.fieldLabel : ''));
+                button.disabled = reveal.remaining === 0;
+            });
+        });
+        return;
+    }
+    const field = target.closest('.limited-field'), editor = field.querySelector('.field-editor');
+    if (target.hasAttribute('data-field-save')) { await saveLimitedInput(editor); return; }
+    const start = target.hasAttribute('data-field-edit');
+    const entry = editor.querySelector('[data-field-entry]');
+    hideLimitedAnswer();
+    editor.hidden = !start;
+    field.querySelector('[data-field-actions]').hidden = start;
+    entry.value = '';
+    editor.querySelector('[role="alert"]').hidden = true;
+    if (start) entry.focus();
+    else field.querySelector('[data-field-edit]').focus();
+});
+document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !e.target.dataset?.fieldEntry) return;
+    e.preventDefault();
+    void saveLimitedInput(e.target.closest('.field-editor'));
+});
+document.addEventListener('visibilitychange', hideLimitedAnswer);
+window.addEventListener('pagehide', hideLimitedAnswer);

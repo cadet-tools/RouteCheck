@@ -1698,3 +1698,12 @@ table.editor td.rowtools .rt{width:44px;height:44px;margin-left:6px;border-radiu
 .ins-opt.other .ins-name{color:var(--muted);font-weight:500}
 .ins-opt.other.on .ins-name{color:var(--ink)}
 .ins-pick.bad .ins-opt{border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}
+
+/* Darba lauku atklāšana un saglabāšana. */
+.field-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.field-actions input{flex:1 1 7ch;min-width:0;width:100%}
+.field-actions button,.field-reveal{min-height:44px;padding:4px 8px;gap:4px;font-size:.875rem}
+.field-actions .iconbtn{width:44px;padding:0}
+.field-editor[hidden],.field-actions[hidden],.field-value[hidden]{display:none}
+.field-value{display:block;overflow-wrap:anywhere;user-select:none}
+.rvt td .field-reveal span{display:inline}

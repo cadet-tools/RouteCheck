@@ -99,6 +99,22 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
     }
     if (d.cell) { const [k, j] = d.cell.split(':'); touched.add('c:' + k + ':' + j); cellError(k, +j); return; }
     if (d.answer) { touched.add(d.leg + ':' + d.answer); if (+d.leg === step) showFieldError(d.answer); return; }
+    if (d.fieldLimit) {
+        if (settingsLocked()) return;
+        const value = fieldLimit(t.valueAsNumber);
+        if (value === null && (t.value || t.validity.badInput)) {
+            notice = uiText('Lauka limitam ievadi veselu skaitli no 0 vai atstāj iestatījumu tukšu.');
+            noticeTone = 'bad';
+            render();
+            return;
+        }
+        cfg[d.fieldLimit] = value;
+        t.value = value ?? '';
+        syncPublic();
+        saveWorkspace();
+        logCardDiagnostic('task', 'edited');
+        return;
+    }
     if (d.rf) { rf[d.rf] = t.value; active = -1; render(); return; }
     if (d.rs) { rs = t.value; render(); return; }
     if (d.tf) { tf[d.tf] = t.value; render(); return; }
@@ -544,7 +560,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && scanOv) { closeScanOverlay(); return; }
     if (e.key === 'Escape' && presentMode && !presentWin) { presentMode = false; render(); }
     // Telefona tastatūras „Tālāk” pārvieto uz nākamo lauku.
-    if (e.key === 'Enter' && e.target.matches?.('.student input') && !e.target.dataset?.cell) { e.preventDefault(); const all = [...document.querySelectorAll('.student input:not([readonly])')], i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus(); else e.target.blur(); }
+    if (e.key === 'Enter' && e.target.matches?.('.student input') && !e.target.dataset?.cell && !e.target.dataset?.fieldEntry) { e.preventDefault(); const all = [...document.querySelectorAll('.student input:not([readonly])')], i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus(); else e.target.blur(); }
 });
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && presentMode && !presentWin) { presentMode = false; render(); } });
 // Prezentācijas logs seko nodarbību vadītāja logam (uzdevums, grupa, laiks).
@@ -575,6 +591,7 @@ function validateStudentTask(t) {
     if (t.school !== undefined) t.school = typeof t.school === 'string' ? t.school.trim().slice(0, 100) : undefined;
     if (t.calc !== 0) delete t.calc;
     if (t.paper !== 0) delete t.paper;
+    for (const key of ['revealLimit', 'editLimit']) if (fieldLimit(t[key]) === null) delete t[key];
     return t;
 }
 async function readTaskLink(hash) {

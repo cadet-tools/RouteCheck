@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id), E = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), cp = x => JSON.parse(JSON.stringify(x));
-const VERSION = '6.16.16';
+const VERSION = '6.16.17';
 // Rīka un izstrādātāja informācija (rāda kājenē un sadaļā „Par rīku”).
 const APP = { name: 'RouteCheck', developer: 'cadet.lv', url: 'https://cadet.lv' };
 // Atzīmju skala: minimālais procents atzīmei 1…10 (nodarbību vadītājs var mainīt).
@@ -11,7 +11,7 @@ const validCoordinate = (value, digits) => value.length === digits && /^\d+$/.te
 const digitLabel = digits => uiLanguage === 'en' ? `${digits} digits` : `${digits} cipari`;
 const fields = [['from', uiText('Koordinātes no')], ['to', uiText('Koordinātes uz')], ['angle', uiText('Direkcijas leņķis')], ['distance', uiText('Attālums (metri)')], ['legend', uiText('Leģenda')], ['notes', uiText('Piezīmes')], ['mark', uiText('Marķējums punktā')]];
 const blankLeg = (from = '') => ({ from, to: '', angle: '', distance: '', legend: '', notes: '', mark: '', over: {} });
-const defaultCfg = () => ({ coordDigits: 8, x: 2, y: 2, angle: 2, scale: 25000, mm: 1, dmode: 'scale', meters: 25, strict: true, alarm: true, coordReview: true, allowCalculator: true, showPaperCard: true, leaveLimit: 3, limit: 0, prep: 3, instructors: [], gradeOff: {}, grades: defaultGrades(), gradeMode: 'apguve', levels: { ap: 80, da: 50 }, points: Object.fromEntries(fields.map(([k]) => [k, 1])), nearCredit: 100 });
+const defaultCfg = () => ({ coordDigits: 8, x: 2, y: 2, angle: 2, scale: 25000, mm: 1, dmode: 'scale', meters: 25, strict: true, alarm: true, coordReview: true, allowCalculator: true, showPaperCard: true, revealLimit: null, editLimit: null, leaveLimit: 3, limit: 0, prep: 3, instructors: [], gradeOff: {}, grades: defaultGrades(), gradeMode: 'apguve', levels: { ap: 80, da: 50 }, points: Object.fromEntries(fields.map(([k]) => [k, 1])), nearCredit: 100 });
 const defaultGraded = () => ({ from: true, to: true, angle: true, distance: true, legend: false, notes: false, mark: false });
 const defaultGiven = () => Object.fromEntries(fields.map(([k]) => [k, false]));
 // Parauga maršruts izmēģināšanai (sintētiski dati).

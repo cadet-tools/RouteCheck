@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.16.17 — Atbilžu lauku limiti
+- Katrai kartītei var atsevišķi iestatīt atbilžu atklāšanas un labošanas limitus. Atkārtota punkta koordinātēm ir kopīgi skaitītāji aizpildīšanas un pārskata skatos.
+
 ## 6.16.16 — RouteWrite iesniegšanas drošība
 - Pārskats aizveras pēc trīs minūtēm. Iesniedzot atbildes tiek dzēstas no izglītojamā darba vides. Iesnieguma QR un rezultāta kopsavilkums pieejami desmit minūtes katrs.
 

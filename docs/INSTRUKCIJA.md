@@ -1,5 +1,7 @@
 # RouteCheck — instrukcija nodarbību vadītājam
 
+Kartītes sadaļā **Vērtēšana un laiks → Atbilžu lauku limiti** norādi atklāšanas un labošanas reizes katram laukam. Atstāj iestatījumu tukšu, lai darbība būtu pieejama bez limita. **0** liedz attiecīgo darbību. Pirmā saglabātā ievade neskaitās labojums. Ja limits sasniegts, attiecīgā darbība vairs nav pieejama. Atkārtota punkta koordinātēm ir kopīgi skaitītāji aizpildīšanas un pārskata skatos.
+
 Adrese: **https://cadet-tools.github.io/RouteCheck/**
 
 Konts vai instalācija nav vajadzīga. Visi tavi dati glabājas tikai tajā pārlūkā un ierīcē, kurā strādā.
