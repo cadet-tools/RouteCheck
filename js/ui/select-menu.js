@@ -44,7 +44,7 @@ function closeSelectMenu() {
     menu.trigger.setAttribute('aria-expanded', 'false');
     menu.trigger.removeAttribute('aria-controls');
     menu.trigger.removeAttribute('aria-activedescendant');
-    menu.list.remove();
+    menu.popup.remove();
 }
 
 function showSelectMenu(select, trigger) {
@@ -56,7 +56,7 @@ function showSelectMenu(select, trigger) {
     list.setAttribute('role', 'listbox');
     list.setAttribute('aria-label', trigger.getAttribute('aria-label'));
 
-    const options = [];
+    const options = [], sections = [];
     function addOption(option, parent) {
         const node = document.createElement('div');
         node.id = list.id + '-' + options.length;
@@ -72,7 +72,14 @@ function showSelectMenu(select, trigger) {
     }
 
     for (const child of select.children) {
-        if (child.tagName === 'OPTION') addOption(child, list);
+        if (child.tagName === 'OPTION') {
+            if (!sections.length || sections.at(-1).node !== list.lastElementChild || sections.at(-1).grouped) {
+                const defaults = document.createElement('div');
+                list.append(defaults);
+                sections.push({ node: defaults, label: menuOptionLabel(child) });
+            }
+            addOption(child, sections.at(-1).node);
+        }
         if (child.tagName === 'OPTGROUP' && child.children.length) {
             const group = document.createElement('div');
             group.className = 'app-menu-group';
@@ -85,28 +92,79 @@ function showSelectMenu(select, trigger) {
             group.append(heading);
             for (const option of child.children) addOption(option, group);
             list.append(group);
+            sections.push({ node: group, label: child.label, grouped: true });
         }
     }
 
     if (!options.length) return;
-    document.body.append(list);
+    const paged = sections.length > 1 && trigger.closest('.mobile-instructor-nav');
+    const popup = paged ? document.createElement('div') : list;
+    const menu = openSelectMenu = { select, trigger, list, popup, options, enabled: options.filter(o => !o.disabled), active: null, typed: '', typedAt: 0 };
+    if (paged) addSelectMenuPages(menu, sections);
+    document.body.append(popup);
     trigger.setAttribute('aria-expanded', 'true');
     trigger.setAttribute('aria-controls', list.id);
     trigger.focus({ preventScroll: true });
-    const menu = openSelectMenu = { select, trigger, list, enabled: options.filter(o => !o.disabled), active: null, typed: '', typedAt: 0 };
     list.addEventListener('mousedown', e => e.preventDefault());
     list.addEventListener('click', e => {
         const entry = e.target.closest('[data-option-index]');
         if (entry) selectMenuValue(menu, options[+entry.dataset.optionIndex]);
     });
+    if (menu.sections) {
+        const selected = options.find(o => o.option.selected);
+        showSelectMenuPage(menu, Math.max(0, sections.findIndex(section => section.node.contains(selected?.node))));
+    } else {
+        placeSelectMenu();
+        highlightMenuOption(menu, menu.enabled.find(o => o.option.selected) || menu.enabled[0]);
+    }
+}
+
+function addSelectMenuPages(menu, sections) {
+    menu.sections = sections;
+    menu.popup.className = 'app-menu-list app-menu-paged';
+    menu.list.className = 'app-menu-items';
+    const navigation = document.createElement('div');
+    navigation.className = 'app-menu-pages';
+    navigation.innerHTML = uiText`
+        <button type="button" class="iconbtn ghost app-menu-prev" aria-label="Iepriekšējā sadaļa">${icon('arrow')}</button>
+        <div class="app-menu-page-label" aria-live="polite"><strong></strong><span></span></div>
+        <button type="button" class="iconbtn ghost app-menu-next" aria-label="Nākamā sadaļa">${icon('arrow')}</button>`;
+    menu.previous = navigation.firstElementChild;
+    menu.next = navigation.lastElementChild;
+    menu.pageLabel = navigation.querySelector('strong');
+    menu.pageCount = navigation.querySelector('span');
+    menu.previous.addEventListener('click', () => showSelectMenuPage(menu, menu.sectionIndex - 1));
+    menu.next.addEventListener('click', () => showSelectMenuPage(menu, menu.sectionIndex + 1));
+    menu.popup.addEventListener('mousedown', event => event.preventDefault());
+    menu.popup.append(menu.list, navigation);
+    bindHorizontalSwipe(menu.popup, direction => {
+        showSelectMenuPage(menu, menu.sectionIndex - direction);
+        return true;
+    });
+}
+function showSelectMenuPage(menu, index) {
+    const section = menu.sections[index];
+    if (!section) return;
+    menu.sectionIndex = index;
+    for (const item of menu.sections) item.node.hidden = item !== section;
+    menu.enabled = menu.options.filter(entry => !entry.disabled && section.node.contains(entry.node));
+    menu.active?.node.classList.remove('active');
+    menu.active = null;
+    menu.typed = '';
+    menu.trigger.removeAttribute('aria-activedescendant');
+    menu.pageLabel.textContent = section.label;
+    menu.pageCount.textContent = (index + 1) + ' / ' + menu.sections.length;
+    menu.previous.disabled = index === 0;
+    menu.next.disabled = index === menu.sections.length - 1;
+    menu.list.scrollTop = 0;
     placeSelectMenu();
-    highlightMenuOption(menu, menu.enabled.find(o => o.option.selected) || menu.enabled[0]);
+    highlightMenuOption(menu, menu.enabled.find(entry => entry.option.selected) || menu.enabled[0]);
 }
 
 function placeSelectMenu() {
     const menu = openSelectMenu;
     if (!menu) return;
-    const { trigger, list } = menu;
+    const { trigger, popup } = menu;
     if (!trigger.isConnected) { closeSelectMenu(); return; }
     const rect = trigger.getBoundingClientRect();
     const viewport = window.visualViewport;
@@ -115,13 +173,13 @@ function placeSelectMenu() {
     const above = rect.top - top, below = bottom - rect.bottom;
     if (rect.bottom < top || rect.top > bottom) { closeSelectMenu(); return; }
     const mobileControls = trigger.closest('.mobile-instructor-nav')?.querySelector('.instructor-controls');
-    const belowControl = !mobileControls && (below >= Math.min(280, list.scrollHeight) || below >= above);
+    const belowControl = !mobileControls && (below >= Math.min(280, popup.scrollHeight) || below >= above);
     const anchor = mobileControls?.getBoundingClientRect() ?? rect;
     const width = Math.min(right - left - 16, Math.max(anchor.width, 240));
-    list.style.width = width + 'px';
-    list.style.left = Math.max(left + 8, Math.min(anchor.left, right - width - 8)) + 'px';
-    list.style.maxHeight = Math.max(0, Math.min(400, (belowControl ? below : above) - 14)) + 'px';
-    list.style.top = (belowControl ? rect.bottom + 6 : rect.top - 6 - list.offsetHeight) + 'px';
+    popup.style.width = width + 'px';
+    popup.style.left = Math.max(left + 8, Math.min(anchor.left, right - width - 8)) + 'px';
+    popup.style.maxHeight = Math.max(0, Math.min(mobileControls ? Math.min(290, (bottom - top) * 0.48) : 400, (belowControl ? below : above) - 14)) + 'px';
+    popup.style.top = (belowControl ? rect.bottom + 6 : rect.top - 6 - popup.offsetHeight) + 'px';
 }
 
 function highlightMenuOption(menu, entry) {
@@ -162,6 +220,11 @@ function selectMenuKey(e, select, trigger) {
     }
     const menu = openSelectMenu;
     if (!menu) return;
+    if (menu.sections && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+        e.preventDefault();
+        showSelectMenuPage(menu, menu.sectionIndex + (key === 'ArrowLeft' ? -1 : 1));
+        return;
+    }
     if (key === 'Enter' || key === ' ') { e.preventDefault(); selectMenuValue(menu, menu.active); return; }
     const i = menu.enabled.indexOf(menu.active);
     if (navigation) {
@@ -185,7 +248,7 @@ function dismissOutsideSelectMenu(event) {
     const menu = openSelectMenu;
     if (!menu) return;
     const path = event.composedPath();
-    if (!path.includes(menu.trigger) && !path.includes(menu.list)) closeSelectMenu();
+    if (!path.includes(menu.trigger) && !path.includes(menu.popup)) closeSelectMenu();
 }
 // Aizver arī uz pieskāriena ārpus saraksta, kad pārlūks neģenerē click vai blur.
 for (const event of ['pointerdown', 'touchstart', 'click', 'focusin']) {

@@ -1734,3 +1734,27 @@ table.editor td.rowtools .rt{width:44px;height:44px;margin-left:6px;border-radiu
  .task-family .taskrow,.session-row{grid-template-columns:1fr}
  .session-list{margin-left:8px;padding-left:8px}
 }
+
+.instructor-back svg,.app-menu-prev svg{transform:rotate(180deg)}
+.app-menu-paged{display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y}
+.app-menu-items{min-height:0;overflow:auto;overscroll-behavior:contain}
+.app-menu-items .app-menu-group{margin:0;padding:0;border:0}
+.app-menu-items .app-menu-heading{display:none}
+.app-menu-pages{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+.app-menu-pages .iconbtn{width:44px;min-height:44px}
+.app-menu-page-label{display:grid;text-align:center;line-height:1.2;color:var(--accent);font-size:14px}
+.app-menu-page-label span{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.editor-end-actions{display:flex;align-items:stretch;justify-content:space-between;gap:8px}
+@media(max-width:900px){
+ .editor-end-actions{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+ .editor-end-actions button{min-width:0;min-height:44px;padding-inline:6px;text-align:center}
+}
+@media(max-width:430px){
+ body.instructor .top:has(.instructor-back){gap:5px;padding-inline:8px}
+ body.instructor .top:has(.instructor-back) .brand{gap:6px}
+ body.instructor .top:has(.instructor-back) .brand svg{width:26px;height:26px}
+ body.instructor .top:has(.instructor-back) .brand b{font-size:17px;letter-spacing:0}
+}
+@media(max-width:380px){
+ body.instructor .top:has(.instructor-back) .brand b{display:none}
+}

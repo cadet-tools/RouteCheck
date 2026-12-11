@@ -324,6 +324,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 if (publicTask) await publish(true);
                 break;
             case 'nextGroup': await nextGroup($('nextGroupName')?.value, $('nextGroupSchool')?.value); break;
+            case 'instructorBack': await goBackInstructor(); return;
             case 'page':
                 if (standalone || previewMode) return;
                 aboutTaps = 0; stopUnlockCamera(); page = v; presentMode = false;

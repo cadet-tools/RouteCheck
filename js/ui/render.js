@@ -58,6 +58,59 @@ function taskSwitcher() {
         ${card.card.cardTemplate ? uiText`<option value="${E(card.card.id)}" ${workspace.activeId === card.card.id ? 'selected' : ''}>Kartītes noklusējumi</option>` : ''}
         ${groupedTaskOptions(card.sessions, sessionCategory, record => `<option value="${E(record.id)}" ${record.id === workspace.activeId ? 'selected' : ''}>${E(sessionLabel(record))} · ${E(sessionStatus(record))}</option>`)}</select></div>`;
 }
+const instructorHistory = [];
+let instructorView = null;
+let returningInstructorView = false;
+function rememberInstructorView() {
+    if (standalone || previewMode || presentWin || presentMode || page === 'feedbackPresent') return;
+    if (instructorView && !returningInstructorView &&
+        (instructorView.page !== page || instructorView.taskId !== workspace.activeId)) {
+        instructorHistory.push({ ...instructorView, scroll: window.scrollY || 0,
+            tableScroll: document.querySelector('.editor-scroll')?.scrollLeft || 0 });
+        if (instructorHistory.length > 40) instructorHistory.shift();
+    }
+    instructorView = { page, taskId: workspace.activeId, rowIndex, resultId: subs[active]?.id };
+}
+function canGoBackInstructor() {
+    return !standalone && !previewMode && !presentWin && !presentMode && page !== 'feedbackPresent' &&
+        !returningInstructorView && instructorHistory.some(view => workspace.tasks[view.taskId]);
+}
+async function goBackInstructor() {
+    if (!canGoBackInstructor()) return;
+    let view;
+    do { view = instructorHistory.pop(); } while (!workspace.tasks[view.taskId]);
+    returningInstructorView = true;
+    try {
+        stopUnlockCamera();
+        if (view.taskId !== workspace.activeId) await activate(view.taskId);
+        page = view.page;
+        rowIndex = Math.min(view.rowIndex, Math.max(0, refs.length - 1));
+        if (view.resultId && page === 'review') active = subs.findIndex(result => result.id === view.resultId);
+        if (page === 'qr' && publicTask) await publish(true);
+        if (page === 'student' && !attempt) resetStudent();
+    } finally { returningInstructorView = false; }
+    instructorView = null;
+    render();
+    const table = document.querySelector('.editor-scroll');
+    if (table) table.scrollLeft = view.tableScroll;
+    const back = $('instructorBack');
+    if (back) back.focus?.({ preventScroll: true });
+    else document.querySelector('.brand-reload')?.focus({ preventScroll: true });
+    window.scrollTo?.({ top: view.scroll, behavior: 'instant' });
+}
+bindHorizontalSwipe(document, direction => {
+    if (direction !== 1 || !canGoBackInstructor()) return false;
+    $('instructorBack')?.click();
+    return true;
+}, event => {
+    const x = event.touches[0].clientX;
+    if (x < 16 || x > 56 || !canGoBackInstructor() || openSelectMenu || calc.open || scanOv ||
+        document.querySelector('dialog[open], #createMenu[open]')) return false;
+    const target = event.target;
+    return !!target.closest?.('#main') && !target.closest('input, textarea, select, button, a, [contenteditable], [role="region"]') &&
+        !event.composedPath().some(node => node.clientWidth > 0 && node.scrollWidth > node.clientWidth &&
+            /auto|scroll/.test(getComputedStyle(node).overflowX));
+});
 function renderTop() {
     const tp = themePref();
     const themeBtn = uiText`<button class="iconbtn ghost" data-a="theme" data-tooltip="Stils: ${E(STYLES.find(x => x[0] === tp)?.[1] || '')}" aria-label="Mainīt stilu">${icon(tp === 'auto' ? 'auto' : document.documentElement.dataset.theme === 'light' ? 'sun' : 'moon')}</button>`;
@@ -75,7 +128,8 @@ function renderTop() {
         ? `<div class="brand">${brand}</div>`
         : uiText`<button type="button" class="brand brand-reload" data-a="reloadInstructor" aria-label="Pārlādēt RouteCheck">${brand}</button>`;
     const controls = $('instructorControls');
-    $('top').innerHTML = `${brandControl}<div class="spacer"></div><div id="desktopInstructorControls"></div>${calcBtn}${infoBtn}${languageBtn}${themeBtn}${(standalone || previewMode) ? '' : uiText`<button class="profbtn" data-a="page" data-v="prefs" data-tooltip="${profileName() ? E(profileName()) + uiText(' — iestatījumi') : uiText('Iestatījumi: norādi savu vārdu')}" aria-label="Iestatījumi">${avatar()}</button>`}`;
+    const backBtn = canGoBackInstructor() ? uiText`<button id="instructorBack" type="button" class="iconbtn ghost instructor-back" data-a="instructorBack" aria-label="Atpakaļ" data-tooltip="Atpakaļ">${icon('arrow')}</button>` : '';
+    $('top').innerHTML = `${backBtn}${brandControl}<div class="spacer"></div><div id="desktopInstructorControls"></div>${calcBtn}${infoBtn}${languageBtn}${themeBtn}${(standalone || previewMode) ? '' : uiText`<button class="profbtn" data-a="page" data-v="prefs" data-tooltip="${profileName() ? E(profileName()) + uiText(' — iestatījumi') : uiText('Iestatījumi: norādi savu vārdu')}" aria-label="Iestatījumi">${avatar()}</button>`}`;
     controls.innerHTML = standalone || previewMode || presentWin ? '' : uiText`${taskSwitcher()}
         <details class="create-menu" id="createMenu">
             <summary class="iconbtn ghost" aria-label="Izveidot" data-tooltip="Izveidot">${icon('createCard')}</summary>
@@ -244,6 +298,7 @@ function render() {
     if (page !== 'editor' && showAnswers) { showAnswers = false; clearTimeout(showAnsTimer); }
     $('main').classList.toggle('protected', isStudent && task().strict);
     if (calc.open && !calculatorAvailable()) closeCalc();
+    rememberInstructorView();
     renderTop(); renderNav(); renderFoot();
     const warn = !standalone && storageError ? `<div class="notice bad">${E(storageError)}</div>` : '';
     const editorScroll = page === 'editor' && editorTable ? document.querySelector('.editor-scroll')?.scrollLeft : 0;
