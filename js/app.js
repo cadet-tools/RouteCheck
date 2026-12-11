@@ -221,7 +221,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
     }
     let a = el.dataset.a, v = el.dataset.v; notice = ''; noticeTone = '';
     if (page === 'student' && lockedUntil > Date.now() && !['page', 'scanUnlock', 'demoUnlock', 'receiveIncident', 'testUnlock', 'retryIncident', 'theme'].includes(a)) return;
-    if (!['ask', 'delTask', 'delSub', 'delScanned', 'delIncident', 'wipe', 'clearCard', 'sample', 'wipeCard'].includes(a)) confirmAction = '';
+    if (!['ask', 'delTask', 'delSub', 'delScanned', 'delIncident', 'delPermission', 'wipe', 'clearCard', 'sample', 'wipeCard'].includes(a)) confirmAction = '';
     try {
         switch (a) {
             case 'tutorialNext': tutorialNext(); break;
@@ -421,6 +421,23 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 notice = uiText('Pārkāpuma ieraksts dzēsts.');
                 break;
             }
+            case 'selectPermission':
+                selectedPermission = findPermission(workspace.activeId, v); permissionToken = ''; break;
+            case 'delPermission': {
+                if (standalone || previewMode || page !== 'permissions' || confirmAction !== 'delPermission:' + v) break;
+                confirmAction = '';
+                const record = findPermission(workspace.activeId, v);
+                if (!record) break;
+                permissions = permissions.filter(item => item !== record);
+                if (selectedPermission === record) { selectedPermission = null; permissionToken = ''; }
+                logCardDiagnostic('permission', 'deleted', activeRecord(), { taskId: record.task });
+                notice = uiText('Atļaujas ieraksts dzēsts.');
+                break;
+            }
+            case 'issueReturnPermission':
+                if (!standalone && !previewMode && page === 'permissions') await issueReturnPermission();
+                break;
+            case 'closePermissionQr': permissionToken = ''; break;
             case 'issueCode': await makeUnlock(); break;
             case 'closeUnlock': unlockToken = ''; break;
             case 'receiptReturn': if (standalone && subview === 'sent' && completionView?.returnInfo) receiptReturnOpen = true; break;
@@ -533,6 +550,13 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 if (workspace.activeId !== entry.taskId) await activate(entry.taskId);
                 selectedIncident = incidents.find(x => x.incidentId === entry.incidentId);
                 unlockToken = ''; page = 'incidents'; break;
+            }
+            case 'openScannedPermission': {
+                const entry = scanLog.find(x => x.id === Number(v));
+                if (!entry || !findPermission(entry.taskId, entry.permissionId)) break;
+                if (workspace.activeId !== entry.taskId) await activate(entry.taskId);
+                selectedPermission = findPermission(entry.taskId, entry.permissionId);
+                permissionToken = ''; page = 'permissions'; break;
             }
             case 'delSub': removeSubmission(workspace.activeId, v); notice = uiText('Darbs dzēsts.'); break;
             case 'newTask': await createTask(false, true); page = 'editor'; notice = uiText('Jauna kartīte izveidota. Ievadi nosaukumu un pareizās atbildes.'); noticeTone = ''; break;

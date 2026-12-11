@@ -169,15 +169,28 @@ async function readSubmission(value, { quiet = false, acceptOther = false } = {}
     if (hit.id !== workspace.activeId) await activate(hit.id);
     const o = hit.o;
     const audit = outcome => logDiagnostic('submission', outcome, { ref, cardId: hit.id, taskId: o.task });
-    if (o.kind === 'incident' || o.kind === 'receipt_return') {
+    if (o.kind === 'receipt_return') {
+        if (!validIncidentShape(o) || !validReceiptRequest(o)) {
+            audit('invalid'); throw Error(uiText('Nederīgs labošanas pieprasījums.'));
+        }
+        let record = findPermission(hit.id, o.incidentId);
+        logDiagnostic('permission', record ? 'duplicate' : 'received', { ref, cardId: hit.id, taskId: o.task });
+        if (!record) {
+            const { returnKey, returnPub, ...request } = o;
+            record = { ...request, returnToken: token, received: dt() };
+            permissions.push(record);
+        }
+        selectedPermission = record; permissionToken = ''; removePending(token); saveWorkspace();
+        if (quiet) return { kind: 'permission', name: String(o.name || '—'), taskId: hit.id, permissionId: o.incidentId };
+        notice = uiText('Labošanas atļaujas pieprasījums saņemts.'); page = 'permissions'; render(); return;
+    }
+    if (o.kind === 'incident') {
         if (!validIncidentShape(o)) {
             audit('invalid'); throw Error('Nederīgs incidenta ieraksts.');
         }
-        if (o.kind === 'receipt_return' && !validReceiptRequest(o)) throw Error(uiText('Nederīgs labošanas pieprasījums.'));
-        const { returnKey, returnPub, ...record } = o;
         let old = incidents.find(x => x.incidentId === o.incidentId);
         audit(old ? 'incident_duplicate' : 'incident_received');
-        if (!old) { incidents.push({ ...record, ...(o.kind === 'receipt_return' ? { returnToken: token } : {}), received: dt() }); old = incidents.at(-1); }
+        if (!old) { incidents.push({ ...o, received: dt() }); old = incidents.at(-1); }
         selectedIncident = old; unlockToken = ''; removePending(token); saveWorkspace();
         if (quiet) return { kind: 'incident', name: String(o.name || '—'), reason: o.type, taskId: hit.id, incidentId: o.incidentId };
         notice = uiText('Incidenta ziņojums saņemts.'); page = 'incidents'; render(); return;
@@ -238,6 +251,7 @@ async function retryPendingOnReceive() {
             const result = await importSubmission('submit=' + t, { quiet: true });
             if (['submission', 'update'].includes(result.kind)) logScan(uiText`${result.name}: atjaunots iesniegums, ${result.pct}% · ${title}`, true, result);
             else if (result.kind === 'incident') logScan(uiText`${result.name}: atjaunots incidents · ${title}`, true, result);
+            else if (result.kind === 'permission') logScan(uiText`${result.name}: atjaunots atļaujas pieprasījums · ${title}`, true, result);
             else if (result.kind === 'otherIns') queueOther('submit=' + t, result);
         } catch { /* Kodu var pārbaudīt sadaļā „Gaida apstrādi”. */ }
     }
@@ -250,7 +264,7 @@ async function importMany(text) {
     if (!toks.length) throw Error('Tekstā vai failā nav atrasts neviens iesnieguma kods.');
     const c = { submission: 0, update: 0, dup: 0, incident: 0, pending: 0, pendingDup: 0, otherIns: 0, bad: 0 };
     for (const t of toks) { try { const r = await importSubmission('submit=' + t, { quiet: true }); c[r.kind] = (c[r.kind] || 0) + 1; if (r.kind === 'otherIns') queueOther('submit=' + t, r); } catch { c.bad++; } }
-    const parts = [c.submission && `${c.submission} jauni darbi`, c.update && `${c.update} laboti`, c.dup && uiText`${c.dup} jau saņemti`, c.incident && `${c.incident} incidenti`, (c.pending + c.pendingDup) && uiText`${c.pending + c.pendingDup} gaida uzdevuma atslēgas`, c.otherIns && uiText`${c.otherIns} izvēlējušies citu nodarbību vadītāju — izlem zemāk`, c.bad && uiText`${c.bad} bojāti`].filter(Boolean);
+    const parts = [c.submission && `${c.submission} jauni darbi`, c.update && `${c.update} laboti`, c.dup && uiText`${c.dup} jau saņemti`, c.incident && `${c.incident} incidenti`, c.permission && uiText`${c.permission} atļauju pieprasījumi`, (c.pending + c.pendingDup) && uiText`${c.pending + c.pendingDup} gaida uzdevuma atslēgas`, c.otherIns && uiText`${c.otherIns} izvēlējušies citu nodarbību vadītāju — izlem zemāk`, c.bad && uiText`${c.bad} bojāti`].filter(Boolean);
     notice = uiText('Importēts: ') + parts.join(', ') + '.'; page = (c.submission || c.update) && !c.otherIns ? 'review' : 'transfer'; render();
     return c;
 }

@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id), E = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), cp = x => JSON.parse(JSON.stringify(x));
-const VERSION = '6.16.20';
+const VERSION = '6.16.21';
 // Rīka un izstrādātāja informācija (rāda kājenē un sadaļā „Par rīku”).
 const APP = { name: 'RouteCheck', developer: 'cadet.lv', url: 'https://cadet.lv' };
 // Atzīmju skala: minimālais procents atzīmei 1…10 (nodarbību vadītājs var mainīt).
@@ -26,7 +26,7 @@ let refs = [blankLeg(), blankLeg(), blankLeg()];
 let cfg = defaultCfg();
 let title = uiText('Maršruta kartīte'), group = '', school = '', given = defaultGiven(), graded = defaultGraded();
 let tutorialStep = 0, tutorialDone = false, tutorialHelp = false, tutorialReturn = 'form', tutorialCoord = '', tutorialAngle = '', tutorialDistance = '', tutorialChoice = '', tutorialAgree = false, tutorialCalcOpened = false, tutorialError = '';
-let violationCount = 0, incident = null, incidentLink = "", incidents = [], signPrivate = null, unlockToken = "", selectedIncident = null, resumedAttempt = '';
+let violationCount = 0, incident = null, incidentLink = "", incidents = [], permissions = [], selectedPermission = null, permissionToken = '', signPrivate = null, unlockToken = "", selectedIncident = null, resumedAttempt = '';
 // Nodarbību vadītāja „Izglītojamā skata” ierīces simulācija (iframe ar ?preview=1): izglītojamā izskats, nodarbību vadītāja testa loģika, nekas netiek saglabāts.
 const previewMode = typeof location !== 'undefined' && /[?&]preview=1(&|$)/.test(location.search || '');
 const realPreview = previewMode && /[?&]real=1(?:&|$)/.test(location.search);

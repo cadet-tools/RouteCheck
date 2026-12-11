@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.16.21 — Iesniegumu labošanas atļauju žurnāls
+- Labošanas pieprasījumi un atļaujas izsniegšanas laiks glabājas sadaļā „Atļaujas”. Līdzšinējos pieprasījumus pārvieto no incidentu saraksta, saglabājot jau izsniegto QR derīgumu.
+
 ## 6.16.20 — Iesniegta darba labošana ar atļauju
 - Kamēr iesnieguma QR vēl ir pieejams, izglītojamais var ar incidenta QR lūgt nodarbību vadītājam atļauju atjaunot kartīti uz trim minūtēm. Atkārtots iesniegums aizstāj iepriekšējo.
 

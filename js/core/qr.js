@@ -139,7 +139,7 @@ async function scanUnlockCamera() {
     await openScanOverlay({
         mode: 'unlock',
         title: uiText('Skenēt nodarbību vadītāja QR'),
-        hint: uiText('Ietver atbloķēšanas QR rāmī'),
+        hint: receipt ? uiText('Ietver atļaujas QR rāmī') : uiText('Ietver atbloķēšanas QR rāmī'),
         cameraHelp: uiText('Noskenē nodarbību vadītāja QR ar telefona kameru un atver saiti tajā pašā pārlūkā.'),
         onCode: async value => {
             const overlay = scanOv;
@@ -148,7 +148,7 @@ async function scanUnlockCamera() {
                 if (receipt) await reopenReceipt(code, receipt);
                 else await verifyUnlock(code);
             }
-            catch (e) { if (scanOv === overlay) scanFlash('bad', uiText('Darbu nevar atbloķēt'), e.message); return; }
+            catch (e) { if (scanOv === overlay) scanFlash('bad', receipt ? uiText('Atļauju nevar izmantot') : uiText('Darbu nevar atbloķēt'), e.message); return; }
             render();
         },
         onClose: () => { if (alarmLocked()) setTimeout(startAlarm, 400); }
@@ -268,8 +268,8 @@ function closeScanOverlay(rerender = true) {
     o.onClose?.();
     if (rerender) render();
 }
-function logScan(text, ok, { taskId, submissionId, incidentId } = {}) {
-    scanLog.unshift({ id: ++scanLogId, time: new Date().toLocaleTimeString('lv-LV'), text, ok, taskId, submissionId, incidentId });
+function logScan(text, ok, { taskId, submissionId, incidentId, permissionId } = {}) {
+    scanLog.unshift({ id: ++scanLogId, time: new Date().toLocaleTimeString('lv-LV'), text, ok, taskId, submissionId, incidentId, permissionId });
     scanLog = scanLog.slice(0, 50);
     const el = $('scanLog'); if (el) el.innerHTML = scanLogHtml();
 }
@@ -280,9 +280,11 @@ function scanLogHtml() {
                 confirmBtn(uiText('Dzēst rezultātu'), 'delScanned', x.id, uiText('Jā, dzēst rezultātu')) : '';
         const open = x.incidentId && hasIncident(x.taskId, x.incidentId)
             ? btn(uiText('Atvērt incidentu'), 'openScannedIncident', x.id, 'sm') : '';
+        const permission = x.permissionId && findPermission(x.taskId, x.permissionId)
+            ? btn(uiText('Atvērt atļaujas pieprasījumu'), 'openScannedPermission', x.id, 'sm') : '';
         return `<div class="scanrow ${x.ok ? 'ok' : 'bad'}">
             <span class="muted">${E(x.time)}</span> ${E(x.text)}
-            ${submission || open ? `<div class="row mt-s">${submission}${open}</div>` : ''}
+            ${submission || open || permission ? `<div class="row mt-s">${submission}${open}${permission}</div>` : ''}
         </div>`;
     }).join('') || uiText('<p class="muted">Vēl nekas nav noskenēts.</p>');
 }
@@ -301,7 +303,7 @@ async function startBatchScan() {
             if (h.done) { beep(true); page = 'move'; notice = uiText('Visas daļas saņemtas. Ieraksti kodu no datora ekrāna.'); closeScanOverlay(); }
             return;
         }
-        if (!value.includes('submit=')) { beep(false); scanFlash('bad', 'Nav iesnieguma QR', uiText('Skenē izglītojamā iesnieguma vai incidenta QR.')); logScan('Tas nav iesnieguma vai incidenta QR.', false); return; }
+        if (!value.includes('submit=')) { beep(false); scanFlash('bad', 'Nav iesnieguma QR', uiText('Skenē iesnieguma, incidenta vai atļaujas pieprasījuma QR.')); logScan('Tas nav iesnieguma vai incidenta QR.', false); return; }
         if (declined.has(value)) { logDiagnostic('scanner', 'already_declined'); scanFlash('warn', uiText('Nav pieņemts'), uiText('Šis darbs jānodod citam nodarbību vadītājam.')); return; }
         try {
             let r = await importSubmission(value, { quiet: true });
@@ -328,6 +330,11 @@ async function startBatchScan() {
                 logScan(`Incidents: ${r.name} · ${r.reason} · ${title}`, true, r);
                 return;
             }
+            if (r.kind === 'permission') {
+                scanFlash('info', r.name, uiText('Labošanas atļaujas pieprasījums saņemts.'));
+                logScan(uiText`${r.name}: labošanas atļaujas pieprasījums · ${title}`, true, r);
+                return;
+            }
             scanCount(++n);
             const mk = markText(r.pct);
             if (r.kind === 'update') { scanFlash('ok', r.name, `Labots darbs: ${r.pct}%${mk ? ', ' + mk : ''}`); logScan(`↻ ${r.name}: labots darbs, ${r.pct}% · ${title}`, true, r); return; }
@@ -335,7 +342,7 @@ async function startBatchScan() {
         } catch (e) { beep(false); scanFlash('bad', uiText('Neizdevās'), e.message); logScan(e.message, false); }
     };
     await openScanOverlay({
-        title: uiText('Saņemt darbus un incidentus'),
+        title: uiText('Saņemt izglītojamā QR'),
         hint: uiText('Ietver visu izglītojamā QR rāmī'),
         cameraHelp: uiText('Vari arī aizvērt skeneri un izvēlēties „Nolasīt no attēla”.'),
         onCode

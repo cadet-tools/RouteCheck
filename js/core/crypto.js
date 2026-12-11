@@ -85,21 +85,35 @@ async function decryptPacket(token, encPrivKey) {
 function link(kind, token) { return base ? base + '#' + kind + '=' + token : kind + '=' + token; }
 function extract(value, kind) { let s = String(value).trim(), p = s.indexOf(kind + '='); if (p < 0) throw Error('Nepareizs ' + kind + ' kods.'); return s.slice(p + kind.length + 1).split(/[&\s]/)[0]; }
 
-async function makeUnlock() {
-    if (!selectedIncident || !signPrivate) {
+async function signWorkPermission(record, reopen = null) {
+    if (!record || !signPrivate) {
         logCardDiagnostic('unlock', 'no_signing_key', activeRecord(), {
-            taskId: selectedIncident?.task || publicTask?.id,
+            taskId: record?.task || publicTask?.id,
             keys: diagnosticKeyState({ enc: encPrivate, sign: signPrivate })
         });
         throw Error('Šim incidentam nav atbilstošā uzdevuma atslēgu. Atver uzdevumu, kurā tas saņemts.');
     }
-    const o = selectedIncident;
-    const reopen = o.returnToken ? await makeReceiptGrant(o) : null;
-    const payload = encodeObj({ task: o.task, id: o.id, incidentId: o.incidentId, ...(o.fieldKey ? { fieldKey: o.fieldKey } : {}),
-        ...(reopen ? { reopen } : {}), expires: reopen ? o.until : Date.now() + 15 * 60000 });
+    const payload = encodeObj({ task: record.task, id: record.id, incidentId: record.incidentId,
+        ...(record.fieldKey ? { fieldKey: record.fieldKey } : {}), ...(reopen ? { reopen } : {}),
+        expires: reopen ? record.until : Date.now() + 15 * 60000 });
     const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, signPrivate, enc.encode(payload));
-    unlockToken = payload + '.' + b64(sig); unlockCode = unlockToken;
-    logCardDiagnostic('unlock', 'signed', activeRecord(), { taskId: o.task });
+    return payload + '.' + b64(sig);
+}
+async function makeUnlock() {
+    unlockToken = await signWorkPermission(selectedIncident);
+    unlockCode = unlockToken;
+    logCardDiagnostic('unlock', 'signed', activeRecord(), { taskId: selectedIncident.task });
+}
+async function issueReturnPermission() {
+    const record = selectedPermission, recordId = workspace.activeId;
+    if (!record) return;
+    const reopen = await makeReceiptGrant(record);
+    const token = await signWorkPermission(record, reopen);
+    if (workspace.activeId !== recordId || selectedPermission !== record) return;
+    permissionToken = token;
+    record.issuedAt = Date.now();
+    saveWorkspace();
+    logCardDiagnostic('permission', 'issued', activeRecord(), { taskId: record.task });
 }
 async function readSignedUnlock(payload, signature, signingPublicKey) {
     try {

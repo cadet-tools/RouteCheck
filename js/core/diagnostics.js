@@ -12,6 +12,7 @@ const DIAGNOSTIC_OUTCOMES = {
     scanner: ['opened', 'started', 'closed', 'interrupted', 'image_error', 'already_seen', 'already_declined', 'other_declined', 'camera_unavailable'],
     result: ['presentation_opened', 'opened', 'open_error', 'expired', 'csv_exported'],
     storage: ['workspace_cleared', 'pending_cleared', 'save_failed'],
+    permission: ['received', 'duplicate', 'issued', 'deleted'],
     unlock: ['signed', 'no_signing_key', 'no_active_lock', 'no_saved_lock', 'invalid_code', 'invalid_signature', 'wrong_task', 'wrong_attempt', 'wrong_incident', 'expired', 'unlocked', 'camera_unavailable']
 };
 const diagnosticId = /^[A-Za-z0-9_-]{12}$/;
