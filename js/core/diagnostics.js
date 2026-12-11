@@ -90,12 +90,13 @@ function logDiagnostic(event, outcome, details) {
         catch { diagnosticMemoryOnly = true; }
     }
 }
-function diagnosticsJSON() {
+function diagnosticsJSON(snapshot) {
     return JSON.stringify({
         format: 'routecheck-diagnostics',
-        v: 2,
+        v: snapshot ? 3 : 2,
         appVersion: VERSION,
         exportedAt: new Date().toISOString(),
+        ...(snapshot && { snapshot }),
         events: readDiagnostics().map(({ at, ...entry }) => ({ time: new Date(at).toISOString(), ...entry }))
     }, null, 2);
 }

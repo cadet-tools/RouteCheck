@@ -215,9 +215,15 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'developerOff':
                 if (page === 'about' && developerMode) { setDeveloperMode(false); render(); $('aboutTrigger').focus(); }
                 return;
-            case 'diagnosticsExport':
-                if (page === 'about' && developerMode) downloadFile('routecheck-diagnostika-' + today() + '.json', diagnosticsJSON(), 'application/json');
+            case 'diagnosticsExport': {
+                if (page !== 'about' || !developerMode || el.disabled) return;
+                el.disabled = true;
+                try {
+                    const snapshot = await collectDiagnosticReport();
+                    downloadFile('routecheck-diagnostika-' + today() + '.json', diagnosticsJSON(snapshot), 'application/json');
+                } finally { el.disabled = false; }
                 return;
+            }
             case 'presentWin': { const w = window.open(location.pathname + '?present=1', 'routecheck-present', 'popup=yes,width=1280,height=760'); if (!w) { notice = uiText('Pārlūks bloķēja jaunu logu. Atļauj uznirstošos logus šai lapai vai izmanto „Pilnekrāns šeit”.'); noticeTone = 'warn'; break; } try { w.focus(); } catch { } return; }
             case 'presentFull': try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen?.(); } catch { } return;
             case 'present':

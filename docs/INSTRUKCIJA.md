@@ -201,3 +201,5 @@ Tajā pašā ierīcē, kurā kļūda notika, atver **Par rīku** un piecas reize
 
 - Telefonā un datorā atver **Par rīku**, piecas reizes pieskaries tā virsrakstam un izvēlies **Lejupielādēt darbību žurnālu**. Žurnāls glabā līdz 1000 pēdējām darbībām, arī pēc kartītes dzēšanas.
 - Vienāds `cardId` apzīmē to pašu kartīti, `sourceCardId` norāda kopijas avotu, un `taskId` apzīmē konkrēto publicējumu. Vienāds `ref` norāda uz to pašu šifrēto pārnesi, QR vai rezerves kopiju. `keys` rāda atslēgu pieejamību: `both` ir abas, `decrypt_only` ir tikai atšifrēšanai, `sign_only` ir tikai atbloķēšanas parakstīšanai, `none` nozīmē, ka nav nevienas.
+
+Sākot ar 6.16.15, failā ir arī pašreizējais glabātuves un kartīšu stāvoklis. Atslēgas statuss atšķir trūkstošu, nederīgu un konkrētajai kartītei neatbilstošu atslēgu. Gaidošajiem QR redzams, vai šajā ierīcē tie pašlaik atšifrējami. Tas nepārvieto darbus uz rezultātiem.
