@@ -1,4 +1,4 @@
-const isInfo = e => /^Pamācība|Darbs atvērts no jauna|informatīvi|Laiks beidzās|Darbs sākts|Nodarbību vadītājs atbloķēja|Instruktors atbloķēja|Izgāja no darba lapas \(/.test(e.type);
+const isInfo = e => /^Pamācība|Darbs atvērts no jauna|informatīvi|Laiks beidzās|Darbs sākts|Nodarbību vadītājs atbloķēja|Nodarbību vadītājs atļāva iesniegtā darba labošanu|Instruktors atbloķēja|Izgāja no darba lapas \(/.test(e.type);
 const flagged = s => (s.events || []).filter(e => !isInfo(e));
 const durText = s => s.dur == null ? '–' : fmtTime(s.dur);
 const pts = n => String(n).replace('.', ',');

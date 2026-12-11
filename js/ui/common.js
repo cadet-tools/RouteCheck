@@ -53,6 +53,8 @@ function btn(s, a, v = '', c = '') { return `<button class="${c}" data-a="${a}" 
 function fileDrop(id, accept, label, action, buttonClass = '') {
     return uiText`<div class="file-drop" data-file-drop="${id}">${btn(label, action, '', buttonClass)}<span class="file-drop-hint">vai ievelc failu šeit</span><input id="${id}" type="file" accept="${accept}" hidden></div>`;
 }
+// RouteWrite neprasa pieteikšanās datus. Atspējo ievades vēsturi un biežāko paroļu pārvaldnieku ieteikumus.
+const LEARNER_ENTRY_ATTR = 'autocomplete="off" data-form-type="other" data-1p-ignore data-lpignore="true" data-bwignore="true"';
 function input(k, v, attr = '', ph = '', digits = 8) { const c = isCoordinateField(k); return `<input class="${c ? 'mono' : ''}" value="${E(v)}" placeholder="${E(ph)}" ${c ? `maxlength="${digits}" inputmode="numeric" pattern="[0-9]{${digits}}" enterkeyhint="next"` : k === 'angle' || k === 'distance' ? 'inputmode="decimal" enterkeyhint="next"' : 'enterkeyhint="next"'} autocapitalize="off" autocorrect="off" spellcheck="false" ${attr}>`; }
 // Lapas virsraksts ar apakšvirsrakstu un darbībām labajā pusē.
 function header(t, s = '', action = '') { return `<div class="page-head"><div><h1>${t}</h1>${s ? `<p class="sub">${s}</p>` : ''}</div>${action ? `<div class="actions">${action}</div>` : ''}</div>`; }

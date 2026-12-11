@@ -53,7 +53,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
    - Datora kartītē koordinātes ievada kolonnās **Koordinātes no** un **Koordinātes uz**. Nākamā posma sākuma koordinātes tiek aizpildītas automātiski. Telefonā koordinātes ievada vienu reizi katram punktam. Telefonā kolonnas var pārslēgt ar pogām virs un zem kartītes, bet datorā redzamas visas tabulas kolonnas.
    - Darba laikā poga **Pamācība** atver noteikumu un kalkulatora atgādni. Zem attāluma lauka ir norāde izmantot rīka kalkulatoru.
 4. Izglītojamais parāda **iesnieguma QR**. **Saņemt darbus → Sākt skenēšanu**: kamera atveras pa visu ekrānu, un izglītojamie pēc kārtas pietuvina telefonus. Pēc katra darba ekrānā uz brīdi redzams liels zaļš apstiprinājums ar vārdu un rezultātu (sarkans — ja kods nav derīgs), atskan signāls. **Beigt** vai Esc aizver kameru. Rezultātos personu atrod meklēšanas laukā (garumzīmes nav jāraksta) un sarakstu var kārtot.
-5. **Nākamā grupa:** Uzdevuma QR lapā ieraksti grupas nosaukumu un nospied **Izveidot kodu nākamajai grupai**. Tiek izveidots jauns kods ar jaunu laiku, un rezultāti katrai grupai glabājas atsevišķi. Grupu pārslēdz augšējā joslā.
+5. **Nākamā grupa.** Uzdevuma QR lapā ieraksti grupas nosaukumu un nospied **Izveidot nodarbību**. Nodarbība pārņem kartītes noklusējumus. Pirms publicēšanas pielāgo vērtēšanu, laiku un citus iestatījumus šai grupai. Noklusējumu izmaiņas attiecas uz vēlāk izveidotām nodarbībām. Katrai nodarbībai ir savs QR, atslēgas, rezultāti un incidenti. Sadaļā **Visi uzdevumi** nodarbības atrodamas zem kartītes. Grupu pārslēdz augšējā joslā.
 
 ## Godīga izpilde
 
@@ -82,7 +82,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 
 1. Atver RouteWrite parastā pārlūka logā ar nodarbību vadītāja uzdevuma QR. Privātajā režīmā pēc sesijas aizvēršanas darba dati tiek dzēsti, un darba izpildes noteikumi ir spēkā arī privātajā režīmā. Izpildi pamācību un norādi vārdu, uzvārdu, grupu vai kursu, skolu un nodarbību vadītāju. Ar informācijas pogu vari atvērt sadaļu **Par rīku** un izlasīt privātuma politiku, paliekot savā darba lapā. Valodu abās darba vidēs var mainīt augšējā joslā ar pogu **LV** vai **EN**.
 2. Aizpildi kartīti. Atkārtotiem punktiem ar vienādu nosaukumu ievadītās koordinātes aizpildās arī pārējos šā punkta laukos. Spied **Pārskatīt kartīti** vai datorā izvēlies **Iesniegt darbu** uzreiz zem tabulas. Papīra kartītes skats un iebūvētais kalkulators ir pieejami, ja nodarbību vadītājs tos ir atļāvis. Datorā kalkulators atveras līdzās kartītei, telefonā pilnekrānā.
-3. Pārskati atbildes trīs minūšu laikā un iesniedz darbu. Parādi nodarbību vadītājam iesnieguma QR desmit minūšu laikā. Pēc iesnieguma QR izveides kartītes atbildes šajā ierīcē tiek dzēstas.
+3. Pārskati atbildes trīs minūšu laikā un iesniedz darbu. Parādi nodarbību vadītājam iesnieguma QR desmit minūšu laikā. Pēc iesnieguma QR izveides rediģējamais melnraksts tiek dzēsts. Kamēr iesnieguma QR derīgs, izglītojamais var izvēlēties **Lūgt labot iesniegumu**. Noskenē incidenta QR sadaļā **Saņemt darbus**, izvēlies **Atļaut labot iesniegumu** un parādi atbloķēšanas QR. Izglītojamais to skenē sākotnējā pārlūkā, un labošanai ir trīs minūtes.
 4. Kad nodarbību vadītājs parāda tavu rezultāta QR, iesnieguma skatā spied **Skenēt rezultāta QR**. Skaties rezultātu tajā pašā telefonā un pārlūkā, kurā pildīji kartīti. Desmit minūtes no saņemšanas redzēsi punktus, procentus un nodarbību vadītāja izvēlēto vērtējumu.
 
 ## Dati
@@ -180,7 +180,7 @@ Tajā pašā ierīcē, kurā kļūda notika, atver **Par rīku** un piecas reize
 
 ## Kartīte un grupas
 - Kartīte nav piesaistīta grupai. Grupu ieraksti, kad rādi uzdevuma QR (**Kas pildīs — kurss vai grupa**); izglītojamajiem tā būs jau ierakstīta.
-- Citai grupai to pašu kartīti dod ar **Nākamā grupa** — jauns kods, rezultāti atsevišķi.
+- Citai grupai to pašu kartīti dod ar **Nākamā grupa** un publicē grupas nodarbības QR pēc tās iestatījumu pārbaudes.
 - Posmus var mainīt, kamēr neviens nav iesniedzis darbu un laiks nav sākts (QR mainās — izglītojamajiem jānoskenē jaunais).
 
 ## Prezentācija un grupas (6.7)

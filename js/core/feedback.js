@@ -80,7 +80,7 @@ function feedbackData(s, pp = publicTask?.pts) {
         const t = toler(ref);
         return [+t.x, +t.y, +t.angle, distTol(t)];
     });
-    return { v: 2, ...(digits !== 8 ? { digits } : {}), tl: limits, exp: now() + FB_MINUTES * 60000, name: String(s.name || '').slice(0, 60), pct: r.pct, lv: mk.level, gr: mk.grade, pt: [r.points, r.total], c: [r.ok, r.near, r.bad - empty, empty], nc: Math.max(0, Math.min(100, +(cfg.nearCredit ?? 100))), ...(+s.dur > 0 ? { dur: Math.round(+s.dur) } : {}), f: fields.map(([k]) => k), ...(pp ? { pp } : {}), r: codes.map(row => row.map(c => c.toString(36)).join('')) };
+    return { v: 2, ...(s.returnRevision ? { rev: s.returnRevision } : {}), ...(digits !== 8 ? { digits } : {}), tl: limits, exp: now() + FB_MINUTES * 60000, name: String(s.name || '').slice(0, 60), pct: r.pct, lv: mk.level, gr: mk.grade, pt: [r.points, r.total], c: [r.ok, r.near, r.bad - empty, empty], nc: Math.max(0, Math.min(100, +(cfg.nearCredit ?? 100))), ...(+s.dur > 0 ? { dur: Math.round(+s.dur) } : {}), f: fields.map(([k]) => k), ...(pp ? { pp } : {}), r: codes.map(row => row.map(c => c.toString(36)).join('')) };
 }
 // Arhīva rezultātu piesaista sākotnēji ģenerētajam mēģinājumam, ja iesniegumam trūkst uzdevuma ID.
 const FB_ARCHIVE = '~archive';
@@ -130,6 +130,9 @@ async function openFeedback(value, { fromScanner = false, isCurrent = () => true
     if (!body) throw Error('Šis rezultāts nav tavs vai ir no cita mēģinājuma. Pagaidi, kad nodarbību vadītājs parāda tavu kodu.');
     const o = JSON.parse(dec.decode(body[0] === 1 ? await unzip(body.slice(1)) : body.slice(1)));
     if (![1, 2].includes(o.v) || !Array.isArray(o.r) || !Array.isArray(o.f)) throw Error('Nederīgs rezultāta kods.');
+    if (matched.id && receiptRevision(o.rev) !== receiptRevision(matched.returnRevision)) {
+        throw Error(uiText('Šis rezultāts attiecas uz citu darba versiju.'));
+    }
     if (!isCurrent()) return null;
     if (!previewMode && matched.id) retainStudentFeedback(matched, '#result=' + raw);
     fbView = { ...o };

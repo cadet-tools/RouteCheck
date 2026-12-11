@@ -134,7 +134,8 @@ function stopUnlockCamera() {
     if (scanOv?.mode === 'unlock') closeScanOverlay(false);
 }
 async function scanUnlockCamera() {
-    if (scanOv || !alarmLocked()) return;
+    const receipt = receiptReturnOpen && subview === 'sent' ? completionView : null;
+    if (scanOv || (!receipt?.returnInfo && !alarmLocked())) return;
     await openScanOverlay({
         mode: 'unlock',
         title: uiText('Skenēt nodarbību vadītāja QR'),
@@ -142,7 +143,11 @@ async function scanUnlockCamera() {
         cameraHelp: uiText('Noskenē nodarbību vadītāja QR ar telefona kameru un atver saiti tajā pašā pārlūkā.'),
         onCode: async value => {
             const overlay = scanOv;
-            try { await verifyUnlock(extract(value, 'unlock')); }
+            try {
+                const code = extract(value, 'unlock');
+                if (receipt) await reopenReceipt(code, receipt);
+                else await verifyUnlock(code);
+            }
             catch (e) { if (scanOv === overlay) scanFlash('bad', uiText('Darbu nevar atbloķēt'), e.message); return; }
             render();
         },

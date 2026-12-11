@@ -4,10 +4,10 @@ function studentStartPage() {
     return uiText`<section class="student-start center">
         ${entryBrand(true)}
         ${btn(icon('scan') + uiText('Skenēt QR'), 'scanStudentTask', '', 'primary lg')}
-        <form class="assignment-entry" id="assignmentEntry">
+        <form class="assignment-entry" id="assignmentEntry" autocomplete="off">
             <label for="assignmentEntryValue">Uzdevuma saite vai kods</label>
             <div>
-                <input id="assignmentEntryValue" type="text" placeholder="Ielīmē saiti vai ievadi kodu" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="assignmentEntryError">
+                <input id="assignmentEntryValue" type="text" placeholder="Ielīmē saiti vai ievadi kodu" ${LEARNER_ENTRY_ATTR} autocapitalize="off" spellcheck="false" aria-describedby="assignmentEntryError">
                 <p id="assignmentEntryError" class="field-err" role="alert"></p>
             </div>
             <button type="submit" class="lg">Atvērt uzdevumu</button>
@@ -81,6 +81,7 @@ function updateCourseProgress() {
 // Atlikušais laiks: kopīgais grupas beigu laiks (pasaules pulkstenis) vai, ja tāda nav, personīgais limits. Bloķējuma laiks tiek pieskaitīts.
 function timeLeft() {
     const t = task(), live = lockedUntil > Date.now() && lockStart ? Date.now() - lockStart : 0, w = windowOf(t);
+    if (returnEditWindow) return reviewUntil + live - Date.now();
     if (w) return w.end + timeExtra + live - now();
     if (!t.limit || !startedAt) return null;
     return startedAt + t.limit * 60000 + timeExtra + live - Date.now();
@@ -163,8 +164,16 @@ function student() {
             uiText`<section class="card"><h3>Pa posmiem</h3><div class="rt-wrap mt-s"><table class="rvt trt"><thead><tr><th>Posms</th>${cols.map(([k, l]) => `<th>${E(k === 'angle' ? uiText('Direkcijas leņķis') : l)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="muted small mt-s"><span class="tr-key ok"></span>precīzi <span class="tr-key near"></span>pielaidē <span class="tr-key bad"></span>kļūda <span class="tr-key empty"></span>tukšs — zem vērtības pareizā atbilde.</p></section>` +
             uiText`<div class="unlock-actions">${btn(uiText('Labot atbildes'), 'backForm', '', 'primary')}${btn(uiText('Sākt no jauna'), 'reset', '', 'ghost')}</div><p class="note">Uzdevums nav publicēts, tāpēc QR netiek veidots. Publicē to, lai izglītojamie varētu iesniegt darbus.</p></div>`;
     }
+    if (subview === 'sent' && receiptReturnOpen && completionView?.returnInfo) {
+        return uiText`<section class="student card center"><h1>Lūgt labot iesniegumu</h1>
+            <p class="lead">Parādi šo incidenta QR nodarbību vadītājam. Lai atvērtu kartīti, noskenē viņa izsniegto atbloķēšanas QR šajā ierīcē.</p>
+            <p class="mt"><strong>Laiks atļaujas saņemšanai</strong> ${retentionTimer('receiptTimer', completionView.expiresAt)}</p>
+            ${qrCanvas()}
+            <div class="unlock-actions">${btn(icon('scan') + uiText('Skenēt nodarbību vadītāja QR'), 'scanUnlock', '', 'primary lg')}
+                ${btn(uiText('Atpakaļ uz iesnieguma QR'), 'receiptReturnCancel', '', 'ghost')}</div></section>`;
+    }
     if (subview === 'sent')
-        return uiText`<div class="student center"><section class="card"><div class="done-mark">✓</div><h1>Darbs gatavs iesniegšanai</h1><p class="lead" style="margin:8px auto 0">Parādi šo QR nodarbību vadītājam. Darbs ir iesniegts tikai tad, kad nodarbību vadītājs to noskenējis.</p>${completionView ? uiText`<p class="mt"><strong>Laiks iesniegšanai</strong> ${retentionTimer('receiptTimer', completionView.expiresAt)}</p>` : ''}${qrCanvas()}<p class="muted small">Ja QR neizdodas nolasīt, palielini ekrāna spilgtumu vai nokopē kodu un nosūti nodarbību vadītājam.</p><p class="muted small">Kad nodarbību vadītājs parāda tavu rezultāta QR, noskenē to šeit.</p><div class="unlock-actions">${btn(uiText('Skenēt rezultāta QR'), 'scanFeedback', '', 'primary')}${!standalone ? practiceButton('Simulēt saņemšanu', 'receiveDemo') : ''}${btn(uiText('Kopēt iesnieguma kodu'), 'copySubmission')}${btn(uiText('Sākt jaunu uzdevumu'), 'studentTransitionAsk', 'new')}</div></section></div>`;
+        return uiText`<div class="student center"><section class="card"><div class="done-mark">✓</div><h1>Darbs gatavs iesniegšanai</h1><p class="lead" style="margin:8px auto 0">Parādi šo QR nodarbību vadītājam. Darbs ir iesniegts tikai tad, kad nodarbību vadītājs to noskenējis.</p>${completionView ? uiText`<p class="mt"><strong>Laiks iesniegšanai</strong> ${retentionTimer('receiptTimer', completionView.expiresAt)}</p>` : ''}${qrCanvas()}<p class="muted small">Ja QR neizdodas nolasīt, palielini ekrāna spilgtumu vai nokopē kodu un nosūti nodarbību vadītājam.</p><p class="muted small">Kad nodarbību vadītājs parāda tavu rezultāta QR, noskenē to šeit.</p><div class="unlock-actions">${btn(uiText('Skenēt rezultāta QR'), 'scanFeedback', '', 'primary')}${!standalone ? practiceButton('Simulēt saņemšanu', 'receiveDemo') : ''}${btn(uiText('Kopēt iesnieguma kodu'), 'copySubmission')}${completionView?.returnInfo ? btn(uiText('Lūgt labot iesniegumu'), 'receiptReturn') : ''}${btn(uiText('Sākt jaunu uzdevumu'), 'studentTransitionAsk', 'new')}</div></section></div>`;
     const ro = timeUp() ? 'readonly' : '', digits = coordinateDigits(t.digits);
     const fieldHtml = k => {
         const l = fields.find(f => f[0] === k)[1], err = touched.has(step + ':' + k) || visited.has(step) ? fieldError(k, a[k], t) : '';
@@ -172,7 +181,7 @@ function student() {
         const max = TEXT_MAX[k] ? `maxlength="${TEXT_MAX[k]}"` : k === 'angle' ? 'maxlength="6"' : k === 'distance' ? 'maxlength="8"' : '';
         const lab = k === 'distance' && t.sc ? uiText`Attālums dabā (m)<span class="lab-sub">kartes mērogs 1:${(t.sc * 1000).toLocaleString('lv-LV').replace(/\u00a0/g, ' ')}</span>` : l;
         const showCalcHint = k === 'distance' && !t.given[k] && !ro && !learnerDesktopLayout() && studentCalculatorAllowed(t);
-        const attrs = `id="f-${k}" name="route-${k}-${step}" ${max} aria-invalid="${err ? 'true' : 'false'}" aria-describedby="err-${k}${showCalcHint ? ' distanceCalcHint' : ''}" autocomplete="off"`;
+        const attrs = `id="f-${k}" ${max} aria-invalid="${err ? 'true' : 'false'}" aria-describedby="err-${k}${showCalcHint ? ' distanceCalcHint' : ''}" ${LEARNER_ENTRY_ATTR}`;
         const placeholder = isCoordinateField(k) ? digitLabel(digits) : k === 'angle' ? uiText('grādi, piem. 126') : k === 'distance' ? uiText('metri, piem. 350') : '';
         const control = limitedAnswer(k, step, t)
             ? limitedInput(k, step, k, attrs, placeholder, digits, l)
@@ -205,11 +214,11 @@ document.addEventListener('scroll', e => { if (e.target?.classList?.contains('co
 window.addEventListener('resize', () => courseEdges());
 
 // Vārds, grupa, nodarbību vadītājs — vienādi visos skatos (gaidīšana, darbs, pārskats pirms iesniegšanas).
-function whoBlock(t = task()) { return uiText`<div class="who"><div><label for="name">Vārds, uzvārds</label><input id="name" value="${E(name)}" maxlength="80" autocomplete="off" autocapitalize="words" enterkeyhint="next" aria-invalid="${touched.has('name') && nameError() ? 'true' : 'false'}"><p class="field-err" id="err-name">${touched.has('name') ? E(nameError()) : ''}</p></div><div><label for="studentGroup">Kurss vai grupa</label><input id="studentGroup" value="${E(studentGroup)}" maxlength="60" autocomplete="off" enterkeyhint="next" aria-invalid="${touched.has('studentGroup') && groupError() ? 'true' : 'false'}"><p class="field-err" id="err-studentGroup">${touched.has('studentGroup') ? E(groupError()) : ''}</p></div><div><label for="studentSchool">Skolas nosaukums</label><input id="studentSchool" required value="${E(studentSchool)}" maxlength="100" autocomplete="organization" enterkeyhint="next" aria-describedby="err-studentSchool" aria-invalid="${touched.has('studentSchool') && schoolError() ? 'true' : 'false'}"><p class="field-err" id="err-studentSchool">${touched.has('studentSchool') ? E(schoolError()) : ''}</p></div>${insField(t)}</div>`; }
+function whoBlock(t = task()) { return uiText`<div class="who"><div><label for="name">Vārds, uzvārds</label><input id="name" value="${E(name)}" maxlength="80" ${LEARNER_ENTRY_ATTR} autocapitalize="words" enterkeyhint="next" aria-invalid="${touched.has('name') && nameError() ? 'true' : 'false'}"><p class="field-err" id="err-name">${touched.has('name') ? E(nameError()) : ''}</p></div><div><label for="studentGroup">Kurss vai grupa</label><input id="studentGroup" value="${E(studentGroup)}" maxlength="60" ${LEARNER_ENTRY_ATTR} enterkeyhint="next" aria-invalid="${touched.has('studentGroup') && groupError() ? 'true' : 'false'}"><p class="field-err" id="err-studentGroup">${touched.has('studentGroup') ? E(groupError()) : ''}</p></div><div><label for="studentSchool">Skolas nosaukums</label><input id="studentSchool" required value="${E(studentSchool)}" maxlength="100" autocomplete="organization" enterkeyhint="next" aria-describedby="err-studentSchool" aria-invalid="${touched.has('studentSchool') && schoolError() ? 'true' : 'false'}"><p class="field-err" id="err-studentSchool">${touched.has('studentSchool') ? E(schoolError()) : ''}</p></div>${insField(t)}</div>`; }
 // Nodarbību vadītāja lauks: izvēlne, ja nodarbību vadītājs ievadījis sarakstu (ar iespēju ierakstīt citu), citādi teksta lauks.
 function insField(t = task()) {
     const list = t.ins || [], bad = touched.has('studentIns') && insError(), err = `<p class="field-err" id="err-studentIns">${bad ? E(insError()) : ''}</p>`;
-    const text = (lbl = true) => `${lbl ? uiText('<label for="studentIns">Nodarbību vadītājs</label>') : ''}<input id="studentIns" value="${E(studentIns)}" maxlength="60" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="${list.length ? uiText('Ieraksti nodarbību vadītāja vārdu') : ''}" aria-invalid="${bad ? 'true' : 'false'}">`;
+    const text = (lbl = true) => `${lbl ? uiText('<label for="studentIns">Nodarbību vadītājs</label>') : ''}<input id="studentIns" value="${E(studentIns)}" maxlength="60" ${LEARNER_ENTRY_ATTR} autocapitalize="words" enterkeyhint="done" placeholder="${list.length ? uiText('Ieraksti nodarbību vadītāja vārdu') : ''}" aria-invalid="${bad ? 'true' : 'false'}">`;
     if (!list.length) return `<div class="who-ins">${text()}${err}</div>`;
     const sel = insOther ? '__other' : list.includes(studentIns) ? studentIns : '';
     // Rīka stila izvēle (nevis pārlūka noklusētais saraksts): katrs nodarbību vadītājs kā poga, izvēlētais iezīmēts.
@@ -330,7 +339,7 @@ function cellInput(k, j) {
     const max = TEXT_MAX[f] ? `maxlength="${TEXT_MAX[f]}"` : f === 'angle' ? 'maxlength="6"' : f === 'distance' ? 'maxlength="8"' : '';
     const hint = k === 'distance' && !ro && !learnerDesktopLayout() && studentCalculatorAllowed(t) ? `distanceCalcHint-${j}` : '';
     const label = k === 'from' || k === 'to' ? `${k === 'from' ? uiText('Koordinātes no') : uiText('Koordinātes uz')}, ${seg(j, t.n, t.pts)}` : rowLabel(k, j, t.n);
-    const attrs = `id="c-${k}-${j}" name="route-${k}-${j}" ${max} aria-invalid="${err ? 'true' : 'false'}" ${hint ? `aria-describedby="${hint}"` : ''} autocomplete="off"`;
+    const attrs = `id="c-${k}-${j}" ${max} aria-invalid="${err ? 'true' : 'false'}" ${hint ? `aria-describedby="${hint}"` : ''} ${LEARNER_ENTRY_ATTR}`;
     const placeholder = coord ? digitLabel(digits) : f === 'angle' ? uiText('grādi') : f === 'distance' ? uiText('metri') : '';
     const control = limitedAnswer(k, j, t)
         ? limitedInput(k, j, f, attrs, placeholder, digits, label)
@@ -418,9 +427,13 @@ function limitLabel(action, remaining) {
 }
 function limitedReveal(k, j, t, label = '') {
     const { key, mayReveal } = answerAllowance(k, j, t);
-    return `<button type="button" class="field-reveal" data-field-reveal="${k}:${j}" data-usage-key="${E(key)}"
-        aria-label="${E(limitLabel(uiText('Atklāt'), mayReveal))}${label ? ', ' + E(label) : ''}" data-field-label="${E(label)}"
-        ${mayReveal && fieldVisibilityMs('fieldRevealSeconds', t) ? '' : 'disabled'}>${icon('eye')}<span>${E(limitLabel(uiText('Atklāt'), mayReveal))}</span></button><span class="field-value" hidden></span>`;
+    const digits = isCoordinateField(answerLocation(k, j, t)[0]) ? coordinateDigits(t.digits) : 0;
+    return `<div class="field-reveal-slot"${digits ? ` style="--answer-ch:${digits}ch"` : ''}>
+        <button type="button" class="field-reveal" data-field-reveal="${k}:${j}" data-usage-key="${E(key)}"
+        data-tooltip="${E(uiText('Atklāt'))}" aria-label="${E(limitLabel(uiText('Atklāt'), mayReveal))}${label ? ', ' + E(label) : ''}" data-field-label="${E(label)}"
+        ${mayReveal && fieldVisibilityMs('fieldRevealSeconds', t) ? '' : 'disabled'}>${icon('eye')}<span>${Number.isFinite(mayReveal) ? mayReveal : ''}</span></button>
+        <input type="text" class="field-value ${digits ? 'mono' : ''}" readonly data-field-value
+        ${LEARNER_ENTRY_ATTR} aria-label="${E(label || uiText('Atbildes vērtība'))}" hidden></div>`;
 }
 function reviewValue(k, j, value, t = task()) {
     if (limitedAnswer(k, j, t) && answerAllowance(k, j, t).rejected) {
@@ -445,7 +458,7 @@ function limitedFieldActions(k, j, label, t) {
 function limitedInput(k, j, field, attrs, placeholder, digits, label) {
     const t = task(), { key, filled, rejected } = answerAllowance(k, j, t);
     const editor = uiText`<div class="field-editor" ${filled || rejected ? 'hidden' : ''}>
-        <div class="field-entry-wrap">${input(field, '', `${attrs} type="password" data-field-entry="${k}:${j}" aria-label="${E(label)}"`, placeholder, digits)}
+        <div class="field-entry-wrap"${isCoordinateField(field) ? ` style="--answer-ch:${digits}ch"` : ''}>${input(field, '', `${attrs} type="text" data-field-entry="${k}:${j}" aria-label="${E(label)}"`, placeholder, digits)}
         <span class="field-echo" aria-hidden="true"></span></div>
         <p class="field-err" role="alert" hidden></p></div>`;
     return `<div class="limited-field ${rejected ? 'rejected' : ''}" data-limited-field="${k}:${j}" data-usage-key="${E(key)}" data-field-label="${E(label)}">
@@ -455,8 +468,9 @@ let visibleAnswer, visibleAnswerTimer, activeTyping, pendingFieldCommit;
 function hideLimitedAnswer() {
     clearTimeout(visibleAnswerTimer);
     if (!visibleAnswer) return;
-    visibleAnswer.textContent = '';
+    visibleAnswer.value = '';
     visibleAnswer.hidden = true;
+    visibleAnswer.previousElementSibling.hidden = false;
     visibleAnswer = null;
 }
 function paintTyping(edit) {
@@ -582,13 +596,14 @@ document.addEventListener('click', async e => {
             hideLimitedAnswer();
             maskTyping();
             visibleAnswer = target.nextElementSibling;
-            visibleAnswer.textContent = reveal.value;
+            visibleAnswer.value = reveal.value;
             visibleAnswer.hidden = false;
+            target.hidden = true;
             visibleAnswerTimer = setTimeout(hideLimitedAnswer, fieldVisibilityMs('fieldRevealSeconds'));
             document.querySelectorAll('[data-field-reveal]').forEach(button => {
                 if (button.dataset.usageKey !== target.dataset.usageKey) return;
                 const text = limitLabel(uiText('Atklāt'), reveal.remaining);
-                button.querySelector('span').textContent = text;
+                button.querySelector('span').textContent = Number.isFinite(reveal.remaining) ? reveal.remaining : '';
                 button.setAttribute('aria-label', text + (button.dataset.fieldLabel ? ', ' + button.dataset.fieldLabel : ''));
                 button.disabled = reveal.remaining === 0;
             });
@@ -621,3 +636,9 @@ document.addEventListener('keydown', e => {
 function hideFieldValues() { hideLimitedAnswer(); maskTyping(); }
 document.addEventListener('visibilitychange', hideFieldValues);
 window.addEventListener('pagehide', hideFieldValues);
+
+for (const event of ['copy', 'cut', 'dragstart']) {
+    document.addEventListener(event, e => {
+        if (e.target.matches?.('[data-field-entry], [data-field-value]')) e.preventDefault();
+    }, true);
+}

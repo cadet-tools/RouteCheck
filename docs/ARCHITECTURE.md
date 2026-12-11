@@ -1,5 +1,12 @@
 # Arhitektūra
 
+## Kartītes un grupu nodarbības
+
+Darba vides formāts paliek `v: 4`. `tasks` ieraksts ar `cardTemplate: true` glabā kartītes pamatdatus un noklusējumus. Nodarbības `cardId` norāda uz šo ierakstu. Nodarbības izveidē pārņem maršrutu un iestatījumu kopiju. Publicējot nodarbībai piešķir savu uzdevuma ID un atslēgas. Iepriekš publicētu iterāciju rezultātu un incidentu apstrāde izmanto tās esošo uzdevuma ID. Tās iestatījumus fiksē publicēšanā. Sagatavoto grupu sarakstu glabā pie kartītes.
+
+Vecos ierakstus var atvērt ar sākotnējiem identifikatoriem. Ja darbību žurnāls sasaista kopiju ar avotu un sakrīt kartītes nosaukums, agrāko grupas kopiju piesaista tai pašai pamatkartītei. Ierakstus bez pārbaudāmas saites saglabā kā atsevišķas kartītes. Pilna rezerves kopija saglabā saites. Nodarbības pārnešana uz savu ierīci pievieno arī tās pamatkartīti, ja tā pieejama.
+
+
 ## Failu atbildība
 
 | Fails | Atbildība |
@@ -127,4 +134,4 @@ Uzdevuma QR, atbloķēšanas QR un rezultāta QR apstrādā arī jau atvērtā c
 
 Pēc kartītes atkārtotas publicēšanas iesniegumam saglabā sākotnējo uzdevuma ID. Saņemot kodu, priekšroka ir publicētajam ID vai pierādāmai saistībai ar agrāk saņemtu darbu. Ja publicētais ID vairs nav atrodams, der viena kartīte, kuras atslēga atšifrē iesniegumu. Vērtēšanai vajadzīga atbilstošā kartītes struktūra.
 
-Pēc iesnieguma QR izveides RouteWrite dzēš aizpildīto `routecheck:draft:<id>` un aizstāj to ar `routecheck:completion:<id>`. Tur līdz desmit minūtēm glabā tikai šifrēto iesnieguma saiti un informāciju, kas vajadzīga sava rezultāta atvēršanai. Pēc rezultāta saņemšanas saglabā tikai šifrēto rezultāta saiti ar atsevišķu desmit minūšu termiņu. Pēc termiņa paliek pabeigšanas atzīme, bez QR un mēģinājuma ID. Vecus iesniegtus melnrakstus pārceļ, skaitot termiņu no to saglabāšanas laika. Aktīvu incidentu glabā atsevišķi un pārskata laiku bloķēšanas laikā aptur.
+Pēc iesnieguma QR izveides RouteWrite dzēš aizpildīto `routecheck:draft:<id>` un aizstāj to ar `routecheck:completion:<id>`. Tur līdz desmit minūtēm glabā šifrēto iesnieguma saiti un informāciju rezultāta atvēršanai. Jaunam iesniegumam saglabā arī ar nejaušu AES-GCM atslēgu šifrētu labošanas kopiju. Tās atslēgu glabā incidenta QR šifrējumā, kas adresēts uzdevuma atslēgai. Vadītāja parakstītā atļauja atgriež atslēgu, šifrētu konkrētās ierīces vienreizējai ECDH atslēgai, un ir derīga līdz iesnieguma termiņa beigām. Veiksmīga atļaujas izmantošana aizstāj iesniegumu ar trīs minūšu melnrakstu. Melnraksts, iesniegums un rezultāta QR pēc labošanas izmanto pieaugošu versijas numuru, lai pēc atkārtotas iesniegšanas nederētu vecāks QR. Pēc rezultāta saņemšanas saglabā tikai šifrēto rezultāta saiti ar atsevišķu desmit minūšu termiņu. Pēc termiņa paliek pabeigšanas atzīme, bez QR un mēģinājuma ID. Vecus iesniegtus melnrakstus pārceļ, skaitot termiņu no to saglabāšanas laika. Aktīvu incidentu glabā atsevišķi un pārskata laiku bloķēšanas laikā aptur.
