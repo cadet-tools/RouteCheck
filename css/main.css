@@ -185,7 +185,19 @@ label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bot
 main{padding:28px 32px 60px;min-width:0;max-width:1240px;width:100%;margin:0 auto}
 .foot{padding:14px 22px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px 18px;flex-wrap:wrap}
 .foot a{color:inherit}
-.tabbar{display:none}
+.tabbar,.mobile-instructor-nav{display:none}
+#desktopInstructorControls{display:contents}
+.instructor-controls{display:flex;align-items:center;gap:8px;min-width:0}
+.instructor-controls:empty{display:none}
+.create-menu{position:relative;flex:none;order:-1}
+.create-menu summary{display:grid;place-items:center;list-style:none;cursor:pointer}
+.create-menu summary::-webkit-details-marker{display:none}
+.create-menu summary:hover{background:var(--surface-2)}
+.create-menu summary svg{width:24px;height:24px}
+.create-menu[open] summary{color:var(--accent);background:var(--accent-soft)}
+.create-actions{position:absolute;z-index:1;top:calc(100% + 8px);right:0;min-width:max-content;display:grid;gap:4px;padding:6px;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+.create-actions button{justify-content:flex-start;min-height:44px}
+body.present .mobile-instructor-nav,body.preview .mobile-instructor-nav{display:none!important}
 
 .privacy-page{max-width:880px}
 .language-options{justify-content:flex-start}
@@ -387,13 +399,21 @@ body.present #layout{display:block}
 @media(max-width:900px){
  .top{padding:8px 14px;min-height:58px;gap:8px}
  .brand small{display:none}
- body.instructor .top{flex-wrap:wrap}
- body.instructor .taskswitch{order:1;flex:0 0 100%;max-width:none;min-height:44px}
+ body.instructor .top{flex-wrap:nowrap}
+ body.instructor .top .iconbtn{width:44px;min-height:44px;flex:none}
+ body.instructor #desktopInstructorControls{display:none}
+ body.instructor .mobile-instructor-nav{display:block;position:sticky;bottom:0;z-index:40;background:var(--surface)}
+ .mobile-instructor-nav .instructor-controls{position:relative;margin:0 8px;padding:6px 0}
+ .mobile-instructor-nav .taskswitch,.mobile-instructor-nav .session-switcher{flex:1;max-width:none;min-height:44px}
+ .mobile-instructor-nav .create-menu{position:static;order:0}
+ .mobile-instructor-nav .create-menu summary{width:44px;min-height:44px}
+ .mobile-instructor-nav .create-actions{inset:auto 0 100%}
+ #nextGroupName{scroll-margin-block:72px 122px}
  body.instructor section[id^=mv]{scroll-margin-top:118px}
  #layout{display:block}
  #nav-panel{display:none}
  main{padding:18px 16px 96px}
- body.instructor .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:sticky;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ body.instructor .tabbar{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
  .tabbar button{flex-direction:column;gap:2px;min-height:54px;padding:4px 2px;border:none;background:transparent;font-size:12px;color:var(--muted);border-radius:10px}
  .tabbar button svg{width:22px;height:22px}
  .tabbar button.active{color:var(--accent);background:var(--accent-soft)}
@@ -463,6 +483,7 @@ button.lg svg{width:22px;height:22px}
 /* Ievades kļūdas */
 .field-err{color:var(--bad);font-size:14px;font-weight:600;margin-top:4px;min-height:0}
 .field-err:empty{display:none}
+.field-error:not(:empty){margin-top:4px;color:var(--bad);font-size:14px}
 input[aria-invalid=true]{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
 .course .kp.miss{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
 .course .kp.miss::after{content:'!';position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:var(--bad);color:#fff;font-size:11px;line-height:16px}
@@ -748,14 +769,9 @@ body.hide-ans .sheet td,body.hide-ans .preview-table td{filter:blur(5px)}
 .saved-note svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--ok)}
 
 .qr-group{max-width:420px;margin:0 auto 6px;text-align:left}
-.newcard{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;margin-right:8px;border-radius:12px;background:var(--accent);color:var(--accent-ink);border:0;font-weight:700;cursor:pointer;white-space:nowrap}
-.newcard svg{width:18px;height:18px}
-@media(max-width:700px){.newcard span{display:none}.newcard{padding:0 10px}}
-@media(max-width:360px){body.instructor .top{column-gap:5px}body.instructor .top .newcard{margin-right:0}}
 /* Rindu pogas (+ ×) vienmēr redzamas, arī šaurā ekrānā, kad tabula ritinās uz sāniem */
 table.editor td.rowtools,table.editor thead th:last-child:empty{position:sticky;right:0;z-index:1;background:var(--surface);box-shadow:-10px 0 12px -10px rgba(0,0,0,.25)}
 table.editor td.rowtools{padding-left:8px}
-.newcard:hover,.newcard:focus-visible{background:var(--accent-hover);color:var(--accent-ink)}
 
 .scale-box{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:12px 16px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
 .scale-box span{color:var(--muted)}
@@ -1704,13 +1720,15 @@ table.editor td.rowtools .rt{width:44px;height:44px;margin-left:6px;border-radiu
 
 /* Kartītes noklusējumi un grupu nodarbības. */
 .session-switcher{display:flex;gap:8px;max-width:min(48vw,620px);min-width:0}
-.session-switcher select{min-width:0;max-width:50%}
+.session-switcher .taskswitch{flex:1 1 0;min-width:0;max-width:50%}
 .session-settings{min-inline-size:0;margin:0;padding:0;border:0;display:grid;gap:12px}
 .session-list{margin:8px 0 0 18px;padding-left:12px;border-left:1px solid var(--line)}
 .session-row h3{font-size:1rem}
-@media(max-width:900px){
- body.instructor .session-switcher{order:1;flex:0 0 100%;max-width:none}
- body.instructor .session-switcher .taskswitch{flex:1 1 0;max-width:50%}
+@media(max-width:370px){
+ body.instructor .top{gap:4px;padding-inline:8px}
+ body.instructor .top .brand{gap:5px}
+ body.instructor .top .brand svg{width:25px;height:25px}
+ body.instructor .top .brand b{font-size:15px;letter-spacing:0}
 }
 @media(max-width:480px){
  .task-family .taskrow,.session-row{grid-template-columns:1fr}

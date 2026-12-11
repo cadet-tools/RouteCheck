@@ -81,7 +81,7 @@ async function openShare(token, password, { directLink = false } = {}) {
         return uiText`Kopīga nodarbība „${x.record.title}” atvērta${x.from ? ' (no ' + x.from + ')' : ''}${res.merged ? uiText(' un apvienota ar esošo') : ''}. Izglītojamie izmanto to pašu QR; darbus saņem katrs nodarbību vadītājs pats.`;
     }
     const r = newRecord();
-    Object.assign(r, { title: String(x.record.title || uiText('Kartīte')), refs: cp(x.record.refs), cfg: { ...defaultCfg(), ...cp(x.record.cfg || {}) }, given: { ...defaultGiven(), ...(x.record.given || {}) }, graded: { ...defaultGraded(), ...(x.record.graded || {}) } });
+    Object.assign(r, { title: availableCardTitle(x.record.title || uiText('Kartīte')), refs: cp(x.record.refs), cfg: { ...defaultCfg(), ...cp(x.record.cfg || {}) }, given: { ...defaultGiven(), ...(x.record.given || {}) }, graded: { ...defaultGraded(), ...(x.record.graded || {}) } });
     workspace.tasks[r.id] = r; await activate(r.id);
     logCardDiagnostic('share', 'card_opened', r, { ref, keys: 'none' });
     return uiText`Kartīte „${r.title}” pievienota${x.from ? ' (no ' + x.from + ')' : ''}. Pārbaudi to un publicē ar savu QR.`;

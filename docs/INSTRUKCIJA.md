@@ -53,7 +53,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
    - Datora kartītē koordinātes ievada kolonnās **Koordinātes no** un **Koordinātes uz**. Nākamā posma sākuma koordinātes tiek aizpildītas automātiski. Telefonā koordinātes ievada vienu reizi katram punktam. Telefonā kolonnas var pārslēgt ar pogām virs un zem kartītes, bet datorā redzamas visas tabulas kolonnas.
    - Darba laikā poga **Pamācība** atver noteikumu un kalkulatora atgādni. Zem attāluma lauka ir norāde izmantot rīka kalkulatoru.
 4. Izglītojamais parāda **iesnieguma QR**. **Saņemt darbus → Sākt skenēšanu**: kamera atveras pa visu ekrānu, un izglītojamie pēc kārtas pietuvina telefonus. Pēc katra darba ekrānā uz brīdi redzams liels zaļš apstiprinājums ar vārdu un rezultātu (sarkans — ja kods nav derīgs), atskan signāls. **Beigt** vai Esc aizver kameru. Rezultātos personu atrod meklēšanas laukā (garumzīmes nav jāraksta) un sarakstu var kārtot.
-5. **Nākamā grupa.** Uzdevuma QR lapā ieraksti grupas nosaukumu un nospied **Izveidot nodarbību**. Nodarbība pārņem kartītes noklusējumus. Pirms publicēšanas pielāgo vērtēšanu, laiku un citus iestatījumus šai grupai. Noklusējumu izmaiņas attiecas uz vēlāk izveidotām nodarbībām. Katrai nodarbībai ir savs QR, atslēgas, rezultāti un incidenti. Sadaļā **Visi uzdevumi** nodarbības atrodamas zem kartītes. Grupu pārslēdz augšējā joslā.
+5. **Nākamā grupa.** Izvēlies **Izveidot → Jauna grupas nodarbība**, ieraksti grupas nosaukumu un nospied **Izveidot nodarbību**. Nodarbība pārņem kartītes noklusējumus. Pirms publicēšanas pielāgo vērtēšanu, laiku un citus iestatījumus šai grupai. Noklusējumu izmaiņas attiecas uz vēlāk izveidotām nodarbībām. Katrai nodarbībai ir savs QR, atslēgas, rezultāti un incidenti. Sadaļā **Visi uzdevumi** nodarbības atrodamas zem kartītes. Kartīti un grupu pārslēdz datora augšējā joslā vai telefonā virs apakšējās izvēlnes.
 
 ## Godīga izpilde
 
@@ -180,6 +180,8 @@ Sadaļā **Pārkāpumi** pie konkrētā ieraksta izvēlies **Dzēst** un apstipr
 Tajā pašā ierīcē, kurā kļūda notika, atver **Par rīku** un piecas reizes pieskaries pogai ar šo nosaukumu lapas augšā. Izvēlies **Lejupielādēt darbību žurnālu**. Problēmas aprakstam pievieno šo JSON, aptuveno laiku un izmantoto pārsūtīšanas veidu. Rezerves kopiju, iesnieguma QR un izglītojamo informāciju atbalsta sarakstē nesūti.
 
 ## Kartīte un grupas
+
+- Izvēlnē **Izveidot → Jauna kartīte** ievadi unikālu nosaukumu. Ja jaunai, kopētai vai importētai kartītei nosaukums jau ir aizņemts, rīks piedāvā nosaukumu ar numuru.
 - Kartīte nav piesaistīta grupai. Grupu ieraksti, kad rādi uzdevuma QR (**Kas pildīs — kurss vai grupa**); izglītojamajiem tā būs jau ierakstīta.
 - Citai grupai to pašu kartīti dod ar **Nākamā grupa** un publicē grupas nodarbības QR pēc tās iestatījumu pārbaudes.
 - Posmus var mainīt, kamēr neviens nav iesniedzis darbu un laiks nav sākts (QR mainās — izglītojamajiem jānoskenē jaunais).

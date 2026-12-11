@@ -1049,6 +1049,7 @@ async function student(taskLink, storage) {
     await O('publish(true)');
     const first = O('publicTask.id');
     await O("duplicateTask(source,{title,group:'B',keepPlan:true})");
+    O('title=workspace.tasks[source].title'); // Vecajā versijā kopijai grupas izveidē nebija unikāla nosaukuma.
     await O('publish(true)');
     const second = O('publicTask.id');
     const moved = await makeContext(url, old.storage), M = moved.run;
@@ -1056,6 +1057,34 @@ async function student(taskLink, storage) {
     assert.equal(M('cardFamilies()[0].sessions.length'), 2);
     assert.deepEqual(JSON.parse(M('JSON.stringify(cardFamilies()[0].sessions.map(x=>x.published.id).sort())')), [first,second].sort());
     pass('legacy group copies with a recorded source share one card while preserving both assignment IDs');
+  }
+
+  {
+    const leader = await makeContext(), L = leader.run;
+    L("title='Kontrolpunktu maršruts'; saveWorkspace(); var original=workspace.activeId");
+    await L('createTask(false, true)');
+    const card = L('workspace.activeId'), defaultTitle = L('title');
+    assert.match(L("$('instructorControls').innerHTML"), /createMenu[\s\S]*data-a="newTask"[\s\S]*data-a="newGroup"/);
+    const change = leader.documentListeners.get('change')[0];
+    const input = { id: 'title', dataset: {}, value: '  KONTROLPUNKTU   MARŠRUTS  ' };
+    await change({ target: input });
+    assert.equal(L('title'), defaultTitle);
+    assert.match(L("$('cardTitleError').textContent"), /jau pastāv/);
+    input.value = 'Pārbaudes maršruts';
+    await change({ target: input });
+    assert.equal(L('title'), 'Pārbaudes maršruts');
+    await L("createGroupSession(workspace.activeId, 'Testa grupa', '')");
+    assert.equal(L('title'), 'Pārbaudes maršruts');
+    assert.match(L('qrPage()'), /id="nextGroupName"/);
+    await L(`duplicateTask('${card}', {title: 'pārbaudes maršruts'})`);
+    assert.equal(L('title'), 'pārbaudes maršruts (2)');
+    await L("mergeTasks({ importCard: {...newRecord(), id: 'importCard', title: 'Kontrolpunktu maršruts'} })");
+    assert.equal(L('workspace.tasks[original].title'), 'Kontrolpunktu maršruts');
+    assert.equal(L('workspace.tasks.importCard.title'), 'Kontrolpunktu maršruts (2)');
+    L(`workspace.tasks.importCard.title = workspace.tasks[original].title; saveWorkspace()`);
+    const reloaded = await makeContext(url, leader.storage);
+    assert.equal(reloaded.run('new Set(cardFamilies().map(({card}) => cardTitleKey(card.title))).size'), 4);
+    pass('unique card titles are validated and allocated without splitting group sessions');
   }
 
   // Izglītojamā ievades validācija.

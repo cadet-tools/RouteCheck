@@ -1,3 +1,12 @@
+function cardTitleError(input) {
+    const key = cardTitleKey(input.value);
+    const message = !key ? uiText('Ievadi kartītes nosaukumu.')
+        : cardFamilies().some(({ id, card }) => id !== workspace.activeId && cardTitleKey(card.title) === key)
+            ? uiText('Kartīte ar šādu nosaukumu jau pastāv. Izvēlies citu nosaukumu.') : '';
+    input.setAttribute?.('aria-invalid', String(Boolean(message)));
+    $('cardTitleError').textContent = message;
+    return message;
+}
 function groupSettingInput(t) {
     const d = t.dataset;
     return d.ref !== undefined || d.cfg || d.ins?.startsWith('card:') || d.level || d.gradeidx !== undefined ||
@@ -13,7 +22,7 @@ document.addEventListener('input', e => {
     if (t.id === 'tDistance') tutorialDistance = t.value;
     if (t.id === 'tAgree') tutorialAgree = t.checked;
     if (['czX', 'czY', 'tCoord', 'tAngle', 'tDistance', 'tAgree'].includes(t.id)) saveDraft();
-    if (t.id === 'title') { title = t.value; if (publicTask) publicTask.title = title; }
+    if (t.id === 'title') { cardTitleError(t); return; }
     if (['qrGroup', 'qrSchool'].includes(t.id) && !settingsLocked()) {
         if (t.id === 'qrGroup') group = t.value.trim().slice(0, 60);
         else school = t.value.trim().slice(0, 100);
@@ -101,8 +110,23 @@ document.addEventListener('drop', e => {
 document.addEventListener('change', trackUpdateAction(async (e) => {
     let t = e.target, d = t.dataset;
     if ((publishedGroup() && groupSettingInput(t)) || (activeRecord()?.cardId && !standalone && !previewMode && (t.id === 'title' || d.ref !== undefined))) return;
+    if (t.id === 'title') {
+        if (cardTitleError(t)) return;
+        t.value = t.value.trim();
+        if (t.value === title) return;
+        title = t.value;
+        if (publicTask) publicTask.title = title;
+        saveWorkspace();
+        logCardDiagnostic('task', 'edited');
+        const switcher = $('cardSwitch');
+        if (switcher?.selectedOptions?.[0]) {
+            switcher.selectedOptions[0].textContent = title;
+            syncSelectMenu(switcher);
+        }
+        return;
+    }
     if (!standalone && !previewMode && (d.ref !== undefined || d.over || d.level || d.gradeidx !== undefined ||
-        d.points || (d.cfg && !settingsLocked()) || ['title', 'qrGroup', 'qrSchool', 'ptCustom'].includes(t.id))) {
+        d.points || (d.cfg && !settingsLocked()) || ['qrGroup', 'qrSchool', 'ptCustom'].includes(t.id))) {
         logCardDiagnostic('task', 'edited');
     }
     if (d.cell) { const [k, j] = d.cell.split(':'); touched.add('c:' + k + ':' + j); cellError(k, +j); return; }
@@ -289,6 +313,11 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'planAdd': (cfg.plan ||= []).push({ g: '', school, prep: cfg.prep ?? 3, limit: cfg.limit || '' }); saveWorkspace(); render(); setTimeout(() => $('pl' + (cfg.plan.length - 1) + 'g')?.focus(), 30); return;
             case 'planDel': cfg.plan.splice(+v, 1); saveWorkspace(); break;
             case 'planStart': await planStart(+v); break;
+            case 'newGroup':
+                if (standalone || previewMode || presentWin) return;
+                stopUnlockCamera(); page = 'qr'; presentMode = false;
+                if (publicTask) await publish(true);
+                break;
             case 'nextGroup': await nextGroup($('nextGroupName')?.value, $('nextGroupSchool')?.value); break;
             case 'page':
                 if (standalone || previewMode) return;
@@ -323,7 +352,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 refs.splice(+v, 1); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); logCardDiagnostic('task', 'leg_deleted'); break;
             case 'sample':
                 if (!structChange()) break; confirmAction = '';
-                refs = sampleRefs(coordinateDigits(cfg.coordDigits)); if ([uiText('Jauna maršruta kartīte'), uiText('Jauna maršruta kartīte')].includes(title)) title = uiText('Parauga maršruts'); answers = empty(); notice = uiText('Ielādēts parauga maršruts (izdomāti dati).');
+                refs = sampleRefs(coordinateDigits(cfg.coordDigits)); if (title === uiText('Jauna maršruta kartīte')) title = availableCardTitle(uiText('Parauga maršruts')); answers = empty(); notice = uiText('Ielādēts parauga maršruts (izdomāti dati).');
                 break;
             case 'publish':
                 if (page === 'student' && lockedUntil > Date.now()) throw Error('Vispirms atrisini aktīvo incidentu.');
@@ -579,6 +608,11 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
     if (a === 'editorLayout') document.querySelector('[data-a="editorLayout"][aria-pressed="true"]')?.focus({ preventScroll: true });
     if (a === 'gradeToggle') document.querySelector(`[data-gcol="${v}"]`)?.focus({ preventScroll: true });
     if (a === 'pick' || a === 'openScannedResult') scrollResultDetail();
+    else if (a === 'newGroup') {
+        const input = $('nextGroupName');
+        input?.scrollIntoView?.({ block: 'center' });
+        input?.focus?.({ preventScroll: true });
+    }
     else if (['next', 'prev', 'step', 'preview', 'backForm', 'page', 'pickGo'].includes(a) || /^tutorial(Next|Back|Prev|Skip|Start|Help)/.test(a) || notice) try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { }
 }));
 document.addEventListener('keydown', e => {

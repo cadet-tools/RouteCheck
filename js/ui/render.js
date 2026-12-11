@@ -40,9 +40,6 @@ function taskSwitcher() {
 function renderTop() {
     const tp = themePref();
     const themeBtn = uiText`<button class="iconbtn ghost" data-a="theme" data-tooltip="Stils: ${E(STYLES.find(x => x[0] === tp)?.[1] || '')}" aria-label="Mainīt stilu">${icon(tp === 'auto' ? 'auto' : document.documentElement.dataset.theme === 'light' ? 'sun' : 'moon')}</button>`;
-    let mid = '';
-    if (!(standalone || previewMode)) mid = taskSwitcher();
-    const newBtn = (standalone || previewMode) ? '' : uiText`<button class="newcard" data-a="newTask" data-tooltip="Izveidot jaunu maršruta kartīti">${icon('plus')}<span>Jauna kartīte</span></button>`;
     const calcBtn = !calculatorAvailable() ? '' : (standalone || previewMode) && page === 'student'
         ? uiText`<button class="calc-top${tutorialNeedsCalc() ? ` calc-prompt${tutorialError ? ' missed' : ''}` : calcNudgeTimer && canNudgeCalc() ? ' calc-nudge' : ''}" data-calc-open="1" data-tooltip="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`
         : uiText`<button class="iconbtn ghost calc-open-btn" data-calc-open="1" data-tooltip="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`;
@@ -56,8 +53,39 @@ function renderTop() {
     const brandControl = standalone || previewMode || presentWin
         ? `<div class="brand">${brand}</div>`
         : uiText`<button type="button" class="brand brand-reload" data-a="reloadInstructor" aria-label="Pārlādēt RouteCheck">${brand}</button>`;
-    $('top').innerHTML = `${brandControl}<div class="spacer"></div>${newBtn}${mid}${calcBtn}${infoBtn}${languageBtn}${themeBtn}${(standalone || previewMode) ? '' : uiText`<button class="profbtn" data-a="page" data-v="prefs" data-tooltip="${profileName() ? E(profileName()) + uiText(' — iestatījumi') : uiText('Iestatījumi: norādi savu vārdu')}" aria-label="Iestatījumi">${avatar()}</button>`}`;
+    const controls = $('instructorControls');
+    $('top').innerHTML = `${brandControl}<div class="spacer"></div><div id="desktopInstructorControls"></div>${calcBtn}${infoBtn}${languageBtn}${themeBtn}${(standalone || previewMode) ? '' : uiText`<button class="profbtn" data-a="page" data-v="prefs" data-tooltip="${profileName() ? E(profileName()) + uiText(' — iestatījumi') : uiText('Iestatījumi: norādi savu vārdu')}" aria-label="Iestatījumi">${avatar()}</button>`}`;
+    controls.innerHTML = standalone || previewMode || presentWin ? '' : uiText`${taskSwitcher()}
+        <details class="create-menu" id="createMenu">
+            <summary class="iconbtn ghost" aria-label="Izveidot" data-tooltip="Izveidot">${icon('createCard')}</summary>
+            <div class="create-actions">
+                ${btn(uiText('Jauna kartīte'), 'newTask', '', 'ghost')}
+                ${btn(uiText('Jauna grupas nodarbība'), 'newGroup', '', 'ghost')}
+            </div>
+        </details>`;
+    placeInstructorControls(controls);
 }
+const mobileInstructorLayout = window.matchMedia?.('(max-width:900px)');
+function placeInstructorControls(controls) {
+    const mobileNav = $('mobileInstructorNav'), desktop = $('desktopInstructorControls');
+    const parent = mobileInstructorLayout?.matches ? mobileNav : desktop;
+    if (controls.parentElement === parent) return;
+    closeSelectMenu();
+    parent?.prepend?.(controls);
+}
+mobileInstructorLayout?.addEventListener('change', () => placeInstructorControls($('instructorControls')));
+document.addEventListener('click', e => {
+    const menu = $('createMenu');
+    if (menu?.open && !menu.contains(e.target)) menu.open = false;
+});
+document.addEventListener('keydown', e => {
+    const menu = $('createMenu');
+    if (e.key !== 'Escape' || !menu?.open || !menu.contains(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    menu.open = false;
+    menu.querySelector('summary').focus();
+});
 const privacyControl = () => uiText`<button type="button" class="privacy-trigger" data-a="privacy"${standalone || previewMode ? ' aria-haspopup="dialog" aria-controls="studentPrivacy"' : ''}>Privātuma politika</button>`;
 function languageOptions() {
     return uiText`<div class="row language-options" role="group" aria-label="Saskarnes valoda">
