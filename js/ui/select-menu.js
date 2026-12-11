@@ -117,10 +117,12 @@ function placeSelectMenu() {
     const left = viewport?.offsetLeft ?? 0, right = left + (viewport?.width ?? document.documentElement.clientWidth);
     const above = rect.top - top, below = bottom - rect.bottom;
     if (rect.bottom < top || rect.top > bottom) { closeSelectMenu(); return; }
-    const belowControl = below >= Math.min(280, list.scrollHeight) || below >= above;
-    const width = Math.min(right - left - 16, Math.max(rect.width, 240));
+    const mobileControls = trigger.closest('.mobile-instructor-nav')?.querySelector('.instructor-controls');
+    const belowControl = !mobileControls && (below >= Math.min(280, list.scrollHeight) || below >= above);
+    const anchor = mobileControls?.getBoundingClientRect() ?? rect;
+    const width = Math.min(right - left - 16, Math.max(anchor.width, 240));
     list.style.width = width + 'px';
-    list.style.left = Math.max(left + 8, Math.min(rect.left, right - width - 8)) + 'px';
+    list.style.left = Math.max(left + 8, Math.min(anchor.left, right - width - 8)) + 'px';
     list.style.maxHeight = Math.max(0, Math.min(400, (belowControl ? below : above) - 14)) + 'px';
     list.style.top = (belowControl ? rect.bottom + 6 : rect.top - 6 - list.offsetHeight) + 'px';
 }

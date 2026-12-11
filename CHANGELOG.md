@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 6.16.22 — Atbilžu lauki un nodarbību vadītāja navigācija
+- Izglītojamo koordinātu un pārējo kolonnu lauki aizņem pilnu kolonnas platumu. Acs un zīmuļa ikona ir vienā rindā lauka iekšpusē un atklāšana vai labošana nemaina tā izmēru.
+- Telefonā kartītes un grupas izvēle un izveides poga atrodas virs apakšējās navigācijas. Izveides izvēlnē var sākt jaunu kartīti vai grupas nodarbību.
+- Kartītēm ir unikāli nosaukumi. Ja jaunai, kopētai vai importētai kartītei nosaukums jau ir aizņemts, rīks tam pievieno numuru.
+
 ## 6.16.21 — Iesniegumu labošanas atļauju žurnāls
 - Labošanas pieprasījumi un atļaujas izsniegšanas laiks glabājas sadaļā „Atļaujas”. Līdzšinējos pieprasījumus pārvieto no incidentu saraksta, saglabājot jau izsniegto QR derīgumu.
 

@@ -75,11 +75,12 @@ function withFieldAction(action) {
         ? navigator.locks.request('routecheck:fields:' + currentAttempt, run)
         : run();
 }
+const answerRevealDuration = t => hasFieldLimits(t) ? fieldVisibilityMs('fieldRevealSeconds', t) : 3000;
 function consumeReveal(k, j) {
     const t = task();
-    if (!limitedAnswer(k, j, t)) return;
+    if (t.given[answerLocation(k, j, t)[0]]) return;
     const { key, filled, reveals, mayReveal } = answerAllowance(k, j, t);
-    if (!filled || !mayReveal || !fieldVisibilityMs('fieldRevealSeconds', t)) return;
+    if (!filled || !mayReveal || !answerRevealDuration(t)) return;
     if (Number.isFinite(mayReveal)) {
         updateFieldUsage(key, { reveals: reveals + 1 });
         refreshResume(true);

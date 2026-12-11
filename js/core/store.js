@@ -33,6 +33,31 @@ function cardFamilies() {
     }
     return [...families.values()];
 }
+const cardTitleKey = value => String(value ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('lv');
+function availableCardTitle(value, used = new Set(cardFamilies().map(({ card }) => cardTitleKey(card.title)))) {
+    const base = (String(value ?? '').trim() || uiText('Jauna maršruta kartīte')).slice(0, 120);
+    let name = base;
+    for (let n = 2; used.has(cardTitleKey(name)); n++) {
+        const suffix = ` (${n})`;
+        name = base.slice(0, 120 - suffix.length).trimEnd() + suffix;
+    }
+    return name;
+}
+function ensureUniqueCardTitles(existing = new Set()) {
+    const families = cardFamilies();
+    const used = new Set(families.map(({ card }) => cardTitleKey(card.title)));
+    const seen = new Set();
+    const ordered = [...families.filter(({ id }) => existing.has(id)), ...families.filter(({ id }) => !existing.has(id))];
+    for (const { card } of ordered) {
+        const key = cardTitleKey(card.title);
+        if (key && !seen.has(key)) {
+            seen.add(key);
+            continue;
+        }
+        card.title = availableCardTitle(card.title, used);
+        used.add(cardTitleKey(card.title));
+    }
+}
 function copyCardSettings(source, record) {
     Object.assign(record, { title: source.title, refs: cp(source.refs), cfg: cp(source.cfg), given: cp(source.given), graded: cp(source.graded) });
     return record;
@@ -115,6 +140,7 @@ async function loadWorkspace() {
     if (x && x.v === 4 && x.tasks && typeof x.tasks === 'object') workspace = { v: 4, activeId: x.activeId, tasks: x.tasks, base: x.base || '', pending: Array.isArray(x.pending) ? x.pending : [], insDefault: Array.isArray(x.insDefault) ? x.insDefault : [], profile: x.profile && typeof x.profile === 'object' ? { name: String(x.profile.name || '').slice(0, 60), check: x.profile.check !== false, sound: x.profile.sound !== false } : { name: '', check: true, sound: true } };
     Object.values(workspace.tasks).forEach(migratePermissions);
     groupOldCopies();
+    ensureUniqueCardTitles();
     if (workspace.base && !base) base = workspace.base;
     if (!Object.keys(workspace.tasks).length) { const r = newRecord(); workspace.tasks[r.id] = r; workspace.activeId = r.id; }
     if (!workspace.tasks[workspace.activeId]) workspace.activeId = Object.keys(workspace.tasks)[0];
@@ -124,6 +150,7 @@ async function loadWorkspace() {
 }
 async function createTask(sample = false, cardTemplate = false) {
     const r = newRecord(sample);
+    r.title = availableCardTitle(r.title);
     if (cardTemplate) r.cardTemplate = true;
     workspace.tasks[r.id] = r;
     await activate(r.id);
@@ -131,7 +158,7 @@ async function createTask(sample = false, cardTemplate = false) {
 }
 async function duplicateTask(taskId, { title, group = '', school = '', keepPlan = false } = {}) {
     captureActive(); const s = workspace.tasks[taskId], r = newRecord();
-    Object.assign(r, { title: title ?? s.title + ' (kopija)', group, school, refs: cp(s.refs), cfg: cp(s.cfg), given: cp(s.given), graded: cp(s.graded) });
+    Object.assign(r, { title: availableCardTitle(title ?? s.title.slice(0, 112) + uiText(' (kopija)')), group, school, refs: cp(s.refs), cfg: cp(s.cfg), given: cp(s.given), graded: cp(s.graded) });
     if (!keepPlan) delete r.cfg.plan;
     workspace.tasks[r.id] = r; await activate(r.id); logCardDiagnostic('copy', 'created', r, { sourceCardId: s.id });
 }
@@ -255,6 +282,7 @@ async function importBackup(text) {
 // Apvieno uzdevumus no citas ierīces: jauns uzdevums tiek pievienots, esošajam pievieno trūkstošos darbus un incidentus.
 async function mergeTasks(tasks) {
     captureActive(); let added = 0, merged = 0;
+    const existingCards = new Set(cardFamilies().map(({ id }) => id));
     for (const r of Object.values(tasks)) {
         if (!r || typeof r.id !== 'string' || !Array.isArray(r.refs)) continue;
         migratePermissions(r);
@@ -309,6 +337,7 @@ async function mergeTasks(tasks) {
         logCardDiagnostic('copy', 'record_merged', cur, { keys: diagnosticKeyState(await importTaskKeys(cur.keys, cur.published)) });
     }
     groupOldCopies();
+    ensureUniqueCardTitles(existingCards);
     keyCache.clear(); const cur = workspace.activeId; workspace.activeId = ''; await activate(workspace.tasks[cur] ? cur : sortedTasks()[0].id);
     return { added, merged };
 }

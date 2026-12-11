@@ -185,7 +185,19 @@ label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bot
 main{padding:28px 32px 60px;min-width:0;max-width:1240px;width:100%;margin:0 auto}
 .foot{padding:14px 22px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px 18px;flex-wrap:wrap}
 .foot a{color:inherit}
-.tabbar{display:none}
+.tabbar,.mobile-instructor-nav{display:none}
+#desktopInstructorControls{display:contents}
+.instructor-controls{display:flex;align-items:center;gap:8px;min-width:0}
+.instructor-controls:empty{display:none}
+.create-menu{position:relative;flex:none;order:-1}
+.create-menu summary{display:grid;place-items:center;list-style:none;cursor:pointer}
+.create-menu summary::-webkit-details-marker{display:none}
+.create-menu summary:hover{background:var(--surface-2)}
+.create-menu summary svg{width:24px;height:24px}
+.create-menu[open] summary{color:var(--accent);background:var(--accent-soft)}
+.create-actions{position:absolute;z-index:1;top:calc(100% + 8px);right:0;min-width:max-content;display:grid;gap:4px;padding:6px;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+.create-actions button{justify-content:flex-start;min-height:44px}
+body.present .mobile-instructor-nav,body.preview .mobile-instructor-nav{display:none!important}
 
 .privacy-page{max-width:880px}
 .language-options{justify-content:flex-start}
@@ -319,8 +331,6 @@ table.editor td.leg{font-weight:700;white-space:nowrap}
 .wm{position:fixed;inset:0;z-index:25;pointer-events:none;background-repeat:repeat;opacity:1}
 .protected{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .protected input,.protected textarea{-webkit-user-select:text;user-select:text}
-.blackout{position:fixed;inset:0;z-index:9999;background:#0b0f0d;color:#e5ece7;display:grid;place-items:center;text-align:center;padding:30px;font-size:19px}
-.blackout[hidden]{display:none}
 
 /* Pamācība */
 .tutorial{max-width:600px;margin:0 auto}
@@ -389,13 +399,21 @@ body.present #layout{display:block}
 @media(max-width:900px){
  .top{padding:8px 14px;min-height:58px;gap:8px}
  .brand small{display:none}
- body.instructor .top{flex-wrap:wrap}
- body.instructor .taskswitch{order:1;flex:0 0 100%;max-width:none;min-height:44px}
+ body.instructor .top{flex-wrap:nowrap}
+ body.instructor .top .iconbtn{width:44px;min-height:44px;flex:none}
+ body.instructor #desktopInstructorControls{display:none}
+ body.instructor .mobile-instructor-nav{display:block;position:sticky;bottom:0;z-index:40;background:var(--surface)}
+ .mobile-instructor-nav .instructor-controls{position:relative;margin:0 8px;padding:6px 0}
+ .mobile-instructor-nav .taskswitch,.mobile-instructor-nav .session-switcher{flex:1;max-width:none;min-height:44px}
+ .mobile-instructor-nav .create-menu{position:static;order:0}
+ .mobile-instructor-nav .create-menu summary{width:44px;min-height:44px}
+ .mobile-instructor-nav .create-actions{inset:auto 0 100%}
+ #nextGroupName{scroll-margin-block:72px 122px}
  body.instructor section[id^=mv]{scroll-margin-top:118px}
  #layout{display:block}
  #nav-panel{display:none}
  main{padding:18px 16px 96px}
- body.instructor .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:sticky;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ body.instructor .tabbar{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
  .tabbar button{flex-direction:column;gap:2px;min-height:54px;padding:4px 2px;border:none;background:transparent;font-size:12px;color:var(--muted);border-radius:10px}
  .tabbar button svg{width:22px;height:22px}
  .tabbar button.active{color:var(--accent);background:var(--accent-soft)}
@@ -465,6 +483,7 @@ button.lg svg{width:22px;height:22px}
 /* Ievades kļūdas */
 .field-err{color:var(--bad);font-size:14px;font-weight:600;margin-top:4px;min-height:0}
 .field-err:empty{display:none}
+.field-error:not(:empty){margin-top:4px;color:var(--bad);font-size:14px}
 input[aria-invalid=true]{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
 .course .kp.miss{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
 .course .kp.miss::after{content:'!';position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:var(--bad);color:#fff;font-size:11px;line-height:16px}
@@ -750,14 +769,9 @@ body.hide-ans .sheet td,body.hide-ans .preview-table td{filter:blur(5px)}
 .saved-note svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--ok)}
 
 .qr-group{max-width:420px;margin:0 auto 6px;text-align:left}
-.newcard{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;margin-right:8px;border-radius:12px;background:var(--accent);color:var(--accent-ink);border:0;font-weight:700;cursor:pointer;white-space:nowrap}
-.newcard svg{width:18px;height:18px}
-@media(max-width:700px){.newcard span{display:none}.newcard{padding:0 10px}}
-@media(max-width:360px){body.instructor .top{column-gap:5px}body.instructor .top .newcard{margin-right:0}}
 /* Rindu pogas (+ ×) vienmēr redzamas, arī šaurā ekrānā, kad tabula ritinās uz sāniem */
 table.editor td.rowtools,table.editor thead th:last-child:empty{position:sticky;right:0;z-index:1;background:var(--surface);box-shadow:-10px 0 12px -10px rgba(0,0,0,.25)}
 table.editor td.rowtools{padding-left:8px}
-.newcard:hover,.newcard:focus-visible{background:var(--accent-hover);color:var(--accent-ink)}
 
 .scale-box{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:12px 16px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
 .scale-box span{color:var(--muted)}
@@ -1348,10 +1362,6 @@ body.hide-ans input[data-ref]:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .cf-table input{min-width:90px}
 .cf-table td input[aria-invalid=true],.cf-row input[aria-invalid=true]{border-color:var(--bad)}
 /* Izglītojamā aizpildītie lauki aizmiglojas (ekrānuzņēmumam); redzams tikai rakstāmais vai pieskartais */
-body.standalone input[data-answer]:not([data-given]):not(:focus):not(:placeholder-shown),body.preview input[data-answer]:not([data-given]):not(:focus):not(:placeholder-shown){color:transparent!important;text-shadow:0 0 10px color-mix(in srgb,var(--ink) 85%,transparent);background-image:var(--eye-ico);background-repeat:no-repeat;background-position:right 10px center;background-size:18px;padding-right:34px}
-.bl{filter:blur(6px);cursor:pointer;transition:filter .15s;user-select:none;-webkit-user-select:none}
-.bl.peek{filter:none}
-.bl:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 /* Pārskats: posmi kā kartītes uz sāniem */
 .rv{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,86%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding-bottom:8px}
 @media(min-width:900px){.rv{grid-auto-columns:minmax(300px,32%)}}
@@ -1377,15 +1387,6 @@ body.standalone input[data-answer]:not([data-given]):not(:focus):not(:placeholde
 .ins-del svg{width:18px;height:18px}
 .ins-del:hover{background:var(--bad-soft)}
 /* ===== 6.9: kartīte pa punktiem, tabulas pārskats, aizmiglojums ar aci centrā ===== */
-body.standalone input[data-cell]:not(:focus):not(:placeholder-shown),body.preview input[data-cell]:not(:focus):not(:placeholder-shown){color:transparent!important;text-shadow:0 0 10px color-mix(in srgb,var(--ink) 85%,transparent)}
-body.standalone input[data-answer]:not([data-given]):not(:focus):not(:placeholder-shown),body.preview input[data-answer]:not([data-given]):not(:focus):not(:placeholder-shown),
-body.standalone input[data-cell]:not(:focus):not(:placeholder-shown),body.preview input[data-cell]:not(:focus):not(:placeholder-shown){background-image:var(--eye-ico);background-repeat:no-repeat;background-position:center;background-size:22px;padding-right:14px}
-.bl{filter:none;position:relative;display:inline-block;min-width:3.2em;color:transparent!important;text-shadow:0 0 9px color-mix(in srgb,var(--ink) 80%,transparent)}
-.bl::after{content:'';position:absolute;inset:0;background:var(--eye-ico) center/20px no-repeat;pointer-events:none}
-.bl.peek{color:inherit!important;text-shadow:none}
-.bl.peek::after{display:none}
-.sheet .bl{color:transparent!important;text-shadow:0 0 8px rgba(27,58,143,.85)}
-.sheet .bl.peek{color:var(--ink-pen)!important}
 .cf-pips{flex-wrap:wrap;overflow:visible}
 .cf-pip{min-width:0;flex:1 1 72px}
 .cf-nav{display:flex;gap:10px;justify-content:space-between;margin-top:14px}
@@ -1401,7 +1402,7 @@ body.standalone input[data-cell]:not(:focus):not(:placeholder-shown),body.previe
 .rvt thead th{background:var(--surface-2);font-size:13px;color:var(--muted);white-space:nowrap}
 .rvt tbody th{position:sticky;left:0;background:var(--surface);z-index:1;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .rvt td{min-width:96px}
-.rvt td.mono .bl,.rvt td.mono .rt-empty{font-family:var(--mono,ui-monospace,monospace)}
+.rvt td.mono .rt-empty{font-family:var(--mono,ui-monospace,monospace)}
 .rt-pt{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px}
 .rt-empty{color:var(--muted)}
 .rvt td.empty{background:color-mix(in srgb,var(--near) 12%,transparent)}
@@ -1699,37 +1700,35 @@ table.editor td.rowtools .rt{width:44px;height:44px;margin-left:6px;border-radiu
 .ins-opt.other.on .ins-name{color:var(--ink)}
 .ins-pick.bad .ins-opt{border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}
 
-/* Darba lauku atklāšana un saglabāšana. */
-.field-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-.field-actions input{flex:1 1 7ch;min-width:0;width:100%}
-.field-actions button,.field-reveal{min-height:44px;padding:4px 8px;gap:4px;font-size:.875rem}
-.field-actions .iconbtn{width:44px;padding:0}
-.field-editor[hidden],.field-actions[hidden],.field-value[hidden]{display:none}
-.field-value{display:block;overflow-wrap:anywhere;user-select:none}
-.rvt td .field-reveal span{display:inline}
-.field-entry-wrap{position:relative;overflow:hidden}
-.field-entry-wrap input[data-field-entry]{color:transparent!important;caret-color:var(--ink);font-family:var(--mono,ui-monospace,monospace);letter-spacing:normal}
-.field-entry-wrap input[data-field-entry]::placeholder{color:var(--muted)}
+/* Viena izmēra lauks ievadei, darbību ikonām un atklātai vērtībai. */
+.field-box{display:grid;min-width:0;width:100%;min-height:46px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface)}
+.field-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.cf-table .field-box{min-width:90px}
+.field-box .field-editor{position:relative;overflow:hidden;border-radius:inherit}
+.field-box input{width:100%;min-width:0;min-height:44px;height:44px;border:0;border-radius:inherit;margin:0;background:transparent;box-shadow:none;padding:0 12px}
+.field-box input.field-value{color:var(--ink);cursor:default;user-select:none}
+.field-actions{display:flex;align-items:center;justify-content:center;min-height:44px}
+.field-actions .field-icon{min-width:44px;min-height:44px;padding:0 4px;gap:4px;border:0;background:transparent;font-size:.875rem}
+.field-icon svg{width:18px;height:18px;flex-shrink:0}
+.field-icon span:empty{display:none}
+.field-editor input[data-field-masked]{color:transparent!important;caret-color:var(--ink);font-family:var(--mono,ui-monospace,monospace);letter-spacing:normal}
+.field-editor input[data-field-masked]::placeholder{color:var(--muted)}
 .field-echo{position:absolute;inset:0 auto 0 12px;display:flex;align-items:center;font-family:var(--mono,ui-monospace,monospace);font-size:16px;white-space:pre;pointer-events:none;user-select:none;-webkit-user-select:none;color:var(--ink)}
-.field-actions:empty{display:none}
-.limited-field.rejected{border:1px solid var(--bad);border-radius:8px;padding:4px;background:var(--bad-soft)}
-.field-unlock{color:var(--bad)}
-.field-entry-wrap input[data-field-entry]::-ms-reveal{display:none}
+.answer-field.rejected .field-box,.field-box:has(input[aria-invalid=true]){border-color:var(--bad)}
+.answer-field.rejected .field-box{background:var(--bad-soft)}
+.field-icon[data-field-unlock]{color:var(--bad)}
 
 /* Kartītes noklusējumi un grupu nodarbības. */
 .session-switcher{display:flex;gap:8px;max-width:min(48vw,620px);min-width:0}
-.session-switcher select{min-width:0;max-width:50%}
+.session-switcher .taskswitch{flex:1 1 0;min-width:0;max-width:50%}
 .session-settings{min-inline-size:0;margin:0;padding:0;border:0;display:grid;gap:12px}
 .session-list{margin:8px 0 0 18px;padding-left:12px;border-left:1px solid var(--line)}
 .session-row h3{font-size:1rem}
-.field-reveal-slot,.field-entry-wrap[style]{width:calc(var(--answer-ch, 9ch) + 26px);max-width:100%;font-family:var(--mono,ui-monospace,monospace)}
-.field-reveal-slot{display:grid;min-height:44px}
-.field-reveal-slot>*{grid-area:1/1;width:100%;height:44px;min-height:44px;margin:0}
-.field-reveal-slot input.field-value{min-width:0;padding:0 12px;color:var(--ink);cursor:default}
-.field-reveal-slot>[hidden]{display:none}
-@media(max-width:900px){
- body.instructor .session-switcher{order:1;flex:0 0 100%;max-width:none}
- body.instructor .session-switcher .taskswitch{flex:1 1 0;max-width:50%}
+@media(max-width:370px){
+ body.instructor .top{gap:4px;padding-inline:8px}
+ body.instructor .top .brand{gap:5px}
+ body.instructor .top .brand svg{width:25px;height:25px}
+ body.instructor .top .brand b{font-size:15px;letter-spacing:0}
 }
 @media(max-width:480px){
  .task-family .taskrow,.session-row{grid-template-columns:1fr}
