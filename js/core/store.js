@@ -280,6 +280,7 @@ async function mergeTasks(tasks) {
         for (const s of r.subs || []) {
             const saved = cur.subs.find(y => y.id === s.id);
             if (!saved) cur.subs.push(s);
+            else if (receiptRevision(s.returnRevision) > receiptRevision(saved.returnRevision)) Object.assign(saved, s);
             else if (!saved.task && s.task) saved.task = s.task;
         }
         for (const s of r.incidents || []) if (!cur.incidents.some(y => y.incidentId === s.incidentId)) cur.incidents.push(s);

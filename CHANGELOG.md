@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.16.20 — Iesniegta darba labošana ar atļauju
+- Kamēr iesnieguma QR vēl ir pieejams, izglītojamais var ar incidenta QR lūgt nodarbību vadītājam atļauju atjaunot kartīti uz trim minūtēm. Atkārtots iesniegums aizstāj iepriekšējo.
+
 ## 6.16.19 — Grupu nodarbības zem kartītes
 - „Nākamā grupa” sagatavo atsevišķu nodarbību, kuras iestatījumus var pielāgot pirms QR publicēšanas. Rezultātus un incidentus glabā pie nodarbības.
 - Izglītojamā laukiem noņemtas paroles ievades pazīmes un automātiskās aizpildes pieprasījums. Atklājot vērtību, acs ikonu un skaitītāju aizstāj tikai lasāma vērtība tajā pašā izmērā.

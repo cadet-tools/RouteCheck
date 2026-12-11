@@ -56,7 +56,7 @@ function syncFieldUsage() {
     if (!standalone || previewMode) return;
     try {
         const saved = JSON.parse(localStorage.getItem(draftKey()) || 'null');
-        if (saved?.attempt !== attempt) return;
+        if (saved?.attempt !== attempt || receiptRevision(saved.returnRevision) < returnRevision) return;
         // Iegūst jaunāko vērtību un skaitītājus arī tad, ja storage notikums vēl nav pienācis.
         if (Array.isArray(saved.answers) && saved.answers.length === task().n) answers = saved.answers;
         adoptFieldUsage(saved.fieldUsage);

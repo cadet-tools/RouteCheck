@@ -220,6 +220,7 @@ function helpPage() {
         sec(uiText('Pēc nodarbības'), [
             uiText`<b>Rezultāti.</b> Pārskatā un Rezultātos redzams izvēlētais vērtēšanas veids. Atlasot tabulas šūnu, vari salīdzināt ievadīto vērtību ar pareizo atbildi. Koordinātes ir sadalītas X un Y grupās. Lejupielādē CSV (atveras Excel) vai drukā. ${go('review', uiText('Rezultāti'))}`,
             uiText`<b>Parādi izglītojamajam vērtējumu.</b> Spied „Rādīt rezultātu izglītojamajam” konkrētajā darbā vai „Rādīt rezultātus prezentācijā” kopskatā. Izglītojamais noskenē savu rezultāta QR tajā pašā pārlūkā, kurā pildīja kartīti.`,
+            uiText('Ja izglītojamais lūdz labot iesniegumu, noskenē incidenta QR un izvēlies „Atļaut labot iesniegumu”. Parādi atbloķēšanas QR. Izglītojamajam pēc atļaujas nolasīšanas ir 3 minūtes labošanai.'),
             uiText('Iesnieguma QR ir pieejams desmit minūtes. Kopsavilkums ir pieejams desmit minūtes no pirmās saņemšanas tajā pašā pārlūkā.'),
             uiText`<b>Rezerves kopija:</b> lejupielādē pēc katras nodarbības. Ar to var atjaunot datus vai pārnest uz citu datoru. ${go('data', uiText('Dati un kopija'))}`]) +
         sec(uiText('Svarīgi zināt'), [

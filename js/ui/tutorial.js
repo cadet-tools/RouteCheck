@@ -15,7 +15,8 @@ function tutorialRules(t, reminder = false) {
         ${fieldLimit(t.revealLimit) !== null ? uiText`<p class="mt-s">Atklāšanas reizes katrā laukā: ${t.revealLimit}. Sasniedzot limitu, vērtību vairs nevar atklāt.</p>` : ''}
         ${fieldLimit(t.editLimit) !== null ? uiText`<p class="mt-s">Labojumi katrā laukā: ${t.editLimit}. Kad labojumi izlietoti, lauks tiek bloķēts.</p>` : ''}
         <p class="mt-s">Viena punkta koordinātēm ir kopīgi skaitītāji visā kartītē.</p>` : ''}
-        <p class="mt-s">Pārskatam ir 3 minūtes. Iesniedzot kartīti, rīks dzēš atbildes no šīs ierīces.</p>
+        <p class="mt-s">Pārskatam ir 3 minūtes. Iesniedzot kartīti, rīks dzēš atbildes no rediģējamā melnraksta.</p>
+        <p class="mt-s">Pēc iesniegšanas kartīti var atvērt tikai ar nodarbību vadītāja atļauju, kamēr ir derīgs iesnieguma QR.</p>
         <p class="mt-s">Parādi iesnieguma QR 10 minūšu laikā. Kopsavilkumu vari skatīt 10 minūtes pēc tā saņemšanas.</p></div>`;
 }
 function showStudentReminder() {

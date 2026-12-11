@@ -3,7 +3,7 @@ const STUDENT_REVIEW_MS = 3 * 60000, STUDENT_QR_MS = 10 * 60000;
 const COMPLETION_PREFIX = 'routecheck:completion:';
 const completionKey = id => COMPLETION_PREFIX + id;
 const unsavedCompletions = new Map();
-let completionView = null, reviewUntil = 0, submitting = false, autoSubmitFailed = false, reviewSealed = false;
+let completionView = null, reviewUntil = 0, returnEditWindow = false, returnRevision = 0, receiptReturnOpen = false, submitting = false, autoSubmitFailed = false, reviewSealed = false;
 
 function writeCompletion(record) {
     try {
@@ -88,7 +88,7 @@ function clearStudentWorkMemory() {
         lockedUntil = 0; lockStart = 0; incident = null; incidentLink = ''; unlockCode = '';
         violationCount = 0; stopAlarm();
     }
-    reviewUntil = 0; autoSubmitFailed = false; reviewSealed = false; submitAsk = false; whoOpen = false;
+    reviewUntil = 0; returnEditWindow = false; returnRevision = 0; receiptReturnOpen = false; autoSubmitFailed = false; reviewSealed = false; submitAsk = false; whoOpen = false;
     tutorialDone = false; tutorialHelp = false; tutorialCoord = ''; tutorialAngle = ''; tutorialDistance = '';
     touched.clear(); visited.clear();
     clearCalcNudge();
@@ -137,8 +137,9 @@ function refreshStudentCompletion() {
     }
     return false;
 }
-function finaliseStudentSubmission(t, submittedAttempt, encrypted) {
-    const record = readCompletion(t.id) || { id: t.id, attempt: submittedAttempt, packetLink: encrypted, expiresAt: Date.now() + STUDENT_QR_MS };
+function finaliseStudentSubmission(t, submittedAttempt, encrypted, returnInfo, expiresAt = Date.now() + STUDENT_QR_MS) {
+    const record = readCompletion(t.id) || { id: t.id, attempt: submittedAttempt, packetLink: encrypted, expiresAt, ...(returnRevision ? { returnRevision } : {}),
+        ...(returnInfo ? { returnInfo } : {}) };
     writeCompletion(record);
     rememberCompletion(t.id);
     deleteCompletedDraft(t.id);
@@ -153,10 +154,10 @@ function expiredStudentResult() {
 }
 function retainStudentFeedback(receipt, hash) {
     const current = readCompletion(receipt.id);
-    if (!current || current.closed || current.attempt !== receipt.attempt) {
+    if (!current || current.closed || current.attempt !== receipt.attempt || receiptRevision(current.returnRevision) !== receiptRevision(receipt.returnRevision) || (!current.resultHash && current.packetLink !== receipt.packetLink)) {
         throw expiredStudentResult();
     }
-    const record = { id: current.id, attempt: current.attempt, resultHash: hash,
+    const record = { id: current.id, attempt: current.attempt, resultHash: hash, ...(current.returnRevision ? { returnRevision: current.returnRevision } : {}),
         expiresAt: current.resultHash ? current.expiresAt : Date.now() + STUDENT_QR_MS };
     writeCompletion(record);
     rememberCompletion(record.id);
