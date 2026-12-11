@@ -1126,6 +1126,36 @@ async function student(taskLink, storage) {
     pass('instructor back restores the preceding view, active card and scroll without adding a forward entry');
   }
 
+  {
+    const phone = await makeContext(), P = phone.run;
+    phone.ctx.File = require('node:buffer').File;
+    P(`navigator.userAgent = 'iPhone'; var sharedFiles = 0, downloads = 0, backupFile;
+       downloadFile = (...args) => { downloads++; backupFile = args; };
+       navigator.canShare = ({files}) => files[0].type === 'application/json';
+       navigator.share = async ({files}) => { sharedFiles++; backupFile = files[0]; throw {name:'AbortError'}; }`);
+    assert.match(await P('exportBackup()'), /atcelta/);
+    assert.ok(!P('workspace.lastBackup'));
+    assert.equal(P("readDiagnostics().filter(x => x.outcome === 'backup_exported').length"), 0);
+    P(`navigator.share = async ({files}) => { sharedFiles++; backupFile = files[0]; }`);
+    assert.match(await P('exportBackup()'), /nodota saglabāšanai/);
+    assert.equal(P('downloads'), 0);
+    assert.equal(P('sharedFiles'), 2);
+    assert.match(P('backupFile.name'), /^routecheck-rezerves-kopija-.*\.json$/);
+    assert.equal(JSON.parse(await P('backupFile.text()')).format, 'routecheck-backup');
+    const savedAt = P('workspace.lastBackup');
+    const reopened = await makeContext(url, phone.storage);
+    assert.equal(reopened.run('workspace.lastBackup'), savedAt);
+    P(`navigator.userAgent = 'Macintosh'; navigator.maxTouchPoints = 5; navigator.canShare = () => false`);
+    await assert.rejects(() => P('exportBackup()'), /nevar atvērt/);
+    assert.equal(P('downloads'), 0);
+    assert.equal(P('workspace.lastBackup'), savedAt);
+    P(`navigator.maxTouchPoints = 0`);
+    assert.match(await P('exportBackup()'), /lejupielādēta/);
+    assert.equal(P('downloads'), 1);
+    assert.equal(JSON.parse(P('backupFile[1]')).format, 'routecheck-backup');
+    pass('Apple mobile backups use native file sharing, preserve cancellation and avoid a blob download fallback');
+  }
+
   // Izglītojamā ievades validācija.
   const sv = (await student(taskLink)).run;
   assert.equal(sv("sanitizeField('from','02a31-8901x9')"), '02318901'); assert.equal(sv("sanitizeField('angle','12,5,3°')"), '12,53'); assert.equal(sv("sanitizeField('distance','350 m')"), '350'); assert.equal(sv("sanitizeField('mark','x'.repeat(50)).length"), 20);

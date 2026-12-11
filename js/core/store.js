@@ -137,7 +137,7 @@ async function activate(taskId) {
 async function loadWorkspace() {
     let x = null;
     try { x = JSON.parse(localStorage.getItem(WS_KEY) || 'null'); } catch { }
-    if (x && x.v === 4 && x.tasks && typeof x.tasks === 'object') workspace = { v: 4, activeId: x.activeId, tasks: x.tasks, base: x.base || '', pending: Array.isArray(x.pending) ? x.pending : [], insDefault: Array.isArray(x.insDefault) ? x.insDefault : [], profile: x.profile && typeof x.profile === 'object' ? { name: String(x.profile.name || '').slice(0, 60), check: x.profile.check !== false, sound: x.profile.sound !== false } : { name: '', check: true, sound: true } };
+    if (x && x.v === 4 && x.tasks && typeof x.tasks === 'object') workspace = { v: 4, activeId: x.activeId, tasks: x.tasks, base: x.base || '', lastBackup: Number.isSafeInteger(x.lastBackup) && x.lastBackup > 0 && x.lastBackup <= Date.now() ? x.lastBackup : 0, pending: Array.isArray(x.pending) ? x.pending : [], insDefault: Array.isArray(x.insDefault) ? x.insDefault : [], profile: x.profile && typeof x.profile === 'object' ? { name: String(x.profile.name || '').slice(0, 60), check: x.profile.check !== false, sound: x.profile.sound !== false } : { name: '', check: true, sound: true } };
     Object.values(workspace.tasks).forEach(migratePermissions);
     groupOldCopies();
     ensureUniqueCardTitles();
@@ -253,11 +253,33 @@ function downloadFile(name, text, type) {
     document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 const today = () => new Date().toISOString().slice(0, 10);
+function usesAppleMobileBackup() {
+    const ua = navigator.userAgent || '';
+    return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+}
 async function exportBackup() {
     const text = backupJSON();
-    downloadFile('routecheck-rezerves-kopija-' + today() + '.json', text, 'application/json');
+    const name = 'routecheck-rezerves-kopija-' + today() + '.json';
+    const type = 'application/json';
+    const useShareSheet = usesAppleMobileBackup();
+    if (useShareSheet) {
+        const unavailable = uiText('Šis pārlūks nevar atvērt faila saglabāšanas izvēlni. Atver RouteCheck pārlūkā Safari vai izveido kopiju datorā.');
+        if (typeof File !== 'function' || typeof navigator.share !== 'function') throw Error(unavailable);
+        const files = [new File([text], name, { type })];
+        if (!navigator.canShare?.({ files })) throw Error(unavailable);
+        // Failu nodod sistēmas izvēlnei tieši no pogas klikšķa, neveidojot pārlūka navigāciju.
+        try { await navigator.share({ files }); }
+        catch (error) {
+            if (error?.name === 'AbortError') return uiText('Rezerves kopijas saglabāšana atcelta.');
+            throw Error(uiText('Rezerves kopijas saglabāšanas izvēlni neizdevās atvērt. Mēģini vēlreiz.'));
+        }
+    } else {
+        downloadFile(name, text, type);
+    }
     workspace.lastBackup = Date.now(); saveWorkspace();
     logDiagnostic('copy', 'backup_exported', { ref: await diagnosticRef(text) });
+    return useShareSheet ? uiText('Rezerves kopija nodota saglabāšanai. Pārbaudi to lietotnē Faili, ja izvēlējies tur saglabāt.')
+        : uiText('Rezerves kopija lejupielādēta.');
 }
 // Apvieno rezerves kopiju ar esošo darba vidi: jauni uzdevumi tiek pievienoti, esošajiem apvieno iesniegumus/incidentus.
 async function importBackup(text) {

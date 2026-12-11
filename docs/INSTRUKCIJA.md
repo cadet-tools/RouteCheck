@@ -91,6 +91,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 Privātuma politiku atver sadaļā **Par rīku** vai no kājenes. Nodarbību vadītāja vidē paliek pieejama ierastā navigācija.
 
 - Dati ir tikai šajā pārlūkā. Ja izdzēsīsi pārlūka datus vai izmantosi citu datoru, tos neredzēsi. Pārnešanai lieto rezerves kopiju.
+- iPhone un iPad pēc **Lejupielādēt kopiju** sistēmas izvēlnē izvēlies **Saglabāt mapē Faili**.
 - Rezerves kopijas fails satur atslēgas un izglītojamo rezultātus. Glabā to drošā vietā.
 - Kopīgā datorā beigās izvēlies **Dati un kopija → Dzēst visus datus**.
 - Stilu maina **Iestatījumi → Izskats**: pēc ierīces, kartes papīrs, grafīts, neitrāli tumšs, OLED melns vai pielāgota fona krāsa (akcenti pielāgojas paši). Poga augšā pārslēdz stilus pēc kārtas.
