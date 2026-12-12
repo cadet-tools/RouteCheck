@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.16.26 — Kājene telefonā vairs neslēpjas aiz apakšējās joslas
+- Telefonā nodarbību vadītāja apakšējā josla (kartīšu izvēle un pogas) ir piestiprināta ekrāna apakšā, un lapai apakšā tiek atstāta vieta tieši joslas augstumā. Kājene ir redzama līdz galam arī instalētā tīmekļa lietotnē (iPhone ar apakšējo joslu).
+
 ## 6.16.25 — Rezerves kopiju saglabāšana iPhone un iPad
 - iPhone un iPad rezerves kopiju piedāvā saglabāt sistēmas izvēlnē, neveidojot pagaidu faila lapu Safari vēsturē. Aizverot izvēlni, kopiju neatzīmē kā saglabātu.
 

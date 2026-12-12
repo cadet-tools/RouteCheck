@@ -330,3 +330,12 @@ function render() {
     if (isStudent) { keepAwake(); armBackGuard(); if (standalone && !render.persisted) { render.persisted = true; askPersist(); } }
     saveWorkspace(); saveDraft();
 }
+
+// Telefona instruktora apakšējā josla ir fiksēta ekrāna apakšā; lapai apakšā atstāj tieši tik daudz vietas, cik josla aizņem
+// (arī instalētā tīmekļa lietotnē ar iPhone apakšējo joslu), lai kājene neslēptos aiz pogām.
+(function trackMobileNav() {
+    if (typeof document === 'undefined' || typeof ResizeObserver === 'undefined') return;
+    const el = document.getElementById('mobileInstructorNav'); if (!el) return;
+    const set = () => document.documentElement.style.setProperty('--mnav-h', Math.ceil(el.getBoundingClientRect().height) + 'px');
+    try { new ResizeObserver(set).observe(el); } catch { } set();
+})();

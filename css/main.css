@@ -1758,3 +1758,10 @@ table.editor td.rowtools .rt{width:44px;height:44px;margin-left:6px;border-radiu
 @media(max-width:380px){
  body.instructor .top:has(.instructor-back) .brand b{display:none}
 }
+
+/* Telefona instruktora josla — fiksēta; lapai apakšā vieta joslas augstumā, lai kājene neslēpjas (arī tīmekļa lietotnē) */
+@media(max-width:900px){
+ body.instructor .mobile-instructor-nav{position:fixed;left:0;right:0;bottom:0}
+ body.instructor{padding-bottom:var(--mnav-h,124px)}
+ body.instructor main{padding-bottom:24px}
+}

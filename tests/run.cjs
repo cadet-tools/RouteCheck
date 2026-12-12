@@ -1823,6 +1823,9 @@ async function student(taskLink, storage) {
     assert.match(R("tutorialStep=0; tutorial()"), /Private browsing is not allowed[^]*task rules still apply/);
     assert.match(L("tutorialStep=0; tutorial()"), /Privātais režīms nav atļauts[^]*spēkā arī privātajā režīmā/);
     pass('language is available in both headers and preserves a live learner attempt and leave count');
+    { const css = fs.readFileSync(path.join(root, 'css/main.css'), 'utf8'), rjs = fs.readFileSync(path.join(root, 'js/ui/render.js'), 'utf8');
+      assert.match(css, /body\.instructor \.mobile-instructor-nav\{position:fixed;left:0;right:0;bottom:0\}/); assert.match(css, /padding-bottom:var\(--mnav-h/); assert.match(rjs, /--mnav-h/); }
+    pass('phone instructor bar is fixed and the page reserves its measured height so the footer is never hidden');
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });
