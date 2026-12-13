@@ -490,6 +490,12 @@ function paintTyping(edit) {
     if (!edit.entry.isConnected) { if (activeTyping === edit) activeTyping = null; return; }
     const now = Date.now(), echo = edit.entry.nextElementSibling;
     echo.textContent = edit.symbols.map((symbol, i) => symbol === '_' || edit.until[i] > now ? symbol : '•').join('');
+    // Atbalss burtiem jābūt tieši tajā vietā un izmērā, kur lauka (neredzamais) teksts — citādi kursors un cipari nesakrīt.
+    try {
+        const cs = getComputedStyle(edit.entry);
+        echo.style.fontSize = cs.fontSize; echo.style.fontFamily = cs.fontFamily; echo.style.letterSpacing = cs.letterSpacing; echo.style.fontWeight = cs.fontWeight;
+        echo.style.left = (parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth) + (edit.entry.offsetLeft || 0)) + 'px';
+    } catch { }
     echo.style.transform = `translateX(-${edit.entry.scrollLeft}px)`;
     const next = edit.until.filter(end => end > now);
     if (next.length) edit.timer = setTimeout(() => paintTyping(edit), Math.min(...next) - now);

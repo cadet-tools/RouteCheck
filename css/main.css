@@ -1711,8 +1711,8 @@ table.editor td.rowtools .rt{width:44px;height:44px;margin-left:6px;border-radiu
 .field-actions .field-icon{min-width:44px;min-height:44px;padding:0 4px;gap:4px;border:0;background:transparent;font-size:.875rem}
 .field-icon svg{width:18px;height:18px;flex-shrink:0}
 .field-icon span:empty{display:none}
-.field-editor input[data-field-masked]{color:transparent!important;caret-color:var(--ink);font-family:var(--mono,ui-monospace,monospace);letter-spacing:normal}
-.field-editor input[data-field-masked]::placeholder{color:var(--muted)}
+.field-editor input[data-field-masked]{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:var(--ink);font-family:var(--mono,ui-monospace,monospace);letter-spacing:normal}
+.field-editor input[data-field-masked]::placeholder{color:var(--muted);-webkit-text-fill-color:var(--muted)}
 .field-echo{position:absolute;inset:0 auto 0 12px;display:flex;align-items:center;font-family:var(--mono,ui-monospace,monospace);font-size:16px;white-space:pre;pointer-events:none;user-select:none;-webkit-user-select:none;color:var(--ink)}
 .answer-field.rejected .field-box,.field-box:has(input[aria-invalid=true]){border-color:var(--bad)}
 .answer-field.rejected .field-box{background:var(--bad-soft)}
@@ -1831,7 +1831,7 @@ button.grp-end.ghost:hover,button.grp-del:hover{border-color:var(--bad)}
 .ce-pop .ce-opt{display:grid!important;justify-items:start;justify-content:stretch;text-align:left}
 
 /* Aizsegtā laukā atlasīts teksts paliek neredzams */
-.field-editor input[data-field-masked]::selection{color:transparent;background:transparent}
+.field-editor input[data-field-masked]::selection{color:transparent;-webkit-text-fill-color:transparent;background:transparent}
 .field-editor input[data-field-masked]::-moz-selection{color:transparent;background:transparent}
 /* 6.17.2: grupas QR atveras tās rindā */
 .grp-qr{grid-column:1/-1;display:grid;justify-items:center;gap:10px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
