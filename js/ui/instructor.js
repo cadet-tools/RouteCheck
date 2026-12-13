@@ -1,13 +1,9 @@
 const refsValid = () => { try { validateRefs(); return true; } catch { return false; } };
 function home() {
-    if (activeRecord()?.cardTemplate) return header(E(title), uiText('Kartītes noklusējumi'),
-        btn(uiText('Vērtēšana un laiks'), 'page', 'settings') + btn(uiText('Rediģēt kartīti'), 'page', 'editor')) +
-        groupsPanel(activeRecord().id);
+    if (activeRecord()?.cardTemplate) return templateHome(activeRecord());
     const list = subs.map(assess), avg = list.length ? Math.round(list.reduce((n, r) => n + r.pct, 0) / list.length) : null;
     const lastSub = subs.length, backedUp = workspace.lastBackup && (!lastSub || workspace.lastBackup > Date.now() - 864e5);
-    const backupAge = workspace.lastBackup ? Math.floor((Date.now() - workspace.lastBackup) / 864e5) : null;
-    const anySubs = Object.values(workspace.tasks).some(r => r.subs?.length);
-    const backupNote = !anySubs ? '' : backupAge === null ? uiText`<div class="notice warn"><span>Rezerves kopija vēl nav lejupielādēta. Ja pārlūka dati tiks izdzēsti, rezultāti pazudīs.</span>${btn(uiText('Lejupielādēt kopiju'), 'backup', '', 'primary sm')}</div>` : backupAge >= 7 ? uiText`<div class="notice warn"><span>Pēdējā rezerves kopija ir ${backupAge} dienas veca.</span>${btn(uiText('Lejupielādēt jaunu'), 'backup', '', 'primary sm')}</div>` : '';
+    const backupNote = homeBackupNote();
     const st = publicTask ? uiText`<span class="chip ok">Publicēts</span>` : uiText`<span class="chip">Melnraksts</span>`;
     const cta = publicTask ? btn(icon('qr') + uiText('Uzdevuma QR'), 'page', 'qr', 'primary lg') + btn(icon('scan') + uiText('Saņemt darbus'), 'page', 'transfer', 'lg') : btn(uiText('Publicēt uzdevumu'), 'publish', '', 'primary lg') + btn(uiText('Rediģēt kartīti'), 'page', 'editor', 'lg');
     const levels = list.length && gradingUsesLevels() ? ['AP', 'DA', 'NA'].map(l => `<span class="lvl lvl-${l}">${l} ${list.filter(r => levelOf(r.pct) === l).length}</span>`).join(' ') : '';
@@ -24,6 +20,53 @@ function home() {
         uiText`<div class="stats"><div class="stat"><div class="v">${subs.length}</div><div class="l">saņemti darbi</div></div><div class="stat"><div class="v">${avg === null ? '–' : avg + '%'}</div><div class="l">vidējais rezultāts</div></div><div class="stat"><div class="v">${incidents.length}</div><div class="l">pārkāpumi</div></div>${levels ? uiText`<div class="stat stat-wide"><div class="mark mt-s">${levels}</div><div class="l mt-s">apguves līmeņi</div></div>` : ''}${grades ? uiText`<div class="stat stat-wide">${grades}<div class="l mt-s">10 ballu sadalījums</div></div>` : ''}</div>` +
         uiText`<div class="grid2"><section class="card"><h2>Nodarbības gaita</h2><ol class="checklist mt">${steps.map(([d, t, s, b], i) => `<li class="${d ? 'done' : i === now ? 'now' : ''}"><div><b>${t}</b><span>${s}</span></div>${b}</li>`).join('')}</ol></section>` +
         uiText`<section class="card"><div class="section-title"><h2>Pēdējie darbi</h2>${subs.length ? btn(uiText('Visi rezultāti'), 'page', 'review', 'sm ghost') : ''}</div>${subs.length ? `<table class="results"><tbody>${subs.slice(-6).reverse().map(s => { const i = subs.indexOf(s), r = list[i]; return `<tr data-a="pickGo" data-v="${i}" tabindex="0"><td>${E(s.name)}<div class="muted small">${E(s.group)}</div></td><td class="pct">${r.pct}%</td><td>${markHtml(r.pct)}</td></tr>`; }).join('')}</tbody></table>` : uiText('<p class="muted">Kad noskenēsi pirmo iesniegumu, tas parādīsies šeit.</p>')}</section></div>`;
+}
+function homeBackupNote() {
+    const backupAge = workspace.lastBackup ? Math.floor((Date.now() - workspace.lastBackup) / 864e5) : null;
+    const anySubs = Object.values(workspace.tasks).some(r => r.subs?.length);
+    return !anySubs ? '' : backupAge === null ? uiText`<div class="notice warn"><span>Rezerves kopija vēl nav lejupielādēta. Ja pārlūka dati tiks izdzēsti, rezultāti pazudīs.</span>${btn(uiText('Lejupielādēt kopiju'), 'backup', '', 'primary sm')}</div>` : backupAge >= 7 ? uiText`<div class="notice warn"><span>Pēdējā rezerves kopija ir ${backupAge} dienas veca.</span>${btn(uiText('Lejupielādēt jaunu'), 'backup', '', 'primary sm')}</div>` : '';
+}
+// Kartītes (veidnes) pārskats (6.18.2): skaitļi un pēdējie darbi no visām šīs kartītes grupām.
+// Katru grupas darbu vērtē ar tās grupas atbildēm un iestatījumiem, tāpēc uz brīdi nomaina globālos refs/cfg/given/graded.
+function familyResults(cardId) {
+    const saved = { refs, cfg, given, graded }, out = [];
+    try {
+        for (const rec of groupSessions(cardId)) {
+            if (!rec.subs?.length) continue;
+            refs = rec.refs || []; cfg = migrateDist({ ...defaultCfg(), ...rec.cfg }); given = { ...defaultGiven(), ...rec.given }; graded = { ...defaultGraded(), ...rec.graded };
+            rec.subs.forEach((s, i) => { const r = assess(s); out.push({ rec, s, i, pct: r.pct, level: gradingUsesLevels() ? levelOf(r.pct) : '', grade: gradingUsesGrades() ? gradeOf(r.pct) : null, mark: markHtml(r.pct) }); });
+        }
+    } finally { ({ refs, cfg, given, graded } = saved); }
+    return out;
+}
+function templateHome(card) {
+    const groups = groupSessions(card.id), list = familyResults(card.id);
+    const avg = list.length ? Math.round(list.reduce((n, r) => n + r.pct, 0) / list.length) : null;
+    const incCount = groups.reduce((n, r) => n + (r.incidents?.length || 0), 0);
+    const activeCount = groups.filter(groupActive).length, started = groups.some(r => groupPhase(r) !== 'draft');
+    const backedUp = workspace.lastBackup && (!list.length || workspace.lastBackup > Date.now() - 864e5);
+    const levelRows = list.filter(r => r.level), gradeRows = list.filter(r => r.grade !== null);
+    const levels = levelRows.length ? ['AP', 'DA', 'NA'].map(l => `<span class="lvl lvl-${l}">${l} ${levelRows.filter(r => r.level === l).length}</span>`).join(' ') : '';
+    let grades = '';
+    if (gradeRows.length) { const counts = Array(11).fill(0); gradeRows.forEach(r => counts[r.grade]++); grades = uiText`<ul class="grade-distribution" aria-label="Balles un darbu skaits">${counts.map((c, g) => c ? `<li><b>${g}</b> <span>× ${c}</span></li>` : '').join('')}</ul>`; }
+    const chips = uiText`<span class="chip">Kartīte</span>` + uiText`<span class="chip">Grupas: ${groups.length}</span>` + (activeCount ? uiText`<span class="chip ok">Aktīvas: ${activeCount}</span>` : '') + (cfg.limit ? `<span class="chip">${cfg.limit} min</span>` : '');
+    const cta = btn(icon('qr') + uiText('Uzdevuma QR'), 'page', 'qr', 'primary lg') + btn(icon('scan') + uiText('Saņemt darbus'), 'page', 'transfer', 'lg');
+    const steps = [
+        [refsValid(), uiText('Sagatavo kartīti'), uiText('Pareizās atbildes un pielaides'), btn(uiText('Kartīte'), 'page', 'editor', 'sm')],
+        [groups.length > 0, uiText('Pievieno grupu'), uiText('Kurss, darba laiks — sarakstā zemāk'), btn(uiText('Grupas'), 'page', 'qr', 'sm')],
+        [started, uiText('Sāc nodarbību'), uiText('Grupas rindā spied „Sākt” un parādi QR'), btn(uiText('Rādīt QR'), 'page', 'qr', 'sm')],
+        [list.length > 0, uiText('Saņem darbus'), uiText('Skenē izglītojamo iesnieguma QR pēc kārtas'), btn(uiText('Saņemt'), 'page', 'transfer', 'sm')],
+        [!!backedUp && list.length > 0, uiText('Saglabā rezultātus'), uiText('CSV failā vai rezerves kopijā'), btn(uiText('Kopija'), 'backup', '', 'sm')],
+    ];
+    const now = steps.findIndex(s => !s[0]);
+    const recent = list.slice(-6).reverse();
+    const pick = typeof pageGroupPicker === 'string' ? pageGroupPicker : ''; if (pick) pageGroupPicker = '';
+    return homeBackupNote() +
+        uiText`<section class="hero"><div class="row">${chips}</div><h1 class="mt-s">${E(title)}</h1><p class="meta">${refs.length} posmi, ${cfg.gradeMode === 'procenti' ? uiText('vērtējums procentos') : gradeModeLabel().replace(/^./, c => c.toLowerCase())}</p>${pick}<div class="actions">${cta}${btn(uiText('Rediģēt kartīti'), 'page', 'editor', 'lg')}</div></section>` +
+        uiText`<div class="stats"><div class="stat"><div class="v">${list.length}</div><div class="l">saņemti darbi</div></div><div class="stat"><div class="v">${avg === null ? '–' : avg + '%'}</div><div class="l">vidējais rezultāts</div></div><div class="stat"><div class="v">${incCount}</div><div class="l">pārkāpumi</div></div>${levels ? uiText`<div class="stat stat-wide"><div class="mark mt-s">${levels}</div><div class="l mt-s">apguves līmeņi</div></div>` : ''}${grades ? uiText`<div class="stat stat-wide">${grades}<div class="l mt-s">10 ballu sadalījums</div></div>` : ''}</div>` +
+        groupsPanel(card.id) +
+        uiText`<div class="grid2 mt"><section class="card"><h2>Nodarbības gaita</h2><ol class="checklist mt">${steps.map(([d, t, s, b], i) => `<li class="${d ? 'done' : i === now ? 'now' : ''}"><div><b>${t}</b><span>${s}</span></div>${b}</li>`).join('')}</ol></section>` +
+        uiText`<section class="card"><div class="section-title"><h2>Pēdējie darbi</h2></div>${recent.length ? `<table class="results"><tbody>${recent.map(x => `<tr data-a="grpResults" data-v="${E(x.rec.id)}" tabindex="0"><td>${E(x.s.name)}<div class="muted small">${E(x.rec.group || x.s.group || '')}</div></td><td class="pct">${x.pct}%</td><td>${x.mark}</td></tr>`).join('')}</tbody></table>` : uiText('<p class="muted">Kad noskenēsi pirmo iesniegumu, tas parādīsies šeit.</p>')}</section></div>`;
 }
 function gradeDistribution(list) {
     const counts = Array(11).fill(0);

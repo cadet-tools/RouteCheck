@@ -145,3 +145,4 @@ Pēc iesnieguma QR izveides RouteWrite dzēš aizpildīto `routecheck:draft:<id>
 
 ## 6.18 — lauku atvēršana pēc kārtas
 - Uzdevuma QR var saturēt `rw: 1` (`cfg.revealWatch`). Izglītojamā pārlūks skaita atvērtos laukus: 3 dažādi lauki 60 s laikā bez labošanas starpā → notikums `Lauki atvērti pēc kārtas bez labošanas (iespējams ekrānuzņēmums) — <punkti>` iesnieguma `events`. Gala kartītes pārskatā (`subview === 'preview'`) neuzskaita. Citu vērtību noraida.
+- 6.18.2: kartītes (`cardTemplate`) pārskats `templateHome()` skaitļus un pēdējos darbus ņem no visām `groupSessions(cardId)`. `familyResults()` katras grupas darbus vērtē ar tās `refs`/`cfg`/`given`/`graded`, uz brīdi nomainot globālos mainīgos un tos atjaunojot (`finally`). Datu formāts nemainās.

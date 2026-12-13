@@ -1901,6 +1901,18 @@ async function student(taskLink, storage) {
     }
     pass('pages without a group picker show which group is open; End session explains that learner timers keep running');
     {
+      const g = await makeContext(), G = g.run;
+      G("refs=sampleRefs();title='Pārskata tests';saveWorkspace()");
+      const card = G('workspace.activeId'); G(`addGroupSession('${card}','7.a','',{prep:0,limit:0})`); G(`addGroupSession('${card}','7.b','',{prep:0,limit:0})`);
+      G(`groupSessions('${card}').forEach((r,gi)=>{ r.subs = [{name:'Testa Persona '+gi, group:r.group, answers: demo()}]; }); workspace.tasks[groupSessions('${card}')[0].id].incidents=[{incidentId:'t1',name:'X',type:'Y',time:'1'}]; saveWorkspace()`);
+      await G(`activate('${card}')`); assert.equal(G('!!activeRecord().cardTemplate'), true);
+      const n = G('refs.length'); G("page='home'"); G('render()'); const h = G("$('main').innerHTML");
+      assert.match(h, /class="hero"/); assert.match(h, /<div class="v">2<\/div><div class="l">saņemti darbi/); assert.match(h, /<div class="v">97%<\/div>/); assert.match(h, /<div class="v">1<\/div><div class="l">pārkāpumi/);
+      assert.match(h, /id="groupsCard"|Pievienot grupu/); assert.match(h, /Nodarbības gaita/); assert.match(h, /data-a="grpResults"[^>]*>[^]*Testa Persona/);
+      assert.equal(G('refs.length'), n);
+    }
+    pass('card overview shows totals, groups, session steps and latest works from all groups of the card');
+    {
       const c = await makeContext(), C = c.run;
       C("refs=sampleRefs();cfg.revealWatch=true"); assert.equal(C('draftTask().rw'), 1); C('cfg.revealWatch=false'); assert.equal(C('draftTask().rw'), undefined);
       assert.equal(C("validateStudentTask({id:'x',n:1,graded:{},given:{},values:[{}],rw:5}).rw"), undefined);
