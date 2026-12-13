@@ -165,7 +165,7 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
             const option = switcher?.selectedOptions?.[0];
             if (option) {
                 const record = activeRecord();
-                option.textContent = switcher.id === 'taskSwitch' ? sessionLabel(record) + ' · ' + sessionStatus(record) : cardOptionLabel(record);
+                option.textContent = switcher.id === 'taskSwitch' ? sessionLabel(record) : cardOptionLabel(record);
                 syncSelectMenu(switcher);
             }
         }
