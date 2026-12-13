@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.17.5 — Aizsegtie lauki iPhone
+- Aizsegtajos laukos lauka teksts ir neredzams arī iPhone (Safari zīmē tekstu ar `-webkit-text-fill-color`, kas iepriekš netika paslēpts) — redzami tikai īslaicīgi ievadītie cipari, pēc tam •.
+- Aizsegtā lauka cipari ir tādā pašā izmērā un vietā kā lauka teksts, tāpēc kursors sakrīt ar cipariem.
+
 ## 6.17.4 — Atvērtās grupas norāde un drošāka koordinātu ievade
 - Lapās bez grupas izvēles (Maršruta kartīte, Saņemt darbus, Izglītojamā skats, Pārkārtot darbu) redzams, kura grupa atvērta, piem., „Atvērta grupa: 9.a · Notiek”, ar pogu uz sarakstu „Grupas”. Kartītē norādīts, ka izmaiņas attiecas tikai uz šo grupu.
 - Sarakstā „Grupas” paskaidrots, ka „Beigt nodarbību” paslēpj grupas QR un atzīmē grupu kā beigtu tavā ierīcē, bet izglītojamo telefonos laiks netiek apturēts.
