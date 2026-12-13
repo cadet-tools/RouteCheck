@@ -144,7 +144,9 @@ function renderTop() {
     const brand = `${LOGO}${studentBrand
         ? '<b>Route<span>Write</span></b>'
         : `<b>Route<span>Check</span>${standalone || previewMode ? '' : uiText('<small>nodarbību vadītāja darba vide</small>')}</b>`}`;
-    const brandControl = standalone || previewMode || presentWin
+    const brandControl = studentBrand && page === 'student'
+        ? uiText`<button type="button" class="brand brand-kb" data-kb-close aria-label="Aizvērt tastatūru (RouteWrite logo)">${brand}</button>`
+        : standalone || previewMode || presentWin
         ? `<div class="brand">${brand}</div>`
         : uiText`<button type="button" class="brand brand-reload" data-a="reloadInstructor" aria-label="Pārlādēt RouteCheck">${brand}</button>`;
     const controls = $('instructorControls');

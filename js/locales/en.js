@@ -1655,5 +1655,11 @@ const EN_TEXT = Object.freeze({
     "vai vairāk dažādu lauku, neko tajos nelabojot (piemēram, lai uzņemtu ekrānuzņēmumus), darba žurnālā tiek pierakstīts pārkāpums ar atvērtajiem punktiem. Darbs netiek apturēts. Gala kartītes pārskatā pirms iesniegšanas atvēršanu neuzskaita. Darbojas, ja ir iestatīts kāds lauku limits; izglītojamais par to tiek brīdināts pamācībā.": "or more different fields within one minute without editing them (for example, to take screenshots), a violation with the opened points is written to the work log. The work is not stopped. Opening fields in the final card review before submitting is not counted. Works when a field limit is set; the learner is warned in the tutorial.",
     "Lauku atvēršana tiek uzskaitīta:": "Opening fields is recorded:",
     "ja darba laikā vairākus laukus atver pēc kārtas, neko tajos nelabojot, nodarbību vadītājs to redz darba žurnālā. Gala kartītes pārskatā pirms iesniegšanas laukus pārbaudīt drīkst.": "if during the work you open several fields one after another without editing them, the session leader sees it in the work log. You may check fields in the final card review before submitting.",
-    "Lauki atvērti pēc kārtas bez labošanas (iespējams ekrānuzņēmums)": "Fields opened one after another without editing (possible screenshots)"
+    "Lauki atvērti pēc kārtas bez labošanas (iespējams ekrānuzņēmums)": "Fields opened one after another without editing (possible screenshots)",
+    "Aizvērt tastatūru (RouteWrite logo)": "Close the keyboard (RouteWrite logo)",
+    "Darba izpildes noteikumi": "Work rules",
+    "Darba laiks:": "Work time:",
+    "Tastatūru aizver, pieskaroties RouteWrite logo augšā.": "Close the keyboard by tapping the RouteWrite logo at the top.",
+    "Neaizver to ar tastatūras pogu un nespied tastatūras joslas ikonas (atslēga, karte, atrašanās vieta) — tas tiek pierakstīts darba žurnālā vai var tikt uzskatīts par iziešanu no lapas.": "Don't close it with the keyboard button and don't tap the icons on the keyboard bar (key, card, location) — this is written to the work log or may count as leaving the page.",
+    "Tastatūra aizvērta ar tastatūras pogu, nevis ar rīka logo": "Keyboard closed with the keyboard button, not the tool logo"
 });

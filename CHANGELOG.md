@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.18.1 — Tastatūru aizver ar rīka logo
+- Godīgas izpildes režīmā telefonā tastatūru aizver, pieskaroties RouteWrite logo augšā. Pamācības noteikumos tas paskaidrots: neaizvērt tastatūru ar tastatūras pogu un nespiest tastatūras joslas ikonas.
+- Ja tastatūra tiek aizvērta ar tastatūras pogu (lauks zaudē fokusu bez pieskāriena lapā un bez Enter), darba žurnālā tiek pierakstīts ieraksts. Tīmekļa lapa telefona tastatūras pogu atslēgt nevar.
+
 ## 6.18.0 — Lauku atvēršanas pēc kārtas fiksēšana
 - Jauns iestatījums **Atbilžu lauku limiti → Fiksēt lauku atvēršanu pēc kārtas bez labošanas**. Ja izglītojamais darba laikā vienas minūtes laikā atver 3 vai vairāk dažādu lauku, neko tajos nelabojot (piemēram, lai uzņemtu ekrānuzņēmumus), darba žurnālā tiek pierakstīts pārkāpums ar atvērtajiem punktiem; rezultātos darbs atzīmēts kā ar pārkāpumu. Darbs netiek apturēts.
 - Gala kartītes pārskatā pirms iesniegšanas atvēršanu neuzskaita. Izglītojamais par uzskaiti tiek brīdināts pamācībā. Noklusējumā izslēgts.
