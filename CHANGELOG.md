@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.17.2 — Grupas QR tieši grupas rindā
+- Uzdevuma QR lapā kartītei un tās grupām vairs nav atsevišķa QR loga virs saraksta. **Rādīt QR** atver QR tieši grupas rindā (ar „Pilnekrāns šeit”, „Kopēt saiti”, „Drukāt”, „Izmēģināt kā izglītojamais”), **Paslēpt QR** to sakļauj. Vienlaikus atvērts vienas grupas QR.
+
 ## 6.17.1 — Aizsegtās koordinātes ar „vispirms kvadrāts”
 - Aizsegtā laukā ar ievadi „vispirms kvadrāts” uz brīdi redzami tikai tikko ievadītie cipari savās vietās; tukšās vietas paliek redzamas kā „_” (piem., ••__••__), un cipari vairs neaizsedzas nepareizā secībā.
 - Aizsegtā laukā atlasot tekstu, cipari vairs netiek atklāti — atlase tiek sakļauta, un atlasītais teksts nav redzams.

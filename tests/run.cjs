@@ -1838,6 +1838,7 @@ async function student(taskLink, storage) {
       await G(`activate('${ids[0]}')`); await G('startSession()'); G('saveWorkspace()');
       assert.equal(G(`groupPhase(workspace.tasks['${ids[0]}'])`), 'before'); assert.ok(G(`groupActive(workspace.tasks['${ids[0]}'])`));
       assert.match(G('qrPage()'), /data-a="grpPresent"[^]*data-a="ask" data-v="grpEnd:/);
+      assert.doesNotMatch(G('qrPage()'), /id="qrGroup"/); assert.match(G('qrPage()'), /data-grp-row="[^"]+"[^]*class="grp-qr"[^]*id="qrcanvas"/); G('qrCollapsed=true'); assert.doesNotMatch(G('qrPage()'), /id="qrcanvas"/); G('qrCollapsed=false');
       assert.throws(() => G(`dangerFor('${ids[0]}')`), /aktīva/);
       assert.throws(() => G(`dangerFor('${card}')`), /aktīvas grupas/);
       await G(`activate('${ids[1]}')`); await G('publish(true)'); G('saveWorkspace()');

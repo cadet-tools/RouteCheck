@@ -1833,3 +1833,12 @@ button.grp-end.ghost:hover,button.grp-del:hover{border-color:var(--bad)}
 /* Aizsegtā laukā atlasīts teksts paliek neredzams */
 .field-editor input[data-field-masked]::selection{color:transparent;background:transparent}
 .field-editor input[data-field-masked]::-moz-selection{color:transparent;background:transparent}
+/* 6.17.2: grupas QR atveras tās rindā */
+.grp-qr{grid-column:1/-1;display:grid;justify-items:center;gap:10px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
+.grp-qr .qr-meta{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.grp-qr canvas{width:min(420px,100%)!important;height:auto!important}
+.grp-qr p{margin:0}
+.grp-qr-tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.grp-qr-tools button{min-height:44px}
+.grp-wait{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;padding:10px 14px;border-radius:12px;background:var(--near-soft)}
+@media(max-width:700px){.grp-qr-tools{display:grid;grid-template-columns:1fr 1fr;width:100%}.grp-qr-tools button{width:100%}}
