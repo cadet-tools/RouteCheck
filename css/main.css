@@ -1847,3 +1847,8 @@ button.grp-end.ghost:hover,button.grp-del:hover{border-color:var(--bad)}
 .grp-picker{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
 .grp-picker label{margin:0;font-weight:700;font-size:15px}
 .grp-picker select{width:auto;min-width:220px;max-width:100%;min-height:44px}
+
+/* 6.17.4: atvērtās grupas norāde lapās bez grupas izvēles */
+.grp-context{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:8px 0 0;padding:6px 6px 6px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:14px;color:var(--muted);width:fit-content;max-width:100%}
+.grp-context b{color:var(--ink)}
+.grp-context button{min-height:44px}

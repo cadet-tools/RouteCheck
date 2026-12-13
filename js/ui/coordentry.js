@@ -52,8 +52,8 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
     else return;
     e.preventDefault();
     if (next === val) return;
-    el.value = next;
-    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.value = next; el._cePrev = next; el._ceSynthetic = true;
+    try { el.dispatchEvent(new Event('input', { bubbles: true })); } finally { el._ceSynthetic = false; }
     try { el.setSelectionRange(el.value.length, el.value.length); } catch { }
 });
 
@@ -64,3 +64,23 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
     const end = el.value.length;
     if (el.selectionStart !== el.selectionEnd) try { el.setSelectionRange(end, end); } catch { }
 }, true);
+
+// Rezerves ceļš tastatūrām, kas „beforeinput” neļauj atcelt (dažas Android tastatūras): pēc tam, kad pārlūks jau ievietojis
+// ciparus parastā secībā, tos pārvieto pareizajās vietās. Darbojas pirms pārējiem ievades apstrādātājiem (capture).
+function coordEntryFix(el) {
+    if (!el || el.tagName !== 'INPUT' || el.readOnly || !el.classList?.contains('mono') || el._ceSynthetic) return;
+    if (!el.matches?.('[data-answer],[data-cell],[data-field-entry]')) return;
+    const t = task(), digits = coordinateDigits(t.digits), mode = coordEntryMode(t);
+    const prev = el._cePrev ?? '', raw = el.value || '';
+    if (mode !== 'square' && !prev.includes('_')) { el._cePrev = raw; return; }
+    let next = raw;
+    if (raw.length > prev.length && raw.startsWith(prev)) next = coordPlace(prev, raw.slice(prev.length).replace(/\D/g, ''), digits, mode);
+    else if (raw.length < prev.length && prev.startsWith(raw)) { next = prev; for (let i = raw.length; i < prev.length; i++) next = coordRemove(next, digits, mode); }
+    else if (/^\d+$/.test(raw) && raw.length === digits) next = raw;
+    if (next !== raw) { el.value = next; try { el.setSelectionRange(next.length, next.length); } catch { } }
+    el._cePrev = el.value;
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('input', e => coordEntryFix(e.target), true);
+    document.addEventListener('focusin', e => { const el = e.target; if (el?.tagName === 'INPUT' && el.classList?.contains('mono')) el._cePrev = el.value || ''; }, true);
+}
