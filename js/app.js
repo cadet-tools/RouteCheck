@@ -325,11 +325,16 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'grpStart': {
                 if (v !== workspace.activeId) await activate(v);
                 if (+cfg.limit > 0) await startSession(); else await publish(true);
-                saveWorkspace(); page = 'qr'; presentMode = false;
+                saveWorkspace(); page = 'qr'; presentMode = false; qrCollapsed = false;
                 notice = publicTask.start ? uiText('Laiks sākts. Darbs sāksies ') + clockTime(publicTask.start) + '.' : uiText('Grupas QR ir gatavs. Laika limita nav — beidz ar „Beigt nodarbību”.');
                 render(); window.scrollTo(0, 0); return;
             }
-            case 'grpQr': if (v !== workspace.activeId) await activate(v); page = 'qr'; presentMode = false; render(); window.scrollTo(0, 0); return;
+            case 'grpQr':
+                if (v !== workspace.activeId) await activate(v);
+                if (publicTask) await publish(true);
+                page = 'qr'; presentMode = false; qrCollapsed = false; render();
+                document.querySelector(`[data-grp-row="${v}"]`)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); return;
+            case 'grpQrClose': qrCollapsed = true; break;
             case 'grpResults': if (v !== workspace.activeId) await activate(v); page = 'review'; render(); window.scrollTo(0, 0); return;
             case 'grpPresent': {
                 // Logu atver uzreiz (pārlūks atļauj tikai tieši pēc klikšķa), adresi iestata pēc grupas ielādes.
@@ -368,7 +373,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'page':
                 if (standalone || previewMode) return;
                 aboutTaps = 0; stopUnlockCamera(); page = v; presentMode = false;
-                if (v === 'qr' && publicTask) await publish(true);
+                if (v === 'qr' && publicTask) { await publish(true); qrCollapsed = false; }
                 if (v === 'transfer' && pendingList().length) await retryPendingOnReceive();
                 if (page === 'student' && !attempt) resetStudent();
                 break;

@@ -1634,5 +1634,11 @@ const EN_TEXT = Object.freeze({
     "„Vispirms kvadrāts”: izglītojamais ieraksta katras puses pirmos 2 ciparus (kilometru kvadrāts), tad pārējos — tie nostājas savās vietās. 6 ciparu koordinātēm: 12_45_. 4 ciparu koordinātēm vienmēr secīgi.": "Grid square first: the learner types the first 2 digits of each half (the kilometre square), then the rest — they move into place. For 6-digit coordinates: 12_45_. 4-digit coordinates are always entered in order.",
     "Kad sadaļā „Uzdevuma QR” nospied „Sākt laiku”, darbs visiem sākas apaļā minūtē pēc sagatavošanās laika un beidzas vienlaikus pēc pasaules pulksteņa. Kas noskenē vēlāk, tam paliek mazāk laika. Kad laiks beidzas, atbildes vairs nevar mainīt. Bloķējuma laiks izglītojamajam tiek pieskaitīts. Katrai grupai laiku sāc atsevišķi sarakstā „Grupas”.": "When you press Start time in Task QR, work starts for everyone on a whole minute after the preparation time and ends at the same moment by world clock time. Anyone who scans later has less time. When time ends, answers can no longer be changed. Time spent blocked is added for the learner. Start the time for each group separately in the Groups list.",
     "DA sākuma procentam jābūt mazākam par AP.": "The DA starting percentage must be lower than AP.",
-    "· Nodarbības:": "· Sessions:"
+    "· Nodarbības:": "· Sessions:",
+    "Laiks vēl nav sākts.": "The time has not started yet.",
+    "min, darbs": "min, work",
+    "min.": "min.",
+    "Paslēpt QR": "Hide QR",
+    "QR satur uzdevuma struktūru, laiku un tavu publisko atslēgu, bet ne pareizās atbildes.": "The QR contains the task structure, time and your public key, but not the correct answers.",
+    "Sākt laiku": "Start time"
 });

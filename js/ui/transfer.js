@@ -29,8 +29,18 @@ function groupStatus(r) {
     if (ph === 'open') return uiText('Notiek · bez laika limita');
     return r.closed ? uiText`Beigta ${clockHM(r.closed)}` : uiText`Laiks beidzās ${clockHM(windowOf(p)?.end || Date.now())}`;
 }
+// Atvērtās grupas QR rāda tieši tās rindā (6.17.2); „Paslēpt QR” to sakļauj.
+let qrCollapsed = false;
+function groupQrPanel(r) {
+    const st = sessionState(), waiting = +cfg.limit > 0 && !publicTask.start;
+    return `<div class="grp-qr">${waiting ? uiText`<div class="grp-wait"><b>Laiks vēl nav sākts.</b> <span class="muted">Sagatavošanās ${E(cfg.prep ?? 3)} min, darbs ${E(cfg.limit)} min.</span>${btn(uiText('Sākt laiku'), 'startSession', '', 'primary')}</div>` : ''}
+        <div class="qr-meta">${uiText`<span class="chip">${refs.length} posmi</span>`}${cfg.strict ? uiText('<span class="chip ok">Godīga izpilde ieslēgta</span>') : ''}${st && st.k === 'ended' ? uiText('<span class="chip bad">Šis kods vairs neļauj sākt darbu</span>') : ''}</div>
+        ${qrCanvas()}<p class="muted">${base ? uiText('Saiti var arī nosūtīt izglītojamajiem, piemēram, e-klasē.') : uiText('Lapa atvērta kā lokāls fails, tāpēc QR satur kodu, nevis saiti. Lieto publicēto adresi.')}</p>
+        <div class="grp-qr-tools no-print">${btn(uiText('Pilnekrāns šeit'), 'present')}${btn(uiText('Kopēt saiti'), 'copyTask')}${btn(uiText('Drukāt'), 'print')}${btn(uiText('Izmēģināt kā izglītojamais'), 'openStudent')}</div></div>`;
+}
 function groupRow(r) {
     const ph = groupPhase(r), on = r.id === workspace.activeId, c = groupClock(r);
+    const open = on && !qrCollapsed && !!publicTask && ph !== 'draft' && ph !== 'ended' && !!assignmentLink;
     const rc = on ? cfg : r.cfg || {};
     const prep = Math.max(0, +(rc.prep ?? 3) || 0), lim = Math.max(0, +rc.limit || 0), n = on ? subs.length : r.subs?.length || 0;
     const timing = lim ? uiText`Sagatavošanās ${prep} min · darbs ${lim} min` : uiText('Bez laika limita');
@@ -39,11 +49,11 @@ function groupRow(r) {
         ? btn(icon('play') + uiText('Sākt'), 'grpStart', r.id, 'primary') + btn(uiText('Dzēst'), 'askDelete', r.id, 'grp-del')
         : ph === 'ended'
             ? btn(uiText('Rezultāti') + ` (${n})`, 'grpResults', r.id) + btn(uiText('Dzēst'), 'askDelete', r.id, 'grp-del')
-            : btn(icon('qr') + uiText('Rādīt QR'), 'grpQr', r.id, on && page === 'qr' ? '' : 'primary') + btn(icon('present') + uiText('Prezentācija'), 'grpPresent', r.id) +
+            : (open ? btn(icon('qr') + uiText('Paslēpt QR'), 'grpQrClose', r.id) : btn(icon('qr') + uiText('Rādīt QR'), 'grpQr', r.id, 'primary')) + btn(icon('present') + uiText('Prezentācija'), 'grpPresent', r.id) +
               btn(uiText('Rezultāti') + ` (${n})`, 'grpResults', r.id) + confirmBtn(uiText('Beigt nodarbību'), 'grpEnd', r.id, uiText('Jā, beigt'), 'grp-end');
     return `<div class="grp-row ${ph} ${on ? 'on' : ''}" data-grp-row="${r.id}"><div class="grp-main"><div class="grp-name"><h3>${E(r.group || uiText('Grupa nav norādīta'))}</h3>${on ? uiText('<span class="chip">Atvērta</span>') : ''}</div>
         <div class="meta">${[r.school, timing, uiText`${n} darbi`].filter(Boolean).map(E).join(' · ')}</div></div>
-        <div class="grp-state"><span class="grp-badge ${ph}">${E(groupStatus(r))}</span>${clock}</div><div class="grp-actions">${actions}</div></div>`;
+        <div class="grp-state"><span class="grp-badge ${ph}">${E(groupStatus(r))}</span>${clock}</div><div class="grp-actions">${actions}</div>${open ? groupQrPanel(r) : ''}</div>`;
 }
 function groupsPanel(cardId) {
     const card = workspace.tasks[cardId], list = groupSessions(cardId);
@@ -65,9 +75,12 @@ function tickGroups() {
     });
 }
 function qrPage() {
-    const rec = activeRecord(), cardId = cardRootId(rec), groups = groupsPanel(cardId);
-    if (rec?.cardTemplate) return header(uiText('Uzdevuma QR'), E(title)) +
-        uiText`<section class="card center qr-empty"><h2>Izvēlies grupu</h2><p class="muted mt-s">QR veido katrai grupai atsevišķi. Pievieno grupu zemāk vai spied „Sākt” pie jau pievienotas grupas.</p></section>` + groups;
+    const rec = activeRecord(), cardId = cardRootId(rec);
+    if (presentMode && publicTask) return presentView(sessionState());
+    // Kartītei un tās grupām: tikai saraksts „Grupas”; grupas QR atveras tās rindā.
+    if (rec?.cardTemplate || rec?.cardId) return header(uiText('Uzdevuma QR'), E(title)) + groupsPanel(cardId) +
+        uiText`<p class="note">QR satur uzdevuma struktūru, laiku un tavu publisko atslēgu, bet ne pareizās atbildes.</p>`;
+    const groups = groupsPanel(cardId);
     if (!publicTask) return header(uiText('Uzdevuma QR'), E(title) + (group ? ', ' + E(group) : '')) + (rec?.cardId
         ? uiText`<section class="card center"><h2>${E(group || uiText('Grupa'))} vēl nav sākta</h2><p class="muted mt-s">„Sākt” publicē šīs grupas QR${+cfg.limit > 0 ? ' un palaiž laiku' : ''}.</p><div class="row mt" style="justify-content:center">${btn(icon('play') + uiText('Sākt'), 'grpStart', rec.id, 'primary lg')}${btn(uiText('Rediģēt kartīti'), 'page', 'editor', 'lg')}</div></section>`
         : uiText`<section class="card center"><h2>Uzdevums vēl nav publicēts</h2><p class="muted mt-s">Pievieno grupu zemāk un spied „Sākt” — katrai grupai būs savs QR un rezultāti. Publicējot rīks pārbauda pareizās atbildes.</p><div class="row mt" style="justify-content:center">${btn(uiText('Rediģēt kartīti'), 'page', 'editor', 'lg')}${btn(uiText('Publicēt bez grupas'), 'publish', '', 'lg ghost')}</div></section>`) + groups;
