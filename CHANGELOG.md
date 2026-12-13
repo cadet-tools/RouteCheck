@@ -1,7 +1,7 @@
 # Izmaiņu vēsture
 
 ## 6.18.2 — Kartītes pārskats ar grupām
-- Kartītēm ar grupām (kartītes noklusējumi) pārskatā atkal ir tāds pats pārskats kā vecā tipa kartītēm: saņemtie darbi, vidējais rezultāts, pārkāpumi un apguves līmeņi, saskaitīti pa visām šīs kartītes grupām. Zem tiem ir grupu saraksts, tad „Nodarbības gaita” (sagatavo kartīti → pievieno grupu → sāc nodarbību → saņem darbus → saglabā) un „Pēdējie darbi” no visām grupām. Pieskaroties darbam, atveras tās grupas rezultāti.
+- Kartītēm ar grupām (kartītes noklusējumi) pārskatā atkal ir tāds pats pārskats kā vecā tipa kartītēm: saņemtie darbi, vidējais rezultāts, pārkāpumi un apguves līmeņi, saskaitīti pa visām šīs kartītes grupām, „Nodarbības gaita” (sagatavo kartīti → pievieno grupu → sāc nodarbību → saņem darbus → saglabā) un „Pēdējie darbi” no visām grupām. Pieskaroties darbam, atveras tās grupas rezultāti. Grupu saraksts ir lapā „Uzdevuma QR” (galvenē redzams grupu un aktīvo grupu skaits).
 - Katras grupas darbi tiek vērtēti ar šīs grupas atbildēm un vērtēšanas iestatījumiem.
 
 ## 6.18.1 — Tastatūru aizver ar rīka logo
