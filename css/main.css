@@ -1829,3 +1829,7 @@ button.grp-end,button.grp-del{border:1px solid var(--line-strong);background:var
 button.grp-del{color:var(--bad)}
 button.grp-end.ghost:hover,button.grp-del:hover{border-color:var(--bad)}
 .ce-pop .ce-opt{display:grid!important;justify-items:start;justify-content:stretch;text-align:left}
+
+/* Aizsegtā laukā atlasīts teksts paliek neredzams */
+.field-editor input[data-field-masked]::selection{color:transparent;background:transparent}
+.field-editor input[data-field-masked]::-moz-selection{color:transparent;background:transparent}

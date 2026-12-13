@@ -1873,6 +1873,9 @@ async function student(taskLink, storage) {
       assert.match(C("coordEntryMenu({digits:8})"), /data-a="coordEntry" data-v="square"/); assert.match(C("coordEntryMenu({digits:8,ce:'seq'})"), /Koordinātes ievada/);
     }
     pass('coordinate entry: in order or grid square first (12__56__ then __34__78; 6 digits 12_45_), instructor can fix the order');
+    { const css = fs.readFileSync(path.join(root, 'css/main.css'), 'utf8'), sj = fs.readFileSync(path.join(root, 'js/ui/student.js'), 'utf8'), cj = fs.readFileSync(path.join(root, 'js/ui/coordentry.js'), 'utf8');
+      assert.match(css, /input\[data-field-masked\]::selection\{color:transparent;background:transparent\}/); assert.match(sj, /symbol === '_' \|\| edit\.until\[i\] > now/); assert.match(cj, /addEventListener\('select'/); }
+    pass('masked coordinates keep gaps visible, reveal only just-typed digits and cannot be revealed by selecting');
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

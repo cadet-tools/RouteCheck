@@ -489,7 +489,7 @@ function paintTyping(edit) {
     clearTimeout(edit.timer);
     if (!edit.entry.isConnected) { if (activeTyping === edit) activeTyping = null; return; }
     const now = Date.now(), echo = edit.entry.nextElementSibling;
-    echo.textContent = edit.symbols.map((symbol, i) => edit.until[i] > now ? symbol : '•').join('');
+    echo.textContent = edit.symbols.map((symbol, i) => symbol === '_' || edit.until[i] > now ? symbol : '•').join('');
     echo.style.transform = `translateX(-${edit.entry.scrollLeft}px)`;
     const next = edit.until.filter(end => end > now);
     if (next.length) edit.timer = setTimeout(() => paintTyping(edit), Math.min(...next) - now);
@@ -516,6 +516,14 @@ function updateTyping(entry) {
         edit.commitTimer = setTimeout(() => finishAnswerInput(entry), duration);
     }
     const symbols = Array.from(entry.value), previous = edit.symbols;
+    // „Vispirms kvadrāts”: garums nemainās, mainās konkrētas vietas — rāda tikai tikko ievadītos ciparus.
+    if (symbols.length === previous.length && symbols.length) {
+        const until = Date.now() + duration;
+        edit.until = symbols.map((symbol, i) => symbol !== previous[i] ? until : edit.until[i] || 0);
+        edit.symbols = symbols;
+        paintTyping(edit);
+        return;
+    }
     let prefix = 0, suffix = 0;
     while (prefix < Math.min(symbols.length, previous.length) && symbols[prefix] === previous[prefix]) prefix++;
     while (suffix < Math.min(symbols.length, previous.length) - prefix &&
