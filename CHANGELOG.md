@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.18.0 — Lauku atvēršanas pēc kārtas fiksēšana
+- Jauns iestatījums **Atbilžu lauku limiti → Fiksēt lauku atvēršanu pēc kārtas bez labošanas**. Ja izglītojamais darba laikā vienas minūtes laikā atver 3 vai vairāk dažādu lauku, neko tajos nelabojot (piemēram, lai uzņemtu ekrānuzņēmumus), darba žurnālā tiek pierakstīts pārkāpums ar atvērtajiem punktiem; rezultātos darbs atzīmēts kā ar pārkāpumu. Darbs netiek apturēts.
+- Gala kartītes pārskatā pirms iesniegšanas atvēršanu neuzskaita. Izglītojamais par uzskaiti tiek brīdināts pamācībā. Noklusējumā izslēgts.
+
 ## 6.17.5 — Aizsegtie lauki iPhone
 - Aizsegtajos laukos lauka teksts ir neredzams arī iPhone (Safari zīmē tekstu ar `-webkit-text-fill-color`, kas iepriekš netika paslēpts) — redzami tikai īslaicīgi ievadītie cipari, pēc tam •.
 - Aizsegtā lauka cipari ir tādā pašā izmērā un vietā kā lauka teksts, tāpēc kursors sakrīt ar cipariem.

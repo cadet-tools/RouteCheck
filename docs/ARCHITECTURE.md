@@ -143,3 +143,5 @@ Pēc iesnieguma QR izveides RouteWrite dzēš aizpildīto `routecheck:draft:<id>
 - Uzdevuma QR var saturēt `ce: 'seq' | 'square'` — nodarbību vadītāja noteikta koordinātu ievades secība (`cfg.coordEntry`). Bez lauka izglītojamais izvēlas pats (`routecheck:coordEntry` šajā ierīcē, noklusējums secīgi). Nezināmu vērtību noraida.
 - Koordinātu lauks ievades laikā var saturēt `_` tukšajām vietām („vispirms kvadrāts”, piem. `12__56__`). Šāda vērtība nav derīga koordināte (vērtēšanā — nepareizs formāts), līdz visi cipari ievadīti.
 
+## 6.18 — lauku atvēršana pēc kārtas
+- Uzdevuma QR var saturēt `rw: 1` (`cfg.revealWatch`). Izglītojamā pārlūks skaita atvērtos laukus: 3 dažādi lauki 60 s laikā bez labošanas starpā → notikums `Lauki atvērti pēc kārtas bez labošanas (iespējams ekrānuzņēmums) — <punkti>` iesnieguma `events`. Gala kartītes pārskatā (`subview === 'preview'`) neuzskaita. Citu vērtību noraida.
