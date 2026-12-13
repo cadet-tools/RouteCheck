@@ -26,7 +26,7 @@ function homeBackupNote() {
     const anySubs = Object.values(workspace.tasks).some(r => r.subs?.length);
     return !anySubs ? '' : backupAge === null ? uiText`<div class="notice warn"><span>Rezerves kopija vēl nav lejupielādēta. Ja pārlūka dati tiks izdzēsti, rezultāti pazudīs.</span>${btn(uiText('Lejupielādēt kopiju'), 'backup', '', 'primary sm')}</div>` : backupAge >= 7 ? uiText`<div class="notice warn"><span>Pēdējā rezerves kopija ir ${backupAge} dienas veca.</span>${btn(uiText('Lejupielādēt jaunu'), 'backup', '', 'primary sm')}</div>` : '';
 }
-// Kartītes (veidnes) pārskats (6.18.2): skaitļi un pēdējie darbi no visām šīs kartītes grupām.
+// Kartītes (veidnes) pārskats (6.18.2): skaitļi un pēdējie darbi no visām šīs kartītes grupām; pašas grupas ir lapā „Uzdevuma QR”.
 // Katru grupas darbu vērtē ar tās grupas atbildēm un iestatījumiem, tāpēc uz brīdi nomaina globālos refs/cfg/given/graded.
 function familyResults(cardId) {
     const saved = { refs, cfg, given, graded }, out = [];
@@ -53,7 +53,7 @@ function templateHome(card) {
     const cta = btn(icon('qr') + uiText('Uzdevuma QR'), 'page', 'qr', 'primary lg') + btn(icon('scan') + uiText('Saņemt darbus'), 'page', 'transfer', 'lg');
     const steps = [
         [refsValid(), uiText('Sagatavo kartīti'), uiText('Pareizās atbildes un pielaides'), btn(uiText('Kartīte'), 'page', 'editor', 'sm')],
-        [groups.length > 0, uiText('Pievieno grupu'), uiText('Kurss, darba laiks — sarakstā zemāk'), btn(uiText('Grupas'), 'page', 'qr', 'sm')],
+        [groups.length > 0, uiText('Pievieno grupu'), uiText('Lapā „Uzdevuma QR”: kurss un darba laiks'), btn(uiText('Grupas'), 'page', 'qr', 'sm')],
         [started, uiText('Sāc nodarbību'), uiText('Grupas rindā spied „Sākt” un parādi QR'), btn(uiText('Rādīt QR'), 'page', 'qr', 'sm')],
         [list.length > 0, uiText('Saņem darbus'), uiText('Skenē izglītojamo iesnieguma QR pēc kārtas'), btn(uiText('Saņemt'), 'page', 'transfer', 'sm')],
         [!!backedUp && list.length > 0, uiText('Saglabā rezultātus'), uiText('CSV failā vai rezerves kopijā'), btn(uiText('Kopija'), 'backup', '', 'sm')],
@@ -64,8 +64,7 @@ function templateHome(card) {
     return homeBackupNote() +
         uiText`<section class="hero"><div class="row">${chips}</div><h1 class="mt-s">${E(title)}</h1><p class="meta">${refs.length} posmi, ${cfg.gradeMode === 'procenti' ? uiText('vērtējums procentos') : gradeModeLabel().replace(/^./, c => c.toLowerCase())}</p>${pick}<div class="actions">${cta}${btn(uiText('Rediģēt kartīti'), 'page', 'editor', 'lg')}</div></section>` +
         uiText`<div class="stats"><div class="stat"><div class="v">${list.length}</div><div class="l">saņemti darbi</div></div><div class="stat"><div class="v">${avg === null ? '–' : avg + '%'}</div><div class="l">vidējais rezultāts</div></div><div class="stat"><div class="v">${incCount}</div><div class="l">pārkāpumi</div></div>${levels ? uiText`<div class="stat stat-wide"><div class="mark mt-s">${levels}</div><div class="l mt-s">apguves līmeņi</div></div>` : ''}${grades ? uiText`<div class="stat stat-wide">${grades}<div class="l mt-s">10 ballu sadalījums</div></div>` : ''}</div>` +
-        groupsPanel(card.id) +
-        uiText`<div class="grid2 mt"><section class="card"><h2>Nodarbības gaita</h2><ol class="checklist mt">${steps.map(([d, t, s, b], i) => `<li class="${d ? 'done' : i === now ? 'now' : ''}"><div><b>${t}</b><span>${s}</span></div>${b}</li>`).join('')}</ol></section>` +
+        uiText`<div class="grid2"><section class="card"><h2>Nodarbības gaita</h2><ol class="checklist mt">${steps.map(([d, t, s, b], i) => `<li class="${d ? 'done' : i === now ? 'now' : ''}"><div><b>${t}</b><span>${s}</span></div>${b}</li>`).join('')}</ol></section>` +
         uiText`<section class="card"><div class="section-title"><h2>Pēdējie darbi</h2></div>${recent.length ? `<table class="results"><tbody>${recent.map(x => `<tr data-a="grpResults" data-v="${E(x.rec.id)}" tabindex="0"><td>${E(x.s.name)}<div class="muted small">${E(x.rec.group || x.s.group || '')}</div></td><td class="pct">${x.pct}%</td><td>${x.mark}</td></tr>`).join('')}</tbody></table>` : uiText('<p class="muted">Kad noskenēsi pirmo iesniegumu, tas parādīsies šeit.</p>')}</section></div>`;
 }
 function gradeDistribution(list) {

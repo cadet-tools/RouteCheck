@@ -1908,10 +1908,10 @@ async function student(taskLink, storage) {
       await G(`activate('${card}')`); assert.equal(G('!!activeRecord().cardTemplate'), true);
       const n = G('refs.length'); G("page='home'"); G('render()'); const h = G("$('main').innerHTML");
       assert.match(h, /class="hero"/); assert.match(h, /<div class="v">2<\/div><div class="l">saņemti darbi/); assert.match(h, /<div class="v">97%<\/div>/); assert.match(h, /<div class="v">1<\/div><div class="l">pārkāpumi/);
-      assert.match(h, /id="groupsCard"|Pievienot grupu/); assert.match(h, /Nodarbības gaita/); assert.match(h, /data-a="grpResults"[^>]*>[^]*Testa Persona/);
+      assert.doesNotMatch(h, /id="groupsCard"/); assert.match(h, /Nodarbības gaita/); assert.match(h, /data-a="grpResults"[^>]*>[^]*Testa Persona/);
       assert.equal(G('refs.length'), n);
     }
-    pass('card overview shows totals, groups, session steps and latest works from all groups of the card');
+    pass('card overview shows totals, session steps and latest works from all groups of the card');
     {
       const c = await makeContext(), C = c.run;
       C("refs=sampleRefs();cfg.revealWatch=true"); assert.equal(C('draftTask().rw'), 1); C('cfg.revealWatch=false'); assert.equal(C('draftTask().rw'), undefined);

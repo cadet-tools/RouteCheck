@@ -1110,7 +1110,7 @@ const EN_TEXT = Object.freeze({
     "Sagatavošanās pirms sākuma (minūtes)": "Preparation time before start (minutes)",
     "Saglabā rezultātus": "Save your results",
     "Pievieno grupu": "Add a group",
-    "Kurss, darba laiks — sarakstā zemāk": "Class and work time — in the list below",
+    "Lapā „Uzdevuma QR”: kurss un darba laiks": "On the Task QR page: class and work time",
     "Sāc nodarbību": "Start the session",
     "Grupas rindā spied „Sākt” un parādi QR": "Press “Start” in the group row and show the QR",
     "Kopija": "Backup",
