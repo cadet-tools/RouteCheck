@@ -1075,7 +1075,7 @@ async function student(taskLink, storage) {
     assert.equal(L('title'), 'Pārbaudes maršruts');
     await L("createGroupSession(workspace.activeId, 'Testa grupa', '')");
     assert.equal(L('title'), 'Pārbaudes maršruts');
-    assert.match(L('qrPage()'), /id="nextGroupName"/);
+    assert.match(L('qrPage()'), /id="grpName"/);
     await L(`duplicateTask('${card}', {title: 'pārbaudes maršruts'})`);
     assert.equal(L('title'), 'pārbaudes maršruts (2)');
     await L("mergeTasks({ importCard: {...newRecord(), id: 'importCard', title: 'Kontrolpunktu maršruts'} })");
@@ -1823,6 +1823,56 @@ async function student(taskLink, storage) {
     assert.match(R("tutorialStep=0; tutorial()"), /Private browsing is not allowed[^]*task rules still apply/);
     assert.match(L("tutorialStep=0; tutorial()"), /Privātais režīms nav atļauts[^]*spēkā arī privātajā režīmā/);
     pass('language is available in both headers and preserves a live learner attempt and leave count');
+    { const css = fs.readFileSync(path.join(root, 'css/main.css'), 'utf8'), rjs = fs.readFileSync(path.join(root, 'js/ui/render.js'), 'utf8');
+      assert.match(css, /body\.instructor \.mobile-instructor-nav\{position:fixed;left:0;right:0;bottom:0\}/); assert.match(css, /padding-bottom:var\(--mnav-h/); assert.match(rjs, /--mnav-h/); }
+    pass('phone instructor bar is fixed and the page reserves its measured height so the footer is never hidden');
+    {
+      const g = await makeContext(), G = g.run;
+      G("refs=sampleRefs();title='Grupu tests';saveWorkspace()");
+      const card = G('workspace.activeId');
+      G(`addGroupSession('${card}','9.a','Testa skola',{prep:2,limit:20})`); G(`addGroupSession('${card}','9.b','',{prep:0,limit:0})`);
+      assert.equal(G('workspace.activeId'), card);
+      const ids = JSON.parse(G(`JSON.stringify(['9.a','9.b'].map(x=>groupSessions('${card}').find(r=>r.group===x).id))`));
+      assert.equal(G(`groupPhase(workspace.tasks['${ids[0]}'])`), 'draft');
+      assert.match(G('qrPage()'), /data-a="grpStart"[^]*data-a="grpAdd"/);
+      await G(`activate('${ids[0]}')`); await G('startSession()'); G('saveWorkspace()');
+      assert.equal(G(`groupPhase(workspace.tasks['${ids[0]}'])`), 'before'); assert.ok(G(`groupActive(workspace.tasks['${ids[0]}'])`));
+      assert.match(G('qrPage()'), /data-a="grpPresent"[^]*data-a="ask" data-v="grpEnd:/);
+      assert.throws(() => G(`dangerFor('${ids[0]}')`), /aktīva/);
+      assert.throws(() => G(`dangerFor('${card}')`), /aktīvas grupas/);
+      await G(`activate('${ids[1]}')`); await G('publish(true)'); G('saveWorkspace()');
+      assert.equal(G(`groupPhase(workspace.tasks['${ids[1]}'])`), 'open');
+      G(`workspace.tasks['${ids[1]}'].closed=Date.now()`);
+      assert.equal(G(`groupPhase(workspace.tasks['${ids[1]}'])`), 'ended'); assert.equal(G(`sessionCategory(workspace.tasks['${ids[1]}'])`), 'ended');
+      const d = G(`dangerFor('${ids[1]}')`); assert.equal(d.action, 'delTask'); assert.match(d.title, /9\.b/);
+      assert.match(G('dangerCode()'), /^[A-HJ-NP-Z2-9]{5}$/);
+      G(`dangerReq={...dangerFor('${ids[1]}'),code:'ABCDE',slid:false}`); assert.match(G('dangerHtml()'), /data-slide="dangerSlid"[^]*disabled/);
+      assert.equal(G('dangerReady()'), false);
+      assert.throws(() => G(`dangerFor('__all__')`), /aktīvas grupas/);
+    }
+    pass('groups: added in advance without switching, Start shows QR and timer, active groups cannot be deleted, ended ones need slider and code');
+    {
+      const legacy = { v: 4, activeId: 'c1', tasks: { c1: { id: 'c1', created: 1, title: 'Plāna kartīte', group: '', school: '', refs: [], cfg: { plan: [{ g: '8.a', school: 'S', prep: 2, limit: 15 }, { g: '8.b', used: 5 }, { g: '' }] }, given: {}, graded: {}, subs: [], incidents: [] } } };
+      const m = await makeContext(url, new Map([['routecheck:v4:workspace', JSON.stringify(legacy)]])), M = m.run;
+      const sess = JSON.parse(M("JSON.stringify(groupSessions(cardRootId(workspace.tasks.c1)).map(r=>[r.group,r.cfg.prep,r.cfg.limit]))"));
+      assert.deepEqual(sess, [['8.a', 2, 15]]); assert.equal(M('workspace.tasks.c1.cfg.plan'), undefined);
+    }
+    pass('old prepared-group rows become groups in the Groups list (migration)');
+    {
+      const c = await makeContext(), C = c.run;
+      assert.deepEqual(JSON.parse(C('JSON.stringify(coordOrder(8,"square"))')), [0,1,4,5,2,3,6,7]);
+      assert.deepEqual(JSON.parse(C('JSON.stringify(coordOrder(6,"square"))')), [0,1,3,4,2,5]);
+      assert.equal(C('coordPlace("","1256",8,"square")'), '12__56__'); assert.equal(C('coordPlace("12__56__","3478",8,"square")'), '12345678');
+      assert.equal(C('coordRemove("123456__",8,"square")'), '123_56__'); assert.equal(C('coordPlace("","1245",6,"square")'), '12_45_');
+      assert.equal(C('coordPlace("12_45_","36",6,"square")'), '123456'); assert.equal(C('coordRemove("1_____",6,"square")'), '');
+      assert.equal(C('sanitizeField("from","12__56__",8)'), '12__56__'); assert.equal(C('validCoordinate("12__56__",8)'), false);
+      C("refs=sampleRefs();cfg.coordEntry='square'"); assert.equal(C('draftTask().ce'), 'square');
+      C("cfg.coordEntry=''"); assert.equal(C('draftTask().ce'), undefined);
+      assert.equal(C("validateStudentTask({id:'x',n:1,graded:{},given:{},values:[{}],ce:'bad'}).ce"), undefined);
+      assert.equal(C("coordEntryMode({digits:8,ce:'square'})"), 'square'); assert.equal(C("coordEntryMode({digits:4})"), 'seq');
+      assert.match(C("coordEntryMenu({digits:8})"), /data-a="coordEntry" data-v="square"/); assert.match(C("coordEntryMenu({digits:8,ce:'seq'})"), /Koordinātes ievada/);
+    }
+    pass('coordinate entry: in order or grid square first (12__56__ then __34__78; 6 digits 12_45_), instructor can fix the order');
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

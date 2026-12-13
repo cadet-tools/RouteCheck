@@ -184,7 +184,7 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
     else if (t.id === 'rowIndex') rowIndex = +t.value;
     else if (t.id === 'active') active = +t.value;
     else if (d.cfg && t.type === 'checkbox') { if (['strict', 'coordReview', 'alarm', 'allowCalculator', 'showPaperCard', 'blockSameField'].includes(d.cfg) && settingsLocked()) return; cfg[d.cfg] = t.checked; syncPublic(); }
-    else if (d.cfg && t.tagName === 'SELECT') cfg[d.cfg] = t.value;
+    else if (d.cfg && t.tagName === 'SELECT') { if (d.cfg === 'coordEntry' && settingsLocked()) { render(); return; } cfg[d.cfg] = t.value; if (d.cfg === 'coordEntry') syncPublic(); }
     else if (d.given) { if (!structChange()) { render(); return; } given[d.given] = t.checked; autoGraded(); }
     else if (t.id === 'handFileIn') { const f = t.files?.[0]; t.value = ''; if (!f) return; try { const x = JSON.parse(await f.text()); if (x?.format !== 'routecheck-handover-file' || !x.sealed) throw Error('Tas nav RouteCheck pārneses fails.'); handIn = { sid: 'file', n: 1, parts: [x.sealed], pin: '', sealed: x.sealed }; } catch (err) { notice = err.message.includes('JSON') ? uiText('Tas nav RouteCheck pārneses fails.') : err.message; noticeTone = 'bad'; } render(); return; }
     else if (d.mv !== undefined) { if (t.checked) mvSel.add(d.mv); else mvSel.delete(d.mv); const c = $('mvCount'); if (c) c.textContent = uiText('Atzīmēti: ') + mvSel.size; return; }
@@ -284,7 +284,9 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 } finally { el.disabled = false; }
                 return;
             }
-            case 'presentWin': { const w = window.open(location.pathname + '?present=1', 'routecheck-present', 'popup=yes,width=1280,height=760'); if (!w) { notice = uiText('Pārlūks bloķēja jaunu logu. Atļauj uznirstošos logus šai lapai vai izmanto „Pilnekrāns šeit”.'); noticeTone = 'warn'; break; } try { w.focus(); } catch { } return; }
+            case 'presentWin': {
+                const rid = activeRecord()?.cardId ? workspace.activeId : '';
+                const w = window.open(location.pathname + '?present=1' + (rid ? '&rec=' + encodeURIComponent(rid) : ''), rid ? 'routecheck-present-' + rid : 'routecheck-present', 'popup=yes,width=1280,height=760'); if (!w) { notice = uiText('Pārlūks bloķēja jaunu logu. Atļauj uznirstošos logus šai lapai vai izmanto „Pilnekrāns šeit”.'); noticeTone = 'warn'; break; } try { w.focus(); } catch { } return; }
             case 'presentFull': try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen?.(); } catch { } return;
             case 'present':
                 if (presentWin) { try { window.close(); } catch { } return; }
@@ -315,9 +317,47 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'retryIncident': if (incident && !incidentLink) { incidentLink = await encryptPacket(incident); persistLock(); saveDraft(); } break;
             case 'startSession': await startSession(); page = 'qr'; notice = uiText('Laiks sākts. Darbs sāksies ') + clockTime(publicTask.start) + '.'; break;
             case 'unpublish': unpublish(); confirmAction = ''; notice = uiText('QR noņemts. Kartīti var labot un publicēt no jauna') + (subs.length ? uiText('; saņemtie darbi paliek rezultātos.') : '.'); break;
-            case 'planAdd': (cfg.plan ||= []).push({ g: '', school, prep: cfg.prep ?? 3, limit: cfg.limit || '' }); saveWorkspace(); render(); setTimeout(() => $('pl' + (cfg.plan.length - 1) + 'g')?.focus(), 30); return;
-            case 'planDel': cfg.plan.splice(+v, 1); saveWorkspace(); break;
-            case 'planStart': await planStart(+v); break;
+            case 'grpAdd': {
+                const lim = Math.max(0, Math.min(600, Math.round(+($('grpLimit')?.value || 0)))), prep = Math.max(0, Math.min(60, Math.round(+($('grpPrep')?.value || 0))));
+                const r = addGroupSession(v || cardRootId(activeRecord()), $('grpName')?.value, $('grpSchool')?.value, { prep, limit: lim });
+                notice = uiText`Grupa „${r.group}” pievienota. Nodarbībā spied „Sākt”.`; render(); setTimeout(() => $('grpName')?.focus(), 30); return;
+            }
+            case 'grpStart': {
+                if (v !== workspace.activeId) await activate(v);
+                if (+cfg.limit > 0) await startSession(); else await publish(true);
+                saveWorkspace(); page = 'qr'; presentMode = false;
+                notice = publicTask.start ? uiText('Laiks sākts. Darbs sāksies ') + clockTime(publicTask.start) + '.' : uiText('Grupas QR ir gatavs. Laika limita nav — beidz ar „Beigt nodarbību”.');
+                render(); window.scrollTo(0, 0); return;
+            }
+            case 'grpQr': if (v !== workspace.activeId) await activate(v); page = 'qr'; presentMode = false; render(); window.scrollTo(0, 0); return;
+            case 'grpResults': if (v !== workspace.activeId) await activate(v); page = 'review'; render(); window.scrollTo(0, 0); return;
+            case 'grpPresent': {
+                // Logu atver uzreiz (pārlūks atļauj tikai tieši pēc klikšķa), adresi iestata pēc grupas ielādes.
+                const w = window.open('', 'routecheck-present-' + v, 'popup=yes,width=1280,height=760');
+                if (!w) { notice = uiText('Pārlūks bloķēja jaunu logu. Atļauj uznirstošos logus šai lapai vai izmanto „Pilnekrāns šeit”.'); noticeTone = 'warn'; break; }
+                if (v !== workspace.activeId) await activate(v);
+                if (!publicTask) { try { w.close(); } catch { } throw Error(uiText('Vispirms spied „Sākt”.')); }
+                saveWorkspace();
+                try { w.location.href = location.pathname + '?present=1&rec=' + encodeURIComponent(v); w.focus(); } catch { }
+                break;
+            }
+            case 'grpEnd': {
+                const r = workspace.tasks[v]; if (!r) break;
+                r.closed = Date.now(); confirmAction = ''; saveWorkspace();
+                notice = uiText`Nodarbība „${r.group || r.title}” beigta. Tie, kam QR jau ir, vēl var iesniegt — saņem darbus kā parasti.`;
+                break;
+            }
+            case 'askDelete': openDanger(v); return;
+            case 'coordEntry': if (!coordEntryFixed()) setCoordEntry(v); break;
+            case 'dangerSlid': if (dangerReq) { dangerReq.slid = true; dangerPaint(true); } return;
+            case 'dangerCancel': closeDanger(); return;
+            case 'dangerGo': {
+                if (!dangerReady()) return;
+                const d = dangerReq; closeDanger();
+                if (d.action === 'delTask') { await deleteTask(d.v); notice = uiText('Dzēsts.'); }
+                else if (d.action === 'wipe') { await wipeAll(); page = 'home'; notice = uiText('Visi dati no šīs ierīces dzēsti.'); }
+                break;
+            }
             case 'newGroup':
                 if (standalone || previewMode || presentWin) return;
                 stopUnlockCamera(); page = 'qr'; presentMode = false;
@@ -601,12 +641,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'delTask': await deleteTask(v); confirmAction = ''; notice = uiText('Uzdevums dzēsts.'); break;
             case 'backup': notice = await exportBackup(); break;
             case 'restore': $('backupFile').click(); return;
-            case 'wipe':
-                captureActive();
-                for (const record of Object.values(workspace.tasks)) logCardDiagnostic('task', 'deleted', record);
-                logDiagnostic('storage', 'workspace_cleared');
-                try { localStorage.removeItem(WS_KEY); } catch { }
-                workspace = { v: 4, activeId: '', tasks: {}, base: '' }; lastSaved = ''; keyCache.clear(); await createTask(); page = 'home'; confirmAction = ''; notice = uiText('Visi dati no šīs ierīces dzēsti.'); break;
+            case 'wipe': openDanger('__all__'); return;
             case 'detail': showResultDetail(v, el); return;
         }
     } catch (err) { notice = err.message || uiText('Darbība neizdevās.'); noticeTone = 'bad'; }
@@ -644,7 +679,17 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && presentMode && !presentWin) { presentMode = false; render(); } });
 // Prezentācijas logs seko nodarbību vadītāja logam (uzdevums, grupa, laiks).
-if (presentWin) window.addEventListener('storage', async e => { if (e.key === WS_KEY) { await loadWorkspace(); page = 'qr'; presentMode = true; if (publicTask) await publish(true); render(); } });
+async function wipeAll() {
+    captureActive();
+    for (const record of Object.values(workspace.tasks)) logCardDiagnostic('task', 'deleted', record);
+    logDiagnostic('storage', 'workspace_cleared');
+    try { localStorage.removeItem(WS_KEY); } catch { }
+    workspace = { v: 4, activeId: '', tasks: {}, base: '' }; lastSaved = ''; keyCache.clear(); await createTask(); confirmAction = '';
+}
+// Prezentācijas logs rāda konkrētu grupu (?rec=…), lai cita grupa galvenajā logā to nemaina.
+const presentRecId = () => (location.search.match(/[?&]rec=([\w-]+)/) || [])[1] || '';
+async function presentActivate() { const rid = presentRecId(); if (rid && workspace.tasks[rid] && rid !== workspace.activeId) await activate(rid); }
+if (presentWin) window.addEventListener('storage', async e => { if (e.key === WS_KEY) { await loadWorkspace(); await presentActivate(); page = 'qr'; presentMode = true; if (publicTask) await publish(true); render(); } });
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (themePref() === 'auto') { applyTheme(); } });
 setInterval(() => {
     if (standalone && !previewMode) {
@@ -671,6 +716,7 @@ function validateStudentTask(t) {
     if (t.school !== undefined) t.school = typeof t.school === 'string' ? t.school.trim().slice(0, 100) : undefined;
     if (t.calc !== 0) delete t.calc;
     if (t.paper !== 0) delete t.paper;
+    if (!['seq', 'square'].includes(t.ce)) delete t.ce;
     for (const key of ['revealLimit', 'editLimit']) if (fieldLimit(t[key]) === null) delete t[key];
     for (const key of ['fieldTypingSeconds', 'fieldRevealSeconds']) if (fieldSeconds(t[key]) === null) delete t[key];
     if (t.blockSameField !== false) delete t.blockSameField;
@@ -882,7 +928,7 @@ const appReady = (async () => {
                 resetStudent();
                 if (canSkipPractice) await simulateScene();
             }
-            if (presentWin) { page = 'qr'; presentMode = true; if (publicTask) await publish(true); }
+            if (presentWin) { await presentActivate(); page = 'qr'; presentMode = true; if (publicTask) await publish(true); }
             syncClock().then(() => { if (page === 'qr' || page === 'home') render(); });
         }
     } catch (err) { qrRouteError(err); }

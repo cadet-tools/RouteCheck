@@ -53,7 +53,7 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
    - Datora kartītē koordinātes ievada kolonnās **Koordinātes no** un **Koordinātes uz**. Nākamā posma sākuma koordinātes tiek aizpildītas automātiski. Telefonā koordinātes ievada vienu reizi katram punktam. Telefonā kolonnas var pārslēgt ar pogām virs un zem kartītes, bet datorā redzamas visas tabulas kolonnas.
    - Darba laikā poga **Pamācība** atver noteikumu un kalkulatora atgādni. Zem attāluma lauka ir norāde izmantot rīka kalkulatoru.
 4. Izglītojamais parāda **iesnieguma QR**. **Saņemt darbus → Sākt skenēšanu**: kamera atveras pa visu ekrānu, un izglītojamie pēc kārtas pietuvina telefonus. Pēc katra darba ekrānā uz brīdi redzams liels zaļš apstiprinājums ar vārdu un rezultātu (sarkans — ja kods nav derīgs), atskan signāls. **Beigt** vai Esc aizver kameru. Rezultātos personu atrod meklēšanas laukā (garumzīmes nav jāraksta) un sarakstu var kārtot.
-5. **Nākamā grupa.** Izvēlies **Izveidot → Jauna grupas nodarbība**, ieraksti grupas nosaukumu un nospied **Izveidot nodarbību**. Nodarbība pārņem kartītes noklusējumus. Pirms publicēšanas pielāgo vērtēšanu, laiku un citus iestatījumus šai grupai. Noklusējumu izmaiņas attiecas uz vēlāk izveidotām nodarbībām. Katrai nodarbībai ir savs QR, atslēgas, rezultāti un incidenti. Sadaļā **Visi uzdevumi** nodarbības atrodamas zem kartītes. Kartīti un grupu pārslēdz datora augšējā joslā vai telefonā virs apakšējās izvēlnes. Saraksti ir sadalīti pēc statusa. Telefonā sadaļu pārslēdz ar bultiņām vai pavelkot sarakstu uz sāniem. Garāku sadaļu ritina pašā izvēlnē. Ar pogu **Atpakaļ** vai pavelkot no satura kreisās malas pa labi atgriežas iepriekšējā skatā. Izvēlni aizver ar pieskārienu ārpus tās vai atkārtoti uz izvēles lauka.
+5. **Grupas.** **Uzdevuma QR → Grupas**: pievieno katru grupu (kurss vai grupa, skola, sagatavošanās un darba laiks) — to var izdarīt iepriekš. Nodarbībā pie grupas spied **Sākt**: QR parādās uzreiz, un laiks iet. Pie aktīvas grupas ir **Rādīt QR**, **Prezentācija** (atveras jaunā logā tieši šai grupai), **Rezultāti** un **Beigt nodarbību**. Katrai grupai ir savs QR, atslēgas, rezultāti un incidenti; tā pārņem kartītes noklusējumus.
 
 ## Godīga izpilde
 
@@ -184,12 +184,15 @@ Tajā pašā ierīcē, kurā kļūda notika, atver **Par rīku** un piecas reize
 
 - Izvēlnē **Izveidot → Jauna kartīte** ievadi unikālu nosaukumu. Ja jaunai, kopētai vai importētai kartītei nosaukums jau ir aizņemts, rīks piedāvā nosaukumu ar numuru.
 - Kartīte nav piesaistīta grupai. Grupu ieraksti, kad rādi uzdevuma QR (**Kas pildīs — kurss vai grupa**); izglītojamajiem tā būs jau ierakstīta.
-- Citai grupai to pašu kartīti dod ar **Nākamā grupa** un publicē grupas nodarbības QR pēc tās iestatījumu pārbaudes.
+- Citai grupai to pašu kartīti dod, pievienojot to sarakstā **Uzdevuma QR → Grupas** un spiežot **Sākt**.
 - Posmus var mainīt, kamēr neviens nav iesniedzis darbu un laiks nav sākts (QR mainās — izglītojamajiem jānoskenē jaunais).
 
 ## Prezentācija un grupas (6.7)
-- **Uzdevuma QR → Atvērt jaunā logā**: atveras atsevišķs logs. Pārvelc to uz projektora ekrānu un spied **Pilnekrāns**. Tas seko tavam logam (uzdevums, grupa, laiks); atbildes tajā netiek rādītas.
-- **Sagatavotās grupas** (Uzdevuma QR lapā): pirms nodarbības pievieno grupas un laiku. Nodarbībā spied **Sākt** pie vajadzīgās grupas.
+- **Prezentācija**: pie grupas (vai **Uzdevuma QR → Atvērt prezentācijā**) atveras atsevišķs logs tieši šai grupai. Pārvelc to uz projektora ekrānu un spied **Pilnekrāns**. Ja galvenajā logā atver citu grupu, prezentācija nemainās; atbildes tajā netiek rādītas.
+- **Grupas statuss**: *Gatava sākšanai* (QR vēl nav) → *QR rāda · gaida sākumu* (sagatavošanās, taimeris līdz sākumam) → *Notiek* (taimeris līdz beigām; bez limita — līdz „Beigt nodarbību”) → *Beigusies*. Aktīvu grupu nevar dzēst.
+- **Kas notiek, kad laiks beidzas**: izglītojamo atbildes tiek bloķētas, tās var tikai iesniegt; kas QR noskenē pēc beigām, darbu sākt nevar. **Beigt nodarbību** atzīmē grupu kā beigtu tavā ierīcē — izglītojamo telefonos laiks netiek apturēts, un tie, kam QR jau ir, vēl var iesniegt.
+- **Dzēšana** (grupa, kartīte, visi dati): logā ekrāna vidū redzams, kas tiks dzēsts; jāpavelk slīdnis un jāieraksta nejauši ģenerēts 5 simbolu kods.
+- **Koordinātu ievade**: **Vērtēšana un laiks → Rīki izglītojamajam → Koordinātu ievades secība**. Izglītojamais var izvēlēties pats (**Secīgi** 12345678 vai **Vispirms kvadrāts** 12__56__, tad __34__78; 6 cipariem 12_45_), vai tu nosaki vienu veidu visiem.
 - **Noņemt šo QR**: atceļ publicēšanu un laiku; kartīti var labot un publicēt no jauna. Saņemtie darbi paliek.
 - **Izglītojamā skats**: pa kreisi izvēlies situāciju (pirms darba, darba laikā, pēc darba) — laiks iestatās pats; pa labi rakstīts, kad tā notiek, ko redz izglītojamais un kā rīkoties tev. „Pārbaudīt skaņas signālu” atskaņo incidenta signālu.
 - Ja izglītojamais **darba laikā** (darbs sākts, nav iesniegts, laiks nav beidzies) savā telefonā atver cita izglītojamā iesnieguma QR, viņa ierīce tiek bloķēta kā incidents; atbloķē ar savu atbloķēšanas QR kā citus incidentus. Pēc darba tas ir tikai brīdinājums bez bloķēšanas.

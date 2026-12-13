@@ -3,7 +3,7 @@ const TEXT_MAX = { legend: 120, notes: 200, mark: 20 };
 function cleanNumber(v, max) { let s = String(v).replace(/[^\d.,]/g, ''); const i = s.search(/[.,]/); if (i >= 0) s = s.slice(0, i + 1) + s.slice(i + 1).replace(/[.,]/g, ''); return s.slice(0, max); }
 // Ievadot atļauj tikai derīgas zīmes un garumu.
 function sanitizeField(k, v, digits) {
-    if (isCoordinateField(k)) return String(v).replace(/\D/g, '').slice(0, digits ?? coordinateDigits(task().digits));
+    if (isCoordinateField(k)) { const s = String(v).replace(/[^\d_]/g, '').slice(0, digits ?? coordinateDigits(task().digits)); return /^_*$/.test(s) ? '' : s; }
     if (k === 'angle') return cleanNumber(v, 6);
     if (k === 'distance') return cleanNumber(v, 8);
     return String(v).slice(0, TEXT_MAX[k] || 200);

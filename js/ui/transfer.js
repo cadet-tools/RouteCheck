@@ -13,29 +13,74 @@ function sessionPanel() {
     const w = windowOf(publicTask), st = sessionState();
     return uiText`<div class="session ${st.k}"><div><div class="muted">${st.label}</div><div class="session-clock" id="sessClock" data-k="${st.k}">${st.left ? fmtTime(st.left / 1000) : '0:00'}</div></div><div class="session-times"><div><span class="muted">Sākums</span><b>${clockHM(w.start)}</b></div><div><span class="muted">Beigas</span><b>${clockHM(w.end)}</b></div></div></div>`;
 }
-function nextGroupForm() {
-    const card = workspace.tasks[cardRootId(activeRecord())];
-    return uiText`<section class="card no-present"><h2>Nākamā grupa</h2><p class="muted">Jaunā nodarbība pārņems kartītes noklusējumus. Pirms QR publicēšanas vari tos mainīt šai grupai.</p><div class="grid2 mt"><div><label for="nextGroupName">Kurss vai grupa</label><input id="nextGroupName" maxlength="60" required></div><div><label for="nextGroupSchool">Skolas nosaukums (pēc izvēles)</label><input id="nextGroupSchool" maxlength="100" value="${E(card?.school || school)}"></div></div><div class="row mt-s">${btn(icon('plus') + uiText('Izveidot nodarbību'), 'nextGroup', '', 'primary')}</div></section>`;
+// Grupas (6.17): viens saraksts kartītes grupu nodarbībām. Katrai grupai ir savs QR, laiks, atslēga un rezultāti.
+// Rindu pievieno iepriekš (bez QR); nodarbībā spied „Sākt”. Aktīvu grupu nevar dzēst — vispirms „Beigt nodarbību”.
+function groupClock(r) {
+    const p = r.id === workspace.activeId ? publicTask : r.published, w = windowOf(p), ph = groupPhase(r);
+    if (ph === 'before') return { label: uiText('Līdz sākumam'), until: w.start };
+    if (ph === 'running') return { label: uiText('Atlicis'), until: w.end };
+    return null;
 }
-// Sagatavotās grupas (6.7): iepriekš ieraksti grupu, sagatavošanās un darba laiku; nodarbībā tikai „Sākt”.
-function planCard() {
-    if (activeRecord()?.cardId) return '';
-    const plan = cfg.plan || [];
-    const rows = plan.map((p, i) => uiText`<div class="plan-row ${p.used ? 'used' : ''}"><div class="plan-g"><label for="pl${i}g">Grupa</label><input id="pl${i}g" data-plan="${i}:g" value="${E(p.g || '')}" maxlength="60" placeholder="piem., 9.c"></div><div class="plan-g"><label for="pl${i}s">Skolas nosaukums (pēc izvēles)</label><input id="pl${i}s" data-plan="${i}:school" value="${E(p.school || '')}" maxlength="100"></div><div class="plan-n"><label for="pl${i}p">Sagatavošanās, min</label><input id="pl${i}p" type="number" inputmode="numeric" min="0" max="60" data-plan="${i}:prep" value="${E(p.prep ?? 3)}"></div><div class="plan-n"><label for="pl${i}l">Darba laiks, min</label><input id="pl${i}l" type="number" inputmode="numeric" min="0" max="600" data-plan="${i}:limit" value="${E(p.limit ?? '')}" placeholder="bez limita"></div><div class="plan-act">${p.used ? uiText`<span class="chip ok">Sākts ${E(clockHM(p.used))}</span>` : ''}${btn(icon('play') + (p.used ? uiText('Sākt vēlreiz') : uiText('Sākt')), 'planStart', i, p.used ? 'sm' : 'sm primary')}${btn(uiText('Noņemt'), 'planDel', i, 'sm ghost')}</div></div>`).join('');
-    return uiText`<section class="card no-present" id="planCard"><h2>Sagatavotās grupas</h2><p class="muted">Ieraksti grupas un laiku iepriekš — nodarbībā spied tikai „Sākt”. Katrai grupai ir savs kods un atsevišķi rezultāti; iestatījumi saglabājas šajā kartītē.</p>${rows ? `<div class="plan-list mt">${rows}</div>` : ''}<div class="row mt">${btn(icon('plus') + 'Pievienot grupu', 'planAdd', '', plan.length ? '' : 'primary')}</div></section>`;
+function groupStatus(r) {
+    const ph = groupPhase(r), p = r.id === workspace.activeId ? publicTask : r.published;
+    if (ph === 'draft') return uiText('Gatava sākšanai');
+    if (ph === 'before') return uiText('QR rāda · gaida sākumu');
+    if (ph === 'running') return uiText('Notiek');
+    if (ph === 'open') return uiText('Notiek · bez laika limita');
+    return r.closed ? uiText`Beigta ${clockHM(r.closed)}` : uiText`Laiks beidzās ${clockHM(windowOf(p)?.end || Date.now())}`;
+}
+function groupRow(r) {
+    const ph = groupPhase(r), on = r.id === workspace.activeId, c = groupClock(r);
+    const rc = on ? cfg : r.cfg || {};
+    const prep = Math.max(0, +(rc.prep ?? 3) || 0), lim = Math.max(0, +rc.limit || 0), n = on ? subs.length : r.subs?.length || 0;
+    const timing = lim ? uiText`Sagatavošanās ${prep} min · darbs ${lim} min` : uiText('Bez laika limita');
+    const clock = c ? `<div class="grp-clock" data-until="${c.until}"><span>${c.label}</span><b>${fmtTime(Math.max(0, c.until - now()) / 1000)}</b></div>` : '';
+    const actions = ph === 'draft'
+        ? btn(icon('play') + uiText('Sākt'), 'grpStart', r.id, 'primary') + btn(uiText('Dzēst'), 'askDelete', r.id, 'grp-del')
+        : ph === 'ended'
+            ? btn(uiText('Rezultāti') + ` (${n})`, 'grpResults', r.id) + btn(uiText('Dzēst'), 'askDelete', r.id, 'grp-del')
+            : btn(icon('qr') + uiText('Rādīt QR'), 'grpQr', r.id, on && page === 'qr' ? '' : 'primary') + btn(icon('present') + uiText('Prezentācija'), 'grpPresent', r.id) +
+              btn(uiText('Rezultāti') + ` (${n})`, 'grpResults', r.id) + confirmBtn(uiText('Beigt nodarbību'), 'grpEnd', r.id, uiText('Jā, beigt'), 'grp-end');
+    return `<div class="grp-row ${ph} ${on ? 'on' : ''}" data-grp-row="${r.id}"><div class="grp-main"><div class="grp-name"><h3>${E(r.group || uiText('Grupa nav norādīta'))}</h3>${on ? uiText('<span class="chip">Atvērta</span>') : ''}</div>
+        <div class="meta">${[r.school, timing, uiText`${n} darbi`].filter(Boolean).map(E).join(' · ')}</div></div>
+        <div class="grp-state"><span class="grp-badge ${ph}">${E(groupStatus(r))}</span>${clock}</div><div class="grp-actions">${actions}</div></div>`;
+}
+function groupsPanel(cardId) {
+    const card = workspace.tasks[cardId], list = groupSessions(cardId);
+    const active = list.filter(groupActive), rest = list.filter(r => !groupActive(r));
+    const order = [...active, ...rest.filter(r => groupPhase(r) === 'draft'), ...rest.filter(r => groupPhase(r) === 'ended')];
+    const defPrep = card?.cfg?.prep ?? cfg.prep ?? 3, defLim = +(card?.cfg?.limit ?? cfg.limit) > 0 ? +(card?.cfg?.limit ?? cfg.limit) : '';
+    return uiText`<section class="card no-present grp-card" id="groupsCard"><div class="section-title"><h2>Grupas</h2><span class="chip ${active.length ? 'ok' : ''}">${active.length ? uiText`Aktīvas: ${active.length}` : uiText('Nav aktīvu')}</span></div>
+        <p class="muted">Katrai grupai ir savs QR, laiks un rezultāti. Pievieno grupas iepriekš, nodarbībā spied „Sākt” — QR parādās uzreiz. Grupa ir aktīva no „Sākt” līdz darba laika beigām vai pogai „Beigt nodarbību”; aktīvu grupu nevar dzēst.</p>
+        ${order.length ? `<div class="grp-list mt">${order.map(groupRow).join('')}</div>` : uiText('<p class="muted mt">Šai kartītei vēl nav grupu.</p>')}
+        <div class="grp-add mt"><h3>Pievienot grupu</h3><div class="grp-add-grid"><div><label for="grpName">Kurss vai grupa</label><input id="grpName" maxlength="60" placeholder="piem., 9.c" autocomplete="off"></div><div><label for="grpSchool">Skolas nosaukums (pēc izvēles)</label><input id="grpSchool" maxlength="100" value="${E(card?.school || school || '')}"></div><div><label for="grpPrep">Sagatavošanās, min</label><input id="grpPrep" type="number" inputmode="numeric" min="0" max="60" value="${E(defPrep)}"></div><div><label for="grpLimit">Darba laiks, min</label><input id="grpLimit" type="number" inputmode="numeric" min="0" max="600" value="${E(defLim)}" placeholder="bez limita"></div><div class="grp-add-btn">${btn(icon('plus') + uiText('Pievienot grupu'), 'grpAdd', cardId, 'primary')}</div></div>
+        <p class="hint">Tukšs darba laiks — bez laika limita (grupu beidz ar „Beigt nodarbību”). Laiku ņem no servera pulksteņa.</p></div></section>`;
+}
+function tickGroups() {
+    if (standalone || previewMode || presentWin) return;
+    document.querySelectorAll('.grp-clock[data-until]').forEach(el => {
+        const left = +el.dataset.until - now(); const b = el.querySelector('b');
+        if (left <= 0) { render(); return; }
+        if (b) b.textContent = fmtTime(left / 1000);
+    });
 }
 function qrPage() {
-    if (activeRecord()?.cardTemplate) return header(uiText('Uzdevuma QR'), E(title)) +
-        nextGroupForm() + cardSessionsPanel(activeRecord().id) + planCard();
-    if (!publicTask) return header(uiText('Uzdevuma QR')) + uiText`<section class="card center"><h2>Uzdevums vēl nav publicēts</h2><p class="muted mt-s">Publicējot rīks pārbauda pareizās atbildes un izveido QR, ko izglītojamie noskenē.</p><div class="row mt" style="justify-content:center">${btn(uiText('Publicēt uzdevumu'), 'publish', '', 'primary lg')}${btn(uiText('Rediģēt kartīti'), 'page', 'editor', 'lg')}</div></section>` + nextGroupForm() + planCard();
+    const rec = activeRecord(), cardId = cardRootId(rec), groups = groupsPanel(cardId);
+    if (rec?.cardTemplate) return header(uiText('Uzdevuma QR'), E(title)) +
+        uiText`<section class="card center qr-empty"><h2>Izvēlies grupu</h2><p class="muted mt-s">QR veido katrai grupai atsevišķi. Pievieno grupu zemāk vai spied „Sākt” pie jau pievienotas grupas.</p></section>` + groups;
+    if (!publicTask) return header(uiText('Uzdevuma QR'), E(title) + (group ? ', ' + E(group) : '')) + (rec?.cardId
+        ? uiText`<section class="card center"><h2>${E(group || uiText('Grupa'))} vēl nav sākta</h2><p class="muted mt-s">„Sākt” publicē šīs grupas QR${+cfg.limit > 0 ? ' un palaiž laiku' : ''}.</p><div class="row mt" style="justify-content:center">${btn(icon('play') + uiText('Sākt'), 'grpStart', rec.id, 'primary lg')}${btn(uiText('Rediģēt kartīti'), 'page', 'editor', 'lg')}</div></section>`
+        : uiText`<section class="card center"><h2>Uzdevums vēl nav publicēts</h2><p class="muted mt-s">Pievieno grupu zemāk un spied „Sākt” — katrai grupai būs savs QR un rezultāti. Publicējot rīks pārbauda pareizās atbildes.</p><div class="row mt" style="justify-content:center">${btn(uiText('Rediģēt kartīti'), 'page', 'editor', 'lg')}${btn(uiText('Publicēt bez grupas'), 'publish', '', 'lg ghost')}</div></section>`) + groups;
     const timed = +cfg.limit > 0 || publicTask.start;
     if (timed && !publicTask.start) return header(uiText('Uzdevuma QR'), E(title) + (group ? ', ' + E(group) : '')) +
-        uiText`<section class="card center">${taskGroupField()}<h2>Sāc laiku, kad grupa ir gatava</h2><p class="muted mt-s">QR parādīsies uzreiz. Sagatavošanās laikā izglītojamie noskenē kodu un iziet pamācību; darbs visiem sākas apaļā minūtē un beidzas vienlaikus.</p><div class="grid2 mt" style="max-width:460px;margin-left:auto;margin-right:auto;text-align:left"><div><label for="prep">Sagatavošanās (min)</label><input id="prep" type="number" inputmode="numeric" min="0" max="60" data-cfg="prep" value="${E(cfg.prep ?? 3)}" ${publishedGroup() ? 'readonly' : ''}></div><div><label for="limit2">Darba laiks (min)</label><input id="limit2" type="number" inputmode="numeric" min="1" max="600" data-cfg="limit" value="${E(cfg.limit)}" ${publishedGroup() ? 'readonly' : ''}></div></div><div class="row mt-l" style="justify-content:center">${btn(uiText('Sākt laiku un rādīt QR'), 'startSession', '', 'primary lg')}</div><p class="hint">Laiks tiek ņemts no servera pulksteņa, nevis no ierīcēm.</p><div class="row mt" style="justify-content:center">${publishedGroup() ? '' : confirmBtn(uiText('Noņemt šo QR'), 'unpublish', '', uiText('Jā, noņemt QR'))}</div></section>` + nextGroupForm() + planCard();
+        uiText`<section class="card center">${taskGroupField()}<h2>Sāc laiku, kad grupa ir gatava</h2><p class="muted mt-s">QR parādīsies uzreiz. Sagatavošanās laikā izglītojamie noskenē kodu un iziet pamācību; darbs visiem sākas apaļā minūtē un beidzas vienlaikus.</p><div class="grid2 mt" style="max-width:460px;margin-left:auto;margin-right:auto;text-align:left"><div><label for="prep">Sagatavošanās (min)</label><input id="prep" type="number" inputmode="numeric" min="0" max="60" data-cfg="prep" value="${E(cfg.prep ?? 3)}" ${publishedGroup() ? 'readonly' : ''}></div><div><label for="limit2">Darba laiks (min)</label><input id="limit2" type="number" inputmode="numeric" min="1" max="600" data-cfg="limit" value="${E(cfg.limit)}" ${publishedGroup() ? 'readonly' : ''}></div></div><div class="row mt-l" style="justify-content:center">${btn(uiText('Sākt laiku un rādīt QR'), 'startSession', '', 'primary lg')}</div><p class="hint">Laiks tiek ņemts no servera pulksteņa, nevis no ierīcēm.</p><div class="row mt" style="justify-content:center">${publishedGroup() ? '' : confirmBtn(uiText('Noņemt šo QR'), 'unpublish', '', uiText('Jā, noņemt QR'))}</div></section>` + groups;
     const st = sessionState();
     if (presentMode) return presentView(st);
-    return header(uiText('Uzdevuma QR'), E(title) + (group ? ', ' + E(group) : ''), btn(icon('present') + uiText('Atvērt jaunā logā'), 'presentWin', '', 'primary') + btn(uiText('Pilnekrāns šeit'), 'present') + btn(uiText('Kopēt saiti'), 'copyTask') + btn(uiText('Drukāt'), 'print')) +
-        `<section class="card center">${taskGroupField()}${st ? sessionPanel() : ''}<div class="qr-meta mt">${uiText`<span class="chip">${refs.length} posmi</span>`}${cfg.strict ? uiText('<span class="chip ok">Godīga izpilde ieslēgta</span>') : ''}${st && st.k === 'ended' ? uiText('<span class="chip bad">Šis kods vairs neļauj sākt darbu</span>') : ''}</div>${qrCanvas()}<p class="muted">${base ? uiText('Saiti var arī nosūtīt izglītojamajiem, piemēram, e-klasē.') : uiText('Lapa atvērta kā lokāls fails, tāpēc QR satur kodu, nevis saiti. Lieto publicēto adresi.')}</p><div class="row mt no-print" style="justify-content:center">${btn(uiText('Izmēģināt kā izglītojamais'), 'openStudent', '', 'ghost')}${publishedGroup() ? '' : confirmBtn(uiText('Noņemt šo QR'), 'unpublish', '', subs.length ? uiText`Jā, noņemt (${subs.length} darbi paliek)` : uiText('Jā, noņemt QR'))}</div></section>` +
-        planCard() + nextGroupForm() +
+    const ended = rec?.closed || (st && st.k === 'ended');
+    const presentBtn = rec?.cardId ? btn(icon('present') + uiText('Atvērt prezentācijā'), 'grpPresent', rec.id, 'primary') : btn(icon('present') + uiText('Atvērt jaunā logā'), 'presentWin', '', 'primary');
+    return header(uiText('Uzdevuma QR'), E(title) + (group ? ', ' + E(group) : ''), presentBtn + btn(uiText('Pilnekrāns šeit'), 'present') + btn(uiText('Kopēt saiti'), 'copyTask') + btn(uiText('Drukāt'), 'print')) +
+        `<section class="card center">${taskGroupField()}${st ? sessionPanel() : ''}<div class="qr-meta mt">${uiText`<span class="chip">${refs.length} posmi</span>`}${cfg.strict ? uiText('<span class="chip ok">Godīga izpilde ieslēgta</span>') : ''}${rec?.closed ? uiText`<span class="chip bad">Nodarbība beigta ${clockHM(rec.closed)}</span>` : ''}${st && st.k === 'ended' ? uiText('<span class="chip bad">Šis kods vairs neļauj sākt darbu</span>') : ''}</div>${qrCanvas()}<p class="muted">${base ? uiText('Saiti var arī nosūtīt izglītojamajiem, piemēram, e-klasē.') : uiText('Lapa atvērta kā lokāls fails, tāpēc QR satur kodu, nevis saiti. Lieto publicēto adresi.')}</p><div class="row mt no-print" style="justify-content:center">${btn(uiText('Izmēģināt kā izglītojamais'), 'openStudent', '', 'ghost')}${rec?.cardId && !ended ? confirmBtn(uiText('Beigt nodarbību'), 'grpEnd', rec.id, uiText('Jā, beigt'), 'grp-end') : ''}${publishedGroup() ? '' : confirmBtn(uiText('Noņemt šo QR'), 'unpublish', '', subs.length ? uiText`Jā, noņemt (${subs.length} darbi paliek)` : uiText('Jā, noņemt QR'))}</div></section>` +
+        groups +
         uiText`<p class="note">QR satur uzdevuma struktūru${st ? ', laiku' : ''} un tavu publisko atslēgu, bet ne pareizās atbildes.</p>`;
 }
 function incidentsPage() {
@@ -141,6 +186,6 @@ function presentView(st) {
 // Kas pildīs: grupa tiek norādīta, dodot kodu (vienu kartīti var dot vairākām grupām). Izglītojamajiem tā būs jau ierakstīta.
 function taskGroupField(inEditor = false) {
     const lock = settingsLocked();
-    const hint = lock ? (inEditor ? uiText("Citai grupai izveido jaunu nodarbību.") : uiText("Citai grupai izmanto „Nākamā grupa” zemāk.")) : uiText("Grupu un skolu vari norādīt uzdevuma QR vai atstāt šos laukus tukšus.");
+    const hint = lock ? (inEditor ? uiText("Citai grupai izveido jaunu nodarbību.") : uiText("Citai grupai pievieno to sarakstā „Grupas” zemāk.")) : uiText("Grupu un skolu vari norādīt uzdevuma QR vai atstāt šos laukus tukšus.");
     return uiText`<div class="${inEditor ? 'mt' : 'qr-group no-present'}"><label for="qrGroup">Kurss vai grupa</label><input id="qrGroup" value="${E(group)}" maxlength="60" placeholder="piem., 9.b" autocomplete="off" ${lock ? 'readonly' : ''}><div class="mt-s"><label for="qrSchool">Skolas nosaukums (pēc izvēles)</label><input id="qrSchool" value="${E(school)}" maxlength="100" ${lock ? 'readonly' : ''}></div><p class="hint">${hint}</p></div>`;
 }

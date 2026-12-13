@@ -25,7 +25,7 @@ function sessionLabel(record) {
     return [record.group, record.school || record.published?.school].filter(Boolean).join(' · ') || uiText('Grupa nav norādīta');
 }
 function sessionCategory(record) {
-    return !record.published ? 'draft' : phaseOf(record.published) === 'ended' ? 'ended' : 'published';
+    return !record.published ? 'draft' : record.closed || phaseOf(record.published) === 'ended' ? 'ended' : 'published';
 }
 function sessionStatus(record) {
     return { draft: uiText('Melnraksts'), ended: uiText('Laiks beidzies'), published: uiText('Publicēts') }[sessionCategory(record)];
@@ -330,3 +330,12 @@ function render() {
     if (isStudent) { keepAwake(); armBackGuard(); if (standalone && !render.persisted) { render.persisted = true; askPersist(); } }
     saveWorkspace(); saveDraft();
 }
+
+// Telefona instruktora apakšējā josla ir fiksēta ekrāna apakšā; lapai apakšā atstāj tieši tik daudz vietas, cik josla aizņem
+// (arī instalētā tīmekļa lietotnē ar iPhone apakšējo joslu), lai kājene neslēptos aiz pogām.
+(function trackMobileNav() {
+    if (typeof document === 'undefined' || typeof ResizeObserver === 'undefined') return;
+    const el = document.getElementById('mobileInstructorNav'); if (!el) return;
+    const set = () => document.documentElement.style.setProperty('--mnav-h', Math.ceil(el.getBoundingClientRect().height) + 'px');
+    try { new ResizeObserver(set).observe(el); } catch { } set();
+})();
