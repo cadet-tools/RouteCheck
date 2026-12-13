@@ -24,6 +24,17 @@ function migratePermissions(record) {
 function activeRecord() { return workspace.tasks[workspace.activeId]; }
 const cardRootId = record => typeof record?.cardId === 'string' && diagnosticId.test(record.cardId) ? record.cardId : record?.id;
 const groupSessions = cardId => sortedTasks().filter(record => record.cardId === cardId);
+// Grupas nodarbības stāvoklis (6.17): draft — QR vēl nav; before — QR rāda, darbs vēl nav sācies; running — laiks iet;
+// open — QR rāda, laika limita nav; ended — laiks beidzies vai nodarbība beigta ar pogu „Beigt nodarbību”.
+function groupPhase(r) {
+    if (!r) return 'draft';
+    const p = r.id === workspace.activeId && !standalone && !previewMode ? publicTask : r.published;
+    if (!p) return 'draft';
+    if (r.closed) return 'ended';
+    const ph = phaseOf(p);
+    return ph === 'open' ? 'open' : ph;
+}
+const groupActive = r => ['before', 'running', 'open'].includes(groupPhase(r));
 function cardFamilies() {
     const families = new Map();
     for (const record of sortedTasks()) {
@@ -75,6 +86,44 @@ function ensureCardTemplate(source) {
     workspace.tasks[card.id] = card;
     source.cardId = card.id;
     return card;
+}
+// Jauna grupa kartītei, nepārslēdzot atvērto nodarbību (6.17: grupas pievieno iepriekš, nodarbībā spiež „Sākt”).
+function addGroupSession(cardId, groupName, schoolName, overrides = {}) {
+    const g = String(groupName || '').trim().slice(0, 60);
+    if (!g) throw Error(uiText('Norādi grupu.'));
+    captureActive();
+    const source = workspace.tasks[cardId];
+    if (!source) throw Error(uiText('Uzdevums nav atrasts.'));
+    const card = ensureCardTemplate(source), record = copyCardSettings(card, newRecord());
+    Object.assign(record, { group: g, school: String(schoolName || '').trim().slice(0, 100), cardId: card.id });
+    delete record.cfg.plan;
+    Object.assign(record.cfg, overrides);
+    workspace.tasks[record.id] = record;
+    logCardDiagnostic('task', 'group_created', record, { sourceCardId: card.id });
+    saveWorkspace();
+    return record;
+}
+// 6.7–6.16 „Sagatavotās grupas” glabāja kartītes cfg.plan. No 6.17 katra neizmantota rinda kļūst par grupas nodarbību
+// (bez QR), izmantotās rindas jau ir nodarbības. cfg.plan pēc tam tiek dzēsts.
+function migratePlans() {
+    for (const r of Object.values(workspace.tasks)) {
+        const plan = r?.cfg?.plan;
+        if (!Array.isArray(plan)) continue;
+        const rows = plan.filter(p => p && !p.used && String(p.g || '').trim());
+        if (rows.length) {
+            const card = ensureCardTemplate(r);
+            for (const p of rows) {
+                const record = copyCardSettings(card, newRecord());
+                Object.assign(record, { group: String(p.g).trim().slice(0, 60), school: String(p.school || '').trim().slice(0, 100), cardId: card.id });
+                delete record.cfg.plan;
+                record.cfg.prep = Math.max(0, Math.min(60, Math.round(+p.prep || 0)));
+                record.cfg.limit = Math.max(0, Math.min(600, Math.round(+p.limit || 0)));
+                workspace.tasks[record.id] = record;
+            }
+        }
+        delete r.cfg.plan;
+        const card = r.cardId && workspace.tasks[r.cardId]; if (card?.cfg) delete card.cfg.plan;
+    }
 }
 function groupOldCopies() {
     for (const event of readDiagnostics()) {
@@ -140,6 +189,7 @@ async function loadWorkspace() {
     if (x && x.v === 4 && x.tasks && typeof x.tasks === 'object') workspace = { v: 4, activeId: x.activeId, tasks: x.tasks, base: x.base || '', lastBackup: Number.isSafeInteger(x.lastBackup) && x.lastBackup > 0 && x.lastBackup <= Date.now() ? x.lastBackup : 0, pending: Array.isArray(x.pending) ? x.pending : [], insDefault: Array.isArray(x.insDefault) ? x.insDefault : [], profile: x.profile && typeof x.profile === 'object' ? { name: String(x.profile.name || '').slice(0, 60), check: x.profile.check !== false, sound: x.profile.sound !== false } : { name: '', check: true, sound: true } };
     Object.values(workspace.tasks).forEach(migratePermissions);
     groupOldCopies();
+    migratePlans();
     ensureUniqueCardTitles();
     if (workspace.base && !base) base = workspace.base;
     if (!Object.keys(workspace.tasks).length) { const r = newRecord(); workspace.tasks[r.id] = r; workspace.activeId = r.id; }
@@ -359,6 +409,7 @@ async function mergeTasks(tasks) {
         logCardDiagnostic('copy', 'record_merged', cur, { keys: diagnosticKeyState(await importTaskKeys(cur.keys, cur.published)) });
     }
     groupOldCopies();
+    migratePlans();
     ensureUniqueCardTitles(existingCards);
     keyCache.clear(); const cur = workspace.activeId; workspace.activeId = ''; await activate(workspace.tasks[cur] ? cur : sortedTasks()[0].id);
     return { added, merged };

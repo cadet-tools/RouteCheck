@@ -25,7 +25,7 @@ function sessionLabel(record) {
     return [record.group, record.school || record.published?.school].filter(Boolean).join(' · ') || uiText('Grupa nav norādīta');
 }
 function sessionCategory(record) {
-    return !record.published ? 'draft' : phaseOf(record.published) === 'ended' ? 'ended' : 'published';
+    return !record.published ? 'draft' : record.closed || phaseOf(record.published) === 'ended' ? 'ended' : 'published';
 }
 function sessionStatus(record) {
     return { draft: uiText('Melnraksts'), ended: uiText('Laiks beidzies'), published: uiText('Publicēts') }[sessionCategory(record)];

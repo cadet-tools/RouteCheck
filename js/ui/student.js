@@ -113,7 +113,7 @@ function logStartedWork() {
 }
 // Katru sekundi: atjauno taimeri; kad laiks beidzas — aizver labošanu un pāriet uz pārskatu.
 function tickTimer() {
-    tickSession();
+    tickSession(); tickGroups();
     if (standalone && !previewMode) updateRetentionTimers();
     if (page !== 'student') return;
     tickStudentReview();
@@ -189,7 +189,7 @@ function student() {
         return `<div><div class="lab-row"><label for="f-${k}">${lab}${need}</label></div>${control}${showCalcHint ? distanceCalcHint('distanceCalcHint') : ''}<p class="field-err" id="err-${k}" role="alert">${E(err)}</p></div>`;
     };
     return uiText`<div class="student ${fillMode === 'card' ? 'wide' : ''}"><div class="stu-top"><div class="stu-head"><span class="t"><b>${E(t.title)}</b></span>${t.leaves && leaveCount ? uiText`<span class="chip warn" data-tooltip="Iziešanas no darba lapas">⚠ ${leaveCount}/${t.leaves}</span>` : ''}<span class="chip route-progress" id="routeProgress" role="status" data-tooltip="Aizpildītie posmi">${count}/${n}</span>${timerChip()}</div>${course(t)}</div>` +
-        whoCard(t) + modeSwitch() + (fillMode === 'card' ? cardForm(t) :
+        whoCard(t) + modeSwitch() + coordEntryMenu(t) + (fillMode === 'card' ? cardForm(t) :
         `<section class="card leg-card"><div class="leg-head"><h2>${seg(step, n)}</h2><span class="of">${step + 1}. posms no ${n}</span></div>` +
         `<div class="fields"><div class="pair">${fieldHtml('from')}${fieldHtml('to')}</div><div class="pair">${fieldHtml('angle')}${fieldHtml('distance')}</div>${fieldHtml('legend')}${fieldHtml('notes')}${fieldHtml('mark')}</div></section>` +
         uiText`<div class="actionbar"><button class="lg" data-a="prev" ${step === 0 ? 'disabled' : ''}>Iepriekšējais</button>${step < n - 1 ? btn(uiText('Nākamais posms'), 'next', '', 'primary lg') : btn(uiText('Pārskatīt kartīti'), 'preview', '', 'primary lg')}</div>`) +

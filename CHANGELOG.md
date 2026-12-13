@@ -1,5 +1,11 @@
 # Izmaiņu vēsture
 
+## 6.17.0 — Grupas vienā sarakstā, droša dzēšana, koordinātu ievades secība
+- **Uzdevuma QR → Grupas**: „Nākamā grupa” un „Sagatavotās grupas” aizstāj viens saraksts. Grupu pievieno iepriekš (nosaukums, skola, sagatavošanās, darba laiks); nodarbībā spied **Sākt** — QR parādās uzreiz. Katrai grupai redzams statuss un taimeris, pogas **Rādīt QR**, **Prezentācija** (jaunā logā tieši šai grupai), **Rezultāti**, **Beigt nodarbību**. Iepriekš sagatavotās grupas tiek pārceltas sarakstā automātiski.
+- **Beigt nodarbību**: grupu var beigt arī bez laika limita vai pirms laika. Izglītojamo telefonos laiks netiek apturēts — tie, kam QR jau ir, vēl var iesniegt.
+- **Aktīvu grupu nevar dzēst.** Grupas, kartītes un visu datu dzēšanai logā ekrāna vidū redzams, kas tiks dzēsts; jāpavelk slīdnis un jāieraksta nejauši ģenerēts 5 simbolu kods.
+- **Koordinātu ievades secība**: izglītojamais darba laikā izvēlas **Secīgi** (12345678) vai **Vispirms kvadrāts** (12__56__, tad __34__78; 6 cipariem 12_45_). Nodarbību vadītājs iestatījumos var atstāt izvēli izglītojamajam vai noteikt vienu veidu visiem.
+
 ## 6.16.26 — Kājene telefonā vairs neslēpjas aiz apakšējās joslas
 - Telefonā nodarbību vadītāja apakšējā josla (kartīšu izvēle un pogas) ir piestiprināta ekrāna apakšā, un lapai apakšā tiek atstāta vieta tieši joslas augstumā. Kājene ir redzama līdz galam arī instalētā tīmekļa lietotnē (iPhone ar apakšējo joslu).
 
