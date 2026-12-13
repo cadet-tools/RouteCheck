@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.17.1 — Aizsegtās koordinātes ar „vispirms kvadrāts”
+- Aizsegtā laukā ar ievadi „vispirms kvadrāts” uz brīdi redzami tikai tikko ievadītie cipari savās vietās; tukšās vietas paliek redzamas kā „_” (piem., ••__••__), un cipari vairs neaizsedzas nepareizā secībā.
+- Aizsegtā laukā atlasot tekstu, cipari vairs netiek atklāti — atlase tiek sakļauta, un atlasītais teksts nav redzams.
+
 ## 6.17.0 — Grupas vienā sarakstā, droša dzēšana, koordinātu ievades secība
 - **Uzdevuma QR → Grupas**: „Nākamā grupa” un „Sagatavotās grupas” aizstāj viens saraksts. Grupu pievieno iepriekš (nosaukums, skola, sagatavošanās, darba laiks); nodarbībā spied **Sākt** — QR parādās uzreiz. Katrai grupai redzams statuss un taimeris, pogas **Rādīt QR**, **Prezentācija** (jaunā logā tieši šai grupai), **Rezultāti**, **Beigt nodarbību**. Iepriekš sagatavotās grupas tiek pārceltas sarakstā automātiski.
 - **Beigt nodarbību**: grupu var beigt arī bez laika limita vai pirms laika. Izglītojamo telefonos laiks netiek apturēts — tie, kam QR jau ir, vēl var iesniegt.

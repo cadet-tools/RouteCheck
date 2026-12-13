@@ -53,6 +53,14 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
     e.preventDefault();
     if (next === val) return;
     el.value = next;
-    try { el.setSelectionRange(next.length, next.length); } catch { }
     el.dispatchEvent(new Event('input', { bubbles: true }));
+    try { el.setSelectionRange(el.value.length, el.value.length); } catch { }
 });
+
+// Aizsegtā laukā atlase nedrīkst atklāt ciparus (atlasītam tekstam pārlūks rāda krāsu) — atlasi vienmēr sakļauj.
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('select', e => {
+    const el = e.target;
+    if (el?.tagName !== 'INPUT' || !el.hasAttribute?.('data-field-masked')) return;
+    const end = el.value.length;
+    if (el.selectionStart !== el.selectionEnd) try { el.setSelectionRange(end, end); } catch { }
+}, true);
