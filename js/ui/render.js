@@ -58,6 +58,15 @@ function taskSwitcher() {
 // Grupas izvēle (6.17.3): lapās, kuru dati ir katrai grupai savi (Pārskats, Rezultāti, Pārkāpumi, Atļaujas, Vērtēšana un laiks).
 // Galvenē paliek tikai kartītes izvēle.
 const GROUP_PICKER_PAGES = ['home', 'review', 'incidents', 'permissions', 'settings'];
+// Pārējās lapās, kur svarīgi zināt, kuras grupas datos strādā, redzama atvērtā grupa (bez izvēles).
+const GROUP_CONTEXT_PAGES = ['editor', 'student', 'retake', 'transfer'];
+function groupContext() {
+    const rec = activeRecord(), current = cardRootId(rec), family = cardFamilies().find(item => item.id === current);
+    if (!family?.sessions.length) return '';
+    const what = rec?.cardId ? uiText`Atvērta grupa: <b>${E(sessionLabel(rec))}</b> · ${E(groupStatus(rec))}` : uiText('Atvērti kartītes iestatījumi (bez grupas)');
+    const extra = page === 'transfer' ? uiText(' · saņemtie darbi tiek piešķirti savai grupai automātiski') : page === 'editor' && rec?.cardId ? uiText(' · izmaiņas attiecas tikai uz šo grupu') : '';
+    return `<p class="grp-context">${what}${extra} ${btn(uiText('Grupas'), 'page', 'qr', 'sm ghost')}</p>`;
+}
 let pageGroupPicker = '';
 function groupPicker() {
     const current = cardRootId(activeRecord()), family = cardFamilies().find(item => item.id === current);
@@ -313,7 +322,7 @@ function render() {
     renderTop(); renderNav(); renderFoot();
     const warn = !standalone && storageError ? `<div class="notice bad">${E(storageError)}</div>` : '';
     const editorScroll = page === 'editor' && editorTable ? document.querySelector('.editor-scroll')?.scrollLeft : 0;
-    pageGroupPicker = !standalone && !previewMode && GROUP_PICKER_PAGES.includes(page) ? groupPicker() : '';
+    pageGroupPicker = standalone || previewMode ? '' : GROUP_PICKER_PAGES.includes(page) ? groupPicker() : GROUP_CONTEXT_PAGES.includes(page) ? groupContext() : '';
     $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(uiMessage(notice))}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, retake: retakeSetupPage, transfer: transferPage, incidents: incidentsPage, permissions: permissionsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, privacy: privacyPage, menu: menuPage, unlockError: unlockErrorPage, invalidLink: () => header(uiText('Šo QR nevar atvērt'), uiText('Palūdz nodarbību vadītājam uzdevuma vai sava rezultāta QR.')), studentStart: studentStartPage, result: feedbackPage, feedbackPresent: feedbackPresentationPage, prefs: prefsPage, shareOpen: shareOpenPage, move: movePage }[page] || home)();
     if (page === 'privacy') loadPrivacyBody($('privacyPageBody'));
     if (editorScroll) document.querySelector('.editor-scroll').scrollLeft = editorScroll;

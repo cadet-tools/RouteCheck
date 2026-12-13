@@ -1879,6 +1879,27 @@ async function student(taskLink, storage) {
     { const css = fs.readFileSync(path.join(root, 'css/main.css'), 'utf8'), sj = fs.readFileSync(path.join(root, 'js/ui/student.js'), 'utf8'), cj = fs.readFileSync(path.join(root, 'js/ui/coordentry.js'), 'utf8');
       assert.match(css, /input\[data-field-masked\]::selection\{color:transparent;background:transparent\}/); assert.match(sj, /symbol === '_' \|\| edit\.until\[i\] > now/); assert.match(cj, /addEventListener\('select'/); }
     pass('masked coordinates keep gaps visible, reveal only just-typed digits and cannot be revealed by selecting');
+    {
+      const c = await makeContext(), C = c.run;
+      C("setCoordEntry('square')");
+      C(`var fakeEl = { tagName:'INPUT', readOnly:false, classList:{ contains: n => n === 'mono' }, matches: () => true, value:'', setSelectionRange(){} };`);
+      const type = v => C(`fakeEl.value = fakeEl.value + ${JSON.stringify(v)}; coordEntryFix(fakeEl); fakeEl.value`);
+      type('1'); type('2'); type('5'); assert.equal(type('6'), '12__56__');
+      type('3'); type('4'); type('7'); assert.equal(type('8'), '12345678');
+      assert.equal(C("fakeEl.value = fakeEl.value.slice(0,-1); coordEntryFix(fakeEl); fakeEl.value"), '1234567_');
+      C("setCoordEntry('seq'); fakeEl.value=''; fakeEl._cePrev=''"); assert.equal(type('1234'), '1234');
+    }
+    pass('grid-square entry also works on keyboards that do not allow cancelling input (fallback rearranges digits)');
+    {
+      const g = await makeContext(), G = g.run;
+      G("refs=sampleRefs();title='Konteksta tests';saveWorkspace()");
+      const card = G('workspace.activeId'); G(`addGroupSession('${card}','7.b','',{prep:0,limit:0})`);
+      const id = G(`groupSessions('${card}')[0].id`); await G(`activate('${id}')`);
+      G("page='editor'"); G('render()'); assert.match(G("$('main').innerHTML"), /grp-context[^]*7\.b[^]*tikai uz šo grupu/);
+      G("page='transfer'"); G('render()'); assert.match(G("$('main').innerHTML"), /grp-context[^]*automātiski/);
+      G("page='qr'"); G('render()'); assert.match(G("$('main').innerHTML"), /paslēpj grupas QR[^]*laiks netiek apturēts/);
+    }
+    pass('pages without a group picker show which group is open; End session explains that learner timers keep running');
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

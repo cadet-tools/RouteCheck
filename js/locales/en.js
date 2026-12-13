@@ -1644,5 +1644,10 @@ const EN_TEXT = Object.freeze({
     "Aktīvās grupas": "Active groups",
     "Vēl nav sāktas": "Not started yet",
     "Beigušās": "Ended",
-    "Bez grupas — kartītes iestatījumi": "No group — card settings"
+    "Bez grupas — kartītes iestatījumi": "No group — card settings",
+    "Atvērta grupa:": "Open group:",
+    "Atvērti kartītes iestatījumi (bez grupas)": "Card settings open (no group)",
+    "· saņemtie darbi tiek piešķirti savai grupai automātiski": "· received submissions go to their own group automatically",
+    "· izmaiņas attiecas tikai uz šo grupu": "· changes apply to this group only",
+    "„Beigt nodarbību” paslēpj grupas QR un atzīmē grupu kā beigtu tavā ierīcē. Izglītojamo telefonos laiks netiek apturēts — tie, kam QR jau ir, vēl var iesniegt.": "End session hides the group QR and marks the group as ended on your device. Learner timers are not stopped — learners who already have the QR can still submit."
 });

@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 6.17.4 — Atvērtās grupas norāde un drošāka koordinātu ievade
+- Lapās bez grupas izvēles (Maršruta kartīte, Saņemt darbus, Izglītojamā skats, Pārkārtot darbu) redzams, kura grupa atvērta, piem., „Atvērta grupa: 9.a · Notiek”, ar pogu uz sarakstu „Grupas”. Kartītē norādīts, ka izmaiņas attiecas tikai uz šo grupu.
+- Sarakstā „Grupas” paskaidrots, ka „Beigt nodarbību” paslēpj grupas QR un atzīmē grupu kā beigtu tavā ierīcē, bet izglītojamo telefonos laiks netiek apturēts.
+- „Vispirms kvadrāts” darbojas arī tastatūrās, kas neļauj pārtvert ievadi (dažas Android tastatūras): cipari tiek pārvietoti savās vietās pēc ievades.
+
 ## 6.17.3 — Grupas izvēle lapā, nevis galvenē
 - Galvenē paliek tikai kartītes izvēle. Grupas izvēle **Grupa** ir lapas virsrakstā tur, kur dati katrai grupai ir savi: Pārskats, Rezultāti, Pārkāpumi, Atļaujas, Vērtēšana un laiks. Grupas sakārtotas: aktīvās, vēl nav sāktas, beigušās; „Bez grupas — kartītes iestatījumi” ir noklusējumi jaunām grupām.
 
