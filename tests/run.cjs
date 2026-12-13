@@ -1913,6 +1913,9 @@ async function student(taskLink, storage) {
       assert.equal(C("flagged({events:[{type:'Lauki atvērti pēc kārtas bez labošanas (iespējams ekrānuzņēmums) — S, KP1, KP2'}]}).length"), 1);
     }
     pass('opening fields one after another without editing is logged as a violation when the session leader turns it on');
+    { const kj = fs.readFileSync(path.join(root, 'js/ui/keyboard.js'), 'utf8'), rj = fs.readFileSync(path.join(root, 'js/ui/render.js'), 'utf8'), tj = fs.readFileSync(path.join(root, 'js/ui/tutorial.js'), 'utf8');
+      assert.match(rj, /data-kb-close/); assert.match(kj, /Tastatūra aizvērta ar tastatūras pogu/); assert.match(tj, /Tastatūru aizver, pieskaroties RouteWrite logo/); }
+    pass('in strict mode on phones the keyboard is closed with the tool logo; closing it with the keyboard button is logged and explained in the tutorial');
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });
