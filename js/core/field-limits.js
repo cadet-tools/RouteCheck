@@ -115,9 +115,28 @@ function commitLimitedAnswer(k, j, raw) {
         return { rejected: true };
     }
     cellSet(k, j, value);
+    noteFieldEdit();
     if (approved || filled && Number.isFinite(mayEdit)) {
         updateFieldUsage(key, { edits: edits + 1, approved: false, rejected: '' });
     }
     refreshResume(true);
     return { saved: true };
 }
+
+// 6.18: lauku atvēršana pēc kārtas bez labošanas (iespējami ekrānuzņēmumi). Ieslēdz nodarbību vadītājs (QR `rw: 1`).
+// Ja vienas minūtes laikā tiek atvērti REVEAL_RUN dažādi lauki un starplaikā nekas netiek labots, žurnālā tiek pierakstīts pārkāpums.
+const REVEAL_RUN = 3, REVEAL_WINDOW_MS = 60000;
+let revealRun = [];
+function noteReveal(key, pos, t = task()) {
+    // Gala kartītes pārskatā pirms iesniegšanas lauku pārbaudīšana pēc kārtas ir godīga — tur neuzskaita.
+    if (t?.rw !== 1 || subview === 'preview') return false;
+    const n = Date.now();
+    revealRun = revealRun.filter(x => n - x.at <= REVEAL_WINDOW_MS && x.key !== key);
+    revealRun.push({ key, at: n, pos });
+    if (revealRun.length < REVEAL_RUN) return false;
+    events.push({ time: dt(), type: 'Lauki atvērti pēc kārtas bez labošanas (iespējams ekrānuzņēmums) — ' + revealRun.map(x => x.pos).join(', ') });
+    revealRun = [];
+    try { saveDraft(); } catch { }
+    return true;
+}
+function noteFieldEdit() { revealRun = []; }

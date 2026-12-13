@@ -1900,6 +1900,19 @@ async function student(taskLink, storage) {
       G("page='qr'"); G('render()'); assert.match(G("$('main').innerHTML"), /paslēpj grupas QR[^]*laiks netiek apturēts/);
     }
     pass('pages without a group picker show which group is open; End session explains that learner timers keep running');
+    {
+      const c = await makeContext(), C = c.run;
+      C("refs=sampleRefs();cfg.revealWatch=true"); assert.equal(C('draftTask().rw'), 1); C('cfg.revealWatch=false'); assert.equal(C('draftTask().rw'), undefined);
+      assert.equal(C("validateStudentTask({id:'x',n:1,graded:{},given:{},values:[{}],rw:5}).rw"), undefined);
+      C('events=[]'); const t = "({rw:1})";
+      assert.equal(C(`noteReveal('a','S',${t})`), false); assert.equal(C(`noteReveal('b','KP1',${t})`), false); assert.equal(C(`noteReveal('b','KP1',${t})`), false);
+      assert.equal(C(`noteReveal('c','KP2',${t})`), true); assert.match(C('events.at(-1).type'), /pēc kārtas bez labošanas[^]*S, KP1, KP2/);
+      C('events=[]'); C(`noteReveal('a','S',${t})`); C(`noteReveal('b','KP1',${t})`); C('noteFieldEdit()'); assert.equal(C(`noteReveal('c','KP2',${t})`), false); assert.equal(C('events.length'), 0);
+      assert.equal(C(`noteReveal('a','S',{})`), false);
+      C("events=[];subview='preview'"); C(`noteReveal('a','S',${t})`); C(`noteReveal('b','KP1',${t})`); assert.equal(C(`noteReveal('c','KP2',${t})`), false); C("subview='form'");
+      assert.equal(C("flagged({events:[{type:'Lauki atvērti pēc kārtas bez labošanas (iespējams ekrānuzņēmums) — S, KP1, KP2'}]}).length"), 1);
+    }
+    pass('opening fields one after another without editing is logged as a violation when the session leader turns it on');
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

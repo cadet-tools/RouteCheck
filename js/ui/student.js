@@ -506,7 +506,7 @@ function maskTyping() {
     paintTyping(activeTyping);
 }
 function updateTyping(entry) {
-    hideRevealedAnswer();
+    hideRevealedAnswer(); noteFieldEdit();
     if (activeTyping?.entry !== entry) {
         maskTyping();
         activeTyping = { entry, symbols: [], until: [] };
@@ -620,6 +620,7 @@ document.addEventListener('click', async e => {
             if (!target.isConnected) return;
             const reveal = consumeReveal(k, +j);
             if (!reveal) return;
+            noteReveal(target.dataset.usageKey || k + ':' + j, target.dataset.fieldLabel || field?.dataset?.fieldLabel || seg(answerLocation(k, +j, task())[1], task().n, task().pts));
             hideRevealedAnswer();
             maskTyping();
             const box = target.closest('.field-box'), focus = document.activeElement === target;

@@ -1649,5 +1649,11 @@ const EN_TEXT = Object.freeze({
     "Atvērti kartītes iestatījumi (bez grupas)": "Card settings open (no group)",
     "· saņemtie darbi tiek piešķirti savai grupai automātiski": "· received submissions go to their own group automatically",
     "· izmaiņas attiecas tikai uz šo grupu": "· changes apply to this group only",
-    "„Beigt nodarbību” paslēpj grupas QR un atzīmē grupu kā beigtu tavā ierīcē. Izglītojamo telefonos laiks netiek apturēts — tie, kam QR jau ir, vēl var iesniegt.": "End session hides the group QR and marks the group as ended on your device. Learner timers are not stopped — learners who already have the QR can still submit."
+    "„Beigt nodarbību” paslēpj grupas QR un atzīmē grupu kā beigtu tavā ierīcē. Izglītojamo telefonos laiks netiek apturēts — tie, kam QR jau ir, vēl var iesniegt.": "End session hides the group QR and marks the group as ended on your device. Learner timers are not stopped — learners who already have the QR can still submit.",
+    "Fiksēt lauku atvēršanu pēc kārtas bez labošanas": "Log opening fields one after another without editing",
+    "Ja izglītojamais vienas minūtes laikā atver": "If a learner opens",
+    "vai vairāk dažādu lauku, neko tajos nelabojot (piemēram, lai uzņemtu ekrānuzņēmumus), darba žurnālā tiek pierakstīts pārkāpums ar atvērtajiem punktiem. Darbs netiek apturēts. Gala kartītes pārskatā pirms iesniegšanas atvēršanu neuzskaita. Darbojas, ja ir iestatīts kāds lauku limits; izglītojamais par to tiek brīdināts pamācībā.": "or more different fields within one minute without editing them (for example, to take screenshots), a violation with the opened points is written to the work log. The work is not stopped. Opening fields in the final card review before submitting is not counted. Works when a field limit is set; the learner is warned in the tutorial.",
+    "Lauku atvēršana tiek uzskaitīta:": "Opening fields is recorded:",
+    "ja darba laikā vairākus laukus atver pēc kārtas, neko tajos nelabojot, nodarbību vadītājs to redz darba žurnālā. Gala kartītes pārskatā pirms iesniegšanas laukus pārbaudīt drīkst.": "if during the work you open several fields one after another without editing them, the session leader sees it in the work log. You may check fields in the final card review before submitting.",
+    "Lauki atvērti pēc kārtas bez labošanas (iespējams ekrānuzņēmums)": "Fields opened one after another without editing (possible screenshots)"
 });

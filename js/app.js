@@ -183,7 +183,7 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
     else if (t.id === 'legCount') { if (!structChange()) { render(); return; } const n = Math.max(1, Math.min(30, Math.round(+t.value || 1))); while (refs.length < n) refs.push(blankLeg(refs.at(-1)?.to || '')); if (refs.length > n) refs = refs.slice(0, n); rowIndex = Math.min(rowIndex, refs.length - 1); answers = empty(); }
     else if (t.id === 'rowIndex') rowIndex = +t.value;
     else if (t.id === 'active') active = +t.value;
-    else if (d.cfg && t.type === 'checkbox') { if (['strict', 'coordReview', 'alarm', 'allowCalculator', 'showPaperCard', 'blockSameField'].includes(d.cfg) && settingsLocked()) return; cfg[d.cfg] = t.checked; syncPublic(); }
+    else if (d.cfg && t.type === 'checkbox') { if (['strict', 'coordReview', 'alarm', 'allowCalculator', 'showPaperCard', 'blockSameField', 'revealWatch'].includes(d.cfg) && settingsLocked()) return; cfg[d.cfg] = t.checked; syncPublic(); }
     else if (d.cfg && t.tagName === 'SELECT') { if (d.cfg === 'coordEntry' && settingsLocked()) { render(); return; } cfg[d.cfg] = t.value; if (d.cfg === 'coordEntry') syncPublic(); }
     else if (d.given) { if (!structChange()) { render(); return; } given[d.given] = t.checked; autoGraded(); }
     else if (t.id === 'handFileIn') { const f = t.files?.[0]; t.value = ''; if (!f) return; try { const x = JSON.parse(await f.text()); if (x?.format !== 'routecheck-handover-file' || !x.sealed) throw Error('Tas nav RouteCheck pārneses fails.'); handIn = { sid: 'file', n: 1, parts: [x.sealed], pin: '', sealed: x.sealed }; } catch (err) { notice = err.message.includes('JSON') ? uiText('Tas nav RouteCheck pārneses fails.') : err.message; noticeTone = 'bad'; } render(); return; }
@@ -722,6 +722,7 @@ function validateStudentTask(t) {
     if (t.calc !== 0) delete t.calc;
     if (t.paper !== 0) delete t.paper;
     if (!['seq', 'square'].includes(t.ce)) delete t.ce;
+    if (t.rw !== 1) delete t.rw;
     for (const key of ['revealLimit', 'editLimit']) if (fieldLimit(t[key]) === null) delete t[key];
     for (const key of ['fieldTypingSeconds', 'fieldRevealSeconds']) if (fieldSeconds(t[key]) === null) delete t[key];
     if (t.blockSameField !== false) delete t.blockSameField;
