@@ -1640,5 +1640,9 @@ const EN_TEXT = Object.freeze({
     "min.": "min.",
     "Paslēpt QR": "Hide QR",
     "QR satur uzdevuma struktūru, laiku un tavu publisko atslēgu, bet ne pareizās atbildes.": "The QR contains the task structure, time and your public key, but not the correct answers.",
-    "Sākt laiku": "Start time"
+    "Sākt laiku": "Start time",
+    "Aktīvās grupas": "Active groups",
+    "Vēl nav sāktas": "Not started yet",
+    "Beigušās": "Ended",
+    "Bez grupas — kartītes iestatījumi": "No group — card settings"
 });

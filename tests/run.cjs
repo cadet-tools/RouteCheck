@@ -1098,14 +1098,16 @@ async function student(taskLink, storage) {
     await L('createTask(false, true)');
     await L('activate(rootCardId)');
     const menu = L('taskSwitcher()');
-    const [cards, sessions] = menu.split('id="taskSwitch"');
+    const cards = menu, sessions = L('groupPicker()');
+    assert.doesNotMatch(menu, /id="taskSwitch"/);
     assert.match(cards, /label="Publicētie uzdevumi"><option[^>]*>Testa kartīte<\/option>/);
     assert.match(cards, /label="Melnraksti un kopijas"/);
     assert.equal((cards.match(/>Testa kartīte</g) || []).length, 1);
-    assert.match(sessions, /label="Publicētie uzdevumi"><option[^>]*>Testa grupa A/);
-    assert.match(sessions, /label="Melnraksti un kopijas"><option[^>]*>Testa grupa C/);
-    assert.match(sessions, /label="Noslēgtās nodarbības"><option[^>]*>Testa grupa B/);
-    pass('task selectors group cards and their sessions by status with one entry per card');
+    assert.match(sessions, /label="Aktīvās grupas"><option[^>]*>Testa grupa A/);
+    assert.match(sessions, /label="Vēl nav sāktas"><option[^>]*>Testa grupa C/);
+    assert.match(sessions, /label="Beigušās"><option[^>]*>Testa grupa B/); assert.match(sessions, /Bez grupas — kartītes iestatījumi/);
+    L("page='review'"); L('render()'); assert.match(L("$('main').innerHTML"), /class="page-head"[^]*id="taskSwitch"/);
+    pass('header selects only the card; the group picker sits in the page title of results, overview, violations, permissions and settings');
   }
 
   {

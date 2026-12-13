@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.17.3 — Grupas izvēle lapā, nevis galvenē
+- Galvenē paliek tikai kartītes izvēle. Grupas izvēle **Grupa** ir lapas virsrakstā tur, kur dati katrai grupai ir savi: Pārskats, Rezultāti, Pārkāpumi, Atļaujas, Vērtēšana un laiks. Grupas sakārtotas: aktīvās, vēl nav sāktas, beigušās; „Bez grupas — kartītes iestatījumi” ir noklusējumi jaunām grupām.
+
 ## 6.17.2 — Grupas QR tieši grupas rindā
 - Uzdevuma QR lapā kartītei un tās grupām vairs nav atsevišķa QR loga virs saraksta. **Rādīt QR** atver QR tieši grupas rindā (ar „Pilnekrāns šeit”, „Kopēt saiti”, „Drukāt”, „Izmēģināt kā izglītojamais”), **Paslēpt QR** to sakļauj. Vienlaikus atvērts vienas grupas QR.
 

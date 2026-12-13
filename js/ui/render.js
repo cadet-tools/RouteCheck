@@ -53,10 +53,21 @@ function taskSwitcher() {
     const card = families.find(item => item.id === current);
     const select = uiText`<select class="taskswitch" id="cardSwitch" aria-label="Maršruta kartīte">${groupedTaskOptions(families, cardCategory, family =>
         `<option value="${E(family.card.id)}" ${family.id === current ? 'selected' : ''}>${E(cardOptionLabel(family.card))}</option>`)}</select>`;
-    if (!card?.sessions.length) return select;
-    return uiText`<div class="session-switcher">${select}<select class="taskswitch" id="taskSwitch" aria-label="Aktīvā nodarbība">
-        ${card.card.cardTemplate ? uiText`<option value="${E(card.card.id)}" ${workspace.activeId === card.card.id ? 'selected' : ''}>Kartītes noklusējumi</option>` : ''}
-        ${groupedTaskOptions(card.sessions, sessionCategory, record => `<option value="${E(record.id)}" ${record.id === workspace.activeId ? 'selected' : ''}>${E(sessionLabel(record))} · ${E(sessionStatus(record))}</option>`)}</select></div>`;
+    return select;
+}
+// Grupas izvēle (6.17.3): lapās, kuru dati ir katrai grupai savi (Pārskats, Rezultāti, Pārkāpumi, Atļaujas, Vērtēšana un laiks).
+// Galvenē paliek tikai kartītes izvēle.
+const GROUP_PICKER_PAGES = ['home', 'review', 'incidents', 'permissions', 'settings'];
+let pageGroupPicker = '';
+function groupPicker() {
+    const current = cardRootId(activeRecord()), family = cardFamilies().find(item => item.id === current);
+    if (!family?.sessions.length) return '';
+    const opt = r => `<option value="${E(r.id)}" ${r.id === workspace.activeId ? 'selected' : ''}>${E(sessionLabel(r))}</option>`;
+    const parts = [['active', uiText('Aktīvās grupas'), r => groupActive(r)], ['draft', uiText('Vēl nav sāktas'), r => groupPhase(r) === 'draft'], ['ended', uiText('Beigušās'), r => groupPhase(r) === 'ended']]
+        .map(([, label, test]) => [label, family.sessions.filter(test)]).filter(([, list]) => list.length)
+        .map(([label, list]) => `<optgroup label="${E(label)}">${list.map(opt).join('')}</optgroup>`).join('');
+    const tpl = family.card.cardTemplate ? uiText`<option value="${E(family.card.id)}" ${workspace.activeId === family.card.id ? 'selected' : ''}>Bez grupas — kartītes iestatījumi</option>` : '';
+    return uiText`<div class="grp-picker"><label for="taskSwitch">Grupa</label><select class="taskswitch" id="taskSwitch" aria-label="Grupa">${tpl}${parts}</select></div>`;
 }
 const instructorHistory = [];
 let instructorView = null;
@@ -302,6 +313,7 @@ function render() {
     renderTop(); renderNav(); renderFoot();
     const warn = !standalone && storageError ? `<div class="notice bad">${E(storageError)}</div>` : '';
     const editorScroll = page === 'editor' && editorTable ? document.querySelector('.editor-scroll')?.scrollLeft : 0;
+    pageGroupPicker = !standalone && !previewMode && GROUP_PICKER_PAGES.includes(page) ? groupPicker() : '';
     $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(uiMessage(notice))}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, retake: retakeSetupPage, transfer: transferPage, incidents: incidentsPage, permissions: permissionsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, privacy: privacyPage, menu: menuPage, unlockError: unlockErrorPage, invalidLink: () => header(uiText('Šo QR nevar atvērt'), uiText('Palūdz nodarbību vadītājam uzdevuma vai sava rezultāta QR.')), studentStart: studentStartPage, result: feedbackPage, feedbackPresent: feedbackPresentationPage, prefs: prefsPage, shareOpen: shareOpenPage, move: movePage }[page] || home)();
     if (page === 'privacy') loadPrivacyBody($('privacyPageBody'));
     if (editorScroll) document.querySelector('.editor-scroll').scrollLeft = editorScroll;
