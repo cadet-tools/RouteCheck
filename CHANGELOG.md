@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.22.1 — Kājene telefonā
+- Telefonā kājenē CADET.LV logo ir pirmais un centrā, zem tā „© cadet.lv”, tad versija, datu piezīme un privātuma politika. Datorā kājene nemainās.
+
 ## 6.22.0 — Īsais kods (sagatave)
 - Blakus QR kodiem (uzdevums, iesniegums, incidents, labošanas pieprasījums, atbloķēšanas un labošanas atļauja) poga **Rādīt īso kodu**. Izglītojamā sākumlapas saites laukā un „Saņemt darbus” → „Ielīmēt saiti vai kodu” var ievadīt arī 5 simbolu kodu.
 - Īsā koda serveris vēl nav pieslēgts: poga un lauki darbojas, bet kods netiek izveidots, nekas netiek nosūtīts un saņemts — rīks to skaidri pasaka un piedāvā QR vai saiti.

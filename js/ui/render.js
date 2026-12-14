@@ -277,7 +277,8 @@ function browserLabel() {
 // Kājene ar izstrādātāja logo (arī izglītojamā skatā).
 function renderFoot() {
     const f = $('foot');
-    const credit = uiText`<span>Izstrādātājs: ${APP.developer}</span><i class="cadet-mark" role="img" aria-hidden="true"></i>`;
+    // Datorā: „Izstrādātājs: cadet.lv” + logo; telefonā (CSS): logo centrā, zem tā „© cadet.lv”.
+    const credit = uiText`<span class="dev-text"><span class="dev-full">Izstrādātājs: ${APP.developer}</span><span class="dev-copy">© ${APP.developer}</span></span><i class="cadet-mark" role="img" aria-hidden="true"></i>`;
     const brand = standalone || previewMode
         ? `<span class="dev-logo">${credit}</span>`
         : uiText`<a class="dev-logo" href="${APP.url}" target="_blank" rel="noopener" aria-label="Izstrādātājs: ${APP.developer}">${credit}</a>`;
