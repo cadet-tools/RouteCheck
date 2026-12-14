@@ -752,10 +752,16 @@ table.editor td.rowtools{white-space:nowrap}
 .dev-logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--muted)}
 .dev-logo:hover .cadet-mark{opacity:.85}
 .foot-meta{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap}
+.dev-copy{display:none}
 @media(max-width:900px), (hover:none) and (pointer:coarse){
  :is(html:not(.learner-desktop),body.instructor) .foot{flex-direction:column;justify-content:center;gap:6px;padding:22px 16px 28px;text-align:center}
  :is(html:not(.learner-desktop),body.instructor) .foot :is(.dev-logo,.foot-meta){justify-content:center;flex-wrap:wrap}
  :is(html:not(.learner-desktop),body.instructor) .foot-meta{font-size:13px}
+ /* Telefonā: logo pirmais centrā, zem tā © cadet.lv */
+ :is(html:not(.learner-desktop),body.instructor) .foot .dev-logo{flex-direction:column;gap:4px}
+ :is(html:not(.learner-desktop),body.instructor) .foot .dev-logo .cadet-mark{order:-1}
+ :is(html:not(.learner-desktop),body.instructor) .foot .dev-full{display:none}
+ :is(html:not(.learner-desktop),body.instructor) .foot .dev-copy{display:inline}
 }
 
 

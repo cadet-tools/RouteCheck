@@ -2009,6 +2009,14 @@ async function student(taskLink, storage) {
     }
     pass('short code: button and code entry work without a server but send nothing and say so; with a server the prepared interface stores and finds a link by a 5-character code');
     {
+      const g = await makeContext(), G = g.run;
+      G("renderFoot()"); const f = G("$('foot').innerHTML");
+      assert.match(f, /class="dev-full">Izstrādātājs: cadet\.lv<\/span><span class="dev-copy">© cadet\.lv<\/span>/);
+      const css = fs.readFileSync(path.join(root, 'css/main.css'), 'utf8');
+      assert.match(css, /\.foot \.dev-logo \.cadet-mark\{order:-1\}/); assert.match(css, /\.foot \.dev-full\{display:none\}/); assert.match(css, /\.dev-copy\{display:none\}/);
+    }
+    pass('on phones the footer shows the CADET.LV logo first and centred with “© cadet.lv” below; desktop keeps “Developer: cadet.lv”');
+    {
       const c = await makeContext(), C = c.run;
       C("refs=sampleRefs();cfg.revealWatch=true"); assert.equal(C('draftTask().rw'), 1); C('cfg.revealWatch=false'); assert.equal(C('draftTask().rw'), undefined);
       assert.equal(C("validateStudentTask({id:'x',n:1,graded:{},given:{},values:[{}],rw:5}).rw"), undefined);
