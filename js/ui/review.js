@@ -21,34 +21,39 @@ function showResultDetail(value, cell) {
         <dl class="rs-compare-values">
             <div><dt>Ievadīts</dt><dd${numberClass}>${resultValue(key, c.v)}</dd></div>
             <div><dt>Pareizi</dt><dd${numberClass}>${resultValue(key, c.p)}</dd></div>
-            <div><dt>Vērtējums</dt><dd class="rs-compare-status ${c.s}">${E(c.why)}</dd></div>
+            <div><dt>Vērtējums</dt><dd class="rs-compare-status ${cellTone(i, key, c)}">${E(c.why)}</dd></div>
         </dl>${resultReason(i, key, c)}`;
 }
 // 6.19: tas pats iemesls, ko izglītojamais redz savā kopsavilkumā par šo lauku.
+// Lauka kods tāds pats kā izglītojamā kopsavilkumā (vajadzīgs krāsai „neprecīzi” un iemeslam).
+function cellCode(i, key, c) { return fbCode(c, key, coordinateDigits(cfg.coordDigits), { from: { p: refs[i]?.from }, to: { p: refs[i]?.to } }, refs[i] ? toler(refs[i]) : null); }
+const cellTone = (i, key, c) => c.s === 'bad' && fbImprecise(cellCode(i, key, c)) ? 'imp' : c.s;
 function resultReason(i, key, c) {
     if (c.s !== 'bad' && c.s !== 'near') return '';
     const digits = coordinateDigits(cfg.coordDigits), t = toler(refs[i]);
-    const code = fbCode(c, key, digits, { from: { p: refs[i]?.from }, to: { p: refs[i]?.to } }, t);
+    const code = cellCode(i, key, c);
     const short = fbText(code, key, [+t.x, +t.y, +t.angle, distTol(t)], digits);
     const box = fbExplainHtml(code, key, digits, short);
-    const facts = resultFacts(key, c, digits);
+    const facts = resultFacts(key, c, digits, t);
     return uiText`<div class="rs-reason">${facts ? uiText`<p class="rs-reason-k">Ko rīks konstatēja</p><ul class="rs-facts">${facts}</ul>` : ''}<p class="rs-reason-k">Izglītojamais kopsavilkumā redz</p>${box || `<p class="rs-reason-short ${fbTone(code)}">${E(short)}</p>`}</div>`;
 }
 // Tikai nodarbību vadītājam: konkrēta ievadītā un pareizā salīdzināšana pa daļām (izglītojamais to neredz, jo tur ir pareizā atbilde).
-function resultFacts(key, c, digits) {
+function resultFacts(key, c, digits, t = null) {
     const v = String(c.v ?? '').trim(), p = String(c.p ?? '').trim(), m = n => fmtNum(Math.round(n)) + ' m';
     if (isCoordinateField(key)) {
         if (!validCoordinate(v, digits) || !validCoordinate(p, digits)) return '';
-        const half = digits / 2, unit = 10 ** (5 - half), sq = half >= 3 ? 2 : half;
+        const half = digits / 2, sq = half >= 3 ? 2 : half;
+        // Koordinātes salīdzina ciparos (kvadrāts un punkts kvadrātā), nevis metros.
         const part = (name, a, b) => {
             if (a === b) return uiText`<li><b>${name}</b>: sakrīt (${b})</li>`;
-            const sa = a.slice(0, sq), sb = b.slice(0, sq), pa = a.slice(sq), pb = b.slice(sq), d = (+a - +b) * unit;
+            const sa = a.slice(0, sq), sb = b.slice(0, sq), pa = a.slice(sq), pb = b.slice(sq);
             const sqTxt = sa === sb ? uiText`kvadrāts ${sb} pareizs` : sa === sb[1] + sb[0] ? uiText`kvadrāts ${sb} ierakstīts otrādi kā ${sa}` : uiText`kvadrāts ${sb} → ievadīts ${sa}`;
-            const ptTxt = !pa ? '' : pa === pb ? uiText`, punkts kvadrātā ${pb} pareizs` : uiText`, punkts kvadrātā ${pb} → ievadīts ${pa}`;
-            return uiText`<li><b>${name}</b>: ${sqTxt}${ptTxt} · nobīde ${d > 0 ? '+' : '−'}${m(Math.abs(d))}</li>`;
+            const ptTxt = !pa ? '' : pa === pb ? uiText`, punkts kvadrātā ${pb} pareizs` : pb.length === 2 && pa === pb[1] + pb[0] ? uiText`, punkts kvadrātā ${pb} ierakstīts otrādi kā ${pa}` : uiText`, punkts kvadrātā ${pb} → ievadīts ${pa}`;
+            const diff = Math.abs(+a - +b), lim = +(name === 'X' ? t?.x : t?.y);
+            const note = Number.isFinite(lim) && diff <= lim ? uiText(' — pielaidē') : '';
+            return uiText`<li><b>${name}</b>: ${sqTxt}${ptTxt}${note}</li>`;
         };
-        const dx = (+v.slice(0, half) - +p.slice(0, half)) * unit, dy = (+v.slice(half) - +p.slice(half)) * unit;
-        return part('X', v.slice(0, half), p.slice(0, half)) + part('Y', v.slice(half), p.slice(half)) + uiText`<li>Kopā punkts dabā ~${m(Math.hypot(dx, dy))} no pareizā</li>`;
+        return part('X', v.slice(0, half), p.slice(0, half)) + part('Y', v.slice(half), p.slice(half));
     }
     const vN = Number(v.replace(',', '.')), pN = Number(p.replace(',', '.'));
     if (!v || !Number.isFinite(vN) || !Number.isFinite(pN)) return '';
@@ -156,7 +161,7 @@ function review() {
     return head + comparison + filterBar() + summary + `<div class="rs-grid">` + list + `<div class="rs-det" id="subDetail">` +
         uiText`<section class="card"><div class="section-title rs-head"><div class="rs-who"><span class="pp-av lg ${tone(r.pct)}">${E(initials(s.name))}</span><div><h2>${E(s.name)}</h2><p class="muted">${[s.group, s.school].filter(Boolean).map(E).join(' · ')}${s.ins ? uiText(', nodarbību vadītājs ') + E(s.ins) : ''}, ${pts(r.points)} no ${pts(r.total)} punktiem${s.sent ? uiText(', iesniegts ') + E(s.sent) : ''}${s.dur != null ? uiText(', darba laiks ') + durText(s) : ''}</p>${s.via ? uiText`<p class="muted small mt-s">Saņemts no ${E(s.via)}</p>` : ''}</div></div><div class="mark"><span class="stat" style="border:none;padding:0 8px"><span class="v">${r.pct}%</span></span>${showMark ? markHtml(r.pct) : ''}</div></div>` +
         handoff + uiText`<div class="tally"><span class="chip ok">${r.ok} precīzi</span><span class="chip warn">${r.near} pielaidē</span><span class="chip bad">${r.bad} kļūdas</span></div>` +
-        uiText`<div class="scroll rs-scroll mt" tabindex="0" role="region" aria-label="Rezultātu tabula"><table class="rs-table"><thead><tr><th>Posms</th>${fields.map(([k, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${r.rows.map((row, i) => `<tr><td><b>${seg(i)}</b></td>${fields.map(([k]) => { const c = row[k]; return `<td><button type="button" class="cell ${c.s}" data-a="detail" data-v="${i}:${k}"><span class="${isCoordinateField(k) ? 'rs-coordinate mono' : ''}">${resultValue(k, c.v)}</span><small>${E(c.why)}${c.pts != null && c.max !== 1 ? ', ' + pts(c.pts) + '/' + pts(c.max) + ' p.' : ''}</small></button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div><div class="rs-compare mt" id="detail" aria-live="polite"><p class="muted">Izvēlies šūnu, lai salīdzinātu ievadīto ar pareizo atbildi.</p></div>` +
+        uiText`<div class="scroll rs-scroll mt" tabindex="0" role="region" aria-label="Rezultātu tabula"><table class="rs-table"><thead><tr><th>Posms</th>${fields.map(([k, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${r.rows.map((row, i) => `<tr><td><b>${seg(i)}</b></td>${fields.map(([k]) => { const c = row[k]; return `<td><button type="button" class="cell ${cellTone(i, k, c)}" data-a="detail" data-v="${i}:${k}"><span class="${isCoordinateField(k) ? 'rs-coordinate mono' : ''}">${resultValue(k, c.v)}</span><small>${E(c.why)}${c.pts != null && c.max !== 1 ? ', ' + pts(c.pts) + '/' + pts(c.max) + ' p.' : ''}</small></button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div><div class="rs-compare mt" id="detail" aria-live="polite"><p class="muted">Izvēlies šūnu, lai salīdzinātu ievadīto ar pareizo atbildi.</p></div>` +
         uiText`<div class="rs-detail-actions mt no-print"><div class="rs-detail-nav"><button type="button" data-a="pick" data-v="${idx[pos - 1] ?? active}" ${pos === 0 ? 'disabled' : ''}>← Iepriekšējais</button><span class="muted">${pos + 1} no ${idx.length}</span><button type="button" data-a="pick" data-v="${idx[pos + 1] ?? active}" ${pos === idx.length - 1 ? 'disabled' : ''}>Nākamais →</button></div><button type="button" class="primary rs-result-show" data-a="fbShow" data-v="" ${feedbackTaskId(s) ? '' : 'disabled'}>${icon('qr')}Rādīt rezultātu izglītojamajam</button><button type="button" class="rs-result-preview" data-a="fbPreview" data-v="">${icon('eye')}Skatīt izglītojamā kopsavilkumu</button><div class="row rs-detail-delete">${confirmBtn(uiText('Dzēst šo darbu'), 'delSub', s.id, uiText('Dzēst neatgriezeniski'))}</div></div></section>` +
         uiText`<section class="card"><h2>Godīgas izpildes žurnāls</h2>${(s.events || []).map(e => `<p class="mt-s ${isInfo(e) ? 'muted' : ''}">${isInfo(e) ? '' : uiText('<span class="chip bad">pārkāpums</span> ')}${E(e.time)}: ${E(uiMessage(e.type))}</p>`).join('') || uiText('<p class="muted mt-s">Nav reģistrētu notikumu.</p>')}<p class="hint">Notikumus reģistrē izglītojamā pārlūks; tie nav pierādījums krāpšanai. Informatīvos ierakstus pārkāpumu skaitā neiekļauj.</p></section></div></div>`;
 }
