@@ -135,6 +135,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('click', e => {
         const b = e.target.closest?.('[data-calc]'); if (!b) return;
         const a = b.dataset.calc, v = b.dataset.v;
+        if (typeof actButton === 'function' && (a !== 'key' || v === '=')) actButton('calc:' + (a === 'key' ? '=' : a));
         if (a === 'close') closeCalc();
         else if (a === 'mode') { try { localStorage.setItem('routecheck:calcmode2', v === 'dock' ? 'dock' : 'float'); } catch { } calcRender(); }
         else if (a === 'tab') { calc.tab = v; calcRender(); }

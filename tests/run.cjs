@@ -1950,6 +1950,29 @@ async function student(taskLink, storage) {
     }
     pass('instructor sees the learner reason in cell comparison and can preview each learner summary before handing over its QR');
     {
+      const g = await makeContext(), G = g.run;
+      G("refs=sampleRefs();publicTask={id:'TASKACT0001',n:refs.length,given:{}};answers=demo().map(a=>({...a}));standalone=true;page='student';tutorialDone=false;subview='form';startedAt=Date.now()-100000;actReset()");
+      G("cellSet('angle',0,'1'); actButton('next')"); assert.equal(G("Object.keys(activity.f).length + activity.b.length"), 0, 'tutorial is not logged');
+      G("tutorialDone=true; cellSet('angle',0,'12'); cellSet('angle',0,'123'); cellSet('angle',0,'12'); actButton('next'); actButton('calc:open'); actButton('reveal')");
+      const pack = G("JSON.stringify(actPack(answers.length))");
+      assert.doesNotMatch(pack, /123|"12"/, 'values are not logged'); assert.ok(pack.length < 200, 'compact');
+      const f = G("actFields({act: cleanAct(JSON.parse(" + JSON.stringify(pack) + "))})");
+      assert.equal(f.length, 1); assert.equal(f[0].k, 'angle'); assert.equal(f[0].edits, 3); assert.equal(f[0].dels, 1); assert.ok(f[0].first >= 95 && f[0].first <= 105);
+      assert.equal(G("actButtons({act: cleanAct(JSON.parse(" + JSON.stringify(pack) + "))}).map(x=>x.name).join()"), 'calc:open,reveal');
+      assert.equal(G("cleanAct({v:1,f:'<script>'})"), null); assert.equal(G("cleanAct({v:2,f:''})"), null);
+      // Līdzības: divi darbi ar vienādām kļūdām, trešais godīgs; ceturtajam pārrakstīšanas paraugs.
+      G(`var good = () => refs.map(r => Object.fromEntries(fields.map(([k]) => [k, r[k] || '']))); var bad = () => { const d = good(); d[1].angle='17'; d[3].distance='9999'; d[5].legend='Cits objekts'; return d; };
+        var copyAct = () => { activity={f:{},b:[]}; let t=400; for (let i=0;i<refs.length;i++) { activity.f[i+'.2']=[t,t,3,0,2000,0]; t+=10; } return actPack(refs.length); };
+        subs=[{id:'S1',name:'Pirmā Persona',answers:bad()},{id:'S2',name:'Otrā Persona',answers:bad()},{id:'S3',name:'Trešā Persona',answers:good()},{id:'S4',name:'Ceturtā Persona',answers:good(),act:cleanAct(copyAct())}];active=0`);
+      const rep = G("var r=similarityReport(subs); JSON.stringify({pairs:r.pairs.map(p=>[p.a,p.b,p.wrong.length]),copy:r.copy.map(x=>[x.i,x.run.len]),flagged:[...r.flagged]})");
+      const o = JSON.parse(rep);
+      assert.deepEqual(o.pairs, [[0, 1, 3]]); assert.deepEqual(o.copy, [[3, 11]]); assert.deepEqual(o.flagged.sort(), [0, 1, 3]);
+      const h = G("standalone=false;page='review';review()");
+      assert.match(h, /<h2>Līdzības<\/h2>/); assert.match(h, /3 vienādas nepareizās atbildes/); assert.match(h, /Pārrakstīšanas paraugs/); assert.match(h, /chip warn"[^>]*>līdzība</);
+      assert.match(G("active=3;review()"), /Darbību žurnāls[^]*11 lauki/);
+    }
+    pass('activity log records field order, edits and tool buttons without values; results flag shared wrong answers and copy patterns');
+    {
       const c = await makeContext(), C = c.run;
       C("refs=sampleRefs();cfg.revealWatch=true"); assert.equal(C('draftTask().rw'), 1); C('cfg.revealWatch=false'); assert.equal(C('draftTask().rw'), undefined);
       assert.equal(C("validateStudentTask({id:'x',n:1,graded:{},given:{},values:[{}],rw:5}).rw"), undefined);

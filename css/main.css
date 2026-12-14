@@ -1886,3 +1886,19 @@ button.grp-end.ghost:hover,button.grp-del:hover{border-color:var(--bad)}
 .grp-context button{min-height:44px}
 /* 6.18.1: tastatūru aizver ar rīka logo (godīgas izpildes režīmā telefonā) */
 .brand.brand-kb{border:0;background:transparent;padding:0;color:inherit;font:inherit;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;text-align:left}
+/* 6.20: līdzības un darbību žurnāls */
+.simil details>summary,.act-log>summary{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;list-style:none}
+.simil details>summary::-webkit-details-marker,.act-log>summary::-webkit-details-marker{display:none}
+.simil details>summary h2,.act-log>summary h2{margin:0}
+.simil details>summary::after,.act-log>summary::after{content:'▸';margin-left:auto;color:var(--muted)}
+.simil details[open]>summary::after,.act-log[open]>summary::after{content:'▾'}
+.simil details{display:block;width:100%}
+.simil-list{display:grid;gap:10px;margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.simil-item{border:1px solid var(--line);border-left:4px solid var(--near);border-radius:12px;padding:10px 14px;background:var(--surface-2)}
+.simil-item+.simil-item{margin-top:0}
+.simil-who{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700}
+.simil-item ul{margin:6px 0 0;padding-left:20px;font-size:15px;line-height:1.5}
+.link-btn{background:none;border:none;padding:0 2px;min-height:44px;font:inherit;font-weight:700;color:var(--link);text-decoration:underline;cursor:pointer}
+.act-list{margin:10px 0 0;padding-left:0;list-style:none;font-size:14px;max-height:420px;overflow:auto}
+.act-list li{padding:6px 0;border-top:1px solid var(--line)}
+.act-list .mono{display:inline-block;min-width:56px;color:var(--muted)}

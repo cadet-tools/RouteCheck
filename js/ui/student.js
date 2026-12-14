@@ -325,6 +325,7 @@ function cellSet(k, j, v) {
     if (!row || t.given[field]) return;
     const previous = row[field];
     row[field] = v;
+    actField(leg, field, previous, v);
     if (field === 'from' || field === 'to') {
         delete row['_a' + field];
         linkPoints(leg, field, v, previous, t);
@@ -620,6 +621,7 @@ document.addEventListener('click', async e => {
             if (!target.isConnected) return;
             const reveal = consumeReveal(k, +j);
             if (!reveal) return;
+            actButton('reveal');
             noteReveal(target.dataset.usageKey || k + ':' + j, target.dataset.fieldLabel || field?.dataset?.fieldLabel || seg(answerLocation(k, +j, task())[1], task().n, task().pts));
             hideRevealedAnswer();
             maskTyping();

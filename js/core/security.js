@@ -53,12 +53,12 @@ window.addEventListener('storage', async (e) => { if (standalone && page === 'st
 function lockKey() { return 'rc32-lock-' + task().id; }
 function persistLock() { if (previewMode || (standalone && readCompletion(task().id) && !activeStudentLock(task().id))) return; try {
     if (hasFieldLimits(task())) syncFieldUsage();
-    localStorage.setItem(lockKey(), JSON.stringify({ lockedUntil, incident, incidentLink, name, studentGroup, studentSchool, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, reviewUntil, returnEditWindow, returnRevision, fieldUsage, publicTask: task().ek ? task() : null }));
+    localStorage.setItem(lockKey(), JSON.stringify({ lockedUntil, incident, incidentLink, name, studentGroup, studentSchool, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, reviewUntil, returnEditWindow, returnRevision, fieldUsage, activity, publicTask: task().ek ? task() : null }));
 }
 catch { } }
 function persistResume(token) { if (standalone && readCompletion(task().id)) return; try {
     let key = lockKey(), old = JSON.parse(localStorage.getItem(key) || '{}');
-    localStorage.setItem(key, JSON.stringify({ lockedUntil: 0, incident: null, incidentLink: '', name, studentGroup, studentSchool, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, reviewUntil, returnEditWindow, returnRevision, fieldUsage, publicTask: task(), resumed: true, unlockProof: token || old.unlockProof || '' }));
+    localStorage.setItem(key, JSON.stringify({ lockedUntil: 0, incident: null, incidentLink: '', name, studentGroup, studentSchool, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, reviewUntil, returnEditWindow, returnRevision, fieldUsage, activity, publicTask: task(), resumed: true, unlockProof: token || old.unlockProof || '' }));
 }
 catch { } }
 function refreshResume(fieldChanged = false) {
@@ -88,7 +88,7 @@ function studentDraftSnapshot() {
         attempt, name, studentGroup, studentSchool, studentIns, insOther, answers, step, fillMode, colIdx,
         th: taskHash, at: Date.now(), events, tutorialDone, subview: subview === 'tutorial' ? tutorialReturn : subview,
         packetLink, startedAt, timeExtra, lockStart, timeUpLogged, leaveCount, hiddenAt, tut, saved: Date.now(),
-        workStarted: lastStartedAttempt === attempt, reviewUntil, returnEditWindow, returnRevision, fieldUsage
+        workStarted: lastStartedAttempt === attempt, reviewUntil, returnEditWindow, returnRevision, fieldUsage, activity
     };
 }
 function hasNewerStudentDraft() {
@@ -107,7 +107,7 @@ function loadDraft() { if (!standalone) return; try {
     const x = JSON.parse(localStorage.getItem(draftKey()) || 'null');
     if (!x || !Array.isArray(x.answers) || x.answers.length !== task().n || typeof x.attempt !== 'string') return;
     logWorkDiagnostic('resumed');
-    ({ attempt, answers } = x); fieldUsage = {}; adoptFieldUsage(x.fieldUsage); name = String(x.name || ''); studentGroup = String(x.studentGroup ?? task().group ?? ''); step = Math.max(0, Math.min(task().n - 1, +x.step || 0));
+    ({ attempt, answers } = x); fieldUsage = {}; adoptFieldUsage(x.fieldUsage); actAdopt(x.activity); name = String(x.name || ''); studentGroup = String(x.studentGroup ?? task().group ?? ''); step = Math.max(0, Math.min(task().n - 1, +x.step || 0));
     if (x.workStarted === true) lastStartedAttempt = attempt;
     reviewUntil = Number.isFinite(x.reviewUntil) ? x.reviewUntil : 0;
     returnEditWindow = x.returnEditWindow === true;
@@ -172,6 +172,7 @@ function restoreLock() { if (previewMode) return; try {
     }
     ({ lockedUntil, incident, incidentLink, name, studentGroup, studentIns, insOther, attempt, answers, step, events, tutorialDone, subview } = x); studentIns = String(studentIns || ''); insOther = !!insOther; startedAt = +x.startedAt || startedAt; timeExtra = +x.timeExtra || 0; lockStart = +x.lockStart || 0; timeUpLogged = !!x.timeUpLogged; leaveCount = +x.leaveCount || leaveCount;
     studentSchool = String(x.studentSchool ?? studentSchool);
+    if (x.activity) actAdopt(x.activity);
     if (Number.isFinite(x.reviewUntil)) reviewUntil = x.reviewUntil;
     returnEditWindow = x.returnEditWindow === true;
     returnRevision = receiptRevision(x.returnRevision);
@@ -187,7 +188,7 @@ function restoreLock() { if (previewMode) return; try {
 }
 catch { } }
 function resetStudent() { if (lockedUntil > Date.now())
-    return; completionView = null; fieldUsage = {}; reviewUntil = 0; returnEditWindow = false; returnRevision = 0; autoSubmitFailed = false; reviewSealed = false; resumedAttempt = ''; name = ''; studentGroup = String(task().group || '').slice(0, 60); studentSchool = String(task().school || '').slice(0, 100); studentIns = ''; insOther = false; attempt = id(); answers = empty(); step = 0; events = []; violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startedAt = 0; timeExtra = 0; lockStart = 0; timeUpLogged = false; leaveCount = 0; hiddenAt = 0; workAway = false; touched = new Set(); visited = new Set(); startTutorial(); loadDraft(); restoreLock(); }
+    return; completionView = null; fieldUsage = {}; reviewUntil = 0; returnEditWindow = false; returnRevision = 0; autoSubmitFailed = false; reviewSealed = false; resumedAttempt = ''; name = ''; studentGroup = String(task().group || '').slice(0, 60); studentSchool = String(task().school || '').slice(0, 100); studentIns = ''; insOther = false; attempt = id(); answers = empty(); step = 0; events = []; actReset(); violationCount = 0; lockedUntil = 0; unlockCode = ''; incident = null; incidentLink = ''; tutorialDone = false; subview = 'form'; packetLink = ''; startedAt = 0; timeExtra = 0; lockStart = 0; timeUpLogged = false; leaveCount = 0; hiddenAt = 0; workAway = false; touched = new Set(); visited = new Set(); startTutorial(); loadDraft(); restoreLock(); }
 async function violation(kind, { forced = false, fieldKey } = {}) { if (lockedUntil > Date.now() || (standalone && readCompletion(task().id)) || (!forced && (page !== 'student' || !task().strict || subview === 'sent' || !tutorialDone)))
     return; events.push({ time: dt(), type: kind }); violationCount = 1; lockedUntil = Date.now() + 86400000; lockStart = Date.now(); unlockCode = ''; incidentLink = ''; incident = { kind: 'incident', incidentId: id(), id: attempt, task: task().id, name: name.trim(), group: studentGroup.trim(), ...(studentSchool.trim() ? { school: studentSchool.trim() } : {}), type: kind, time: dt(), until: lockedUntil, pos: seg(step, task().n), view: subview, ...(fieldKey ? { fieldKey } : {}) }; notice = ''; persistLock(); startAlarm(); render(); try {
     logWorkDiagnostic('incident_locked');

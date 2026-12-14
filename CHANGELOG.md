@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 6.20.0 — Darbību žurnāls un līdzību pārbaude
+- Izglītojamā telefonā **darbību žurnāls**: kad un kādā secībā aizpildīts katrs lauks, cik reižu labots un dzēsts, kuras rīka pogas spiestas (kalkulators, lauka atvēršana, gala kartīte u. c.; pārvietošanās pogas nepieraksta). Ievadītās vērtības žurnālā netiek pierakstītas. Žurnāls ir saspiests (≈ 4 zīmes uz lauku), lai iesnieguma QR paliek skenējams.
+- Nodarbību vadītāja rezultātos jauna sadaļa **Līdzības**: rīks salīdzina grupas darbus pa pāriem — vienādas nepareizās atbildes (no 2), līdzīga neparasta lauku aizpildīšanas secība, līdzīga rīka pogu secība (rāda tikai kopā ar citu sakritību) — un katrā darbā meklē pārrakstīšanas paraugu (pēc vismaz minūtes pauzes 6+ lauki pēc kārtas ātri un bez dzēšanas). Darbu sarakstā atzīme „līdzība”; darba skatā tā darba līdzības un izvēršams **Darbību žurnāls** ar laika secību.
+- Privātuma politikā aprakstīts darbību žurnāls.
+
 ## 6.19.1 — Kļūdu skaidrojumos norādīti posmi
 - Rezultāti sadalīti četrās kategorijās ar savu krāsu: **precīzi** (zaļš), **pielaidē** (dzeltens), **neprecīzi** (oranžs) un **kļūda** (sarkans). „Neprecīzi” — saprasts pareizi, bet nomērīts ārpus pielaides; vērtējumā tas joprojām ir kļūda (punktu loģika nemainās). Izglītojamā kopsavilkumā atsevišķa „neprecīzi” plāksnīte, josla un atzīme posmos, nodarbību vadītāja rezultātu tabulā oranža šūna.
 - Koordinātu analīzē runā ciparos (kvadrāts, punkts kvadrātā), nevis metros.
