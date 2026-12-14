@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 6.22.0 — Īsais kods (sagatave)
+- Blakus QR kodiem (uzdevums, iesniegums, incidents, labošanas pieprasījums, atbloķēšanas un labošanas atļauja) poga **Rādīt īso kodu**. Izglītojamā sākumlapas saites laukā un „Saņemt darbus” → „Ielīmēt saiti vai kodu” var ievadīt arī 5 simbolu kodu.
+- Īsā koda serveris vēl nav pieslēgts: poga un lauki darbojas, bet kods netiek izveidots, nekas netiek nosūtīts un saņemts — rīks to skaidri pasaka un piedāvā QR vai saiti.
+- Kodā sagatavota pieslēgšanas vieta (`js/core/shortcode.js`, `SHORT_CODE.provider` ar `put`/`get`): kad serveris (piem., Google Apps Script) būs pieslēgts, poga rādīs kodu un lauki to atvērs bez citām izmaiņām.
+
 ## 6.21.0 — Dalītais iesnieguma QR
 - Ja izglītojamā kods (iesniegums, incidents vai labošanas pieprasījums) ir garāks par 600 zīmēm, to rāda pa daļām (~400 zīmes katra), kas mainās pašas ik pēc 0,8 s; zem QR „Daļa 2 no 3”. Katra daļa ir daudz retāks QR (piem., 3 × versija 11 viena versija 20+ vietā), ko telefona kamera uztver vieglāk. Īsi kodi paliek viens QR kā līdz šim.
 - Nodarbību vadītāja skeneris savāc daļas jebkurā secībā, rāda „Iesniegums: 2 no 3 daļām”, saliek kopā un pieņem darbu kā parasti. Kontrolsumma neļauj sajaukt dažādu izglītojamo daļas; bojātas daļas tiek noraidītas, pēc pieņemšanas atkārtotas daļas izlaistas.
