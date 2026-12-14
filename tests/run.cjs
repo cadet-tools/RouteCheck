@@ -2039,6 +2039,13 @@ async function student(taskLink, storage) {
     }
     pass('on phones the footer shows the CADET.LV logo first and centred with “© cadet.lv” below; desktop keeps “Developer: cadet.lv”');
     {
+      const css = fs.readFileSync(path.join(root, 'css/main.css'), 'utf8'), js = fs.readFileSync(path.join(root, 'js/ui/render.js'), 'utf8');
+      assert.match(css, /body\.instructor\.mnav-hide \.mobile-instructor-nav\{display:none\}/);
+      assert.match(js, /visualViewport[^]*mnav-hide[^]*translateZ\(0\)/);
+      assert.match(css, /\.session-settings\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
+    }
+    pass('the phone bottom bar hides while typing and is re-placed after the iOS keyboard or picker closes');
+    {
       const c = await makeContext(), C = c.run;
       C("refs=sampleRefs();cfg.revealWatch=true"); assert.equal(C('draftTask().rw'), 1); C('cfg.revealWatch=false'); assert.equal(C('draftTask().rw'), undefined);
       assert.equal(C("validateStudentTask({id:'x',n:1,graded:{},given:{},values:[{}],rw:5}).rw"), undefined);
