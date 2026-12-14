@@ -249,6 +249,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
         return;
     }
     let a = el.dataset.a, v = el.dataset.v; notice = ''; noticeTone = '';
+    if (page === 'student') actButton(a);
     if (page === 'student' && lockedUntil > Date.now() && !['page', 'scanUnlock', 'demoUnlock', 'receiveIncident', 'testUnlock', 'retryIncident', 'theme'].includes(a)) return;
     if (!['ask', 'delTask', 'delSub', 'delScanned', 'delIncident', 'delPermission', 'wipe', 'clearCard', 'sample', 'wipeCard'].includes(a)) confirmAction = '';
     try {
@@ -945,7 +946,7 @@ const appReady = (async () => {
     startBackgroundUpdates();
 })();
 
-document.addEventListener('click', e => { if (e.target.closest?.('[data-calc-open]')) openCalc(); });
+document.addEventListener('click', e => { if (e.target.closest?.('[data-calc-open]')) { actButton('calc:open'); openCalc(); } });
 window.addEventListener('hashchange', async () => {
     const hash = location.hash;
     if (!hash || phoneSimulation || realPreview) return;

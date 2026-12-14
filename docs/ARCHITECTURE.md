@@ -154,3 +154,8 @@ Pēc iesnieguma QR izveides RouteWrite dzēš aizpildīto `routecheck:draft:<id>
 - 6.19.1: kods 28 — nolasīta otra transportiera skala (v + p ≈ 180°). `fbExplain()` skaidro arī novirzes intervālus 5–8 (pēc lauka veida) un X/Y kļūdas 10–12.
 - 6.19.1: kods 29 — vienas daļas kvadrāta numura cipari otrādi (punkts kvadrātā un otra daļa — kā kodam 26), 30 — divi blakus cipari otrādi. `resultFacts()` (tikai nodarbību vadītājam) salīdzina ievadīto un pareizo pa daļām ciparos (kvadrāts, punkts kvadrātā), bez metriem.
 - 6.19.1: kods 31 — punkta cipari kvadrātā otrādi. Kodi 29–31 tiek piešķirti, ja otra ass ir pareiza vai neprecīza (≤ max(3× pielaide, …)).
+
+## 6.20 — darbību žurnāls un līdzības
+- Iesniegumā jauns neobligāts lauks `act: { v: 1, f, n?, b? }`. `f` — 4 zīmes base36 katram laukam rindā posms × lauks (`fields` secībā): pirmā ievade 5 s vienībās (2 zīmes), izmaiņu skaits, dzēšanu skaits (pa 1 zīmei, līdz 35); neaizpildīts — `----`, beigu `-` nogriezti. `n` — pogu nosaukumi (≤ 60, `[A-Za-z0-9:=._-]{1,24}`), `b` — `indekss[.laiks5s]` ar komatiem, laiks no iepriekšējās pogas (≤ 80 pogas). Vērtības netiek iekļautas. `cleanAct()` nederīgu žurnālu izmet; vecie iesniegumi bez `act` darbojas kā līdz šim.
+- Melnrakstā (`routecheck:draft:<id>`) un bloķēšanas ierakstā (`rc32-lock-<id>`) jauns lauks `activity: { f: { 'posms.lauks': [pirmā s, pēdējā s, izmaiņas, dzēšanas, aktīvais ms, pēdējās ms] }, b: [[s, nosaukums]] }`; trūkstošs — tukšs.
+- `similarityReport()` (js/core/similarity.js) — pāri ar vienādām nepareizām atbildēm (≥ 2) vai kopīgām neparastām pārejām (≥ 4 un ≥ 50 % mazākās kopas); pogu līdzība (LCS ≥ 90 %, ≥ 8 pogas) tikai kā papildu signāls; pārrakstīšanas paraugs — ≥ 6 lauki ar ≤ 15 s starpu bez dzēšanas pēc ≥ 60 s pauzes.

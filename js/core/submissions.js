@@ -107,7 +107,7 @@ async function submit() {
     // Nodarbību vadītāja testa skats nepublicētam uzdevumam: uzreiz parāda testa rezultātu, uzdevumu nepublicē.
     if (!task().ek && !sampleSubmission()) { if (standalone) throw Error('Uzdevumam nav publiskās atslēgas.'); subview = 'testResult'; render(); return; }
     if (hasFieldLimits(task())) syncFieldUsage();
-    let t = task(), data = { id: attempt, task: t.id, name: name.trim().slice(0, 120), group: studentGroup.trim().slice(0, 60), school: studentSchool.trim().slice(0, 100), ins: studentIns.trim().slice(0, 60), sent: dt(), ...(returnRevision ? { returnRevision } : {}), ...timing(t), leaves: leaveCount, a: answers.map(a => fields.map(([k]) => String(a[k] || '').slice(0, 200))), events };
+    let t = task(), data = { id: attempt, task: t.id, name: name.trim().slice(0, 120), group: studentGroup.trim().slice(0, 60), school: studentSchool.trim().slice(0, 100), ins: studentIns.trim().slice(0, 60), sent: dt(), ...(returnRevision ? { returnRevision } : {}), ...timing(t), leaves: leaveCount, a: answers.map(a => fields.map(([k]) => String(a[k] || '').slice(0, 200))), events, act: actPack(answers.length) };
     let packet, returnInfo;
     const draft = standalone && !previewMode && taskHash.startsWith('#task=') ? cp(studentDraftSnapshot()) : null;
     const expiresAt = Date.now() + STUDENT_QR_MS;
@@ -199,7 +199,7 @@ async function readSubmission(value, { quiet = false, acceptOther = false } = {}
         audit('invalid'); throw Error('Nederīga iesnieguma struktūra.');
     }
     const revision = receiptRevision(o.returnRevision);
-    const fresh = { id: String(o.id), ...(revision ? { returnRevision: revision } : {}), task: o.task, name: String(o.name).slice(0, 120), group: String(o.group).slice(0, 60), school: typeof o.school === 'string' ? o.school.trim().slice(0, 100) : '', ins: String(o.ins || '').slice(0, 60), sent: String(o.sent || ''), received: dt(), dur: Number.isFinite(o.dur) ? o.dur : null, leaves: Number.isFinite(o.leaves) ? o.leaves : 0, over: Number.isFinite(o.over) ? o.over : 0, answers: o.a.map(a => Object.fromEntries(fields.map(([k], i) => [k, a[i]]))), events: cleanEvents(o.events) };
+    const fresh = { id: String(o.id), ...(revision ? { returnRevision: revision } : {}), task: o.task, name: String(o.name).slice(0, 120), group: String(o.group).slice(0, 60), school: typeof o.school === 'string' ? o.school.trim().slice(0, 100) : '', ins: String(o.ins || '').slice(0, 60), sent: String(o.sent || ''), received: dt(), dur: Number.isFinite(o.dur) ? o.dur : null, leaves: Number.isFinite(o.leaves) ? o.leaves : 0, over: Number.isFinite(o.over) ? o.over : 0, answers: o.a.map(a => Object.fromEntries(fields.map(([k], i) => [k, a[i]]))), events: cleanEvents(o.events), ...(cleanAct(o.act) ? { act: cleanAct(o.act) } : {}) };
     const old = subs.findIndex(s => s.id === o.id), resultRef = { taskId: hit.id, submissionId: fresh.id };
     try { checkRetakeSubmission(fresh, old); } catch (e) { audit('invalid'); throw e; }
     // Izglītojamais izvēlējies citu nodarbību vadītāju: nesaglabā, kamēr nodarbību vadītājs nav izlēmis (pieņemt vai atcelt).
