@@ -12,6 +12,51 @@ function qrCanvas() {
     return uiText('<div class="qr"><canvas id="qrcanvas" aria-label="QR kods"></canvas></div>');
 }
 
+// Dalītais QR (6.21): garu izglītojamā kodu (iesniegums, incidents, pieprasījums) rāda pa daļām, kas mainās pašas.
+// Daļa: „RCS1:<kontrolsumma>:<nr>:<kopā>:<teksts>”. Skeneris savāc daļas jebkurā secībā un saliek kopā; kontrolsumma neļauj sajaukt dažādus kodus.
+const QR_SPLIT_AT = 600, QR_SPLIT_CHUNK = 400, QR_SPLIT_MS = 800, QR_SPLIT_MAX = 20;
+function qrSum(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return (h >>> 0).toString(36); }
+function qrFrames(text) {
+    if (!text || text.length <= QR_SPLIT_AT) return [text];
+    const n = Math.min(QR_SPLIT_MAX, Math.ceil(text.length / QR_SPLIT_CHUNK)), size = Math.ceil(text.length / n), key = qrSum(text);
+    return Array.from({ length: n }, (_, i) => `RCS1:${key}:${i + 1}:${n}:${text.slice(i * size, (i + 1) * size)}`);
+}
+const qrSplitIn = new Map(), qrSplitDone = new Set();
+function takeSplitPart(value) {
+    const m = /^RCS1:([0-9a-z]{1,8}):(\d{1,2}):(\d{1,2}):(.+)$/s.exec(String(value).trim());
+    if (!m) return null;
+    const [, key, i, n] = m, part = m[4], idx = +i, total = +n;
+    if (total < 2 || total > QR_SPLIT_MAX || idx < 1 || idx > total) return null;
+    if (qrSplitDone.has(key)) return { dup: true };
+    let e = qrSplitIn.get(key);
+    if (!e || e.n !== total) qrSplitIn.set(key, e = { n: total, parts: Array(total).fill(null) });
+    e.parts[idx - 1] = part;
+    const got = e.parts.filter(x => x !== null).length;
+    if (got < total) return { got, n: total };
+    const joined = e.parts.join('');
+    qrSplitIn.delete(key);
+    if (qrSum(joined) !== key) return { bad: true };
+    qrSplitDone.add(key);
+    return { done: true, value: joined, n: total };
+}
+// Izglītojamā ekrānā daļas mainās pašas.
+let qrSplitTimer = null, qrSplitI = 0, qrSplitText = '';
+function drawStudentQR(text, canvas) {
+    const frames = qrFrames(text);
+    if (text !== qrSplitText) { qrSplitText = text; qrSplitI = 0; }
+    clearInterval(qrSplitTimer); qrSplitTimer = null;
+    drawQR(frames[qrSplitI % frames.length], canvas);
+    if (frames.length < 2) return;
+    canvas.closest('.qr')?.insertAdjacentHTML('afterend', uiText`<p class="qr-part" id="qrPart" aria-live="off">Daļa <b id="qrPartN">${qrSplitI % frames.length + 1}</b> no ${frames.length} — turi telefonu pret kameru, daļas mainās pašas</p>`);
+    qrSplitTimer = setInterval(() => {
+        const c = $('qrcanvas');
+        if (!c || !c.isConnected) { clearInterval(qrSplitTimer); qrSplitTimer = null; return; }
+        qrSplitI = (qrSplitI + 1) % frames.length;
+        try { drawQR(frames[qrSplitI], c); } catch { }
+        const label = $('qrPartN'); if (label) label.textContent = qrSplitI + 1;
+    }, QR_SPLIT_MS);
+}
+
 let jsQRLoading = null;
 function loadJsQR() {
     if (window.jsQR) return Promise.resolve();
@@ -302,6 +347,14 @@ async function startBatchScan() {
             scanProgress(h.got, h.n); scanState('live', uiText`Pārnese no datora: ${h.got} no ${h.n} daļām`);
             if (h.done) { beep(true); page = 'move'; notice = uiText('Visas daļas saņemtas. Ieraksti kodu no datora ekrāna.'); closeScanOverlay(); }
             return;
+        }
+        if (value.startsWith('RCS1:')) {
+            const p = takeSplitPart(value);
+            if (!p || p.dup) return;
+            if (p.bad) { beep(false); scanFlash('bad', uiText('Daļas nesakrīt'), uiText('Skenē vēlreiz — daļas tiek savāktas no jauna.')); return; }
+            if (!p.done) { scanProgress(p.got, p.n); scanState('live', uiText`Iesniegums: ${p.got} no ${p.n} daļām — turi kameru pret ekrānu`); return; }
+            scanProgress(0, 0);
+            value = p.value;
         }
         if (!value.includes('submit=')) { beep(false); scanFlash('bad', 'Nav iesnieguma QR', uiText('Skenē iesnieguma, incidenta vai atļaujas pieprasījuma QR.')); logScan('Tas nav iesnieguma vai incidenta QR.', false); return; }
         if (declined.has(value)) { logDiagnostic('scanner', 'already_declined'); scanFlash('warn', uiText('Nav pieņemts'), uiText('Šis darbs jānodod citam nodarbību vadītājam.')); return; }

@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 6.21.0 — Dalītais iesnieguma QR
+- Ja izglītojamā kods (iesniegums, incidents vai labošanas pieprasījums) ir garāks par 600 zīmēm, to rāda pa daļām (~400 zīmes katra), kas mainās pašas ik pēc 0,8 s; zem QR „Daļa 2 no 3”. Katra daļa ir daudz retāks QR (piem., 3 × versija 11 viena versija 20+ vietā), ko telefona kamera uztver vieglāk. Īsi kodi paliek viens QR kā līdz šim.
+- Nodarbību vadītāja skeneris savāc daļas jebkurā secībā, rāda „Iesniegums: 2 no 3 daļām”, saliek kopā un pieņem darbu kā parasti. Kontrolsumma neļauj sajaukt dažādu izglītojamo daļas; bojātas daļas tiek noraidītas, pēc pieņemšanas atkārtotas daļas izlaistas.
+- Saites kopēšana un sūtīšana darbojas ar pilno kodu kā līdz šim.
+
 ## 6.20.0 — Darbību žurnāls un līdzību pārbaude
 - Izglītojamā telefonā **darbību žurnāls**: kad un kādā secībā aizpildīts katrs lauks, cik reižu labots un dzēsts, kuras rīka pogas spiestas (kalkulators, lauka atvēršana, gala kartīte u. c.; pārvietošanās pogas nepieraksta). Ievadītās vērtības žurnālā netiek pierakstītas. Žurnāls ir saspiests (≈ 4 zīmes uz lauku), lai iesnieguma QR paliek skenējams.
 - Nodarbību vadītāja rezultātos jauna sadaļa **Līdzības**: rīks salīdzina grupas darbus pa pāriem — vienādas nepareizās atbildes (no 2), līdzīga neparasta lauku aizpildīšanas secība, līdzīga rīka pogu secība (rāda tikai kopā ar citu sakritību) — un katrā darbā meklē pārrakstīšanas paraugu (pēc vismaz minūtes pauzes 6+ lauki pēc kārtas ātri un bez dzēšanas). Darbu sarakstā atzīme „līdzība”; darba skatā tā darba līdzības un izvēršams **Darbību žurnāls** ar laika secību.
