@@ -167,3 +167,6 @@ Pēc iesnieguma QR izveides RouteWrite dzēš aizpildīto `routecheck:draft:<id>
 - `js/core/shortcode.js`: `SHORT_CODE.provider = { put(text, { kind, ttlMs }) → kods, get(kods) → teksts }`. Kamēr `provider` nav iestatīts, poga „Rādīt īso kodu” parāda, ka serveris nav pieslēgts, un `shortCodeResolve()` 5 simbolu ievadi noraida ar skaidru paziņojumu — nekas netiek sūtīts. Alfabēts bez 0/O/1/I, garums 5; `shortCodeParse()` normalizē ievadi.
 - Kad pieslēgts: „Rādīt īso kodu” (`shortGive`) nosūta `currentQrText()` — to pašu tekstu, ko rāda QR (iesniegumi/incidenti šifrēti vadītājam); izglītojamā sākumlapas lauks un „Saņemt darbus” → „Ielīmēt saiti vai kodu” 5 simbolu kodu vispirms pārvērš saitē ar `shortCodeGet()`.
 - Prasības serverim: derīgums ≤ 30 min, kods vienreizējs, mēģinājumu ierobežojums, glabā tikai saņemto tekstu.
+
+## 6.23 — žurnāla analīze
+- `js/core/insights.js`: `actInsights(sub, i, sim, group)` → `[{ level: 'warn'|'info', title, text }]`; `insightsGroup()` — grupas mediāna sekundēs uz aizpildītu lauku. Robežas: pauze ≥ 180 s (warn, ja darbā ir iziešanas), „ļoti ātri” < 0,5 × grupas mediāna, neparasta secība ≥ max(5, posmi/2) pārejas, „neviena labojuma” ≥ 8 lauki bez dzēšanas. Datu formāts nemainās.

@@ -1968,10 +1968,32 @@ async function student(taskLink, storage) {
       const o = JSON.parse(rep);
       assert.deepEqual(o.pairs, [[0, 1, 3]]); assert.deepEqual(o.copy, [[3, 11]]); assert.deepEqual(o.flagged.sort(), [0, 1, 3]);
       const h = G("standalone=false;page='review';review()");
-      assert.match(h, /<h2>Līdzības<\/h2>/); assert.match(h, /3 vienādas nepareizās atbildes/); assert.match(h, /Pārrakstīšanas paraugs/); assert.match(h, /chip warn"[^>]*>līdzība</);
-      assert.match(G("active=3;review()"), /Darbību žurnāls[^]*11 lauki/);
+      assert.match(h, /<h2>Kam pievērst uzmanību<\/h2>/); assert.match(h, /att-tag">Līdzība ar Otrā Persona/); assert.match(h, /att-tag">Pārrakstīšanas paraugs/); assert.match(h, /chip warn"[^>]*>uzmanību 1</);
+      assert.match(G("active=0;review()"), /Žurnāla analīze[^]*Uzmanību[^]*Līdzība ar Otrā Persona[^]*3 vienādas nepareizās atbildes/);
+      const d3 = G("active=3;review()"); assert.match(d3, /Pārrakstīšanas paraugs[^]*11 lauki aizpildīti/); assert.match(d3, /Darbību žurnāls[^]*11 lauki/);
+      assert.match(G("active=2;review()"), /Šim darbam nav darbību žurnāla/);
     }
     pass('activity log records field order, edits and tool buttons without values; results flag shared wrong answers and copy patterns');
+    {
+      const g = await makeContext(), G = g.run;
+      G(`refs=sampleRefs(); var good = () => refs.map(r => Object.fromEntries(fields.map(([k]) => [k, r[k] || ''])));
+        var mk = (fn, btns = []) => { activity = { f: {}, b: btns }; fn(); return cleanAct(actPack(refs.length)); };
+        var normal = () => mk(() => { let t = 30; for (let i = 0; i < refs.length; i++) for (let j = 0; j < 7; j++) { activity.f[i + '.' + j] = [t, t, 6, j % 3 ? 0 : 1, 0, 0]; t += 25; } }, [[40, 'calc:open'], [60, 'calc:=']]);
+        subs = [
+          { id: 'N1', name: 'Parastā', answers: good(), act: normal() },
+          { id: 'N2', name: 'Parastā Divi', answers: good(), act: normal() },
+          { id: 'P1', name: 'Pauzētāja', answers: good(), leaves: 2, act: mk(() => { let t = 30; for (let i = 0; i < refs.length; i++) for (let j = 0; j < 7; j++) { activity.f[i + '.' + j] = [t, t, 6, 1, 0, 0]; t += (i === 4 && j === 0) ? 600 : 25; } }, [[40, 'calc:=']]) },
+          { id: 'F1', name: 'Ātrā', answers: good(), act: mk(() => { let t = 30; for (let i = 0; i < refs.length; i++) for (let j = 0; j < 7; j++) { activity.f[i + '.' + j] = [t, t, 6, 0, 0, 0]; t += 5; } }, [[10, 'preview']]) },
+          { id: 'O1', name: 'Otrādā', answers: good(), act: mk(() => { let t = 30; for (let i = refs.length - 1; i >= 0; i--) for (let j = 0; j < 7; j++) { activity.f[i + '.' + j] = [t, t, 6, 1, 0, 0]; t += 25; } }, [[40, 'calc:=']]) }];`);
+      const res = JSON.parse(G("var sim = similarityReport(subs), gr = insightsGroup(subs); JSON.stringify(subs.map((x, i) => actInsights(x, i, sim, gr).map(y => y.level + ':' + y.title)))"));
+      assert.deepEqual(res[0].filter(x => x.startsWith('warn')), [], 'ordinary work has no warnings');
+      assert.ok(res[0].some(x => /info:Kalkulators/.test(x)) && res[0].some(x => /info:Darba gaita/.test(x)));
+      assert.ok(res[2].some(x => /warn:Garas pauzes: 1/.test(x)), 'pause with leaving is a warning');
+      assert.ok(res[3].some(x => /warn:Neviena labojuma|warn:Pārrakstīšanas paraugs/.test(x)) && res[3].some(x => /warn:Ļoti ātri/.test(x)) && res[3].some(x => /info:Gala kartīte atvērta agri/.test(x)));
+      assert.ok(res[4].some(x => /warn:Neparasta aizpildīšanas secība/.test(x)), 'filling from the last leg is unusual');
+      assert.ok(res[4].every(x => !/Ļoti ātri/.test(x)));
+    }
+    pass('log analysis explains what to look at: pauses with leaving, no corrections, much faster than the group, unusual order, early final card, calculator use');
     {
       const g = await makeContext(), G = g.run;
       assert.equal(G("qrFrames('https://x/#submit=abc').length"), 1, 'short code stays one QR');
