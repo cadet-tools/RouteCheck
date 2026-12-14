@@ -368,3 +368,25 @@ function render() {
     const set = () => document.documentElement.style.setProperty('--mnav-h', Math.ceil(el.getBoundingClientRect().height) + 'px');
     try { new ResizeObserver(set).observe(el); } catch { } set();
 })();
+// iPhone: kad atveras klaviatūra vai izvēles ritenis, fiksētā apakšējā josla „uzkāpj” ekrāna vidū un pēc aizvēršanas
+// dažreiz tur paliek (iOS kļūda). Rakstot joslu paslēpj, pēc aizvēršanas piespiež pārlūku to novietot no jauna.
+(function mobileNavViewport() {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+    const el = document.getElementById('mobileInstructorNav'), vv = window.visualViewport; if (!el || !vv) return;
+    let wasOpen = false;
+    const typing = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !['checkbox', 'radio', 'range', 'button', 'submit'].includes(a.type); };
+    const sync = () => {
+        const open = innerHeight - vv.height > 120 && typing();
+        document.body.classList.toggle('mnav-hide', open);
+        if (wasOpen && !open) {
+            el.style.transform = 'translateZ(0)'; void el.offsetHeight; el.style.transform = '';
+            try { window.scrollTo(window.scrollX, window.scrollY); } catch { }
+        }
+        wasOpen = open;
+    };
+    vv.addEventListener('resize', sync); vv.addEventListener('scroll', sync);
+    document.addEventListener('focusin', () => setTimeout(sync, 50));
+    document.addEventListener('focusout', () => setTimeout(sync, 350));
+    window.addEventListener('orientationchange', () => setTimeout(sync, 400));
+    window.addEventListener('pageshow', sync);
+})();

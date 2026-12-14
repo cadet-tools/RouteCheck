@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.23.1 — iPhone apakšējā josla
+- Nodarbību vadītāja telefona apakšējā josla (kartīte + izvēlne) vairs nepaliek „pacelta” ekrāna vidū pēc klaviatūras vai izvēles riteņa aizvēršanas (iOS kļūda): rakstot josla tiek paslēpta, pēc aizvēršanas pārlūks to novieto no jauna.
+- Telefonā iestatījumu lapa („Vērtēšana un laiks”) bija platāka par ekrānu (~426 px 390 px ekrānā), tāpēc lapa „attālinājās” un fiksētā josla varēja pārbīdīties. Tagad visas vadītāja lapas ir ekrāna platumā.
+
 ## 6.23.0 — Žurnāla analīze
 - Rezultātos sadaļa **Kam pievērst uzmanību** (aizstāj „Līdzības”): darbi, kuros žurnāla analīze atrada ko pārbaudīt, ar īsām atzīmēm (piem., „Līdzība ar …”, „Neviena labojuma”, „Ļoti ātri”, „Garas pauzes”, „Neparasta aizpildīšanas secība”). Sarakstā pie darba atzīme „uzmanību N”.
 - Darba skatā **Žurnāla analīze**: saprotami secinājumi ar skaidrojumu — „Uzmanību” (līdzība ar citu darbu, pārrakstīšanas paraugs, neviena labojuma visā darbā, vairāk nekā 2× ātrāk nekā grupa, garas pauzes — kopā ar iziešanām kā brīdinājums, neparasta secība) un „Info” (gala kartīte atvērta agri, visvairāk labotie lauki, kalkulatora lietošana, daudz pārslēgšanās, darba gaita). Zem tās izvēršams pilnais darbību žurnāls. Darbam bez žurnāla tas ir pateikts.
