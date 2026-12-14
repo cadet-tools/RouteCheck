@@ -293,7 +293,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 presentMode = !presentMode;
                 try { if (presentMode) await document.documentElement.requestFullscreen?.(); else if (document.fullscreenElement) await document.exitFullscreen(); } catch { }
                 break;
-            case 'pickGo': active = +v; page = 'review'; break;
+            case 'pickGo': active = +v; page = 'review'; fbPreviewOn = false; break;
             case 'ansToggle': toggleAnswers(); break;
             case 'calcOpen': openCalc(); return;
             case 'device': previewDevice = v === 'desktop' ? 'desktop' : 'phone'; break;
@@ -372,7 +372,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'instructorBack': await goBackInstructor(); return;
             case 'page':
                 if (standalone || previewMode) return;
-                aboutTaps = 0; stopUnlockCamera(); page = v; presentMode = false;
+                aboutTaps = 0; stopUnlockCamera(); page = v; presentMode = false; fbPreviewOn = false;
                 if (v === 'qr' && publicTask) { await publish(true); qrCollapsed = false; }
                 if (v === 'transfer' && pendingList().length) await retryPendingOnReceive();
                 if (page === 'student' && !attempt) resetStudent();
@@ -561,6 +561,8 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'retakeWork': rf = { g: '', s: '', i: '', l: '', q: '' }; active = subs.findIndex(s => s.id === v); break;
             case 'csv': downloadCSV(v); logCardDiagnostic('result', 'csv_exported'); return;
             case 'fbShow': openFeedbackShow(shownIdx(), v === 'all' ? undefined : active); return;
+            case 'fbPreview': fbPreviewOn = true; break;
+            case 'fbPreviewClose': fbPreviewOn = false; break;
             case 'feedbackAuto': if (page === 'feedbackPresent') toggleFeedbackAuto(); return;
             case 'feedbackPrev': if (page === 'feedbackPresent' && fbShow) fbGo(fbShow.i - 1); return;
             case 'feedbackNext': if (page === 'feedbackPresent' && fbShow) fbGo(fbShow.i + 1); return;

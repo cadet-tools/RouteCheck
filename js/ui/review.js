@@ -22,7 +22,16 @@ function showResultDetail(value, cell) {
             <div><dt>Ievadīts</dt><dd${numberClass}>${resultValue(key, c.v)}</dd></div>
             <div><dt>Pareizi</dt><dd${numberClass}>${resultValue(key, c.p)}</dd></div>
             <div><dt>Vērtējums</dt><dd class="rs-compare-status ${c.s}">${E(c.why)}</dd></div>
-        </dl>`;
+        </dl>${resultReason(i, key, c)}`;
+}
+// 6.19: tas pats iemesls, ko izglītojamais redz savā kopsavilkumā par šo lauku.
+function resultReason(i, key, c) {
+    if (c.s !== 'bad' && c.s !== 'near') return '';
+    const digits = coordinateDigits(cfg.coordDigits), t = toler(refs[i]);
+    const code = fbCode(c, key, digits, { from: { p: refs[i]?.from }, to: { p: refs[i]?.to } }, t);
+    const short = fbText(code, key, [+t.x, +t.y, +t.angle, distTol(t)], digits);
+    const box = fbExplainHtml(code, key, digits, short);
+    return uiText`<div class="rs-reason"><p class="rs-reason-k">Izglītojamais kopsavilkumā redz</p>${box || `<p class="rs-reason-short ${fbTone(code)}">${E(short)}</p>`}</div>`;
 }
 // Rezultātu filtrs: grupa, nodarbību vadītājs, apguves līmenis, vārds.
 let rf = { g: '', s: '', i: '', l: '', q: '' };
@@ -45,6 +54,18 @@ function hiName(n) {
 }
 let rs = 'name';
 const SORTS = [['name', uiText('Vārds A–Ž')], ['new', uiText('Jaunākie augšā')], ['hi', uiText('Augstākais rezultāts')], ['lo', uiText('Zemākais rezultāts')], ['flag', uiText('Pārkāpumi augšā')]];
+// 6.19: izglītojamā kopsavilkuma priekšskatījums — tieši tas pats saturs, ko izglītojamais saņems pēc rezultāta QR.
+let fbPreviewOn = false;
+function feedbackPreviewPage(idx) {
+    const s = subs[active], pos = idx.indexOf(active), ready = !!feedbackTaskId(s);
+    const who = [[uiText('Vārds, uzvārds'), s.name], [uiText('Kurss vai grupa'), s.group], [uiText('Skola'), s.school], [uiText('Nodarbību vadītājs'), s.ins]].filter(([, v]) => String(v || '').trim());
+    const nav = uiText`<div class="rs-detail-nav"><button type="button" data-a="pick" data-v="${idx[pos - 1] ?? active}" ${pos === 0 ? 'disabled' : ''}>← Iepriekšējais</button><span class="muted">${pos + 1} no ${idx.length}</span><button type="button" data-a="pick" data-v="${idx[pos + 1] ?? active}" ${pos === idx.length - 1 ? 'disabled' : ''}>Nākamais →</button></div>`;
+    const give = uiText`<button type="button" class="primary" data-a="fbShow" data-v="" ${ready ? '' : 'disabled'}>${icon('qr')}Nodot izglītojamajam</button>`;
+    return header(uiText('Izglītojamā kopsavilkums'), uiText('Tieši tas, ko izglītojamais redzēs, noskenējot rezultāta QR'), btn(uiText('Atpakaļ uz rezultātiem'), 'fbPreviewClose')) +
+        `<section class="card fbp-who no-print"><dl>${who.map(([l, v]) => `<div><dt>${E(l)}</dt><dd>${E(v)}</dd></div>`).join('')}</dl>${nav}</section>` +
+        `<div class="fbp-frame"><div class="student fbx">${feedbackBody(feedbackData(s))}</div></div>` +
+        `<section class="card fbp-foot no-print">${nav}<div class="row">${give}${btn(uiText('Atpakaļ uz rezultātiem'), 'fbPreviewClose')}</div>${ready ? '' : uiText('<p class="hint">Šim darbam trūkst datu, kas to sasaista ar izglītojamā mēģinājumu, tāpēc rezultāta QR nav pieejams.</p>')}</section>`;
+}
 function shownIdx() {
     const idx = subs.map((_, i) => i).filter(i => subMatch(subs[i])), pc = i => assess(subs[i]).pct, nm = i => subs[i].name || '';
     const by = { name: (a, b) => nm(a).localeCompare(nm(b), 'lv'), new: (a, b) => b - a, hi: (a, b) => pc(b) - pc(a) || nm(a).localeCompare(nm(b), 'lv'), lo: (a, b) => pc(a) - pc(b) || nm(a).localeCompare(nm(b), 'lv'), flag: (a, b) => flagged(subs[b]).length - flagged(subs[a]).length || nm(a).localeCompare(nm(b), 'lv') }[rs];
@@ -74,6 +95,7 @@ function review() {
     const idx = shownIdx();
     if (!idx.length) return head + comparison + filterBar() + `<section class="card center"><h2>Neviens darbs neatbilst filtram</h2><div class="row mt" style="justify-content:center">${btn(uiText('Notīrīt filtrus'), 'rfClear', '', 'primary')}</div></section>`;
     if (!idx.includes(active)) active = idx[0];
+    if (fbPreviewOn && instructor) return feedbackPreviewPage(idx);
     const s = subs[active], r = assess(s), all = subs.map(assess), sh = idx.map(i => all[i]), pos = idx.indexOf(active), hasIns = subs.some(x => (x.ins || '').trim());
     const avg = Math.round(sh.reduce((n, x) => n + x.pct, 0) / sh.length), showMark = cfg.gradeMode !== 'procenti', hasTime = subs.some(x => x.dur != null), hasLeaves = subs.some(x => x.leaves);
     const useLevels = gradingUsesLevels(), useGrades = gradingUsesGrades();
@@ -105,7 +127,7 @@ function review() {
         uiText`<section class="card"><div class="section-title rs-head"><div class="rs-who"><span class="pp-av lg ${tone(r.pct)}">${E(initials(s.name))}</span><div><h2>${E(s.name)}</h2><p class="muted">${[s.group, s.school].filter(Boolean).map(E).join(' · ')}${s.ins ? uiText(', nodarbību vadītājs ') + E(s.ins) : ''}, ${pts(r.points)} no ${pts(r.total)} punktiem${s.sent ? uiText(', iesniegts ') + E(s.sent) : ''}${s.dur != null ? uiText(', darba laiks ') + durText(s) : ''}</p>${s.via ? uiText`<p class="muted small mt-s">Saņemts no ${E(s.via)}</p>` : ''}</div></div><div class="mark"><span class="stat" style="border:none;padding:0 8px"><span class="v">${r.pct}%</span></span>${showMark ? markHtml(r.pct) : ''}</div></div>` +
         handoff + uiText`<div class="tally"><span class="chip ok">${r.ok} precīzi</span><span class="chip warn">${r.near} pielaidē</span><span class="chip bad">${r.bad} kļūdas</span></div>` +
         uiText`<div class="scroll rs-scroll mt" tabindex="0" role="region" aria-label="Rezultātu tabula"><table class="rs-table"><thead><tr><th>Posms</th>${fields.map(([k, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${r.rows.map((row, i) => `<tr><td><b>${seg(i)}</b></td>${fields.map(([k]) => { const c = row[k]; return `<td><button type="button" class="cell ${c.s}" data-a="detail" data-v="${i}:${k}"><span class="${isCoordinateField(k) ? 'rs-coordinate mono' : ''}">${resultValue(k, c.v)}</span><small>${E(c.why)}${c.pts != null && c.max !== 1 ? ', ' + pts(c.pts) + '/' + pts(c.max) + ' p.' : ''}</small></button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div><div class="rs-compare mt" id="detail" aria-live="polite"><p class="muted">Izvēlies šūnu, lai salīdzinātu ievadīto ar pareizo atbildi.</p></div>` +
-        uiText`<div class="rs-detail-actions mt no-print"><div class="rs-detail-nav"><button type="button" data-a="pick" data-v="${idx[pos - 1] ?? active}" ${pos === 0 ? 'disabled' : ''}>← Iepriekšējais</button><span class="muted">${pos + 1} no ${idx.length}</span><button type="button" data-a="pick" data-v="${idx[pos + 1] ?? active}" ${pos === idx.length - 1 ? 'disabled' : ''}>Nākamais →</button></div><button type="button" class="primary rs-result-show" data-a="fbShow" data-v="" ${feedbackTaskId(s) ? '' : 'disabled'}>${icon('qr')}Rādīt rezultātu izglītojamajam</button><div class="row rs-detail-delete">${confirmBtn(uiText('Dzēst šo darbu'), 'delSub', s.id, uiText('Dzēst neatgriezeniski'))}</div></div></section>` +
+        uiText`<div class="rs-detail-actions mt no-print"><div class="rs-detail-nav"><button type="button" data-a="pick" data-v="${idx[pos - 1] ?? active}" ${pos === 0 ? 'disabled' : ''}>← Iepriekšējais</button><span class="muted">${pos + 1} no ${idx.length}</span><button type="button" data-a="pick" data-v="${idx[pos + 1] ?? active}" ${pos === idx.length - 1 ? 'disabled' : ''}>Nākamais →</button></div><button type="button" class="primary rs-result-show" data-a="fbShow" data-v="" ${feedbackTaskId(s) ? '' : 'disabled'}>${icon('qr')}Rādīt rezultātu izglītojamajam</button><button type="button" class="rs-result-preview" data-a="fbPreview" data-v="">${icon('eye')}Skatīt izglītojamā kopsavilkumu</button><div class="row rs-detail-delete">${confirmBtn(uiText('Dzēst šo darbu'), 'delSub', s.id, uiText('Dzēst neatgriezeniski'))}</div></div></section>` +
         uiText`<section class="card"><h2>Godīgas izpildes žurnāls</h2>${(s.events || []).map(e => `<p class="mt-s ${isInfo(e) ? 'muted' : ''}">${isInfo(e) ? '' : uiText('<span class="chip bad">pārkāpums</span> ')}${E(e.time)}: ${E(uiMessage(e.type))}</p>`).join('') || uiText('<p class="muted mt-s">Nav reģistrētu notikumu.</p>')}<p class="hint">Notikumus reģistrē izglītojamā pārlūks; tie nav pierādījums krāpšanai. Informatīvos ierakstus pārkāpumu skaitā neiekļauj.</p></section></div></div>`;
 }
 // CSV Excel latviešu lokālei: UTF-8 ar BOM, atdalītājs ";", decimālais komats.
