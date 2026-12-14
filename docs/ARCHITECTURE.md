@@ -170,3 +170,9 @@ Pēc iesnieguma QR izveides RouteWrite dzēš aizpildīto `routecheck:draft:<id>
 
 ## 6.23 — žurnāla analīze
 - `js/core/insights.js`: `actInsights(sub, i, sim, group)` → `[{ level: 'warn'|'info', title, text }]`; `insightsGroup()` — grupas mediāna sekundēs uz aizpildītu lauku. Robežas: pauze ≥ 180 s (warn, ja darbā ir iziešanas), „ļoti ātri” < 0,5 × grupas mediāna, neparasta secība ≥ max(5, posmi/2) pārejas, „neviena labojuma” ≥ 8 lauki bez dzēšanas. Datu formāts nemainās.
+
+## 6.24 — sinhronizācija starp ierīcēm
+- `js/core/cloud.js`, konfigurācija `js/core/cloud-config.js` (`window.ROUTECHECK_CONFIG.googleClientId`). Google Identity Services (token client) ar `openid email drive.appdata`; Drive REST v3 no pārlūka.
+- Fails `routecheck-workspace.rcsync` lietotnes mapē: `{ format: 'routecheck-cloud', v: 1, kdf: 'PBKDF2-SHA256', iter, salt, iv, z, data, at }`; `data` = AES-GCM(deflate-raw(JSON `{ workspace: { tasks, tomb, pending, insDefault, profile }, from, device }`)). Atslēga = PBKDF2(parole, salt, 310 000) — glabājas ierīcē `routecheck:cloud` (`{ email, key, salt, fileId, remoteMod, lastSync }`), parole netiek glabāta.
+- Darba vidē (`routecheck:v4:workspace`) jauni lauki: ieraksta `mt` (pēdējās izmaiņas laiks, neskaitot `subs`/`incidents`/`permissions`) un `workspace.tomb` (`{ ierakstaId: dzēšanas laiks }`). Trūkstoši — 0/tukši; vecās kopijas darbojas.
+- Apvienošana (`cloudMerge`): ieraksts ar lielāku `mt` uzvar; darbi apvienoti pēc `id` (augstāka `returnRevision` uzvar), incidenti pēc `incidentId`, atļaujas ar `mergePermission`; `tomb` ≥ `mt` → ieraksts dzēsts. Pēc apvienošanas aktīvā ieraksta dati tiek ielādēti bez lapas un izvēles maiņas.

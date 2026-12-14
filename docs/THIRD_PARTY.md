@@ -6,3 +6,6 @@
 - `assets/fonts/ibm-plex-mono-*.woff2` — IBM Plex Mono, SIL Open Font License 1.1, no npm `@fontsource/ibm-plex-mono` 5.3.2. Licence: `assets/fonts/IBMPlexMono-OFL.txt`.
 
 - `assets/cadet-lv.png` — cadet.lv logotips (izstrādātāja zīmols, nav atvērtas licences; izmantot tikai RouteCheck).
+
+## Google Identity Services (6.24)
+Sinhronizācijai pēc lietotāja pieprasījuma tiek ielādēts `https://accounts.google.com/gsi/client` (Google, Google API Terms of Service). Repozitorijā netiek glabāts un nav mainīts.

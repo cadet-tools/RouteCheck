@@ -252,6 +252,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
     if (page === 'student') actButton(a);
     if (page === 'student' && lockedUntil > Date.now() && !['page', 'scanUnlock', 'demoUnlock', 'receiveIncident', 'testUnlock', 'retryIncident', 'theme'].includes(a)) return;
     if (!['ask', 'delTask', 'delSub', 'delScanned', 'delIncident', 'delPermission', 'wipe', 'clearCard', 'sample', 'wipeCard'].includes(a)) confirmAction = '';
+    if (a !== 'cloudDisconnect' && a !== 'cloudForgot') cloudConfirm = '';
     try {
         switch (a) {
             case 'tutorialNext': tutorialNext(); break;
@@ -529,6 +530,11 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 return;
             case 'demoUnlock': if (!standalone && unlockToken) await verifyUnlock(unlockToken); break;
             case 'copySubmission': await copyText(packetLink); return;
+            case 'cloudConnect': cloudMsg = ''; await cloudConnect(); break;
+            case 'cloudCancel': cloudPass = null; if (!cloud.key) cloud = {}, cloudSave(); cloudSet(cloud.key ? cloudState : 'off'); break;
+            case 'cloudSyncNow': await cloudSync(true); notice = cloudState === 'ok' ? uiText('Sinhronizēts.') : ''; break;
+            case 'cloudDisconnect': if (cloudConfirm !== 'disconnect') { cloudConfirm = 'disconnect'; notice = uiText('Spied „Atvienot šo ierīci” vēlreiz, lai apstiprinātu. Dati šajā ierīcē un mākonī paliek.'); noticeTone = 'warn'; break; } cloudConfirm = ''; cloudDisconnect(); notice = uiText('Šī ierīce atvienota no sinhronizācijas. Dati šajā pārlūkā un tavā Google Drive paliek.'); break;
+            case 'cloudForgot': if (cloudConfirm !== 'forgot') { cloudConfirm = 'forgot'; notice = uiText('Spied „Sākt no jauna ar jaunu paroli” vēlreiz, lai apstiprinātu. Pēc tam ievadi jauno paroli divreiz.'); noticeTone = 'warn'; break; } cloudConfirm = ''; cloudPass = { mode: 'new', reset: true }; break;
             case 'shortGive': { const text = currentQrText(); if (!text) return; shortShown = { kind: v, text, code: shortCodeReady() ? await shortCodePut(text, v) : '' }; break; }
             case 'copyRelay': await copyText(transfer); return;
             case 'whatsapp': window.open('https://wa.me/?text=' + encodeURIComponent(transfer), '_blank', 'noopener,noreferrer'); return;
@@ -689,6 +695,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && presentMode && !presentWin) { presentMode = false; render(); } });
 // Prezentācijas logs seko nodarbību vadītāja logam (uzdevums, grupa, laiks).
 async function wipeAll() {
+    if (typeof cloudDisconnect === 'function') cloudDisconnect();
     captureActive();
     for (const record of Object.values(workspace.tasks)) logCardDiagnostic('task', 'deleted', record);
     logDiagnostic('storage', 'workspace_cleared');
@@ -776,6 +783,13 @@ async function openTaskFromStart(hash, assignment) {
 }
 document.addEventListener('submit', trackUpdateAction(async e => {
     const form = e.target;
+    if (form.id === 'cloudPassForm') {
+        e.preventDefault();
+        const b = form.querySelector('button[type=submit]'); if (b.disabled) return; b.disabled = true;
+        try { await cloudPassword($('cloudPass1').value, $('cloudPass2')?.value, !!cloudPass?.reset); cloudMsg = ''; notice = uiText('Sinhronizācija ieslēgta.'); noticeTone = ''; }
+        catch (err) { cloudMsg = err.message || String(err); }
+        render(); return;
+    }
     if (form.id !== 'assignmentEntry') return;
     e.preventDefault();
     if (page !== 'studentStart') return;
