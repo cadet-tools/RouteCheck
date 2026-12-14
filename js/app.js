@@ -469,7 +469,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                     fbView = feedbackData({ name: name || uiText('Testa Izglītojamais'), answers }); page = 'result'; break;
                 }
                 await importSubmission(packetLink); return;
-            case 'import': { const many = (importText.match(/submit=/g) || []).length > 1; if (many) await importMany(importText); else await importSubmission(importText); importText = ''; return; }
+            case 'import': { if (shortCodeReady() && shortCodeParse(importText)) importText = await shortCodeGet(importText); const many = (importText.match(/submit=/g) || []).length > 1; if (many) await importMany(importText); else await importSubmission(importText); importText = ''; return; }
             case 'scan': await startBatchScan(); return;
             case 'image': $('qrImage').click(); return;
             case 'packFile': $('packFile').click(); return;
@@ -529,6 +529,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 return;
             case 'demoUnlock': if (!standalone && unlockToken) await verifyUnlock(unlockToken); break;
             case 'copySubmission': await copyText(packetLink); return;
+            case 'shortGive': { const text = currentQrText(); if (!text) return; shortShown = { kind: v, code: await shortCodePut(text, v), text }; break; }
             case 'copyRelay': await copyText(transfer); return;
             case 'whatsapp': window.open('https://wa.me/?text=' + encodeURIComponent(transfer), '_blank', 'noopener,noreferrer'); return;
             case 'pick': active = Math.max(0, Math.min(subs.length - 1, +v)); break;
@@ -784,7 +785,9 @@ document.addEventListener('submit', trackUpdateAction(async e => {
     field.removeAttribute('aria-invalid');
     button.disabled = true;
     try {
-        const hash = assignmentEntryHash(field.value);
+        // 6.22: īsais kods (kad serveris pieslēgts) — vispirms iegūst pilno saiti.
+        const raw = shortCodeReady() && shortCodeParse(field.value) ? await shortCodeGet(field.value) : field.value;
+        const hash = assignmentEntryHash(raw);
         const assignment = await readTaskLink(hash).catch(() => {
             throw Error(uiText('Nederīga uzdevuma saite. Ielīmē pilnu nodarbību vadītāja saiti.'));
         });

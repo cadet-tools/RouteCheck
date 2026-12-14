@@ -295,6 +295,11 @@ function renderWatermark() {
     el.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 let presentationQrObserver;
+// Teksts, ko pašlaik rāda QR (to pašu var nodot arī ar īso kodu).
+function currentQrText() {
+    const isStudent = page === 'student';
+    return relay.on && (page === 'transfer' || page === 'move') ? relayLink() : page === 'incidents' ? link('unlock', unlockToken) : page === 'permissions' ? link('unlock', permissionToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : receiptReturnOpen ? completionView?.returnInfo?.request : packetLink) : page === 'feedbackPresent' ? fbShow?.code : assignmentLink;
+}
 function render() {
     refreshStudentCompletion();
     const menuFocus = document.activeElement?.classList.contains('app-menu-trigger') ? document.activeElement.id : '';
@@ -331,7 +336,7 @@ function render() {
     enhanceSelectMenus();
     if (menuFocus) $(menuFocus)?.focus({ preventScroll: true });
     if ($('qrcanvas')) {
-        let data = relay.on && (page === 'transfer' || page === 'move') ? relayLink() : page === 'incidents' ? link('unlock', unlockToken) : page === 'permissions' ? link('unlock', permissionToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : receiptReturnOpen ? completionView?.returnInfo?.request : packetLink) : page === 'feedbackPresent' ? fbShow?.code : assignmentLink;
+        let data = currentQrText();
         if (data) {
             const canvas = $('qrcanvas');
             try {
