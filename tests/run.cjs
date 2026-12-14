@@ -1991,7 +1991,11 @@ async function student(taskLink, storage) {
     {
       const g = await makeContext(), G = g.run;
       assert.equal(G("shortCodeReady()"), false);
-      assert.match(G("shortCodeGive('submission')"), /Īsais kods[^]*drīzumā/); assert.match(G("shortCodeTakeNote()"), /5 simbolu kodu[^]*drīzumā/);
+      assert.match(G("shortCodeGive('submission')"), /data-a="shortGive" data-v="submission"[^>]*>Rādīt īso kodu/);
+      assert.doesNotMatch(G("shortCodeGive('submission')"), /drīzumā/);
+      G("page='student'; packetLink='https://x/#submit=abc'; shortShown={kind:'submission', text: currentQrText(), code:''}");
+      assert.match(G("shortCodeGive('submission')"), /serveris vēl nav pieslēgts[^]*nekas netiek nosūtīts/);
+      await assert.rejects(G("shortCodeResolve('ab-2cd')"), /nav pieslēgts/); assert.equal(await G("shortCodeResolve('https://x/#t=1')"), 'https://x/#t=1');
       assert.equal(G("shortCodeParse('ab2c')"), ''); assert.equal(G("shortCodeParse('ab2cde')"), '');
       assert.equal(G("shortCodeParse('ab-2cd')"), 'AB2CD'); assert.equal(G("shortCodeParse('AB0CD')"), '', 'O/0 and I/1 are not in the alphabet');
       await assert.rejects(G("shortCodeGet('AB2CD')"));
@@ -2000,9 +2004,10 @@ async function student(taskLink, storage) {
       assert.equal(await G("shortCodePut('https://x/#submit=abc', 'submission')"), 'XK7QP');
       assert.equal(await G("shortCodeGet('xk-7qp')"), 'https://x/#submit=abc');
       await assert.rejects(G("shortCodeGet('ZZZZZ')"), /nav atrasts/);
-      assert.match(G("shortCodeGive('task')"), /data-a="shortGive" data-v="task"/);
+      G("page='qr'; assignmentLink='https://x/#t=1'"); assert.match(G("shortCodeGive('task')"), /data-a="shortGive" data-v="task"/);
+      G("shortShown={kind:'task', text: currentQrText(), code: 'XK7QP'}"); assert.match(G("shortCodeGive('task')"), /XK7QP/);
     }
-    pass('short code: shown as “coming soon” until a server is connected; the prepared interface stores and finds a link by a 5-character code');
+    pass('short code: button and code entry work without a server but send nothing and say so; with a server the prepared interface stores and finds a link by a 5-character code');
     {
       const c = await makeContext(), C = c.run;
       C("refs=sampleRefs();cfg.revealWatch=true"); assert.equal(C('draftTask().rw'), 1); C('cfg.revealWatch=false'); assert.equal(C('draftTask().rw'), undefined);

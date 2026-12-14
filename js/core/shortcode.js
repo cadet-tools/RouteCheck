@@ -1,6 +1,6 @@
 // Īsais kods (sagatave, 6.22). Ja kamera nedarbojas, garu QR saturu (uzdevums, iesniegums, incidents, atļauja, atbloķēšana)
 // varēs nodot ar 5 simbolu kodu: viena ierīce saturu nosūta serverim un parāda kodu, otra ievada kodu un saņem saturu.
-// Serveris vēl nav izvēlēts (iespējams, Google Apps Script). Līdz tam rīkā redzams uzraksts „drīzumā” un nekas netiek sūtīts.
+// Serveris vēl nav izvēlēts (iespējams, Google Apps Script). Līdz tam pogas un lauki darbojas, bet nekas netiek sūtīts un saņemts.
 //
 // Pieslēgšana: SHORT_CODE.provider = { put(text, { kind, ttlMs }) → Promise<kods>, get(kods) → Promise<teksts> }.
 // Prasības serverim: glabā tikai to pašu tekstu, kas jau ir QR (iesniegumi un incidenti ir šifrēti nodarbību vadītājam),
@@ -27,14 +27,16 @@ async function shortCodeGet(value) {
     if (typeof text !== 'string' || !text) throw Error(uiText('Kods nav atrasts vai tā derīgums beidzies.'));
     return text;
 }
-// Nodošanas puse: blakus QR. Kamēr serveris nav pieslēgts — „drīzumā”.
+// Nodošanas puse: poga blakus QR. Bez servera poga darbojas, bet kodu neizveido un neko nesūta.
 function shortCodeGive(kind) {
-    if (!shortCodeReady()) return uiText`<div class="short-soon no-print"><span class="short-soon-t"><b>Īsais kods</b> <span class="muted">— ja kamera nedarbojas, otra ierīce ievadīs 5 simbolu kodu</span></span><span class="chip">drīzumā</span></div>`;
-    if (shortShown && shortShown.kind === kind && shortShown.text === currentQrText()) return uiText`<div class="short-code no-print" aria-live="polite"><span class="muted">Īsais kods</span><b class="mono">${E(shortShown.code)}</b><span class="muted">Derīgs 30 min, vienu reizi.</span></div>`;
-    return `<div class="short-soon no-print">${btn(uiText('Rādīt īso kodu'), 'shortGive', kind, 'sm')}</div>`;
+    const shown = shortShown && shortShown.kind === kind && shortShown.text === currentQrText() ? shortShown : null;
+    if (shown?.code) return uiText`<div class="short-code no-print" aria-live="polite"><span class="muted">Īsais kods</span><b class="mono">${E(shown.code)}</b><span class="muted">Ievadi to otrā ierīcē. Derīgs 30 min, vienu reizi.</span></div>`;
+    if (shown) return uiText`<div class="short-code off no-print" aria-live="polite"><span class="muted">Īsais kods</span><b class="mono" aria-hidden="true">· · · · ·</b><span class="muted">Īsā koda serveris vēl nav pieslēgts — kods netiek izveidots un nekas netiek nosūtīts. Izmanto QR vai saiti.</span></div>`;
+    return `<div class="short-give no-print">${btn(uiText('Rādīt īso kodu'), 'shortGive', kind, 'sm ghost')}</div>`;
 }
-// Saņemšanas puse: piezīme pie esošā saites vai koda lauka.
-function shortCodeTakeNote() {
-    return shortCodeReady() ? uiText('<p class="hint">Šeit var ievadīt arī 5 simbolu īso kodu.</p>')
-        : uiText('<div class="short-soon"><span class="short-soon-t"><b>Ievadīt 5 simbolu kodu</b> <span class="muted">— ja kamera nedarbojas</span></span><span class="chip">drīzumā</span></div>');
+// Saņemšanas puse: esošais saites lauks pieņem arī 5 simbolu kodu. Bez servera — skaidrs paziņojums, nekas netiek sūtīts.
+async function shortCodeResolve(value) {
+    if (!shortCodeParse(value)) return value;
+    if (!shortCodeReady()) throw Error(uiText('Īsā koda serveris vēl nav pieslēgts — kods netiek nosūtīts. Ielīmē pilno saiti vai skenē QR.'));
+    return shortCodeGet(value);
 }

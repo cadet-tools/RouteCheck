@@ -7,12 +7,11 @@ function studentStartPage() {
         <form class="assignment-entry" id="assignmentEntry" autocomplete="off">
             <label for="assignmentEntryValue">Uzdevuma saite vai kods</label>
             <div>
-                <input id="assignmentEntryValue" type="text" placeholder="Ielīmē saiti vai ievadi kodu" ${LEARNER_ENTRY_ATTR} autocapitalize="off" spellcheck="false" aria-describedby="assignmentEntryError">
+                <input id="assignmentEntryValue" type="text" placeholder="Ielīmē saiti vai ievadi 5 simbolu kodu" ${LEARNER_ENTRY_ATTR} autocapitalize="off" spellcheck="false" aria-describedby="assignmentEntryError">
                 <p id="assignmentEntryError" class="field-err" role="alert"></p>
             </div>
             <button type="submit" class="lg">Atvērt uzdevumu</button>
         </form>
-        ${shortCodeTakeNote()}
     </section>`;
 }
 const distanceCalcHint = id => uiText`<small class="muted distance-calc-hint" id="${id}">Lieto rīka kalkulatoru</small>`;

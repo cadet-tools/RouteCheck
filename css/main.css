@@ -1905,8 +1905,9 @@ button.grp-end.ghost:hover,button.grp-del:hover{border-color:var(--bad)}
 /* 6.21: dalītais QR */
 .qr-part{margin:12px auto;text-align:center;font-size:15px;font-weight:600;color:var(--muted);max-width:420px}
 .qr-part b{color:var(--ink);font-variant-numeric:tabular-nums}
-/* 6.22: īsais kods (drīzumā) */
-.short-soon{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:10px auto;max-width:460px;padding:8px 12px;border:1px dashed var(--line-strong);border-radius:12px;font-size:14px;text-align:center}
-.short-soon .chip{flex:none}
-.short-code{display:grid;justify-items:center;gap:2px;margin:10px auto;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);max-width:320px}
+/* 6.22: īsais kods */
+.short-give{display:flex;justify-content:center;margin:8px auto}
+.short-code{display:grid;justify-items:center;gap:4px;margin:10px auto;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);max-width:360px;text-align:center}
 .short-code b{font-size:32px;letter-spacing:.18em}
+.short-code.off b{color:var(--muted)}
+.short-code .muted{font-size:14px}
