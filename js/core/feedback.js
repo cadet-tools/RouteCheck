@@ -17,7 +17,9 @@ const fbKind = k => k === 'from' || k === 'to' ? 'coord' : k === 'angle' || k ==
 function band(x, lims) { let i = 0; while (i < lims.length && x > lims[i]) i++; return i; }
 // 6.19: kļūdas iemesls. row — posma šūnas (lai atpazītu sajauktus „no”/„uz”), t — posma pielaides.
 // Jaunie kodi: 18 leņķis ~180°, 19 ~90°, 20 mērīts pretēji pulksteņa rādītājam, 21 leņķis neprecīzs,
-// 22 attālums ×10, 23 ×1000 (km), 24 ×2 (cits mērogs), 25 attālums neprecīzs, 26 koordinātes neprecīzas, 27 ievadīts otrs punkts.
+// 22 attālums ×10, 23 ×1000 (km), 24 ×2 (cits mērogs), 25 attālums neprecīzs, 26 koordinātes neprecīzas, 27 ievadīts otrs punkts,
+// 28 nolasīta otra transportiera skala (v + p ≈ 180°), 29 kvadrāta numura cipari otrādi (25 → 52), 30 divi blakus cipari otrādi,
+// 31 punkta cipari kvadrātā otrādi (37 → 73). Otrai daļai jābūt pareizai vai gandrīz pareizai. 6.19.1: skaidrojumi arī novirzes intervāliem (5–8) un X/Y kļūdām (10–12).
 function fbCode(c, k, digits = 8, row = null, t = null) {
     if (c.s === 'off') return 0;
     if (c.s === 'ok') return 1;
@@ -40,6 +42,24 @@ function fbCode(c, k, digits = 8, row = null, t = null) {
         const dx = vx.slice(2), dy = vy.slice(2), pdx = px.slice(2), pdy = py.slice(2);
         if (pgx !== pgy && gx === pgy && gy === pgx && dx === pdx && dy === pdy) return 14;
         if (pdx !== pdy && gx === pgx && gy === pgy && dx === pdy && dy === pdx) return 15;
+        // 6.19.1: katru daļu (X, Y) vērtē atsevišķi — atrod ciparu apmaiņas vienā daļā, ja otra daļa ir pareiza vai gandrīz pareiza.
+        const ptNear = (a, b, tl) => Math.abs(+a - +b) <= Math.max(3 * (+tl || 0), floor);
+        const rev2 = a => a.length === 2 && a[0] !== a[1] ? a[1] + a[0] : null;
+        const partKind = (va, pa, tl) => {
+            if (va === pa) return 'ok';
+            const sq = half >= 3 ? 2 : half, vs = va.slice(0, sq), ps = pa.slice(0, sq), vp = va.slice(sq), pp = pa.slice(sq);
+            if (vs === ps && rev2(pp) === vp) return 'ptFlip';
+            if (rev2(ps) === vs && ptNear(vp, pp, tl)) return 'sqFlip';
+            if ([...pa].some((_, i) => i < pa.length - 1 && pa[i] !== pa[i + 1] && pa.slice(0, i) + pa[i + 1] + pa[i] + pa.slice(i + 2) === va)) return 'swap';
+            return ptNear(va, pa, tl) ? 'near' : 'wrong';
+        };
+        if (t) {
+            const kx = partKind(vx, px, t.x), ky = partKind(vy, py, t.y), fine = k => k === 'ok' || k === 'near';
+            const one = kind => (kx === kind && fine(ky)) || (ky === kind && fine(kx));
+            if (one('sqFlip')) return 29;
+            if (one('ptFlip')) return 31;
+            if (one('swap')) return 30;
+        }
         if (nearCoord) return 26;
         if ((gx !== pgx || gy !== pgy) && dx === pdx && dy === pdy) return 16;
         if (gx === pgx && gy === pgy) return 17;
@@ -54,6 +74,7 @@ function fbCode(c, k, digits = 8, row = null, t = null) {
         if (Math.abs(ad - 90) <= m) return 19;
         const mirror = (vN + pN) % 360;
         if (ad > 2 * m && Math.min(mirror, 360 - mirror) <= m) return 20;
+        if (ad > 2 * m && Math.abs((vN + pN) % 360 - 180) <= m) return 28;
         return 5 + band(ad, [10, 30, 90]);
     }
     if (pN > 0 && vN > 0) {
@@ -73,6 +94,9 @@ const FB_COORD = {
     16: uiText('Pārbaudi kilometra kvadrāta koordinātes'),
     17: uiText('Kvadrāts sakrīt. Pārbaudi punkta koordinātes tajā'),
     26: uiText('Kvadrāts pareizs, punkts noteikts neprecīzi'),
+    29: uiText('Kvadrāta numura cipari ierakstīti otrādi'),
+    30: uiText('Divi blakus cipari ierakstīti otrādi'),
+    31: uiText('Kvadrāts pareizs, punkta cipari kvadrātā ierakstīti otrādi'),
     27: uiText('Ievadītas otra punkta koordinātes („no” un „uz” sajaukti)')
 };
 const FB_SHORT = {
@@ -83,11 +107,11 @@ const FB_SHORT = {
     22: () => uiText('Attālums 10 reizes par lielu vai mazu'),
     23: () => uiText('Attālums kilometros, nevis metros'),
     24: () => uiText('Attālums pārrēķināts ar citu mērogu'),
-    25: () => uiText('Attālums nomērīts neprecīzi')
+    25: () => uiText('Attālums nomērīts neprecīzi'),
+    28: () => uiText('Nolasīta otra transportiera skala')
 };
 // Kas notika un kā labot: veids (neprecizitāte vai kļūda), skaidrojums un piemērs ar izdomātiem skaitļiem.
 // Pareizās atbildes netiek rādītas — piemēri vienmēr ir izdomāti.
-const FB_PRECISION = [21, 25, 26];
 function fbSample(digits) {
     const half = digits / 2, x = '1234'.slice(0, half), y = '5678'.slice(0, half), sq = half >= 3 ? 2 : half;
     const c = (a, b) => a + '\u00a0' + b;
@@ -112,16 +136,75 @@ function fbExplain(code, k, digits = 8) {
         22: [uiText('Pārrēķinot no kartes uz dabu, sajaukti centimetri un milimetri. Mērogā 1:25 000 1 cm kartē ir 250 m dabā, 1 mm — 25 m.'), ex(uiText('4,2 cm → 1050 m'), uiText('105 m vai 10 500 m'))],
         23: [uiText('Attālums ierakstīts kilometros. Šeit to raksta metros.'), ex('1050', '1,05')],
         24: [uiText('Pārrēķināts ar citu kartes mērogu, piemēram, 1:50 000 vietā 1:25 000. Pārbaudi mērogu kartes malā.'), ex(uiText('4 cm mērogā 1:25 000 = 1000 m'), uiText('2000 m (mērogs 1:50 000)'))],
-        25: [uiText('Attālums nomērīts aptuveni pareizi, bet neprecīzi — tā ir neprecizitāte, nevis kļūda izpratnē. Liec lineālu tieši no viena punkta centra līdz otra centram un nolasi milimetros.'), ex('1050 m', '1200 m')]
-    }[code];
+        25: [uiText('Attālums nomērīts aptuveni pareizi, bet neprecīzi — tā ir neprecizitāte, nevis kļūda izpratnē. Liec lineālu tieši no viena punkta centra līdz otra centram un nolasi milimetros.'), ex('1050 m', '1200 m')],
+        29: [uiText('Kilometru kvadrāta numura divi cipari ierakstīti otrādi (piem., 25 vietā 52), tāpēc punkts ir pavisam citā kvadrātā. Punkts kvadrātā nomērīts pareizi vai gandrīz pareizi. Nolasot līnijas numuru, raksti ciparus tādā secībā, kādā tie ir uzrakstīti kartes malā.'), ex(ok, c(x[1] + x[0] + x.slice(2), y))],
+        30: [uiText('Divi blakus cipari ierakstīti otrādi — visticamāk, pārrakstīšanās kļūda, nevis mērīšanas kļūda. Pirms iesniegšanas pārlasi koordinātes cipars pa ciparam.'), ex(ok, c(half >= 3 ? x[0] + x[2] + x[1] + x.slice(3) : x[1] + x[0], y))],
+        31: [uiText('Kilometru kvadrāts ir pareizs, bet punkta divi cipari kvadrātā vienā asī ierakstīti otrādi (piem., 37 vietā 73). Ar koordinātu mērītāju vispirms nolasi lielo iedaļu, tad mazo, un raksti tos šajā secībā.'), ex(ok, c(x.slice(0, half - 2) + x[half - 1] + x[half - 2], y))],
+        28: [uiText('Transportierim ir divas skalas — ārējā un iekšējā, kas skaita pretējos virzienos. Nolasīts no otras skalas, tāpēc ievadītais un pareizais leņķis kopā dod ap 180°. Pirms nolasīšanas pārbaudi, kura skala sākas ar 0° ziemeļos un aug pulksteņa rādītāja virzienā.'), ex('60°', '120°')],
+        10: [uiText('Nepareiza X daļa (pirmā puse) — punkts nobīdīts pa labi vai pa kreisi. Iespējamie iemesli: nolasīta vertikālā līnija pa labi no punkta, nevis pa kreisi; attālums mērīts no labās līnijas; cipars kļūdaini pārrakstīts. X vienmēr nolasa no tuvākās vertikālās līnijas pa kreisi no punkta.'), ex(ok, c(mod(x, sq - 1, 1), y))],
+        11: [uiText('Nepareiza Y daļa (otrā puse) — punkts nobīdīts uz augšu vai uz leju. Iespējamie iemesli: nolasīta horizontālā līnija virs punkta, nevis zem tā; attālums mērīts no augšējās līnijas uz leju; cipars kļūdaini pārrakstīts. Y vienmēr nolasa no tuvākās horizontālās līnijas zem punkta.'), ex(ok, c(x, mod(y, sq - 1, 1)))],
+        12: [uiText('Nepareizas abas daļas. Iespējamie iemesli: noteikts cits punkts (blakus kontrolpunkts vai līdzīgs objekts kartē); ierakstītas cita posma koordinātes; sajaukts, kurš punkts ir „no” un kurš „uz”. Vispirms kartē atrodi pareizo punktu pēc apraksta, tad nolasi tā koordinātes.'), ex(ok, c(mod(x, sq - 1, 2), mod(y, sq - 1, -1)))],
+        angle5: [uiText('Virziens gandrīz pareizs, bet nolasīts neprecīzi. Novieto transportiera centru tieši uz sākuma punkta un 0° paralēli vertikālajām līnijām.'), ex('60°', '66°')],
+        angle6: [uiText('Virziens aptuveni pareizs, bet novirze ir liela. Iespējamie iemesli: transportiera centrs nebija uz sākuma punkta; līnija vilkta garām mērķa centram; 0° nebija paralēli vertikālajām līnijām (transportieris sašķiebts); nolasīta blakus iedaļa (piem., iedaļas pa 2°, bet skaitītas pa 1°).'), ex('60°', '80°')],
+        angle7: [uiText('Virziens būtiski atšķiras. Iespējamie iemesli: mērīts uz citu punktu (blakus kontrolpunktu vai citu objektu); mērīts no cita sākuma punkta (piem., no iepriekšējā kontrolpunkta); transportieris pagriezts, un 0° nebija uz ziemeļiem. Pārbaudi, vai uz kartes novilktā līnija tiešām savieno abus posma punktus.'), ex('60°', '110°')],
+        angle8: [uiText('Virziens vērsts uz pavisam citu pusi. Iespējamie iemesli: ziemeļu bulta (0°) pagriezta uz kartes apakšu vai sāniem; mērīts no mērķa uz sākumu; nolasīta otra transportiera skala; mērīts pretēji pulksteņa rādītājam; ierakstīts cita posma leņķis. Pārbaudi ar aci: 0° ir uz kartes augšu, 90° pa labi, 180° uz leju, 270° pa kreisi — vai tava atbilde rāda uz to pusi, kur ir mērķis?'), ex('60°', '200°')],
+        distance5: [uiText('Attālums gandrīz pareizs, bet nomērīts neprecīzi. Liec lineālu no punkta centra līdz punkta centram un nolasi milimetros.'), ex('1050 m', '1120 m')],
+        distance6: [uiText('Attālums aptuveni pareizs, bet novirze ir liela. Iespējamie iemesli: mērīts no punkta malas, nevis centra; lineāls nebija taisni starp punktiem; nolasīti tikai pilni centimetri bez milimetriem; noapaļots pārāk rupji pārrēķinā.'), ex('1050 m', '1250 m')],
+        distance7: [uiText('Attālums būtiski atšķiras. Iespējamie iemesli: mērīts līdz citam punktam; mērīts no lineāla malas, nevis no 0 atzīmes; kļūda, reizinot ar mērogu. Pārbaudi: mērogā 1:25 000 1 mm kartē ir 25 m dabā.'), ex('1050 m', '1500 m')],
+        distance8: [uiText('Attālums pavisam cits. Iespējamie iemesli: nomērīts cits posms vai ierakstīts ne tajā rindā; kļūda mēroga pārrēķinā (cm kartē × mērogs ÷ 100 = m dabā); mērīts ar citu mērvienību. Pārbaudi ar aci, vai attālums atbilst posma garumam kartē.'), ex('1050 m', '2600 m')]
+    }[code >= 5 && code <= 8 ? fbKind(k) + code : code];
     if (!e) return null;
-    return { type: FB_PRECISION.includes(code) ? 'near' : 'bad', label: FB_PRECISION.includes(code) ? uiText('Neprecizitāte') : uiText('Kļūda'), body: e[0], example: e[1] };
+    const precise = fbImprecise(code);
+    return { type: precise ? 'imp' : 'bad', label: precise ? uiText('Neprecīzi') : uiText('Kļūda'), body: e[0], example: e[1] };
+}
+// Nodarbību vadītājam (6.19.1): tas pats iemesls trešajā personā — par izglītojamo, bez uzrunas „tu”.
+function fbInstructor(code, k) {
+    const kind = fbKind(k), key = code >= 5 && code <= 8 ? kind + code : code;
+    const d = {
+        3: [uiText('Nav atbildes'), ''],
+        4: [uiText('Nepareizs formāts'), uiText('Izglītojamais ierakstījis atbildi nepareizā formā.')],
+        9: [uiText('Teksts neatbilst'), ''],
+        10: [uiText('Nepareiza X daļa'), uiText('Izglītojamais nepareizi noteicis X (pirmo pusi) — punkts nobīdīts pa labi vai pa kreisi. Iespējams, nolasīta vertikālā līnija pa labi no punkta, mērīts no labās līnijas vai cipars kļūdaini pārrakstīts.')],
+        11: [uiText('Nepareiza Y daļa'), uiText('Izglītojamais nepareizi noteicis Y (otro pusi) — punkts nobīdīts uz augšu vai uz leju. Iespējams, nolasīta horizontālā līnija virs punkta, mērīts no augšējās līnijas vai cipars kļūdaini pārrakstīts.')],
+        12: [uiText('Nepareizas abas daļas'), uiText('Izglītojamais, visticamāk, noteicis citu punktu (blakus kontrolpunktu vai līdzīgu objektu), ierakstījis cita posma koordinātes vai sajaucis „no” un „uz”.')],
+        13: [uiText('X un Y sajaukti vietām'), uiText('Izglītojamais ierakstījis vispirms Y, tad X. Pareizā secība: vispirms vertikālās līnijas numurs (pa labi), tad horizontālās (uz augšu).')],
+        14: [uiText('Kvadrāta X un Y sajaukti vietām'), uiText('Punkta vieta kvadrātā ir pareiza, bet izglītojamais sajaucis kilometru kvadrāta numurus starp X un Y.')],
+        15: [uiText('Punkta X un Y kvadrātā sajaukti vietām'), uiText('Kvadrāts ir pareizs, bet izglītojamais sajaucis punkta attālumus kvadrātā starp X un Y.')],
+        16: [uiText('Nolasīts cits kilometru kvadrāts'), uiText('Punkts kvadrātā ir pareizs, bet izglītojamais nolasījis cita kvadrāta numuru — bieži augšējo vai labo līniju, nevis kvadrāta apakšējo kreiso stūri.')],
+        17: [uiText('Kvadrāts pareizs, punkts tajā nepareizs'), uiText('Izglītojamais atradis pareizo kvadrātu, bet punktu tajā nomērījis nepareizi — iespējams, mērījis no cita stūra vai ar cita mēroga mērītāju.')],
+        26: [uiText('Punkts nomērīts neprecīzi'), uiText('Kvadrāts ir pareizs, punkts nomērīts mazliet nobīdīts — izglītojamais metodi saprot, bet mēra neprecīzi.')],
+        27: [uiText('Ierakstītas otra punkta koordinātes'), uiText('Izglītojamais šajā laukā ierakstījis otra posma punkta koordinātes — sajaukti „no” un „uz” vai ierakstīts ne tajā laukā.')],
+        29: [uiText('Kvadrāta numura cipari otrādi'), uiText('Izglītojamais kilometru kvadrāta numuru ierakstījis otrādi (piem., 25 kā 52), tāpēc punkts ir citā kvadrātā. Punkts kvadrātā nomērīts pareizi vai gandrīz pareizi.')],
+        30: [uiText('Divi blakus cipari otrādi'), uiText('Visticamāk, pārrakstīšanās, nevis mērīšanas kļūda — izglītojamais divus blakus ciparus ierakstījis otrādi.')],
+        31: [uiText('Punkta cipari kvadrātā otrādi'), uiText('Kvadrāts ir pareizs, bet izglītojamais vienā asī punkta ciparus kvadrātā ierakstījis otrādi (piem., 37 kā 73) — iespējams, nolasījis mazo iedaļu pirms lielās.')],
+        18: [uiText('Pretējs virziens (ap 180°)'), uiText('Izglītojamais, visticamāk, mērījis no mērķa uz sākuma punktu vai pagriezis transportiera 0° uz kartes apakšu, nevis uz ziemeļiem.')],
+        19: [uiText('Virziens pagriezts par ap 90°'), uiText('Izglītojamā transportiera vai kompasa 0°, visticamāk, bija pagriezts uz kartes sāniem, nevis uz augšu.')],
+        20: [uiText('Mērīts pretēji pulksteņa rādītājam'), uiText('Izglītojamais leņķi skaitījis pretēji pulksteņa rādītāja virzienam vai nolasījis no otras puses.')],
+        21: [uiText('Virziens pareizs, nolasīts neprecīzi'), uiText('Izglītojamais metodi saprot, bet nolasa neprecīzi — iespējams, transportiera centrs nav tieši uz punkta vai 0° nav paralēli vertikālajām līnijām.')],
+        28: [uiText('Nolasīta otra transportiera skala'), uiText('Ievadītais un pareizais leņķis kopā dod ap 180° — izglītojamais nolasījis transportiera otru skalu, kas skaita pretējā virzienā.')],
+        22: [uiText('Attālums 10 reizes par lielu vai mazu'), uiText('Izglītojamais pārrēķinā no kartes uz dabu sajaucis centimetrus un milimetrus.')],
+        23: [uiText('Attālums kilometros'), uiText('Izglītojamais ierakstījis attālumu kilometros, nevis metros.')],
+        24: [uiText('Pārrēķināts ar citu mērogu'), uiText('Izglītojamais pārrēķinājis ar citu kartes mērogu (piem., 1:50 000 vietā 1:25 000).')],
+        25: [uiText('Attālums nomērīts neprecīzi'), uiText('Attālums aptuveni pareizs — izglītojamais metodi saprot, bet mēra neprecīzi (piem., no punkta malas vai bez milimetriem).')],
+        angle5: [uiText('Neliela leņķa novirze'), uiText('Virziens gandrīz pareizs, izglītojamais nolasījis neprecīzi.')],
+        angle6: [uiText('Leņķa novirze 10–30°'), uiText('Virziens aptuveni pareizs. Iespējams, izglītojamais nenovietoja transportiera centru uz punkta, vilka līniju garām mērķim vai transportieris bija sašķiebts.')],
+        angle7: [uiText('Leņķa novirze 30–90°'), uiText('Iespējams, izglītojamais mērījis uz citu punktu vai no cita sākuma punkta, vai transportiera 0° nebija uz ziemeļiem.')],
+        angle8: [uiText('Leņķa novirze vairāk par 90°'), uiText('Virziens pavisam cits. Iespējams, izglītojamais pagriezis 0° uz kartes apakšu vai sāniem, mērījis no mērķa uz sākumu, nolasījis otru skalu, skaitījis pretēji pulksteņa rādītājam vai ierakstījis cita posma leņķi.')],
+        distance5: [uiText('Neliela attāluma novirze'), uiText('Attālums gandrīz pareizs, izglītojamais nomērījis neprecīzi.')],
+        distance6: [uiText('Attāluma novirze 10–25 %'), uiText('Iespējams, izglītojamais mērījis no punkta malas, lineāls nebija taisni starp punktiem vai nolasīti tikai pilni centimetri.')],
+        distance7: [uiText('Attāluma novirze 25–50 %'), uiText('Iespējams, izglītojamais mērījis līdz citam punktam, no lineāla malas vai kļūdījies, reizinot ar mērogu.')],
+        distance8: [uiText('Attāluma novirze vairāk par 50 %'), uiText('Iespējams, izglītojamais nomērījis citu posmu, ierakstījis ne tajā rindā vai kļūdījies mēroga pārrēķinā.')]
+    }[key];
+    if (!d) return null;
+    const imp = fbImprecise(code);
+    return { type: imp ? 'imp' : 'bad', label: imp ? uiText('Neprecīzi') : uiText('Kļūda'), title: d[0], body: d[1] };
 }
 // Iemesla bloks: to pašu redz izglītojamais kopsavilkumā un nodarbību vadītājs rezultātu salīdzinājumā.
-function fbExplainHtml(code, k, digits, title) {
+function fbExplainHtml(code, k, digits, title, legs = []) {
     const x = fbExplain(code, k, digits);
     if (!x) return '';
-    return `<div class="fbx-why ${x.type}"><div class="fbx-whyh"><span class="fbx-tag ${x.type}">${E(x.label)}</span>${title ? `<b>${E(title)}</b>` : ''}</div><p>${E(x.body)}</p><p class="fbx-ex">${E(x.example)}</p></div>`;
+    const where = legs.length ? `<div class="fbx-whyl"><span>${legs.length === 1 ? uiText('Posms:') : uiText('Posmi:')}</span>${legs.map(l => `<b>${E(l)}</b>`).join('')}</div>` : '';
+    return `<div class="fbx-why ${x.type}"><div class="fbx-whyh"><span class="fbx-tag ${x.type}">${E(x.label)}</span>${title ? `<b>${E(title)}</b>` : ''}</div>${where}<p>${E(x.body)}</p><p class="fbx-ex">${E(x.example)}</p></div>`;
 }
 function fbText(code, k, limits, digits = 8) {
     const kind = fbKind(k), tolerance = k === 'angle' ? limits?.[2] : limits?.[3];
@@ -144,7 +227,9 @@ function fbText(code, k, limits, digits = 8) {
     return ['', uiText('Precīzi'), uiText('Pielaidē'), uiText('Nav atbildes'), uiText('Nepareizs formāts'), ...[0, 1, 2, 3].map(i => FB_BANDS[fbKind(k)]?.[i] || uiText('Kļūda')), 'Neatbilst'][code] || '';
 }
 const fbDecode = (o, ch) => o.v >= 2 ? parseInt(ch, 36) || 0 : +ch || 0;
-const fbTone = code => code === 1 ? 'ok' : code === 2 ? 'near' : code ? 'bad' : 'off';
+// 6.19.1: neprecīzi — ārpus pielaides, bet saprasts pareizi (vērtē kā kļūdu, rāda atsevišķā krāsā).
+const fbImprecise = code => [5, 21, 25, 26].includes(code);
+const fbTone = code => code === 1 ? 'ok' : code === 2 ? 'near' : fbImprecise(code) ? 'imp' : code ? 'bad' : 'off';
 async function fbKey(taskId, attemptId) {
     const h = await crypto.subtle.digest('SHA-256', enc.encode(FB_INFO + taskId + '|' + attemptId));
     return crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['encrypt', 'decrypt']);
@@ -246,28 +331,32 @@ function feedbackBody(o) {
     const tone = o.lv === 'AP' ? 'ok' : o.lv === 'DA' ? 'near' : o.lv === 'NA' ? 'bad' : o.pct >= 80 ? 'ok' : o.pct >= 50 ? 'near' : 'bad';
     // Kodi pa posmiem un laukiem. Savas atbildes netiek rādītas — citādi ekrānuzņēmums kļūtu par pareizo atbilžu lapu.
     const grid = o.r.map(row => o.f.map((k, j) => [k, fbDecode(o, row[j])]));
-    const n = o.r.length, okN = o.c[0], nearN = o.c[1], empty = o.c[3] ?? 0, badN = o.c[3] == null ? o.c[2] : o.c[2];
+    const impN = grid.flat().filter(([, c]) => fbImprecise(c)).length;
+    const n = o.r.length, okN = o.c[0], nearN = o.c[1], empty = o.c[3] ?? 0, badN = o.c[2] - impN;
     // Pa lauku veidiem: cik precīzi / pielaidē / kļūdas.
-    const byField = o.f.map((k, j) => { const cs = grid.map(r => r[j][1]).filter(Boolean); return { k, n: cs.length, ok: cs.filter(c => c === 1).length, near: cs.filter(c => c === 2).length, bad: cs.filter(c => c > 2).length }; }).filter(x => x.n);
-    const bars = byField.map(x => uiText`<div class="fbx-f"><div class="fbx-fh"><span>${E(lbl(x.k))}</span><b>${x.ok + x.near} / ${x.n}</b></div><div class="fbx-bar" role="img" aria-label="${x.ok} precīzi, ${x.near} pielaidē, ${x.bad} kļūdas no ${x.n}"><i class="ok" style="flex:${x.ok}"></i><i class="near" style="flex:${x.near}"></i><i class="bad" style="flex:${x.bad}"></i></div></div>`).join('');
+    const byField = o.f.map((k, j) => { const cs = grid.map(r => r[j][1]).filter(Boolean); return { k, n: cs.length, ok: cs.filter(c => c === 1).length, near: cs.filter(c => c === 2).length, imp: cs.filter(fbImprecise).length, bad: cs.filter(c => c > 2 && !fbImprecise(c)).length }; }).filter(x => x.n);
+    const bars = byField.map(x => uiText`<div class="fbx-f"><div class="fbx-fh"><span>${E(lbl(x.k))}</span><b>${x.ok + x.near} / ${x.n}</b></div><div class="fbx-bar" role="img" aria-label="${x.ok} precīzi, ${x.near} pielaidē, ${x.imp} neprecīzi, ${x.bad} kļūdas no ${x.n}"><i class="ok" style="flex:${x.ok}"></i><i class="near" style="flex:${x.near}"></i><i class="imp" style="flex:${x.imp}"></i><i class="bad" style="flex:${x.bad}"></i></div></div>`).join('');
     const legs = grid.map((items, i) => ({ i, miss: items.filter(([, c]) => c > 1) })).filter(x => x.miss.length);
-    const legHtml = legs.map(({ i, miss }) => { const bad = miss.filter(([, c]) => c > 2).length;
-        return `<div class="fbx-leg ${bad ? 'bad' : 'near'}"><div class="fbx-legh"><b>${E(seg(i, n, o.pp || null))}</b><span class="fbx-tag ${bad ? 'bad' : 'near'}">${bad ? `${bad} ${bad === 1 ? uiText('kļūda') : uiText('kļūdas')}` : uiText('pielaidē')}</span></div>${miss.map(([k, c]) => `<div class="fbx-row"><span>${E(lbl(k))}</span><em class="${fbTone(c)}">${E(fbText(c, k, o.tl?.[i], coordinateDigits(o.digits)))}</em></div>`).join('')}</div>`; }).join('');
-    const digitsN = coordinateDigits(o.digits), seen = new Set(), whys = [];
-    grid.forEach(items => items.forEach(([k, c]) => { const key = c + ':' + fbKind(k); if (c > 2 && !seen.has(key) && fbExplain(c, k, digitsN)) { seen.add(key); whys.push(fbExplainHtml(c, k, digitsN, lbl(k) + ': ' + fbText(c, k, null, digitsN))); } }));
+    const legHtml = legs.map(({ i, miss }) => { const bad = miss.filter(([, c]) => c > 2 && !fbImprecise(c)).length, imp = miss.filter(([, c]) => fbImprecise(c)).length, tone = bad ? 'bad' : imp ? 'imp' : 'near';
+        const tags = (bad ? `<span class="fbx-tag bad">${bad} ${bad === 1 ? uiText('kļūda') : uiText('kļūdas')}</span>` : '') + (imp ? `<span class="fbx-tag imp">${imp} ${uiText('neprecīzi')}</span>` : '') + (!bad && !imp ? `<span class="fbx-tag near">${uiText('pielaidē')}</span>` : '');
+        return `<div class="fbx-leg ${tone}"><div class="fbx-legh"><b>${E(seg(i, n, o.pp || null))}</b><span class="fbx-tags">${tags}</span></div>${miss.map(([k, c]) => `<div class="fbx-row"><span>${E(lbl(k))}</span><em class="${fbTone(c)}">${E(fbText(c, k, o.tl?.[i], coordinateDigits(o.digits)))}</em></div>`).join('')}</div>`; }).join('');
+    // Katrs iemesls vienreiz, ar posmiem (kontrolpunktiem), kuros tas konstatēts.
+    const digitsN = coordinateDigits(o.digits), reasons = new Map();
+    grid.forEach((items, i) => items.forEach(([k, c]) => { if (c <= 2 || !fbExplain(c, k, digitsN)) return; const key = c + ':' + k; if (!reasons.has(key)) reasons.set(key, { c, k, legs: [] }); reasons.get(key).legs.push(i); }));
+    const whys = [...reasons.values()].map(({ c, k, legs }) => fbExplainHtml(c, k, digitsN, lbl(k) + ': ' + fbText(c, k, null, digitsN).replace(/^./, ch => ch.toLocaleUpperCase()), legs.map(i => seg(i, n, o.pp || null))));
     const clean = grid.map((items, i) => ({ i, ok: !items.some(([, c]) => c > 1) })).filter(x => x.ok);
     const tile = (v, l, c) => `<div class="fbx-tile ${c}"><b>${v}</b><span>${l}</span></div>`;
     const mins = o.dur ? Math.max(1, Math.round(o.dur / 60)) : 0;
     return uiText`<section class="card fbx-hero"><p class="fbx-k">Tavs rezultāts</p><h1>${E(o.name || '—')}</h1>` +
         uiText`<div class="fbx-ring ${tone}" style="--p:${o.pct}"><div><b>${o.pct}%</b><span>${pts(o.pt[0])} no ${pts(o.pt[1])} p.</span></div></div>` +
         `<div class="fbx-mark">${o.lv ? `<span class="lvl lvl-${o.lv}">${o.lv}</span><span class="muted">${E(LEVELS[o.lv] || '')}</span>` : ''}${o.gr !== '' && o.gr != null ? uiText`<span class="fbx-grade">${o.gr} balles</span>` : ''}</div>` +
-        `<div class="fbx-tiles">${tile(okN, uiText('precīzi'), 'ok')}${tile(nearN, uiText('pielaidē'), 'near')}${tile(badN, uiText('kļūdas'), 'bad')}${tile(empty, uiText('tukši'), 'empty')}</div>` +
-        uiText`<p class="fbx-meta">${n} ${n === 1 ? 'posms' : uiText('posmi')} · ${okN + nearN + badN + empty} vērtēti lauki${mins ? ` · darbs ${mins} min` : ''}</p></section>` +
+        `<div class="fbx-tiles">${tile(okN, uiText('precīzi'), 'ok')}${tile(nearN, uiText('pielaidē'), 'near')}${tile(impN, uiText('neprecīzi'), 'imp')}${tile(badN, uiText('kļūdas'), 'bad')}${tile(empty, uiText('tukši'), 'empty')}</div>` +
+        uiText`<p class="fbx-meta">${n} ${n === 1 ? 'posms' : uiText('posmi')} · ${okN + nearN + impN + badN + empty} vērtēti lauki${mins ? ` · darbs ${mins} min` : ''}</p></section>` +
         `<section class="card"><h2 class="fbx-h">Pa lauku veidiem</h2><div class="fbx-fields">${bars}</div></section>` +
         (legs.length ? uiText`<section class="card"><h2 class="fbx-h">Kur jāpārbauda</h2><p class="fbx-sub">Posmi, kuros ir kļūda vai pielaide. Pārējie lauki šajos posmos — precīzi.</p><div class="fbx-legs">${legHtml}</div></section>` : '') +
-        (whys.length ? uiText`<section class="card"><h2 class="fbx-h">Kas notika un kā labot</h2><p class="fbx-sub">Neprecizitāte — saprati pareizi, bet nomērīji neprecīzi. Kļūda — darīts nepareizi, un to vajag saprast, lai neatkārtotu. Piemēros skaitļi ir izdomāti.</p><div class="fbx-whys">${whys.join('')}</div></section>` : '') +
+        (whys.length ? uiText`<section class="card"><h2 class="fbx-h">Kas notika un kā labot</h2><p class="fbx-sub">Neprecīzi — saprati pareizi, bet nomērīji neprecīzi (vērtē kā kļūdu). Kļūda — darīts nepareizi, un to vajag saprast, lai neatkārtotu. Piemēros skaitļi ir izdomāti.</p><div class="fbx-whys">${whys.join('')}</div></section>` : '') +
         (clean.length ? uiText`<section class="card"><h2 class="fbx-h">Bez kļūdām</h2><div class="fbx-clean">${clean.map(x => `<span>${E(seg(x.i, n, o.pp || null))}</span>`).join('')}</div></section>` : '') +
-        uiText`<section class="card fbx-help"><h2 class="fbx-h">Ko nozīmē</h2><dl><dt><i class="ok"></i>Precīzi</dt><dd>Atbilde sakrīt ar pareizo.</dd><dt><i class="near"></i>Pielaidē</dt><dd>Atbilde nav gluži precīza, bet atšķirība ir tik maza, ka nodarbību vadītājs to pieļauj${o.nc != null && o.nc < 100 ? uiText` — par to saņem ${o.nc} % no punktiem` : uiText(' — punkti tiek ieskaitīti')}.</dd><dt><i class="bad"></i>Kļūda</dt><dd>Atšķirība lielāka par pieļauto vai atbilde nav pareizā formā. Koordinātēm norādīts, kura daļa nepareiza (X — pirmā puse, Y — otrā puse), leņķim un attālumam — aptuvena novirze.</dd><dt><i class="empty"></i>Tukšs</dt><dd>Lauks nav aizpildīts.</dd></dl></section>`;
+        uiText`<section class="card fbx-help"><h2 class="fbx-h">Ko nozīmē</h2><dl><dt><i class="ok"></i>Precīzi</dt><dd>Atbilde sakrīt ar pareizo.</dd><dt><i class="near"></i>Pielaidē</dt><dd>Atbilde nav gluži precīza, bet atšķirība ir tik maza, ka nodarbību vadītājs to pieļauj${o.nc != null && o.nc < 100 ? uiText` — par to saņem ${o.nc} % no punktiem` : uiText(' — punkti tiek ieskaitīti')}.</dd><dt><i class="imp"></i>Neprecīzi</dt><dd>Saprasts un darīts pareizi, bet nomērīts neprecīzi — atšķirība lielāka par pieļauto, tāpēc vērtē kā kļūdu (punkti netiek ieskaitīti).</dd><dt><i class="bad"></i>Kļūda</dt><dd>Darīts nepareizi vai atbilde nav pareizā formā. Sadaļā „Kas notika un kā labot” ir iespējamie iemesli.</dd><dt><i class="empty"></i>Tukšs</dt><dd>Lauks nav aizpildīts.</dd></dl></section>`;
 }
 
 // Rezultātu prezentācijas logs saņem tikai rādīšanai vajadzīgos datus no sava atvērēja.

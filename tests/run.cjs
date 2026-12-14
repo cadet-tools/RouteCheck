@@ -1918,10 +1918,16 @@ async function student(taskLink, storage) {
       assert.equal(code('56781234', '12345678'), 13); assert.equal(code('56341278', '12345678'), 14); assert.equal(code('12785634', '12345678'), 15);
       assert.equal(code('12425678', '12345678'), 26); assert.equal(code('13345678', '12345678'), 16); assert.equal(code('12885611', '12345678'), 17);
       assert.equal(code('23456789', '12345678', 'from', "{to:{p:'23456789'}}"), 27);
-      assert.equal(code('240', '60', 'angle'), 18); assert.equal(code('150', '60', 'angle'), 19); assert.equal(code('300', '60', 'angle'), 20); assert.equal(code('66', '60', 'angle'), 21); assert.equal(code('120', '60', 'angle'), 7);
+      assert.equal(code('52694152', '25704152'), 29); assert.equal(code('26734315', '26374316'), 31); assert.equal(code('26734316', '26374316'), 31); assert.equal(code('26374351', '26374315'), 31); assert.equal(code('23674316', '26374316'), 30);
+      assert.match(G("resultFacts('from', {v:'26734315', p:'26374316'}, 8, {x:2,y:2})"), /kvadrāts 26 pareizs, punkts kvadrātā 37 ierakstīts otrādi kā 73<\/li><li><b>Y<\/b>: kvadrāts 43 pareizs, punkts kvadrātā 16 → ievadīts 15 — pielaidē/); assert.equal(code('25704512', '25704152'), 30); assert.equal(code('25074152', '25704152'), 31);
+      assert.doesNotMatch(G("resultFacts('to', {v:'52694152', p:'25704152'}, 8)"), / m</); assert.match(G("resultFacts('to', {v:'52694152', p:'25704152'}, 8)"), /kvadrāts 25 ierakstīts otrādi kā 52, punkts kvadrātā 70 → ievadīts 69<\/li><li><b>Y<\/b>: sakrīt/);
+      assert.match(G("resultFacts('angle', {v:'240', p:'60'}, 8)"), /pretējam virzienam/); assert.match(G("resultFacts('distance', {v:'105', p:'1050'}, 8)"), /0,1×/);
+      assert.equal(code('240', '60', 'angle'), 18); assert.equal(code('150', '60', 'angle'), 19); assert.equal(code('300', '60', 'angle'), 20); assert.equal(code('66', '60', 'angle'), 21); assert.equal(code('120', '60', 'angle'), 28); assert.equal(code('130', '60', 'angle'), 7); assert.equal(code('80', '60', 'angle'), 6); assert.equal(code('200', '60', 'angle'), 8);
       assert.equal(code('105', '1050', 'distance'), 22); assert.equal(code('1.05', '1050', 'distance'), 23); assert.equal(code('2100', '1050', 'distance'), 24); assert.equal(code('1180', '1050', 'distance'), 25); assert.equal(code('700', '1050', 'distance'), 7);
-      for (const c of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]) { const x = G(`fbExplain(${c}, '${c >= 18 && c <= 21 ? 'angle' : c >= 22 && c <= 25 ? 'distance' : 'from'}', 8)`); assert.ok(x && x.body && /izdomāti/.test(x.example), 'explain ' + c); }
-      assert.equal(G("fbExplain(21,'angle',8).type"), 'near'); assert.equal(G("fbExplain(18,'angle',8).type"), 'bad');
+      for (const [c, k] of [...[10, 11, 12, 13, 14, 15, 16, 17, 26, 27, 29, 30, 31].map(c => [c, 'from']), ...[5, 6, 7, 8, 18, 19, 20, 21, 28].map(c => [c, 'angle']), ...[5, 6, 7, 8, 22, 23, 24, 25].map(c => [c, 'distance'])]) { const x = G(`fbExplain(${c}, '${k}', 8)`); assert.ok(x && x.body && /izdomāti/.test(x.example) && !/undefined|NaN/.test(x.example), 'explain ' + c + k); }
+      assert.equal(G("fbExplain(5,'angle',8).type"), 'imp');
+      for (const [c, k] of [...[10, 11, 12, 13, 14, 15, 16, 17, 26, 27, 29, 30, 31].map(c => [c, 'from']), ...[5, 6, 7, 8, 18, 19, 20, 21, 28].map(c => [c, 'angle']), ...[5, 6, 7, 8, 22, 23, 24, 25].map(c => [c, 'distance'])]) { const x = G(`fbInstructor(${c}, '${k}')`); assert.ok(x && x.title && /izglītojam/i.test(x.body + x.title) || /Virziens|Attālums|Kvadrāts|Ievadītais/.test(x.body), 'instructor ' + c + k); assert.doesNotMatch(x.body, /(?<!\p{L})(tu|tavs|tava|tev)(?!\p{L})|Pārbaudi|Mēri |Novieto|Liec |raksti /u, 'third person ' + c + k); } assert.equal(G("fbExplain(8,'angle',8).type"), 'bad'); assert.match(G("fbExplain(8,'angle',8).body"), /90° pa labi/);
+      assert.equal(G("fbExplain(21,'angle',8).type"), 'imp'); assert.equal(G("fbExplain(18,'angle',8).type"), 'bad');
       assert.doesNotMatch(G("fbExplain(14,'from',8).example"), /undefined/);
     }
     pass('mistake reasons: swapped square or point digits, other point, imprecise vs real mistakes, 180°/90°/mirrored angles and distance unit or scale errors');
@@ -1930,14 +1936,17 @@ async function student(taskLink, storage) {
       G("refs=sampleRefs();publicTask={id:'TASKPRV0001'};var d=demo();d[0].angle=String((+refs[0].angle+180)%360);subs=[{id:'ATTEMPT00001',task:'TASKPRV0001',name:'Testa Persona',group:'9.z',school:'Izdomātā skola',ins:'Vadītājs A',answers:d},{id:'ATTEMPT00002',task:'TASKPRV0001',name:'Otra Persona',group:'9.z',answers:demo()}];active=0");
       g.ctx.cell = { setAttribute() {} };
       assert.match(G("review()"), /data-a="fbPreview"/);
-      assert.match(G("showResultDetail('0:angle', cell); $('detail').innerHTML"), /Izglītojamais kopsavilkumā redz[^]*Pretējs virziens[^]*izdomāti/);
+      assert.match(G("showResultDetail('0:angle', cell); $('detail').innerHTML"), /Iespējamais iemesls[^]*Izglītojamais, visticamāk, mērījis no mērķa[^]*Ko redz izglītojamais[^]*Pretējs virziens[^]*izdomāti/);
       G("fbPreviewOn=true");
       const h = G("review()");
       assert.match(h, /Izglītojamā kopsavilkums/); assert.match(h, /Testa Persona/); assert.match(h, /9\.z/); assert.match(h, /Izdomātā skola/); assert.match(h, /Vadītājs A/);
       assert.match(h, /Kas notika un kā labot/); assert.match(h, /data-a="fbShow"[^>]*>[^<]*<svg[^]*?Nodot izglītojamajam/); assert.match(h, /[12] no 2/);
       G("active=1"); assert.match(G("review()"), /<h1>Otra Persona<\/h1>/);
       G("fbPreviewOn=false"); assert.doesNotMatch(G("review()"), /Nodot izglītojamajam/);
-      assert.match(G("feedbackBody(feedbackData(subs[0]))"), /Pretējs virziens/);
+      { const fb = G("subs[0].answers[2].angle=String((+refs[2].angle+5)%360); feedbackBody(feedbackData(subs[0]))");
+        assert.match(fb, /<div class="fbx-tile imp"><b>[1-9]\d*<\/b><span>neprecīzi<\/span>/); assert.match(fb, /fbx-tag imp/); assert.match(fb, /<i class="imp"><\/i>Neprecīzi/);
+        assert.match(G("review()"), /class="cell imp"/); }
+      assert.match(G("feedbackBody(feedbackData(subs[0]))"), /Pretējs virziens \(atšķirība ap 180°\)<\/b><\/div><div class="fbx-whyl"><span>Posms:<\/span><b>S → KP1<\/b>/);
     }
     pass('instructor sees the learner reason in cell comparison and can preview each learner summary before handing over its QR');
     {
