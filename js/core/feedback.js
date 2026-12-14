@@ -17,7 +17,8 @@ const fbKind = k => k === 'from' || k === 'to' ? 'coord' : k === 'angle' || k ==
 function band(x, lims) { let i = 0; while (i < lims.length && x > lims[i]) i++; return i; }
 // 6.19: kļūdas iemesls. row — posma šūnas (lai atpazītu sajauktus „no”/„uz”), t — posma pielaides.
 // Jaunie kodi: 18 leņķis ~180°, 19 ~90°, 20 mērīts pretēji pulksteņa rādītājam, 21 leņķis neprecīzs,
-// 22 attālums ×10, 23 ×1000 (km), 24 ×2 (cits mērogs), 25 attālums neprecīzs, 26 koordinātes neprecīzas, 27 ievadīts otrs punkts.
+// 22 attālums ×10, 23 ×1000 (km), 24 ×2 (cits mērogs), 25 attālums neprecīzs, 26 koordinātes neprecīzas, 27 ievadīts otrs punkts,
+// 28 nolasīta otra transportiera skala (v + p ≈ 180°). 6.19.1: skaidrojumi arī novirzes intervāliem (5–8) un X/Y kļūdām (10–12).
 function fbCode(c, k, digits = 8, row = null, t = null) {
     if (c.s === 'off') return 0;
     if (c.s === 'ok') return 1;
@@ -54,6 +55,7 @@ function fbCode(c, k, digits = 8, row = null, t = null) {
         if (Math.abs(ad - 90) <= m) return 19;
         const mirror = (vN + pN) % 360;
         if (ad > 2 * m && Math.min(mirror, 360 - mirror) <= m) return 20;
+        if (ad > 2 * m && Math.abs((vN + pN) % 360 - 180) <= m) return 28;
         return 5 + band(ad, [10, 30, 90]);
     }
     if (pN > 0 && vN > 0) {
@@ -83,7 +85,8 @@ const FB_SHORT = {
     22: () => uiText('Attālums 10 reizes par lielu vai mazu'),
     23: () => uiText('Attālums kilometros, nevis metros'),
     24: () => uiText('Attālums pārrēķināts ar citu mērogu'),
-    25: () => uiText('Attālums nomērīts neprecīzi')
+    25: () => uiText('Attālums nomērīts neprecīzi'),
+    28: () => uiText('Nolasīta otra transportiera skala')
 };
 // Kas notika un kā labot: veids (neprecizitāte vai kļūda), skaidrojums un piemērs ar izdomātiem skaitļiem.
 // Pareizās atbildes netiek rādītas — piemēri vienmēr ir izdomāti.
@@ -112,10 +115,23 @@ function fbExplain(code, k, digits = 8) {
         22: [uiText('Pārrēķinot no kartes uz dabu, sajaukti centimetri un milimetri. Mērogā 1:25 000 1 cm kartē ir 250 m dabā, 1 mm — 25 m.'), ex(uiText('4,2 cm → 1050 m'), uiText('105 m vai 10 500 m'))],
         23: [uiText('Attālums ierakstīts kilometros. Šeit to raksta metros.'), ex('1050', '1,05')],
         24: [uiText('Pārrēķināts ar citu kartes mērogu, piemēram, 1:50 000 vietā 1:25 000. Pārbaudi mērogu kartes malā.'), ex(uiText('4 cm mērogā 1:25 000 = 1000 m'), uiText('2000 m (mērogs 1:50 000)'))],
-        25: [uiText('Attālums nomērīts aptuveni pareizi, bet neprecīzi — tā ir neprecizitāte, nevis kļūda izpratnē. Liec lineālu tieši no viena punkta centra līdz otra centram un nolasi milimetros.'), ex('1050 m', '1200 m')]
-    }[code];
+        25: [uiText('Attālums nomērīts aptuveni pareizi, bet neprecīzi — tā ir neprecizitāte, nevis kļūda izpratnē. Liec lineālu tieši no viena punkta centra līdz otra centram un nolasi milimetros.'), ex('1050 m', '1200 m')],
+        28: [uiText('Transportierim ir divas skalas — ārējā un iekšējā, kas skaita pretējos virzienos. Nolasīts no otras skalas, tāpēc ievadītais un pareizais leņķis kopā dod ap 180°. Pirms nolasīšanas pārbaudi, kura skala sākas ar 0° ziemeļos un aug pulksteņa rādītāja virzienā.'), ex('60°', '120°')],
+        10: [uiText('Nepareiza X daļa (pirmā puse) — punkts nobīdīts pa labi vai pa kreisi. Iespējamie iemesli: nolasīta vertikālā līnija pa labi no punkta, nevis pa kreisi; attālums mērīts no labās līnijas; cipars kļūdaini pārrakstīts. X vienmēr nolasa no tuvākās vertikālās līnijas pa kreisi no punkta.'), ex(ok, c(mod(x, sq - 1, 1), y))],
+        11: [uiText('Nepareiza Y daļa (otrā puse) — punkts nobīdīts uz augšu vai uz leju. Iespējamie iemesli: nolasīta horizontālā līnija virs punkta, nevis zem tā; attālums mērīts no augšējās līnijas uz leju; cipars kļūdaini pārrakstīts. Y vienmēr nolasa no tuvākās horizontālās līnijas zem punkta.'), ex(ok, c(x, mod(y, sq - 1, 1)))],
+        12: [uiText('Nepareizas abas daļas. Iespējamie iemesli: noteikts cits punkts (blakus kontrolpunkts vai līdzīgs objekts kartē); ierakstītas cita posma koordinātes; sajaukts, kurš punkts ir „no” un kurš „uz”. Vispirms kartē atrodi pareizo punktu pēc apraksta, tad nolasi tā koordinātes.'), ex(ok, c(mod(x, sq - 1, 2), mod(y, sq - 1, -1)))],
+        angle5: [uiText('Virziens gandrīz pareizs, bet nolasīts neprecīzi. Novieto transportiera centru tieši uz sākuma punkta un 0° paralēli vertikālajām līnijām.'), ex('60°', '66°')],
+        angle6: [uiText('Virziens aptuveni pareizs, bet novirze ir liela. Iespējamie iemesli: transportiera centrs nebija uz sākuma punkta; līnija vilkta garām mērķa centram; 0° nebija paralēli vertikālajām līnijām (transportieris sašķiebts); nolasīta blakus iedaļa (piem., iedaļas pa 2°, bet skaitītas pa 1°).'), ex('60°', '80°')],
+        angle7: [uiText('Virziens būtiski atšķiras. Iespējamie iemesli: mērīts uz citu punktu (blakus kontrolpunktu vai citu objektu); mērīts no cita sākuma punkta (piem., no iepriekšējā kontrolpunkta); transportieris pagriezts, un 0° nebija uz ziemeļiem. Pārbaudi, vai uz kartes novilktā līnija tiešām savieno abus posma punktus.'), ex('60°', '110°')],
+        angle8: [uiText('Virziens vērsts uz pavisam citu pusi. Iespējamie iemesli: ziemeļu bulta (0°) pagriezta uz kartes apakšu vai sāniem; mērīts no mērķa uz sākumu; nolasīta otra transportiera skala; mērīts pretēji pulksteņa rādītājam; ierakstīts cita posma leņķis. Pārbaudi ar aci: 0° ir uz kartes augšu, 90° pa labi, 180° uz leju, 270° pa kreisi — vai tava atbilde rāda uz to pusi, kur ir mērķis?'), ex('60°', '200°')],
+        distance5: [uiText('Attālums gandrīz pareizs, bet nomērīts neprecīzi. Liec lineālu no punkta centra līdz punkta centram un nolasi milimetros.'), ex('1050 m', '1120 m')],
+        distance6: [uiText('Attālums aptuveni pareizs, bet novirze ir liela. Iespējamie iemesli: mērīts no punkta malas, nevis centra; lineāls nebija taisni starp punktiem; nolasīti tikai pilni centimetri bez milimetriem; noapaļots pārāk rupji pārrēķinā.'), ex('1050 m', '1250 m')],
+        distance7: [uiText('Attālums būtiski atšķiras. Iespējamie iemesli: mērīts līdz citam punktam; mērīts no lineāla malas, nevis no 0 atzīmes; kļūda, reizinot ar mērogu. Pārbaudi: mērogā 1:25 000 1 mm kartē ir 25 m dabā.'), ex('1050 m', '1500 m')],
+        distance8: [uiText('Attālums pavisam cits. Iespējamie iemesli: nomērīts cits posms vai ierakstīts ne tajā rindā; kļūda mēroga pārrēķinā (cm kartē × mērogs ÷ 100 = m dabā); mērīts ar citu mērvienību. Pārbaudi ar aci, vai attālums atbilst posma garumam kartē.'), ex('1050 m', '2600 m')]
+    }[code >= 5 && code <= 8 ? fbKind(k) + code : code];
     if (!e) return null;
-    return { type: FB_PRECISION.includes(code) ? 'near' : 'bad', label: FB_PRECISION.includes(code) ? uiText('Neprecizitāte') : uiText('Kļūda'), body: e[0], example: e[1] };
+    const precise = FB_PRECISION.includes(code) || code === 5;
+    return { type: precise ? 'near' : 'bad', label: precise ? uiText('Neprecizitāte') : uiText('Kļūda'), body: e[0], example: e[1] };
 }
 // Iemesla bloks: to pašu redz izglītojamais kopsavilkumā un nodarbību vadītājs rezultātu salīdzinājumā.
 function fbExplainHtml(code, k, digits, title, legs = []) {
@@ -257,7 +273,7 @@ function feedbackBody(o) {
     // Katrs iemesls vienreiz, ar posmiem (kontrolpunktiem), kuros tas konstatēts.
     const digitsN = coordinateDigits(o.digits), reasons = new Map();
     grid.forEach((items, i) => items.forEach(([k, c]) => { if (c <= 2 || !fbExplain(c, k, digitsN)) return; const key = c + ':' + k; if (!reasons.has(key)) reasons.set(key, { c, k, legs: [] }); reasons.get(key).legs.push(i); }));
-    const whys = [...reasons.values()].map(({ c, k, legs }) => fbExplainHtml(c, k, digitsN, lbl(k) + ': ' + fbText(c, k, null, digitsN), legs.map(i => seg(i, n, o.pp || null))));
+    const whys = [...reasons.values()].map(({ c, k, legs }) => fbExplainHtml(c, k, digitsN, lbl(k) + ': ' + fbText(c, k, null, digitsN).replace(/^./, ch => ch.toLocaleUpperCase()), legs.map(i => seg(i, n, o.pp || null))));
     const clean = grid.map((items, i) => ({ i, ok: !items.some(([, c]) => c > 1) })).filter(x => x.ok);
     const tile = (v, l, c) => `<div class="fbx-tile ${c}"><b>${v}</b><span>${l}</span></div>`;
     const mins = o.dur ? Math.max(1, Math.round(o.dur / 60)) : 0;
