@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.19.1 — Kļūdu skaidrojumos norādīti posmi
+- Sadaļā **Kas notika un kā labot** katram iemeslam norādīti konkrētie posmi (kontrolpunkti), kuros tas konstatēts, piem., „Posmi: S → KP1, KP3 → KP4”. Viens un tas pats iemesls vienā lauka veidā tiek skaidrots vienreiz.
+
 ## 6.19.0 — Kļūdu iemesli un izglītojamā kopsavilkuma priekšskatījums
 - Izglītojamā kopsavilkumā jauna sadaļa **Kas notika un kā labot**: rīks nosauc iespējamo iemeslu un nošķir neprecizitāti no kļūdas, ar skaidrojumu un piemēru ar izdomātiem skaitļiem. Atpazīst sajauktus X un Y, sajauktus kvadrāta vai punkta ciparus, citu kilometru kvadrātu, neprecīzi nomērītu punktu, ierakstītu otra punkta koordināti, leņķi ~180° (mērīts no mērķa uz sākumu vai ziemeļu bulta uz kartes apakšu), ~90° (bulta uz sāniem), mērītu pretēji pulksteņa rādītājam, neprecīzu leņķi, attālumu ×10 (cm/mm), kilometros, ar citu mērogu vai neprecīzu.
 - Rezultātu tabulā, pieskaroties laukam, zem salīdzinājuma redzams tas pats iemesls, ko izglītojamais redz par šo lauku.

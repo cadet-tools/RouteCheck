@@ -1602,6 +1602,9 @@ html.learner-desktop .student{--student-timer-size:clamp(24px,2.2vw,32px)}
 .fbx-whyh b{font-size:15px}
 .fbx-why p{margin:0;font-size:15px;line-height:1.5}
 .fbx-why .fbx-ex{margin-top:6px;color:var(--muted);font-size:14px}
+.fbx-whyl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 8px;font-size:14px}
+.fbx-whyl span{color:var(--muted)}
+.fbx-whyl b{padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:14px}
 .rs-reason{margin-top:12px}
 .rs-reason-k{margin:0 0 6px;font-size:13px;color:var(--muted)}
 .rs-reason-short{margin:0;font-weight:600}.rs-reason-short.bad{color:var(--bad)}.rs-reason-short.near{color:var(--near)}

@@ -118,10 +118,11 @@ function fbExplain(code, k, digits = 8) {
     return { type: FB_PRECISION.includes(code) ? 'near' : 'bad', label: FB_PRECISION.includes(code) ? uiText('Neprecizitāte') : uiText('Kļūda'), body: e[0], example: e[1] };
 }
 // Iemesla bloks: to pašu redz izglītojamais kopsavilkumā un nodarbību vadītājs rezultātu salīdzinājumā.
-function fbExplainHtml(code, k, digits, title) {
+function fbExplainHtml(code, k, digits, title, legs = []) {
     const x = fbExplain(code, k, digits);
     if (!x) return '';
-    return `<div class="fbx-why ${x.type}"><div class="fbx-whyh"><span class="fbx-tag ${x.type}">${E(x.label)}</span>${title ? `<b>${E(title)}</b>` : ''}</div><p>${E(x.body)}</p><p class="fbx-ex">${E(x.example)}</p></div>`;
+    const where = legs.length ? `<div class="fbx-whyl"><span>${legs.length === 1 ? uiText('Posms:') : uiText('Posmi:')}</span>${legs.map(l => `<b>${E(l)}</b>`).join('')}</div>` : '';
+    return `<div class="fbx-why ${x.type}"><div class="fbx-whyh"><span class="fbx-tag ${x.type}">${E(x.label)}</span>${title ? `<b>${E(title)}</b>` : ''}</div>${where}<p>${E(x.body)}</p><p class="fbx-ex">${E(x.example)}</p></div>`;
 }
 function fbText(code, k, limits, digits = 8) {
     const kind = fbKind(k), tolerance = k === 'angle' ? limits?.[2] : limits?.[3];
@@ -253,8 +254,10 @@ function feedbackBody(o) {
     const legs = grid.map((items, i) => ({ i, miss: items.filter(([, c]) => c > 1) })).filter(x => x.miss.length);
     const legHtml = legs.map(({ i, miss }) => { const bad = miss.filter(([, c]) => c > 2).length;
         return `<div class="fbx-leg ${bad ? 'bad' : 'near'}"><div class="fbx-legh"><b>${E(seg(i, n, o.pp || null))}</b><span class="fbx-tag ${bad ? 'bad' : 'near'}">${bad ? `${bad} ${bad === 1 ? uiText('kļūda') : uiText('kļūdas')}` : uiText('pielaidē')}</span></div>${miss.map(([k, c]) => `<div class="fbx-row"><span>${E(lbl(k))}</span><em class="${fbTone(c)}">${E(fbText(c, k, o.tl?.[i], coordinateDigits(o.digits)))}</em></div>`).join('')}</div>`; }).join('');
-    const digitsN = coordinateDigits(o.digits), seen = new Set(), whys = [];
-    grid.forEach(items => items.forEach(([k, c]) => { const key = c + ':' + fbKind(k); if (c > 2 && !seen.has(key) && fbExplain(c, k, digitsN)) { seen.add(key); whys.push(fbExplainHtml(c, k, digitsN, lbl(k) + ': ' + fbText(c, k, null, digitsN))); } }));
+    // Katrs iemesls vienreiz, ar posmiem (kontrolpunktiem), kuros tas konstatēts.
+    const digitsN = coordinateDigits(o.digits), reasons = new Map();
+    grid.forEach((items, i) => items.forEach(([k, c]) => { if (c <= 2 || !fbExplain(c, k, digitsN)) return; const key = c + ':' + k; if (!reasons.has(key)) reasons.set(key, { c, k, legs: [] }); reasons.get(key).legs.push(i); }));
+    const whys = [...reasons.values()].map(({ c, k, legs }) => fbExplainHtml(c, k, digitsN, lbl(k) + ': ' + fbText(c, k, null, digitsN), legs.map(i => seg(i, n, o.pp || null))));
     const clean = grid.map((items, i) => ({ i, ok: !items.some(([, c]) => c > 1) })).filter(x => x.ok);
     const tile = (v, l, c) => `<div class="fbx-tile ${c}"><b>${v}</b><span>${l}</span></div>`;
     const mins = o.dur ? Math.max(1, Math.round(o.dur / 60)) : 0;

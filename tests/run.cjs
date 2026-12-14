@@ -1937,7 +1937,7 @@ async function student(taskLink, storage) {
       assert.match(h, /Kas notika un kā labot/); assert.match(h, /data-a="fbShow"[^>]*>[^<]*<svg[^]*?Nodot izglītojamajam/); assert.match(h, /[12] no 2/);
       G("active=1"); assert.match(G("review()"), /<h1>Otra Persona<\/h1>/);
       G("fbPreviewOn=false"); assert.doesNotMatch(G("review()"), /Nodot izglītojamajam/);
-      assert.match(G("feedbackBody(feedbackData(subs[0]))"), /Pretējs virziens/);
+      assert.match(G("feedbackBody(feedbackData(subs[0]))"), /Pretējs virziens \(atšķirība ap 180°\)<\/b><\/div><div class="fbx-whyl"><span>Posms:<\/span><b>S → KP1<\/b>/);
     }
     pass('instructor sees the learner reason in cell comparison and can preview each learner summary before handing over its QR');
     {

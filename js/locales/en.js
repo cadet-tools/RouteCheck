@@ -1145,6 +1145,8 @@ const EN_TEXT = Object.freeze({
     "2000 m (mērogs 1:50 000)": "2000 m (scale 1:50 000)",
     "Attālums nomērīts aptuveni pareizi, bet neprecīzi — tā ir neprecizitāte, nevis kļūda izpratnē. Liec lineālu tieši no viena punkta centra līdz otra centram un nolasi milimetros.": "The distance is roughly right but imprecise — this is imprecision, not a misunderstanding. Lay the ruler exactly from one point's centre to the other's and read it in millimetres.",
     "Neprecizitāte": "Imprecision",
+    "Posms:": "Leg:",
+    "Posmi:": "Legs:",
     "· ārpus pielaides ±": "· outside tolerance ±",
     "Kas notika un kā labot": "What happened and how to fix it",
     "Neprecizitāte — saprati pareizi, bet nomērīji neprecīzi. Kļūda — darīts nepareizi, un to vajag saprast, lai neatkārtotu. Piemēros skaitļi ir izdomāti.": "Imprecision — you understood correctly but measured imprecisely. Mistake — something was done wrong, and you need to understand it so you don't repeat it. The numbers in the examples are made up.",
