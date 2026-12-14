@@ -18,7 +18,7 @@ function band(x, lims) { let i = 0; while (i < lims.length && x > lims[i]) i++; 
 // 6.19: kļūdas iemesls. row — posma šūnas (lai atpazītu sajauktus „no”/„uz”), t — posma pielaides.
 // Jaunie kodi: 18 leņķis ~180°, 19 ~90°, 20 mērīts pretēji pulksteņa rādītājam, 21 leņķis neprecīzs,
 // 22 attālums ×10, 23 ×1000 (km), 24 ×2 (cits mērogs), 25 attālums neprecīzs, 26 koordinātes neprecīzas, 27 ievadīts otrs punkts,
-// 28 nolasīta otra transportiera skala (v + p ≈ 180°). 6.19.1: skaidrojumi arī novirzes intervāliem (5–8) un X/Y kļūdām (10–12).
+// 28 nolasīta otra transportiera skala (v + p ≈ 180°), 29 kvadrāta numura cipari otrādi (25 → 52), 30 divi blakus cipari otrādi. 6.19.1: skaidrojumi arī novirzes intervāliem (5–8) un X/Y kļūdām (10–12).
 function fbCode(c, k, digits = 8, row = null, t = null) {
     if (c.s === 'off') return 0;
     if (c.s === 'ok') return 1;
@@ -41,6 +41,12 @@ function fbCode(c, k, digits = 8, row = null, t = null) {
         const dx = vx.slice(2), dy = vy.slice(2), pdx = px.slice(2), pdy = py.slice(2);
         if (pgx !== pgy && gx === pgy && gy === pgx && dx === pdx && dy === pdy) return 14;
         if (pdx !== pdy && gx === pgx && gy === pgy && dx === pdy && dy === pdx) return 15;
+        // 6.19.1: vienas daļas kvadrāta cipari otrādi (25 → 52) vai divi blakus cipari pārrakstīti otrādi.
+        const ptNear = (a, b, tl) => Math.abs(+a - +b) <= Math.max(3 * (+tl || 0), floor);
+        const flipSq = (va, pa, vo, po, tl, to) => pa.slice(0, 2)[0] !== pa[1] && va.slice(0, 2) === pa[1] + pa[0] && ptNear(va.slice(2), pa.slice(2), tl) && ptNear(vo, po, to);
+        if (t && (flipSq(vx, px, vy, py, t.x, t.y) || flipSq(vy, py, vx, px, t.y, t.x))) return 29;
+        const swapped = (va, pa) => va !== pa && [...pa].some((_, i) => i < pa.length - 1 && pa.slice(0, i) + pa[i + 1] + pa[i] + pa.slice(i + 2) === va);
+        if ((swapped(vx, px) && vy === py) || (swapped(vy, py) && vx === px)) return 30;
         if (nearCoord) return 26;
         if ((gx !== pgx || gy !== pgy) && dx === pdx && dy === pdy) return 16;
         if (gx === pgx && gy === pgy) return 17;
@@ -75,6 +81,8 @@ const FB_COORD = {
     16: uiText('Pārbaudi kilometra kvadrāta koordinātes'),
     17: uiText('Kvadrāts sakrīt. Pārbaudi punkta koordinātes tajā'),
     26: uiText('Kvadrāts pareizs, punkts noteikts neprecīzi'),
+    29: uiText('Kvadrāta numura cipari ierakstīti otrādi'),
+    30: uiText('Divi blakus cipari ierakstīti otrādi'),
     27: uiText('Ievadītas otra punkta koordinātes („no” un „uz” sajaukti)')
 };
 const FB_SHORT = {
@@ -116,6 +124,8 @@ function fbExplain(code, k, digits = 8) {
         23: [uiText('Attālums ierakstīts kilometros. Šeit to raksta metros.'), ex('1050', '1,05')],
         24: [uiText('Pārrēķināts ar citu kartes mērogu, piemēram, 1:50 000 vietā 1:25 000. Pārbaudi mērogu kartes malā.'), ex(uiText('4 cm mērogā 1:25 000 = 1000 m'), uiText('2000 m (mērogs 1:50 000)'))],
         25: [uiText('Attālums nomērīts aptuveni pareizi, bet neprecīzi — tā ir neprecizitāte, nevis kļūda izpratnē. Liec lineālu tieši no viena punkta centra līdz otra centram un nolasi milimetros.'), ex('1050 m', '1200 m')],
+        29: [uiText('Kilometru kvadrāta numura divi cipari ierakstīti otrādi (piem., 25 vietā 52), tāpēc punkts nonāk desmitiem kilometru tālāk. Punkts kvadrātā nomērīts pareizi vai gandrīz pareizi. Nolasot līnijas numuru, raksti ciparus tādā secībā, kādā tie ir uzrakstīti kartes malā.'), ex(ok, c(x[1] + x[0] + x.slice(2), y))],
+        30: [uiText('Divi blakus cipari ierakstīti otrādi — visticamāk, pārrakstīšanās kļūda, nevis mērīšanas kļūda. Pirms iesniegšanas pārlasi koordinātes cipars pa ciparam.'), ex(ok, c(x.slice(0, half - 2) + x[half - 1] + x[half - 2], y))],
         28: [uiText('Transportierim ir divas skalas — ārējā un iekšējā, kas skaita pretējos virzienos. Nolasīts no otras skalas, tāpēc ievadītais un pareizais leņķis kopā dod ap 180°. Pirms nolasīšanas pārbaudi, kura skala sākas ar 0° ziemeļos un aug pulksteņa rādītāja virzienā.'), ex('60°', '120°')],
         10: [uiText('Nepareiza X daļa (pirmā puse) — punkts nobīdīts pa labi vai pa kreisi. Iespējamie iemesli: nolasīta vertikālā līnija pa labi no punkta, nevis pa kreisi; attālums mērīts no labās līnijas; cipars kļūdaini pārrakstīts. X vienmēr nolasa no tuvākās vertikālās līnijas pa kreisi no punkta.'), ex(ok, c(mod(x, sq - 1, 1), y))],
         11: [uiText('Nepareiza Y daļa (otrā puse) — punkts nobīdīts uz augšu vai uz leju. Iespējamie iemesli: nolasīta horizontālā līnija virs punkta, nevis zem tā; attālums mērīts no augšējās līnijas uz leju; cipars kļūdaini pārrakstīts. Y vienmēr nolasa no tuvākās horizontālās līnijas zem punkta.'), ex(ok, c(x, mod(y, sq - 1, 1)))],

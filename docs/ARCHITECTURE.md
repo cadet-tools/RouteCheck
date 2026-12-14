@@ -152,3 +152,4 @@ Pēc iesnieguma QR izveides RouteWrite dzēš aizpildīto `routecheck:draft:<id>
 - `fbExplain()` dod veidu (neprecizitāte/kļūda), skaidrojumu un piemēru ar izdomātiem skaitļiem — pareizās atbildes kodā joprojām netiek iekļautas. Iemesls dažos gadījumos (180°, X/Y sajaukti) ļauj izglītojamajam atvasināt pareizo atbildi.
 - `feedbackBody()` ir kopīgs izglītojamā kopsavilkumam un nodarbību vadītāja priekšskatījumam (`fbPreviewOn` rezultātu lapā).
 - 6.19.1: kods 28 — nolasīta otra transportiera skala (v + p ≈ 180°). `fbExplain()` skaidro arī novirzes intervālus 5–8 (pēc lauka veida) un X/Y kļūdas 10–12.
+- 6.19.1: kods 29 — vienas daļas kvadrāta numura cipari otrādi (pārējais pielaidē ±max(3× pielaide, 100 m)), 30 — divi blakus cipari otrādi. `resultFacts()` (tikai nodarbību vadītājam) salīdzina ievadīto un pareizo pa daļām.

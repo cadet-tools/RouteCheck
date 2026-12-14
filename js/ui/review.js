@@ -31,7 +31,37 @@ function resultReason(i, key, c) {
     const code = fbCode(c, key, digits, { from: { p: refs[i]?.from }, to: { p: refs[i]?.to } }, t);
     const short = fbText(code, key, [+t.x, +t.y, +t.angle, distTol(t)], digits);
     const box = fbExplainHtml(code, key, digits, short);
-    return uiText`<div class="rs-reason"><p class="rs-reason-k">Izglītojamais kopsavilkumā redz</p>${box || `<p class="rs-reason-short ${fbTone(code)}">${E(short)}</p>`}</div>`;
+    const facts = resultFacts(key, c, digits);
+    return uiText`<div class="rs-reason">${facts ? uiText`<p class="rs-reason-k">Ko rīks konstatēja</p><ul class="rs-facts">${facts}</ul>` : ''}<p class="rs-reason-k">Izglītojamais kopsavilkumā redz</p>${box || `<p class="rs-reason-short ${fbTone(code)}">${E(short)}</p>`}</div>`;
+}
+// Tikai nodarbību vadītājam: konkrēta ievadītā un pareizā salīdzināšana pa daļām (izglītojamais to neredz, jo tur ir pareizā atbilde).
+function resultFacts(key, c, digits) {
+    const v = String(c.v ?? '').trim(), p = String(c.p ?? '').trim(), m = n => fmtNum(Math.round(n)) + ' m';
+    if (isCoordinateField(key)) {
+        if (!validCoordinate(v, digits) || !validCoordinate(p, digits)) return '';
+        const half = digits / 2, unit = 10 ** (5 - half), sq = half >= 3 ? 2 : half;
+        const part = (name, a, b) => {
+            if (a === b) return uiText`<li><b>${name}</b>: sakrīt (${b})</li>`;
+            const sa = a.slice(0, sq), sb = b.slice(0, sq), pa = a.slice(sq), pb = b.slice(sq), d = (+a - +b) * unit;
+            const sqTxt = sa === sb ? uiText`kvadrāts ${sb} pareizs` : sa === sb[1] + sb[0] ? uiText`kvadrāts ${sb} ierakstīts otrādi kā ${sa}` : uiText`kvadrāts ${sb} → ievadīts ${sa}`;
+            const ptTxt = !pa ? '' : pa === pb ? uiText`, punkts kvadrātā ${pb} pareizs` : uiText`, punkts kvadrātā ${pb} → ievadīts ${pa}`;
+            return uiText`<li><b>${name}</b>: ${sqTxt}${ptTxt} · nobīde ${d > 0 ? '+' : '−'}${m(Math.abs(d))}</li>`;
+        };
+        const dx = (+v.slice(0, half) - +p.slice(0, half)) * unit, dy = (+v.slice(half) - +p.slice(half)) * unit;
+        return part('X', v.slice(0, half), p.slice(0, half)) + part('Y', v.slice(half), p.slice(half)) + uiText`<li>Kopā punkts dabā ~${m(Math.hypot(dx, dy))} no pareizā</li>`;
+    }
+    const vN = Number(v.replace(',', '.')), pN = Number(p.replace(',', '.'));
+    if (!v || !Number.isFinite(vN) || !Number.isFinite(pN)) return '';
+    if (key === 'angle') {
+        const d = ((vN - pN + 540) % 360) - 180;
+        return uiText`<li>Ievadītais virziens pagriezts par ${Math.abs(Math.round(d))}° ${d > 0 ? uiText('pulksteņa rādītāja virzienā') : uiText('pretēji pulksteņa rādītājam')}</li>` +
+            (Math.abs(Math.abs(d) - 180) <= 10 ? uiText('<li>Tas atbilst pretējam virzienam (mērīts no mērķa uz sākumu vai 0° uz kartes apakšu)</li>') : '');
+    }
+    if (key === 'distance' && pN > 0) {
+        const r = vN / pN;
+        return uiText`<li>Atšķirība ${vN - pN > 0 ? '+' : '−'}${m(Math.abs(vN - pN))} (ievadīts ${fmtNum(Math.round(r * 100) / 100)}× no pareizā)</li>`;
+    }
+    return '';
 }
 // Rezultātu filtrs: grupa, nodarbību vadītājs, apguves līmenis, vārds.
 let rf = { g: '', s: '', i: '', l: '', q: '' };

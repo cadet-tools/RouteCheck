@@ -1918,9 +1918,12 @@ async function student(taskLink, storage) {
       assert.equal(code('56781234', '12345678'), 13); assert.equal(code('56341278', '12345678'), 14); assert.equal(code('12785634', '12345678'), 15);
       assert.equal(code('12425678', '12345678'), 26); assert.equal(code('13345678', '12345678'), 16); assert.equal(code('12885611', '12345678'), 17);
       assert.equal(code('23456789', '12345678', 'from', "{to:{p:'23456789'}}"), 27);
+      assert.equal(code('52694152', '25704152'), 29); assert.equal(code('25704512', '25704152'), 30); assert.equal(code('25074152', '25704152'), 30);
+      assert.match(G("resultFacts('to', {v:'52694152', p:'25704152'}, 8)"), /kvadrāts 25 ierakstīts otrādi kā 52, punkts kvadrātā 70 → ievadīts 69 · nobīde \+26.990 m[^]*<b>Y<\/b>: sakrīt/);
+      assert.match(G("resultFacts('angle', {v:'240', p:'60'}, 8)"), /pretējam virzienam/); assert.match(G("resultFacts('distance', {v:'105', p:'1050'}, 8)"), /0,1×/);
       assert.equal(code('240', '60', 'angle'), 18); assert.equal(code('150', '60', 'angle'), 19); assert.equal(code('300', '60', 'angle'), 20); assert.equal(code('66', '60', 'angle'), 21); assert.equal(code('120', '60', 'angle'), 28); assert.equal(code('130', '60', 'angle'), 7); assert.equal(code('80', '60', 'angle'), 6); assert.equal(code('200', '60', 'angle'), 8);
       assert.equal(code('105', '1050', 'distance'), 22); assert.equal(code('1.05', '1050', 'distance'), 23); assert.equal(code('2100', '1050', 'distance'), 24); assert.equal(code('1180', '1050', 'distance'), 25); assert.equal(code('700', '1050', 'distance'), 7);
-      for (const [c, k] of [...[10, 11, 12, 13, 14, 15, 16, 17, 26, 27].map(c => [c, 'from']), ...[5, 6, 7, 8, 18, 19, 20, 21, 28].map(c => [c, 'angle']), ...[5, 6, 7, 8, 22, 23, 24, 25].map(c => [c, 'distance'])]) { const x = G(`fbExplain(${c}, '${k}', 8)`); assert.ok(x && x.body && /izdomāti/.test(x.example) && !/undefined|NaN/.test(x.example), 'explain ' + c + k); }
+      for (const [c, k] of [...[10, 11, 12, 13, 14, 15, 16, 17, 26, 27, 29, 30].map(c => [c, 'from']), ...[5, 6, 7, 8, 18, 19, 20, 21, 28].map(c => [c, 'angle']), ...[5, 6, 7, 8, 22, 23, 24, 25].map(c => [c, 'distance'])]) { const x = G(`fbExplain(${c}, '${k}', 8)`); assert.ok(x && x.body && /izdomāti/.test(x.example) && !/undefined|NaN/.test(x.example), 'explain ' + c + k); }
       assert.equal(G("fbExplain(5,'angle',8).type"), 'near'); assert.equal(G("fbExplain(8,'angle',8).type"), 'bad'); assert.match(G("fbExplain(8,'angle',8).body"), /90° pa labi/);
       assert.equal(G("fbExplain(21,'angle',8).type"), 'near'); assert.equal(G("fbExplain(18,'angle',8).type"), 'bad');
       assert.doesNotMatch(G("fbExplain(14,'from',8).example"), /undefined/);
