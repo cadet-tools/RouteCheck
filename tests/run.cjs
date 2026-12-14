@@ -1925,7 +1925,8 @@ async function student(taskLink, storage) {
       assert.equal(code('240', '60', 'angle'), 18); assert.equal(code('150', '60', 'angle'), 19); assert.equal(code('300', '60', 'angle'), 20); assert.equal(code('66', '60', 'angle'), 21); assert.equal(code('120', '60', 'angle'), 28); assert.equal(code('130', '60', 'angle'), 7); assert.equal(code('80', '60', 'angle'), 6); assert.equal(code('200', '60', 'angle'), 8);
       assert.equal(code('105', '1050', 'distance'), 22); assert.equal(code('1.05', '1050', 'distance'), 23); assert.equal(code('2100', '1050', 'distance'), 24); assert.equal(code('1180', '1050', 'distance'), 25); assert.equal(code('700', '1050', 'distance'), 7);
       for (const [c, k] of [...[10, 11, 12, 13, 14, 15, 16, 17, 26, 27, 29, 30, 31].map(c => [c, 'from']), ...[5, 6, 7, 8, 18, 19, 20, 21, 28].map(c => [c, 'angle']), ...[5, 6, 7, 8, 22, 23, 24, 25].map(c => [c, 'distance'])]) { const x = G(`fbExplain(${c}, '${k}', 8)`); assert.ok(x && x.body && /izdomāti/.test(x.example) && !/undefined|NaN/.test(x.example), 'explain ' + c + k); }
-      assert.equal(G("fbExplain(5,'angle',8).type"), 'imp'); assert.equal(G("fbExplain(8,'angle',8).type"), 'bad'); assert.match(G("fbExplain(8,'angle',8).body"), /90° pa labi/);
+      assert.equal(G("fbExplain(5,'angle',8).type"), 'imp');
+      for (const [c, k] of [...[10, 11, 12, 13, 14, 15, 16, 17, 26, 27, 29, 30, 31].map(c => [c, 'from']), ...[5, 6, 7, 8, 18, 19, 20, 21, 28].map(c => [c, 'angle']), ...[5, 6, 7, 8, 22, 23, 24, 25].map(c => [c, 'distance'])]) { const x = G(`fbInstructor(${c}, '${k}')`); assert.ok(x && x.title && /izglītojam/i.test(x.body + x.title) || /Virziens|Attālums|Kvadrāts|Ievadītais/.test(x.body), 'instructor ' + c + k); assert.doesNotMatch(x.body, /(?<!\p{L})(tu|tavs|tava|tev)(?!\p{L})|Pārbaudi|Mēri |Novieto|Liec |raksti /u, 'third person ' + c + k); } assert.equal(G("fbExplain(8,'angle',8).type"), 'bad'); assert.match(G("fbExplain(8,'angle',8).body"), /90° pa labi/);
       assert.equal(G("fbExplain(21,'angle',8).type"), 'imp'); assert.equal(G("fbExplain(18,'angle',8).type"), 'bad');
       assert.doesNotMatch(G("fbExplain(14,'from',8).example"), /undefined/);
     }
@@ -1935,7 +1936,7 @@ async function student(taskLink, storage) {
       G("refs=sampleRefs();publicTask={id:'TASKPRV0001'};var d=demo();d[0].angle=String((+refs[0].angle+180)%360);subs=[{id:'ATTEMPT00001',task:'TASKPRV0001',name:'Testa Persona',group:'9.z',school:'Izdomātā skola',ins:'Vadītājs A',answers:d},{id:'ATTEMPT00002',task:'TASKPRV0001',name:'Otra Persona',group:'9.z',answers:demo()}];active=0");
       g.ctx.cell = { setAttribute() {} };
       assert.match(G("review()"), /data-a="fbPreview"/);
-      assert.match(G("showResultDetail('0:angle', cell); $('detail').innerHTML"), /Izglītojamais kopsavilkumā redz[^]*Pretējs virziens[^]*izdomāti/);
+      assert.match(G("showResultDetail('0:angle', cell); $('detail').innerHTML"), /Iespējamais iemesls[^]*Izglītojamais, visticamāk, mērījis no mērķa[^]*Ko redz izglītojamais[^]*Pretējs virziens[^]*izdomāti/);
       G("fbPreviewOn=true");
       const h = G("review()");
       assert.match(h, /Izglītojamā kopsavilkums/); assert.match(h, /Testa Persona/); assert.match(h, /9\.z/); assert.match(h, /Izdomātā skola/); assert.match(h, /Vadītājs A/);

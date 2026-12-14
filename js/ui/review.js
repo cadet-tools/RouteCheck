@@ -34,8 +34,10 @@ function resultReason(i, key, c) {
     const code = cellCode(i, key, c);
     const short = fbText(code, key, [+t.x, +t.y, +t.angle, distTol(t)], digits);
     const box = fbExplainHtml(code, key, digits, short);
-    const facts = resultFacts(key, c, digits, t);
-    return uiText`<div class="rs-reason">${facts ? uiText`<p class="rs-reason-k">Ko rīks konstatēja</p><ul class="rs-facts">${facts}</ul>` : ''}<p class="rs-reason-k">Izglītojamais kopsavilkumā redz</p>${box || `<p class="rs-reason-short ${fbTone(code)}">${E(short)}</p>`}</div>`;
+    const facts = resultFacts(key, c, digits, t), ins = fbInstructor(code, key);
+    const insBox = ins ? `<div class="fbx-why ${ins.type}"><div class="fbx-whyh"><span class="fbx-tag ${ins.type}">${E(ins.label)}</span><b>${E(ins.title)}</b></div>${ins.body ? `<p>${E(ins.body)}</p>` : ''}</div>` : '';
+    const learner = box || `<p class="rs-reason-short ${fbTone(code)}">${E(short)}</p>`;
+    return uiText`<div class="rs-reason">${facts ? uiText`<p class="rs-reason-k">Ko rīks konstatēja</p><ul class="rs-facts">${facts}</ul>` : ''}${insBox ? uiText`<p class="rs-reason-k">Iespējamais iemesls</p>${insBox}` : ''}<details class="rs-learner"${insBox ? '' : ' open'}><summary>Ko redz izglītojamais</summary>${learner}</details></div>`;
 }
 // Tikai nodarbību vadītājam: konkrēta ievadītā un pareizā salīdzināšana pa daļām (izglītojamais to neredz, jo tur ir pareizā atbilde).
 function resultFacts(key, c, digits, t = null) {

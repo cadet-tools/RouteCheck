@@ -157,6 +157,48 @@ function fbExplain(code, k, digits = 8) {
     const precise = fbImprecise(code);
     return { type: precise ? 'imp' : 'bad', label: precise ? uiText('Neprecīzi') : uiText('Kļūda'), body: e[0], example: e[1] };
 }
+// Nodarbību vadītājam (6.19.1): tas pats iemesls trešajā personā — par izglītojamo, bez uzrunas „tu”.
+function fbInstructor(code, k) {
+    const kind = fbKind(k), key = code >= 5 && code <= 8 ? kind + code : code;
+    const d = {
+        3: [uiText('Nav atbildes'), ''],
+        4: [uiText('Nepareizs formāts'), uiText('Izglītojamais ierakstījis atbildi nepareizā formā.')],
+        9: [uiText('Teksts neatbilst'), ''],
+        10: [uiText('Nepareiza X daļa'), uiText('Izglītojamais nepareizi noteicis X (pirmo pusi) — punkts nobīdīts pa labi vai pa kreisi. Iespējams, nolasīta vertikālā līnija pa labi no punkta, mērīts no labās līnijas vai cipars kļūdaini pārrakstīts.')],
+        11: [uiText('Nepareiza Y daļa'), uiText('Izglītojamais nepareizi noteicis Y (otro pusi) — punkts nobīdīts uz augšu vai uz leju. Iespējams, nolasīta horizontālā līnija virs punkta, mērīts no augšējās līnijas vai cipars kļūdaini pārrakstīts.')],
+        12: [uiText('Nepareizas abas daļas'), uiText('Izglītojamais, visticamāk, noteicis citu punktu (blakus kontrolpunktu vai līdzīgu objektu), ierakstījis cita posma koordinātes vai sajaucis „no” un „uz”.')],
+        13: [uiText('X un Y sajaukti vietām'), uiText('Izglītojamais ierakstījis vispirms Y, tad X. Pareizā secība: vispirms vertikālās līnijas numurs (pa labi), tad horizontālās (uz augšu).')],
+        14: [uiText('Kvadrāta X un Y sajaukti vietām'), uiText('Punkta vieta kvadrātā ir pareiza, bet izglītojamais sajaucis kilometru kvadrāta numurus starp X un Y.')],
+        15: [uiText('Punkta X un Y kvadrātā sajaukti vietām'), uiText('Kvadrāts ir pareizs, bet izglītojamais sajaucis punkta attālumus kvadrātā starp X un Y.')],
+        16: [uiText('Nolasīts cits kilometru kvadrāts'), uiText('Punkts kvadrātā ir pareizs, bet izglītojamais nolasījis cita kvadrāta numuru — bieži augšējo vai labo līniju, nevis kvadrāta apakšējo kreiso stūri.')],
+        17: [uiText('Kvadrāts pareizs, punkts tajā nepareizs'), uiText('Izglītojamais atradis pareizo kvadrātu, bet punktu tajā nomērījis nepareizi — iespējams, mērījis no cita stūra vai ar cita mēroga mērītāju.')],
+        26: [uiText('Punkts nomērīts neprecīzi'), uiText('Kvadrāts ir pareizs, punkts nomērīts mazliet nobīdīts — izglītojamais metodi saprot, bet mēra neprecīzi.')],
+        27: [uiText('Ierakstītas otra punkta koordinātes'), uiText('Izglītojamais šajā laukā ierakstījis otra posma punkta koordinātes — sajaukti „no” un „uz” vai ierakstīts ne tajā laukā.')],
+        29: [uiText('Kvadrāta numura cipari otrādi'), uiText('Izglītojamais kilometru kvadrāta numuru ierakstījis otrādi (piem., 25 kā 52), tāpēc punkts ir citā kvadrātā. Punkts kvadrātā nomērīts pareizi vai gandrīz pareizi.')],
+        30: [uiText('Divi blakus cipari otrādi'), uiText('Visticamāk, pārrakstīšanās, nevis mērīšanas kļūda — izglītojamais divus blakus ciparus ierakstījis otrādi.')],
+        31: [uiText('Punkta cipari kvadrātā otrādi'), uiText('Kvadrāts ir pareizs, bet izglītojamais vienā asī punkta ciparus kvadrātā ierakstījis otrādi (piem., 37 kā 73) — iespējams, nolasījis mazo iedaļu pirms lielās.')],
+        18: [uiText('Pretējs virziens (ap 180°)'), uiText('Izglītojamais, visticamāk, mērījis no mērķa uz sākuma punktu vai pagriezis transportiera 0° uz kartes apakšu, nevis uz ziemeļiem.')],
+        19: [uiText('Virziens pagriezts par ap 90°'), uiText('Izglītojamā transportiera vai kompasa 0°, visticamāk, bija pagriezts uz kartes sāniem, nevis uz augšu.')],
+        20: [uiText('Mērīts pretēji pulksteņa rādītājam'), uiText('Izglītojamais leņķi skaitījis pretēji pulksteņa rādītāja virzienam vai nolasījis no otras puses.')],
+        21: [uiText('Virziens pareizs, nolasīts neprecīzi'), uiText('Izglītojamais metodi saprot, bet nolasa neprecīzi — iespējams, transportiera centrs nav tieši uz punkta vai 0° nav paralēli vertikālajām līnijām.')],
+        28: [uiText('Nolasīta otra transportiera skala'), uiText('Ievadītais un pareizais leņķis kopā dod ap 180° — izglītojamais nolasījis transportiera otru skalu, kas skaita pretējā virzienā.')],
+        22: [uiText('Attālums 10 reizes par lielu vai mazu'), uiText('Izglītojamais pārrēķinā no kartes uz dabu sajaucis centimetrus un milimetrus.')],
+        23: [uiText('Attālums kilometros'), uiText('Izglītojamais ierakstījis attālumu kilometros, nevis metros.')],
+        24: [uiText('Pārrēķināts ar citu mērogu'), uiText('Izglītojamais pārrēķinājis ar citu kartes mērogu (piem., 1:50 000 vietā 1:25 000).')],
+        25: [uiText('Attālums nomērīts neprecīzi'), uiText('Attālums aptuveni pareizs — izglītojamais metodi saprot, bet mēra neprecīzi (piem., no punkta malas vai bez milimetriem).')],
+        angle5: [uiText('Neliela leņķa novirze'), uiText('Virziens gandrīz pareizs, izglītojamais nolasījis neprecīzi.')],
+        angle6: [uiText('Leņķa novirze 10–30°'), uiText('Virziens aptuveni pareizs. Iespējams, izglītojamais nenovietoja transportiera centru uz punkta, vilka līniju garām mērķim vai transportieris bija sašķiebts.')],
+        angle7: [uiText('Leņķa novirze 30–90°'), uiText('Iespējams, izglītojamais mērījis uz citu punktu vai no cita sākuma punkta, vai transportiera 0° nebija uz ziemeļiem.')],
+        angle8: [uiText('Leņķa novirze vairāk par 90°'), uiText('Virziens pavisam cits. Iespējams, izglītojamais pagriezis 0° uz kartes apakšu vai sāniem, mērījis no mērķa uz sākumu, nolasījis otru skalu, skaitījis pretēji pulksteņa rādītājam vai ierakstījis cita posma leņķi.')],
+        distance5: [uiText('Neliela attāluma novirze'), uiText('Attālums gandrīz pareizs, izglītojamais nomērījis neprecīzi.')],
+        distance6: [uiText('Attāluma novirze 10–25 %'), uiText('Iespējams, izglītojamais mērījis no punkta malas, lineāls nebija taisni starp punktiem vai nolasīti tikai pilni centimetri.')],
+        distance7: [uiText('Attāluma novirze 25–50 %'), uiText('Iespējams, izglītojamais mērījis līdz citam punktam, no lineāla malas vai kļūdījies, reizinot ar mērogu.')],
+        distance8: [uiText('Attāluma novirze vairāk par 50 %'), uiText('Iespējams, izglītojamais nomērījis citu posmu, ierakstījis ne tajā rindā vai kļūdījies mēroga pārrēķinā.')]
+    }[key];
+    if (!d) return null;
+    const imp = fbImprecise(code);
+    return { type: imp ? 'imp' : 'bad', label: imp ? uiText('Neprecīzi') : uiText('Kļūda'), title: d[0], body: d[1] };
+}
 // Iemesla bloks: to pašu redz izglītojamais kopsavilkumā un nodarbību vadītājs rezultātu salīdzinājumā.
 function fbExplainHtml(code, k, digits, title, legs = []) {
     const x = fbExplain(code, k, digits);

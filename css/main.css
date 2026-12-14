@@ -1613,6 +1613,12 @@ html.learner-desktop .student{--student-timer-size:clamp(24px,2.2vw,32px)}
 .rs-reason-k{margin:0 0 6px;font-size:13px;color:var(--muted)}
 .rs-facts{margin:0 0 12px;padding-left:20px;font-size:15px;line-height:1.5}
 .rs-facts b{font-family:var(--mono,monospace)}
+.rs-learner{margin-top:10px}
+.rs-learner summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--muted)}
+.rs-learner[open] summary{margin-bottom:6px}
+.rs-learner summary::-webkit-details-marker{display:none}
+.rs-learner summary::before{content:'▸';margin-right:8px;font-size:12px}
+.rs-learner[open] summary::before{content:'▾'}
 .rs-reason-short{margin:0;font-weight:600}.rs-reason-short.bad{color:var(--bad)}.rs-reason-short.near{color:var(--near)}.rs-reason-short.imp{color:var(--imp)}
 .rs-result-preview{width:100%;justify-content:center}
 .fbp-who dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 16px;margin:0}
