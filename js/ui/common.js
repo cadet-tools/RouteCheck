@@ -1,6 +1,7 @@
 // Kopīgie UI elementi.
 const connectionHelp = uiText('Plānā līnija zem augšējās joslas rāda savienojuma stāvokli. Zaļa līnija nozīmē, ka rīks ir tiešsaistē. Sarkana līnija nozīmē, ka rīks darbojas bezsaistē. Ja savienojums pazūd darba laikā, vari turpināt darbu.');
 const ICONS = {
+    cloud: 'M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.8 9 4.75 4.75 0 0 1 17.25 18.5H7Z',
     key: 'M15 14a5 5 0 1 0-5-5 5 5 0 0 0 5 5ZM11.5 12.5 3 21v-4h3v-3h3',
     bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16M10 20a2 2 0 0 0 4 0',
     home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5',

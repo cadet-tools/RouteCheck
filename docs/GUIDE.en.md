@@ -33,3 +33,6 @@ Open **About → Privacy policy** to read the policy inside RouteWrite. On a pre
 For troubleshooting, open **About**, tap its heading five times and choose **Download activity log** on each device. The log keeps up to 1,000 actions. Matching task IDs and package references help correlate events across devices, and key status shows whether decryption and signing are available. Earlier log entries are kept with the information they originally recorded.
 
 The full report also lists the current browser and storage state, card settings, key validity and whether the device can decrypt each queued QR code. This check leaves the queue and results in place.
+
+## Sync between devices (6.24)
+In **Data and backup → Sync between devices**, sign in with your Google account and create a sync password (enter the same password on your other devices). Your workspace then stays the same on your computer and phone automatically. An encrypted copy is kept in a hidden app folder in your own Google Drive; neither Google nor the app’s author can read it. If you forget the password, the cloud copy cannot be opened — you can start again with a new password. Setup for the app owner: docs/GOOGLE_SYNC.md.

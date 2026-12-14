@@ -2046,6 +2046,53 @@ async function student(taskLink, storage) {
     }
     pass('the phone bottom bar hides while typing and is re-placed after the iOS keyboard or picker closes');
     {
+      // Izdomāts Google Drive: divas ierīces sinhronizējas caur vienu šifrētu failu.
+      const drive = { files: {}, n: 0, seen: [] };
+      const fakeFetch = async (url, opt = {}) => {
+        drive.seen.push(String(opt.body || ''));
+        const res = (o, text) => ({ ok: true, status: 200, json: async () => o, text: async () => text ?? JSON.stringify(o) });
+        if (/userinfo/.test(url)) return res({ email: 'vaditajs@example.com' });
+        const m = /\/files\/([^/?]+)\?alt=media/.exec(url); if (m) return res(null, drive.files[m[1]].text);
+        if (/\/drive\/v3\/files\?spaces=appDataFolder/.test(url)) return res({ files: Object.entries(drive.files).map(([id, f]) => ({ id, modifiedTime: f.mod })) });
+        if (/upload\/drive\/v3\/files/.test(url)) {
+          const parts = String(opt.body).split(/--rc[a-z0-9]+/); const text = parts[2].split('\r\n\r\n').slice(1).join('\r\n\r\n').replace(/\r\n$/, '');
+          const id = (/files\/([^?]+)\?/.exec(url) || [])[1] || 'f' + (++drive.n); drive.files[id] = { text, mod: 'm' + (++drive.n) };
+          return res({ id, modifiedTime: drive.files[id].mod });
+        }
+        return { ok: false, status: 404, json: async () => ({}), text: async () => '' };
+      };
+      const dev = async () => { const g = await makeContext(); g.ctx.fetch = fakeFetch; g.run("cloudTok='t'; cloudExp=Date.now()+3600000; cloud={email:'vaditajs@example.com'}"); return g; };
+      const A = await dev(), B = await dev();
+      A.run("refs=sampleRefs(); title='Sinhronizācijas kartīte'; saveWorkspace(); subs.push({id:'SUB1',name:'Izdomāta Persona',answers:demo()}); saveWorkspace()");
+      await assert.rejects(A.run("cloudPassword('īsa','īsa')"), /vismaz 8/);
+      await assert.rejects(A.run("cloudPassword('labaparole1','citaparole1')"), /nesakrīt/);
+      await A.run("cloudPassword('labaparole1','labaparole1')");
+      assert.equal(A.run("cloudState + ' ' + cloudMsg"), 'ok '); assert.equal(Object.keys(drive.files).length, 1);
+      const stored = Object.values(drive.files)[0].text;
+      assert.doesNotMatch(stored, /Izdomāta Persona|Sinhronizācijas kartīte/, 'cloud file is encrypted'); assert.match(stored, /"format":"routecheck-cloud"/);
+      // Otrā ierīce: nepareiza parole, tad pareizā — saņem kartīti un darbu.
+      await assert.rejects(B.run("cloudPassword('nepareiza1')"), /Nepareiza sinhronizācijas parole/);
+      await B.run("cloudPassword('labaparole1')");
+      const cardId = A.run("workspace.activeId");
+      assert.equal(B.run(`workspace.tasks['${cardId}']?.title`), 'Sinhronizācijas kartīte');
+      assert.equal(B.run(`workspace.tasks['${cardId}'].subs.length`), 1);
+      // Izmaiņa ierīcē B (jauns darbs + nosaukums) nonāk ierīcē A; A darbs paliek.
+      await B.run(`activate('${cardId}')`); B.run("subs.push({id:'SUB2',name:'Otrā Persona',answers:demo()}); title='Pārdēvēta kartīte'; saveWorkspace()");
+      await B.run("cloudSync(true)");
+      A.run("subs.push({id:'SUB3',name:'Trešā Persona',answers:demo()}); saveWorkspace()");
+      await A.run("cloudSync(true)");
+      assert.equal(A.run("title"), 'Pārdēvēta kartīte'); assert.equal(A.run("subs.map(x=>x.id).sort().join()"), 'SUB1,SUB2,SUB3');
+      await B.run("cloudSync(true)"); assert.equal(B.run(`workspace.tasks['${cardId}'].subs.length`), 3);
+      // Dzēšana A ierīcē neatgriežas no B.
+      A.run("createTask && 0"); await A.run("createTask()"); const extra = A.run("workspace.activeId"); A.run("saveWorkspace()"); await A.run("cloudSync(true)"); await B.run("cloudSync(true)");
+      assert.ok(B.run(`!!workspace.tasks['${extra}']`)); await B.run(`deleteTask('${extra}')`); await B.run("cloudSync(true)"); await A.run("cloudSync(true)");
+      assert.equal(A.run(`!!workspace.tasks['${extra}']`), false, 'deleted card stays deleted');
+      // Atvienošana nedzēš datus.
+      A.run("cloudDisconnect()"); assert.equal(A.run("cloudLinked()"), false); assert.ok(A.run(`!!workspace.tasks['${cardId}']`));
+      A.run("page='data'"); assert.match(A.run("dataPage()"), /Pieslēgties ar Google/); assert.match(B.run("dataPage()"), /Sinhronizēts[^]*vaditajs@example\.com/);
+    }
+    pass('Google sync: encrypted file in the user’s own Drive app folder; second device needs the sync password; edits, new submissions and deletions merge between devices');
+    {
       const c = await makeContext(), C = c.run;
       C("refs=sampleRefs();cfg.revealWatch=true"); assert.equal(C('draftTask().rw'), 1); C('cfg.revealWatch=false'); assert.equal(C('draftTask().rw'), undefined);
       assert.equal(C("validateStudentTask({id:'x',n:1,graded:{},given:{},values:[{}],rw:5}).rw"), undefined);

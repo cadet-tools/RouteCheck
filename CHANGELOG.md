@@ -1,5 +1,13 @@
 # Izmaiņu vēsture
 
+## 6.24.0 — Sinhronizācija starp ierīcēm (Google konts)
+- **Dati un kopija → Sinhronizācija starp ierīcēm**: nodarbību vadītājs pieslēdzas ar savu Google kontu un izveido sinhronizācijas paroli. RouteCheck automātiski uztur vienādus datus visās viņa ierīcēs (dators, telefons) — bez QR pārsūtīšanas.
+- Kopija glabājas paša lietotāja Google Drive slēptajā lietotnes mapē (`drive.appdata` — piekļuve tikai šai mapei), šifrēta pārlūkā (PBKDF2-SHA256 310 000 → AES-GCM 256). Ne Google, ne rīka autors saturu izlasīt nevar; serveris nav vajadzīgs.
+- Izmaiņas tiek nosūtītas ~4 s pēc pēdējās izmaiņas, jaunākais tiek ielādēts, atverot rīku, atgriežoties tajā un ik pēc 2 min. Kartītes un grupas — jaunākā izmaiņa uzvar; darbi, incidenti un atļaujas — apvienoti no visām ierīcēm; dzēstās kartītes netiek atjaunotas.
+- Galvenē mākoņa ikona ar stāvokli (sinhronizēts, sinhronizē, bezsaistē, jāpieslēdzas no jauna). „Atvienot šo ierīci” un „Dzēst visus datus” sinhronizāciju atvieno, dati mākonī paliek. Aizmirsta parole — „Sākt no jauna ar jaunu paroli”.
+- Iestatīšana: rīka īpašnieks ieraksta Google OAuth klienta ID failā `js/core/cloud-config.js` (sk. docs/GOOGLE_SYNC.md). Kamēr tā nav, poga paskaidro, ka pieslēgšanās nav iestatīta, un nekas netiek sūtīts.
+- Privātuma politikā un sadaļā „Par rīku” aprakstīta sinhronizācija.
+
 ## 6.23.1 — iPhone apakšējā josla
 - Nodarbību vadītāja telefona apakšējā josla (kartīte + izvēlne) vairs nepaliek „pacelta” ekrāna vidū pēc klaviatūras vai izvēles riteņa aizvēršanas (iOS kļūda): rakstot josla tiek paslēpta, pēc aizvēršanas pārlūks to novieto no jauna.
 - Telefonā iestatījumu lapa („Vērtēšana un laiks”) bija platāka par ekrānu (~426 px 390 px ekrānā), tāpēc lapa „attālinājās” un fiksētā josla varēja pārbīdīties. Tagad visas vadītāja lapas ir ekrāna platumā.

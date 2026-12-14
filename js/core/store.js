@@ -155,11 +155,25 @@ function captureActive() {
     const r = activeRecord(); if (!r) return;
     Object.assign(r, { title, group, school, refs: cp(refs), cfg: cp(cfg), given: cp(given), graded: cp(graded), published: publicTask ? cp(publicTask) : null, keys: activeKeys, subs: cp(subs), incidents: cp(incidents), permissions: cp(permissions) });
 }
+// Ieraksta izmaiņu laiks (mt) sinhronizācijai: mainīts ieraksts saņem jaunu laiku, jauns ieraksts — izveides laiku.
+// Darbi, incidenti un atļaujas laiku nemaina — tos sinhronizācija apvieno no visām ierīcēm.
+const recordStamps = new Map();
+const stampOf = r => JSON.stringify({ ...r, mt: 0, subs: 0, incidents: 0, permissions: 0 });
+function stampRecords() {
+    for (const [id, r] of Object.entries(workspace.tasks)) {
+        const s = stampOf(r);
+        if (!recordStamps.has(id)) { if (!r.mt && recordStamps.size) r.mt = Date.now(); }
+        else if (recordStamps.get(id) !== s) r.mt = Date.now();
+        recordStamps.set(id, s);
+    }
+}
+function resetRecordStamps() { recordStamps.clear(); for (const [id, r] of Object.entries(workspace.tasks)) recordStamps.set(id, stampOf(r)); }
 function saveWorkspace() {
     if (standalone || previewMode || presentWin || !workspace.activeId) return;
-    captureActive(); workspace.base = base;
+    captureActive(); workspace.base = base; stampRecords();
     const s = JSON.stringify(workspace);
     if (s === lastSaved) return;
+    if (lastSaved && typeof cloudSoon === 'function') cloudSoon();
     try { localStorage.setItem(WS_KEY, s); lastSaved = s; storageError = ''; }
     catch {
         storageError = uiText('Neizdevās saglabāt datus šajā pārlūkā (pilna atmiņa vai privātais režīms). Lejupielādē rezerves kopiju!');
@@ -186,7 +200,7 @@ async function activate(taskId) {
 async function loadWorkspace() {
     let x = null;
     try { x = JSON.parse(localStorage.getItem(WS_KEY) || 'null'); } catch { }
-    if (x && x.v === 4 && x.tasks && typeof x.tasks === 'object') workspace = { v: 4, activeId: x.activeId, tasks: x.tasks, base: x.base || '', lastBackup: Number.isSafeInteger(x.lastBackup) && x.lastBackup > 0 && x.lastBackup <= Date.now() ? x.lastBackup : 0, pending: Array.isArray(x.pending) ? x.pending : [], insDefault: Array.isArray(x.insDefault) ? x.insDefault : [], profile: x.profile && typeof x.profile === 'object' ? { name: String(x.profile.name || '').slice(0, 60), check: x.profile.check !== false, sound: x.profile.sound !== false } : { name: '', check: true, sound: true } };
+    if (x && x.v === 4 && x.tasks && typeof x.tasks === 'object') workspace = { v: 4, activeId: x.activeId, tasks: x.tasks, base: x.base || '', lastBackup: Number.isSafeInteger(x.lastBackup) && x.lastBackup > 0 && x.lastBackup <= Date.now() ? x.lastBackup : 0, pending: Array.isArray(x.pending) ? x.pending : [], insDefault: Array.isArray(x.insDefault) ? x.insDefault : [], profile: x.profile && typeof x.profile === 'object' ? { name: String(x.profile.name || '').slice(0, 60), check: x.profile.check !== false, sound: x.profile.sound !== false } : { name: '', check: true, sound: true }, tomb: x.tomb && typeof x.tomb === 'object' ? x.tomb : {} };
     Object.values(workspace.tasks).forEach(migratePermissions);
     groupOldCopies();
     migratePlans();
@@ -194,6 +208,7 @@ async function loadWorkspace() {
     if (workspace.base && !base) base = workspace.base;
     if (!Object.keys(workspace.tasks).length) { const r = newRecord(); workspace.tasks[r.id] = r; workspace.activeId = r.id; }
     if (!workspace.tasks[workspace.activeId]) workspace.activeId = Object.keys(workspace.tasks)[0];
+    resetRecordStamps();
     const id0 = workspace.activeId; workspace.activeId = '';
     await activate(id0);
     if (publicTask) recordTaskOpened();
@@ -217,7 +232,7 @@ async function deleteTask(taskId) {
     const r = workspace.tasks[taskId];
     if (!r) return;
     if (r.cardTemplate && groupSessions(r.id).length) throw Error(uiText('Vispirms dzēs kartītes nodarbības.'));
-    delete workspace.tasks[taskId]; keyCache.delete(taskId);
+    delete workspace.tasks[taskId]; keyCache.delete(taskId); (workspace.tomb ||= {})[taskId] = Date.now(); recordStamps.delete(taskId);
     logCardDiagnostic('task', 'deleted', r);
     if (workspace.activeId === taskId) { workspace.activeId = ''; const rest = sortedTasks(); if (rest.length) await activate(rest[0].id); else await createTask(); }
     else saveWorkspace();

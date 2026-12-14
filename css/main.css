@@ -1932,3 +1932,17 @@ button.grp-end.ghost:hover,button.grp-del:hover{border-color:var(--bad)}
 .ins-item p{margin:2px 0 0;font-size:14px;line-height:1.5;color:var(--ink)}
 .ins-ok{margin:8px 0 0;color:var(--ok);font-weight:600}
 .act-log{margin-top:14px}
+/* 6.24: sinhronizācija starp ierīcēm */
+.cloud-form{display:grid;gap:6px;max-width:420px;margin-top:10px}
+.cloud-status{display:flex;align-items:center;gap:8px;font-size:16px}
+.cloud-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.cloud-status.ok .cloud-dot,.cloud-ind.ok .cloud-dot{background:var(--ok)}
+.cloud-status.busy .cloud-dot,.cloud-ind.busy .cloud-dot{background:var(--near)}
+.cloud-status.offline .cloud-dot,.cloud-ind.offline .cloud-dot{background:var(--muted)}
+:is(.cloud-status,.cloud-ind):is(.error,.auth,.pass) .cloud-dot{background:var(--bad)}
+.cloud-msg{margin:8px 0 0;font-size:15px}.cloud-msg.bad{color:var(--bad);font-weight:600}
+.cloud-ind{position:relative}
+.cloud-ind .cloud-dot{position:absolute;right:7px;bottom:8px;width:9px;height:9px;border:2px solid var(--surface)}
+.cloud-ind.busy svg{animation:cloudPulse 1.2s ease-in-out infinite}
+@keyframes cloudPulse{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.cloud-ind.busy svg{animation:none}}
