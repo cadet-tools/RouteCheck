@@ -1917,3 +1917,13 @@ button.grp-end.ghost:hover,button.grp-del:hover{border-color:var(--bad)}
 .short-code b{font-size:32px;letter-spacing:.18em}
 .short-code.off b{color:var(--muted)}
 .short-code .muted{font-size:14px}
+/* 6.23: žurnāla analīze */
+.att-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.att-tag{padding:3px 10px;border-radius:999px;background:var(--imp-soft);color:var(--imp);font-size:13px;font-weight:600}
+.ins-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.ins-item{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:12px;background:var(--surface-2)}
+.ins-item.warn{border-left-color:var(--imp)}
+.ins-item b{display:block;font-size:15px}
+.ins-item p{margin:2px 0 0;font-size:14px;line-height:1.5;color:var(--ink)}
+.ins-ok{margin:8px 0 0;color:var(--ok);font-weight:600}
+.act-log{margin-top:14px}

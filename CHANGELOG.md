@@ -1,5 +1,10 @@
 # Izmaiņu vēsture
 
+## 6.23.0 — Žurnāla analīze
+- Rezultātos sadaļa **Kam pievērst uzmanību** (aizstāj „Līdzības”): darbi, kuros žurnāla analīze atrada ko pārbaudīt, ar īsām atzīmēm (piem., „Līdzība ar …”, „Neviena labojuma”, „Ļoti ātri”, „Garas pauzes”, „Neparasta aizpildīšanas secība”). Sarakstā pie darba atzīme „uzmanību N”.
+- Darba skatā **Žurnāla analīze**: saprotami secinājumi ar skaidrojumu — „Uzmanību” (līdzība ar citu darbu, pārrakstīšanas paraugs, neviena labojuma visā darbā, vairāk nekā 2× ātrāk nekā grupa, garas pauzes — kopā ar iziešanām kā brīdinājums, neparasta secība) un „Info” (gala kartīte atvērta agri, visvairāk labotie lauki, kalkulatora lietošana, daudz pārslēgšanās, darba gaita). Zem tās izvēršams pilnais darbību žurnāls. Darbam bez žurnāla tas ir pateikts.
+- Žurnālā saprotami nosaukumi arī pogām „Nodarbību vadītāja izvēle”, „Tēma”, „Valoda”.
+
 ## 6.22.1 — Kājene telefonā
 - Telefonā kājenē CADET.LV logo ir pirmais un centrā, zem tā „© cadet.lv”, tad versija, datu piezīme un privātuma politika. Datorā kājene nemainās.
 
