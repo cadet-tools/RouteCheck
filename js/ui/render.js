@@ -335,7 +335,7 @@ function render() {
         if (data) {
             const canvas = $('qrcanvas');
             try {
-                drawQR(data, canvas);
+                if (isStudent) drawStudentQR(data, canvas); else drawQR(data, canvas);
                 if ((presentMode || page === 'feedbackPresent') && typeof ResizeObserver !== 'undefined') {
                     // Moduļus zīmē veselos pikseļos — arī pēc loga izmēra maiņas.
                     presentationQrObserver = new ResizeObserver(([entry]) => {

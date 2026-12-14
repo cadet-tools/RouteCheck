@@ -1973,6 +1973,22 @@ async function student(taskLink, storage) {
     }
     pass('activity log records field order, edits and tool buttons without values; results flag shared wrong answers and copy patterns');
     {
+      const g = await makeContext(), G = g.run;
+      assert.equal(G("qrFrames('https://x/#submit=abc').length"), 1, 'short code stays one QR');
+      G("var long = 'https://cadet-tools.github.io/RouteCheck/#submit=' + 'A1b2C3d4'.repeat(140); var fr = qrFrames(long)");
+      assert.equal(G("fr.length"), 3); assert.ok(G("fr.every(f => f.length < 420 && f.startsWith('RCS1:'))"));
+      assert.equal(G("JSON.stringify(takeSplitPart(fr[2]))"), '{"got":1,"n":3}');
+      assert.equal(G("takeSplitPart(fr[2]).got"), 1, 'same part twice is counted once');
+      G("var other = qrFrames(long.replace('A1','Z9')); takeSplitPart(other[0])");
+      assert.equal(G("takeSplitPart(fr[0]).got"), 2, 'parts of another code do not mix');
+      assert.equal(G("var r = takeSplitPart(fr[1]); r.done && r.value === long"), true);
+      assert.equal(G("takeSplitPart(fr[0]).dup"), true, 'after completion the cycling parts are ignored');
+      G("var t = qrFrames(long.replace('C3','Q7')); t[1] = t[1].slice(0, -3) + 'zzz'; takeSplitPart(t[0]); takeSplitPart(t[2])");
+      assert.equal(G("takeSplitPart(t[1]).bad"), true, 'damaged part is rejected');
+      assert.equal(G("takeSplitPart('RCS1:abc:5:3:x')"), null); assert.equal(G("takeSplitPart('RCS1:abc:1:1:x')"), null);
+    }
+    pass('long learner QR codes are split into parts that change by themselves; the scanner joins parts in any order and rejects mixed or damaged parts');
+    {
       const c = await makeContext(), C = c.run;
       C("refs=sampleRefs();cfg.revealWatch=true"); assert.equal(C('draftTask().rw'), 1); C('cfg.revealWatch=false'); assert.equal(C('draftTask().rw'), undefined);
       assert.equal(C("validateStudentTask({id:'x',n:1,graded:{},given:{},values:[{}],rw:5}).rw"), undefined);
