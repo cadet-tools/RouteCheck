@@ -1145,6 +1145,8 @@ const EN_TEXT = Object.freeze({
     "2000 m (mērogs 1:50 000)": "2000 m (scale 1:50 000)",
     "Attālums nomērīts aptuveni pareizi, bet neprecīzi — tā ir neprecizitāte, nevis kļūda izpratnē. Liec lineālu tieši no viena punkta centra līdz otra centram un nolasi milimetros.": "The distance is roughly right but imprecise — this is imprecision, not a misunderstanding. Lay the ruler exactly from one point's centre to the other's and read it in millimetres.",
     "Neprecizitāte": "Imprecision",
+    "Saziņa": "Contact",
+    "Jautājumi, kļūdas vai ieteikumi par rīku:": "Questions, bugs or suggestions about the app:",
     "Sinhronizēts.": "Synced.",
     "Spied „Atvienot šo ierīci” vēlreiz, lai apstiprinātu. Dati šajā ierīcē un mākonī paliek.": "Press “Disconnect this device” again to confirm. The data on this device and in the cloud stays.",
     "Šī ierīce atvienota no sinhronizācijas. Dati šajā pārlūkā un tavā Google Drive paliek.": "This device is disconnected from sync. The data in this browser and in your Google Drive stays.",

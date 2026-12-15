@@ -7,10 +7,11 @@ RouteCheck sinhronizācija izmanto katra nodarbību vadītāja **paša** Google 
 2. **APIs & Services → Library** → atrodi **Google Drive API** → **Enable**.
 
 ## 2. Piekrišanas ekrāns (OAuth consent screen / Google Auth Platform)
-1. **Branding**: lietotnes nosaukums „RouteCheck”, atbalsta e-pasts, logotips (pēc izvēles), sākumlapa `https://cadet-tools.github.io/RouteCheck/`, privātuma politika `https://cadet-tools.github.io/RouteCheck/privatums.html`.
-2. **Audience**: lietotāju tips **External**.
-3. **Data access → Add scopes**: `openid`, `.../auth/userinfo.email`, `.../auth/drive.appdata`. Visas trīs ir nesensitīvas, tāpēc sarežģīta pārbaude nav vajadzīga.
-4. **Publish app** (statuss *In production*). Testa statusā var pieslēgties tikai līdz 100 sarakstā ievadītiem testa lietotājiem.
+1. Projektu veido un pārvalda ar **CADET kontu cadet.latvia@gmail.com** (nevis personīgo e-pastu); pievieno vēl vienu īpašnieku piekļuves atjaunošanai un ieslēdz divpakāpju verifikāciju.
+2. **Branding**: lietotnes nosaukums „RouteCheck”, atbalsta e-pasts un izstrādātāja kontakts **cadet.latvia@gmail.com**, logotips (pēc izvēles), sākumlapa `https://cadet-tools.github.io/RouteCheck/`, privātuma politika `https://cadet-tools.github.io/RouteCheck/privatums.html`.
+3. **Audience**: lietotāju tips **External**.
+4. **Data access → Add scopes**: `openid`, `.../auth/userinfo.email`, `.../auth/drive.appdata`. Visas trīs ir nesensitīvas, tāpēc sarežģīta pārbaude nav vajadzīga.
+5. **Publish app** (statuss *In production*). Testa statusā var pieslēgties tikai līdz 100 sarakstā ievadītiem testa lietotājiem.
 
 ## 3. Klienta ID
 1. **Clients (Credentials) → Create client → Web application**.
