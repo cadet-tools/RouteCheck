@@ -14,18 +14,20 @@ if (typeof document !== 'undefined') document.addEventListener('error', e => { i
 let shareOut = null, shareIn = '';
 function workspaceEntryPage() {
     const recent = recentGoogleWorkspace();
-    return uiText`<section class="card workspace-entry">
-        <h1>RouteCheck darba vide</h1>
-        <p class="muted mt-s">Pieslēdzies ar Google, lai atvērtu sava konta darba vidi un sinhronizētu šifrētu kopiju. Saglabātie darbi ir pieejami šajā pārlūkā arī bez interneta.</p>
-        <label class="check mt-s"><input id="rememberWorkspace" type="checkbox" ${workspaceSelection.remember ? 'checked' : ''}>Atcerēties manu izvēli</label>
-        <div class="row mt">
+    return uiText`<section class="card workspace-entry" aria-labelledby="workspaceLoginTitle">
+        <h1 id="workspaceLoginTitle">Pieteikšanās RouteCheck</h1>
+        <p class="muted mt-s">Pieslēdzies ar Google vai turpini vietējā darba vidē.</p>
+        ${notice ? `<p class="notice ${noticeTone}" role="${noticeTone === 'bad' ? 'alert' : 'status'}">${E(uiMessage(notice))}</p>` : ''}
+        <div class="workspace-entry-actions">
             ${CLOUD_ON ? btn(icon('cloud') + uiText('Pieslēgties ar Google'), 'accountGoogle', '', 'primary') : ''}
-            ${btn(uiText('Turpināt lokāli'), 'accountLocal', '', 'ghost')}
-            ${recent ? btn(uiText('Atvērt pēdējo Google darba vidi') + ' · ' + E(recent.email), 'accountCached', '', 'ghost') : ''}
-            ${workspaceSelection.chosen ? btn(uiText('Atpakaļ'), 'page', 'home', 'ghost') : ''}
+            ${btn(uiText('Turpināt lokāli'), 'accountLocal')}
+            ${recent ? btn(uiText('Atvērt pēdējo Google darba vidi') + `<small>${E(recent.email)}</small>`, 'accountCached', '', 'ghost') : ''}
         </div>
+        <label class="check workspace-entry-remember"><input id="rememberWorkspace" type="checkbox" ${workspaceSelection.remember ? 'checked' : ''}>Atcerēties manu izvēli</label>
+        ${workspaceSelection.chosen ? btn(uiText('Atpakaļ'), 'accountBack', '', 'ghost') : ''}
     </section>`;
 }
+
 function workspaceAccountCard() {
     return uiText`<section class="card"><h2>Pašreizējā darba vide</h2>
         <p class="muted mt-s">${workspaceAccount ? 'Google · ' + E(cloud.email || workspaceAccount.email) : uiText('Vietējā darba vide')}</p>

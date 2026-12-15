@@ -287,7 +287,7 @@ function cloudCard() {
 }
 // Interneta josla lasa esošo Drive stāvokli un pati nesāk sinhronizāciju.
 function connectionDriveState(offline) {
-    if (standalone || previewMode || presentWin || (!cloudLinked() && !cloudPass)) return '';
+    if (standalone || previewMode || presentWin || showingWorkspaceEntry() || (!cloudLinked() && !cloudPass)) return '';
     if (offline) return 'offline';
     if (cloudPass) return 'pass';
     return cloudState;

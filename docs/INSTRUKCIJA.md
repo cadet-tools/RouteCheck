@@ -22,7 +22,7 @@ Poga **Simulācijas QR telefonam** izmanto aktīvo kartīti un atlasīto režīm
 
 ## Pirms nodarbības
 
-Sākumā izvēlies **Pieslēgties ar Google** vai **Turpināt lokāli**. **Darba vide → Izvēlēties darba vidi** ļauj pārslēgties. Katram Google kontam šajā pārlūkā ir sava darba kopija, kas pieejama arī bezsaistē. Līdzšinējos ierīces datus atradīsi vietējā darba vidē. Lai tos pārkopētu uz izvēlēto kontu, tajā atver **Darba vide → Pievienot vietējos datus**. Ja Drive jau ir šifrēta kopija, ievadi līdzšinējo sinhronizācijas paroli. Pie profila redzams „Google” vai „Lokāli”. Izvēlies **Iziet no darba vides**, lai atgrieztos pie izvēles. Atzīmē **Atcerēties manu izvēli**, lai nākamajā pārlūka sesijā atvērtos izvēlētā vide. Kartītes statusa punkts rāda, vai jaunākā versija ir saglabāta Drive.
+Pirms vadītāja paneļa atveras pieteikšanās lapa. Tajā izvēlies **Pieslēgties ar Google** vai **Turpināt lokāli**. **Darba vide → Izvēlēties darba vidi** ļauj pārslēgties. Katram Google kontam šajā pārlūkā ir sava darba kopija, kas pieejama arī bezsaistē. Līdzšinējos ierīces datus atradīsi vietējā darba vidē. Lai tos pārkopētu uz izvēlēto kontu, tajā atver **Darba vide → Pievienot vietējos datus**. Ja Drive jau ir šifrēta kopija, ievadi līdzšinējo sinhronizācijas paroli. Pie profila redzams „Google” vai „Lokāli”. Izvēlies **Iziet no darba vides**, lai atgrieztos pie izvēles. Atzīmē **Atcerēties manu izvēli**, lai nākamajā pārlūka sesijā atvērtos izvēlētā vide. Kartītes statusa punkts rāda, vai jaunākā versija ir saglabāta Drive.
 
 1. Atver adresi datorā, kuram ir kamera (ieteicams Chrome vai Edge). Strādāt var arī telefonā vai planšetē.
 2. **Visi uzdevumi → Jauns uzdevums.** Ievadi nosaukumu un grupu.

@@ -53,7 +53,14 @@ function chooseWorkspace(account, remember = false) {
         else localStorage.removeItem(WORKSPACE_SELECTION_KEY);
     } catch { }
 }
+function workspaceEntryUrl(login) {
+    const url = new URL(location.href);
+    if (login) url.searchParams.set('login', '1');
+    else url.searchParams.delete('login');
+    url.hash = '';
+    return url.href;
+}
 function exitWorkspace() {
     sessionStorage.setItem(WORKSPACE_SELECTION_KEY, JSON.stringify({ chosen: false, account: null, remember: false }));
-    location.reload();
+    location.replace(workspaceEntryUrl(true));
 }

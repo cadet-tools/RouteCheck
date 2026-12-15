@@ -126,7 +126,7 @@ async function openGoogleWorkspace(remember) {
     localStorage.setItem(workspaceStorageKey(CLOUD_META_KEY, account), JSON.stringify({ ...saved, ...googleCloudProfile(identity, account) }));
     sessionStorage.setItem(workspaceStorageKey(CLOUD_TOKEN_KEY, account), JSON.stringify({ sub: account.sub, token, expires, setup: true }));
     chooseWorkspace(account, remember);
-    location.reload();
+    location.replace(workspaceEntryUrl(false));
 }
 async function cloudFetch(url, opt = {}) {
     if (!cloudTokenOk()) throw Object.assign(Error('auth'), { auth: true });

@@ -239,7 +239,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
     if (el.dataset.a === 'languageDialog') { showLanguageDialog(); return; }
     if (el.dataset.a === 'studentAbout') { showStudentAbout(); return; }
     if (el.dataset.a === 'privacy') {
-        if (standalone || previewMode) showStudentPrivacy();
+        if (standalone || previewMode || showingWorkspaceEntry()) showStudentPrivacy(standalone || previewMode);
         else {
             page = 'privacy';
             render();
@@ -250,7 +250,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
     }
     if (el.dataset.a === 'privacyRetry') {
         const asStudent = standalone || previewMode;
-        await loadPrivacyBody($(asStudent ? 'studentPrivacyBody' : 'privacyPageBody'), asStudent);
+        await loadPrivacyBody($(asStudent || showingWorkspaceEntry() ? 'studentPrivacyBody' : 'privacyPageBody'), asStudent);
         return;
     }
     let a = el.dataset.a, v = el.dataset.v; notice = ''; noticeTone = '';
@@ -380,6 +380,12 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'page':
                 if (standalone || previewMode) return;
                 $('cardSyncDialog')?.close?.();
+                if (v === 'account' && !presentWin) {
+                    saveWorkspace();
+                    if (storageError) throw Error(storageError);
+                    location.assign(workspaceEntryUrl(true));
+                    return;
+                }
                 aboutTaps = 0; stopUnlockCamera(); page = v; presentMode = false; fbPreviewOn = false;
                 if (v === 'qr' && publicTask) { await publish(true); qrCollapsed = false; }
                 if (v === 'transfer' && pendingList().length) await retryPendingOnReceive();
@@ -549,7 +555,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 saveWorkspace();
                 if (storageError) throw Error(storageError);
                 chooseWorkspace(account, !!$('rememberWorkspace')?.checked);
-                location.reload();
+                location.replace(workspaceEntryUrl(false));
                 return;
             }
             case 'accountLocal':
@@ -557,9 +563,11 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 saveWorkspace();
                 if (workspaceAccount && storageError) throw Error(storageError);
                 chooseWorkspace(null, !!$('rememberWorkspace')?.checked);
-                if (workspaceAccount) { location.reload(); return; }
-                page = 'home';
-                break;
+                location.replace(workspaceEntryUrl(false));
+                return;
+            case 'accountBack':
+                if (showingWorkspaceEntry() && workspaceSelection.chosen && !cloudAuthorizing) location.replace(workspaceEntryUrl(false));
+                return;
             case 'accountGoogle':
                 if (standalone || previewMode || presentWin || page !== 'account' || cloudAuthorizing) return;
                 el.disabled = true;
@@ -1010,10 +1018,15 @@ const appReady = (async () => {
         else if (feedbackPresent && !location.hash) { standalone = true; page = 'feedbackPresent'; initFeedbackPresentation(); }
         else if (location.hash) await openQRRoute(location.hash);
         else if (presentWin && !instructorDevice()) { standalone = true; page = 'invalidLink'; }
+        else if (!previewMode && !presentWin && new URL(location.href).searchParams.get('login') === '1') page = 'account';
         else if (previewMode || !await restoreStudentRoute({ includeSavedWork: true })) {
-            showStartup(previewMode);
-            await loadWorkspace();
-            if (!previewMode && !presentWin && !workspaceSelection.chosen && CLOUD_ON) page = 'account';
+            if (!previewMode && !presentWin && !workspaceSelection.chosen && CLOUD_ON) {
+                history.replaceState(null, '', workspaceEntryUrl(true));
+                page = 'account';
+            } else {
+                showStartup(previewMode);
+                await loadWorkspace();
+            }
             if (!previewMode && !presentWin && cloudSetupOnLoad && workspaceAccount) {
                 cloudSetupOnLoad = false; cloudRememberSession();
                 if (!profileName() && cloud.name) { setProfileName(cloud.name); saveWorkspace(); }
@@ -1037,7 +1050,8 @@ const appReady = (async () => {
         }
     } catch (err) { qrRouteError(err); }
     render();
-    finishStartup(page === 'student' && (standalone || previewMode) || ['studentStart', 'result', 'unlockError'].includes(page), page === 'feedbackPresent');
+    finishStartup(page === 'student' && (standalone || previewMode) || ['studentStart', 'result', 'unlockError'].includes(page), page === 'feedbackPresent' || showingWorkspaceEntry());
+    if (showingWorkspaceEntry()) return;
     startBackgroundUpdates();
     if (document.visibilityState === 'visible' && workspace.activeId) cloudSoon(0);
 })();
