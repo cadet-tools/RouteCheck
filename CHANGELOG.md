@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.25.5 — Automātiska Drive pārbaude pēc pārlādes
+- Redzamā nodarbību vadītāja darba vidē Drive pārbaude sākas uzreiz pēc ielādes. Pārlādējot lapu tajā pašā cilnē, var izmantot vēl derīgo Google atļauju.
+- Atkārtoti autorizējot jau pieslēgtu ierīci, pirms sinhronizācijas pārbauda, ka Google konts sakrīt.
+
 ## 6.25.4 — Biežāka Google Drive pārbaude
 - Kamēr rīka skats ir redzams, Google Drive pārbauda ik pēc 15 sekundēm.
 

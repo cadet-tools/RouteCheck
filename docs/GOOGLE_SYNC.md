@@ -35,7 +35,7 @@ RouteCheck sinhronizācija izmanto katra nodarbību vadītāja **paša** Google 
 - Kad Google Drive ir pieslēgts, josla zem galvenes rāda sinhronizācijas stāvokli. Zaļa nozīmē, ka sinhronizācija pabeigta, dzeltena apzīmē sinhronizāciju vai gaidīšanu, un sarkana apzīmē bezsaisti vai sinhronizācijas kļūdu. Mākoņa poga galvenē sāk sinhronizāciju pašreizējā skatā. Ja jāievada sinhronizācijas parole, poga atver tās iestatījumus.
 - Apvienošana: kartītes un grupas — jaunākā izmaiņa uzvar; darbi, incidenti un atļaujas — apvienoti no visām ierīcēm; dzēstie netiek atjaunoti.
 - Aizmirsta parole: mākoņa kopiju atvērt nevar; var „Sākt no jauna” — mākoņa kopija tiek aizstāta ar šīs ierīces datiem un jaunu paroli.
-- Google piekļuves atslēga derīga ~1 h; pēc tam rīks rāda „Jāpieslēdzas no jauna” (viens pieskāriens).
+- Google piekļuves atļauja derīga aptuveni stundu. Pārlādējot lapu tajā pašā cilnē, sinhronizācija turpinās, ja atļauja vēl derīga. Kad tās termiņš beidzies vai cilnes sesija vairs nav pieejama, rīks rāda „Jāpieslēdzas no jauna”.
 
 ## Limiti (2026. gada decembris)
 - Katrs lietotājs izmanto savu Drive vietu un savu Drive API kvotu; rīka īpašniekam izmaksu nav (Drive API Standard Tier nerada maksu).

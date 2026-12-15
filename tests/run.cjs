@@ -10,7 +10,7 @@ const scripts = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
 const url = 'https://example.test/RouteCheck/';
 let count = 0;
 function pass(name) { console.log('PASS ' + name); count++; }
-async function makeContext(href = url, storage = new Map()) {
+async function makeContext(href = url, storage = new Map(), runtime = {}) {
   const nodes = new Map(), documentListeners = new Map(), windowListeners = new Map();
   const fake = () => ({ style: {}, classList: { toggle() {} }, hidden: false, textContent: '', innerHTML: '', replaceChildren() {}, getContext: () => ({ fillRect() {} }), replaceWith() {} });
   const loc = new URL(href);
@@ -19,7 +19,8 @@ async function makeContext(href = url, storage = new Map()) {
     localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k), get length() { return storage.size; }, key: i => [...storage.keys()][i] ?? null },
     document: { body: fake(), getElementById(id) { if (id === 'qrcanvas') return null; if (!nodes.has(id)) nodes.set(id, fake()); return nodes.get(id); }, addEventListener(type, handler) { documentListeners.set(type, [...(documentListeners.get(type) || []), handler]); }, createTextNode: x => x, querySelector: () => null, querySelectorAll: () => [], documentElement: { dataset: {} } },
     window: { addEventListener(type, handler) { windowListeners.set(type, [...(windowListeners.get(type) || []), handler]); } }, requestAnimationFrame() {}, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {} };
-  const ctx = vm.createContext(sandbox);
+  if (runtime.visible) sandbox.document.visibilityState = 'visible';
+  const ctx = vm.createContext(Object.assign(sandbox, runtime.globals));
   for (const f of scripts) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   await vm.runInContext('appReady', ctx);
   return { run: s => vm.runInContext(s, ctx), ctx, storage, documentListeners, windowListeners };
@@ -2136,6 +2137,40 @@ async function student(taskLink, storage) {
       await A.run("cloudSync(true)");
       assert.equal(A.run("title"), 'Pārdēvēta kartīte'); assert.equal(A.run("subs.map(x=>x.id).sort().join()"), 'SUB1,SUB2,SUB3');
       await B.run("cloudSync(true)"); assert.equal(B.run(`workspace.tasks['${cardId}'].subs.length`), 3);
+      const localSession = new Map();
+      const sessionStorage = { getItem: k => localSession.get(k) ?? null, setItem: (k, v) => localSession.set(k, v), removeItem: k => localSession.delete(k) };
+      B.ctx.sessionStorage = sessionStorage;
+      B.run('cloudRememberSession()');
+      assert.doesNotMatch(B.storage.get('routecheck:cloud'), /"token"/);
+      await A.run("title='Atjaunota pēc pārlādes'; saveWorkspace(); cloudSync(true)");
+      const automatic = new Map();
+      const reopened = await makeContext(url, B.storage, { visible: true, globals: {
+        sessionStorage, fetch: fakeFetch,
+        setTimeout: (callback, ms) => { const id = Symbol(); if (ms === 0) automatic.set(id, callback); return id; },
+        clearTimeout: id => automatic.delete(id),
+      } });
+      assert.equal(reopened.run('cloudTokenOk()'), true);
+      assert.equal(automatic.size, 1, 'a visible workspace schedules a Drive check immediately after loading');
+      for (const callback of [...automatic.values()]) await callback();
+      assert.equal(reopened.run(`workspace.tasks['${cardId}'].title`), 'Atjaunota pēc pārlādes');
+      assert.equal(reopened.run('cloudState'), 'ok');
+      const savedSession = JSON.parse(localSession.get('routecheck:cloud-session'));
+      sessionStorage.setItem('routecheck:cloud-session', JSON.stringify({ ...savedSession, email: 'cits@example.com' }));
+      const different = await makeContext(url, B.storage, { globals: { sessionStorage } });
+      assert.equal(different.run('cloudTokenOk()'), false, 'a session from a different account is rejected');
+      sessionStorage.setItem('routecheck:cloud-session', JSON.stringify({ ...savedSession, expires: Date.now() - 1 }));
+      const expired = await makeContext(url, B.storage, { globals: { sessionStorage } });
+      assert.equal(expired.run('cloudTokenOk()'), false);
+      expired.run(`var oauth = {
+        initTokenClient() { return { requestAccessToken() { this.callback({access_token:'other-token', expires_in:3600}); } }; },
+        hasGrantedAllScopes() { return true; }
+      }; window.google={accounts:{oauth2:oauth}}; var google=window.google;
+      var requests=[];
+      var fetch=async path=>{requests.push(path); return {ok:true,json:async()=>({email:'cits@example.com'})}; }; `);
+      await expired.run('cloudSync(true)');
+      assert.equal(expired.run('cloudState'), 'auth');
+      assert.equal(expired.run('cloudTokenOk()'), false);
+      assert.deepEqual(Array.from(expired.run('requests')), ['https://www.googleapis.com/oauth2/v3/userinfo']);
       // Dzēšana A ierīcē neatgriežas no B.
       A.run("createTask && 0"); await A.run("createTask()"); const extra = A.run("workspace.activeId"); A.run("saveWorkspace()"); await A.run("cloudSync(true)"); await B.run("cloudSync(true)");
       assert.ok(B.run(`!!workspace.tasks['${extra}']`)); await B.run(`deleteTask('${extra}')`); await B.run("cloudSync(true)"); await A.run("cloudSync(true)");
