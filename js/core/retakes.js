@@ -50,3 +50,37 @@ function checkRetakeSubmission(fresh, index) {
         throw Error('Šim izglītojamajam jau ir saņemts pārkārtošanas darbs.');
     }
 }
+
+// Sasaista mēģinājumus pēc saglabātā iepriekšējā darba ID un dalībnieka.
+function relatedRetakeWorks(record, work) {
+    const related = [{ record, work }];
+    const visited = new Map([[record.id, new Set([work.id])]]);
+    const add = (record, work) => {
+        if (!work || visited.get(record.id)?.has(work.id)) return null;
+        if (!visited.has(record.id)) visited.set(record.id, new Set());
+        visited.get(record.id).add(work.id);
+        return { record, work };
+    };
+    let first = related[0];
+    while (first.record.retake) {
+        const { retake } = first.record;
+        const source = workspace.tasks[retake.source];
+        const previousId = retakeParticipant(retake, first.work)?.previous?.id;
+        const previous = source && add(source, source.subs?.find(s => s.id === previousId));
+        if (!previous) break;
+        related.unshift(previous);
+        first = previous;
+    }
+    const retakes = Object.values(workspace.tasks).filter(r => r.retake);
+    for (const previous of related) {
+        for (const record of retakes) {
+            if (record.retake.source !== previous.record.id) continue;
+            const next = record.subs?.find(s => retakeParticipant(record.retake, s)?.previous?.id === previous.work.id);
+            const item = add(record, next);
+            if (item) related.push(item);
+        }
+    }
+    const [original, ...repeated] = related;
+    repeated.sort((a, b) => (a.record.created || 0) - (b.record.created || 0) || a.record.id.localeCompare(b.record.id));
+    return [original, ...repeated];
+}

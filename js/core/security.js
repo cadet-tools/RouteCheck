@@ -244,7 +244,7 @@ function markWorkAway() {
     countLeave();
 }
 function markWorkReturned() {
-    if (document.hidden) return;
+    if (document.hidden || (kbCoarse() && document.hasFocus?.() === false)) return;
     workAway = false;
     $('blackout').hidden = true;
     keepAwake();
@@ -275,8 +275,14 @@ function confirmWorkExit(e) {
 window.addEventListener('beforeunload', confirmWorkExit);
 window.addEventListener('blur', () => {
     hideFieldValues();
-    if (guarding()) markWorkAway();
+    if (!guarding()) return;
+    $('blackout').hidden = false;
+    if (!kbCoarse() || document.hidden) markWorkAway();
 });
+// Mobilajā pārlūkā sistēmas pārklājums var atņemt logam fokusu, kamēr lapa joprojām ir redzama.
+document.addEventListener('beforeinput', event => {
+    if (guarding() && (document.hidden || document.hasFocus?.() === false)) event.preventDefault();
+}, true);
 window.addEventListener('focus', markWorkReturned);
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && guarding()) infoEvent('Iziets no pilnekrāna (informatīvi)'); });
 window.addEventListener('beforeprint', () => { if (page === 'student' && task().strict) { $('blackout').hidden = false; violation('Drukāšanas mēģinājums'); } });

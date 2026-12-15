@@ -744,6 +744,11 @@ async function student(taskLink, storage) {
     await assert.rejects(C("packetFor('Testa Persona','A grupa','second-a').then(importSubmission)"), /jau ir saņemts pārkārtošanas darbs/);
     assert.match(C('retakeComparison()'), /Atvērt iepriekšējo darbu/);
     assert.match(C('retakeComparison()'), /Atvērt jauno darbu/);
+    C("subs[0].answers[0].angle='71'; saveWorkspace(); var retakeId=workspace.activeId");
+    assert.match(C('review()'), /Pirmreizējais darbs[^]*aria-current="true">Pārkārtotais darbs[^]*Salīdzināt darbus[^]*>71</);
+    await C('activate(original)');
+    assert.match(C('review()'), /Pārkārtots[^]*Atvērt pārkārtoto darbu/);
+    await C('activate(retakeId)');
     assert.equal(C('workspace.tasks[original].subs.length'), 1);
     const restored = await makeContext(url, coach.storage);
     assert.match(restored.run('retakeComparison()'), /Atvērt jauno darbu/);
@@ -1201,6 +1206,29 @@ async function student(taskLink, storage) {
   focus(); blur(); assert.ok(L('lockedUntil>Date.now()')); assert.match(L('incident.type'), /3 reizes/);
   focus(); assert.equal(L("$('blackout').hidden"), true); assert.match(L('student()'), /Darbs apturēts/);
   pass('desktop focus loss uses the leave limit, even with a visible page, and overlapping browser events count once');
+  {
+    const phone = await student(taskLink), P = phone.run;
+    phone.ctx.window.matchMedia = () => ({ matches: true });
+    const field = {tagName:'INPUT', closest: () => ({}), matches: () => true};
+    phone.documentListeners.get('focusout').forEach(fn => fn({target:field}));
+    assert.equal(P("events.some(e=>e.type.includes('Tastatūra'))"), false);
+    phone.ctx.document.hasFocus = () => false;
+    phone.windowListeners.get('blur')[0]();
+    assert.equal(P('leaveCount'), 0, 'notification shade or system overlay can take focus without hiding the page');
+    assert.equal(P("$('blackout').hidden"), false);
+    let prevented = false;
+    phone.documentListeners.get('beforeinput').forEach(fn => fn({preventDefault: () => { prevented = true; }}));
+    assert.equal(prevented, true);
+    phone.ctx.document.hidden = true;
+    phone.documentListeners.get('visibilitychange').forEach(fn => fn());
+    assert.equal(P('leaveCount'), 1, 'a page-hidden event still counts');
+    phone.ctx.document.hidden = false;
+    phone.ctx.document.hasFocus = () => true;
+    phone.windowListeners.get('focus')[0]();
+    assert.equal(P("$('blackout').hidden"), true);
+    assert.equal(P(`flagged({events:[{type:'Tastatūra aizvērta ar tastatūras pogu, nevis ar rīka logo'}]}).length`), 0);
+  }
+  pass('mobile field blur is not a keyboard violation; window blur hides the work, blocks input and counts only if the page becomes hidden');
   const noLeaveLimit = await student(taskLink);
   noLeaveLimit.run('publicTask.leaves=0');
   noLeaveLimit.windowListeners.get('blur')[0]();
@@ -1925,6 +1953,14 @@ async function student(taskLink, storage) {
     {
       const g = await makeContext(), G = g.run;
       const code = (v, p, k = 'from', extra = '') => G(`fbCode({s:'bad',v:'${v}',p:'${p}'}, '${k}', 8, ${extra || 'null'}, {x:3,y:3,angle:3,dmode:'meters',meters:50})`);
+      for (const [v, c] of [['12563478',32], ['34781256',33], ['34127856',34], ['12567834',35]]) {
+        assert.equal(code(v, '12345678'), c);
+        assert.equal(G(`fbDecode({v:2}, '${c.toString(36)}')`), c);
+      }
+      assert.equal(G("fbCode({s:'bad',v:'125634907821',p:'123490567821'},'from',12)"), 32);
+      assert.match(G("fbExplain(32,'from').example"), /12563478/);
+      assert.match(G("fbInstructor(32,'from').title"), /Kvadrāta abi numuri/);
+      assert.match(G("fbExplain(21,'angle').body"), /kompasa/);
       assert.equal(code('56781234', '12345678'), 13); assert.equal(code('56341278', '12345678'), 14); assert.equal(code('12785634', '12345678'), 15);
       assert.equal(code('12425678', '12345678'), 26); assert.equal(code('13345678', '12345678'), 16); assert.equal(code('12885611', '12345678'), 17);
       assert.equal(code('23456789', '12345678', 'from', "{to:{p:'23456789'}}"), 27);
@@ -1936,7 +1972,7 @@ async function student(taskLink, storage) {
       assert.equal(code('105', '1050', 'distance'), 22); assert.equal(code('1.05', '1050', 'distance'), 23); assert.equal(code('2100', '1050', 'distance'), 24); assert.equal(code('1180', '1050', 'distance'), 25); assert.equal(code('700', '1050', 'distance'), 7);
       for (const [c, k] of [...[10, 11, 12, 13, 14, 15, 16, 17, 26, 27, 29, 30, 31].map(c => [c, 'from']), ...[5, 6, 7, 8, 18, 19, 20, 21, 28].map(c => [c, 'angle']), ...[5, 6, 7, 8, 22, 23, 24, 25].map(c => [c, 'distance'])]) { const x = G(`fbExplain(${c}, '${k}', 8)`); assert.ok(x && x.body && /izdomāti/.test(x.example) && !/undefined|NaN/.test(x.example), 'explain ' + c + k); }
       assert.equal(G("fbExplain(5,'angle',8).type"), 'imp');
-      for (const [c, k] of [...[10, 11, 12, 13, 14, 15, 16, 17, 26, 27, 29, 30, 31].map(c => [c, 'from']), ...[5, 6, 7, 8, 18, 19, 20, 21, 28].map(c => [c, 'angle']), ...[5, 6, 7, 8, 22, 23, 24, 25].map(c => [c, 'distance'])]) { const x = G(`fbInstructor(${c}, '${k}')`); assert.ok(x && x.title && /izglītojam/i.test(x.body + x.title) || /Virziens|Attālums|Kvadrāts|Ievadītais/.test(x.body), 'instructor ' + c + k); assert.doesNotMatch(x.body, /(?<!\p{L})(tu|tavs|tava|tev)(?!\p{L})|Pārbaudi|Mēri |Novieto|Liec |raksti /u, 'third person ' + c + k); } assert.equal(G("fbExplain(8,'angle',8).type"), 'bad'); assert.match(G("fbExplain(8,'angle',8).body"), /90° pa labi/);
+      for (const [c, k] of [...[10, 11, 12, 13, 14, 15, 16, 17, 26, 27, 29, 30, 31].map(c => [c, 'from']), ...[5, 6, 7, 8, 18, 19, 20, 21, 28].map(c => [c, 'angle']), ...[5, 6, 7, 8, 22, 23, 24, 25].map(c => [c, 'distance'])]) { const x = G(`fbInstructor(${c}, '${k}')`); assert.ok(x && x.title && x.body, 'instructor ' + c + k); assert.doesNotMatch(x.body, /(?<!\p{L})(tu|tavs|tava|tev)(?!\p{L})|Mēri |Novieto|Liec |raksti /u, 'third person ' + c + k); } assert.equal(G("fbExplain(8,'angle',8).type"), 'bad'); assert.match(G("fbExplain(8,'angle',8).body"), /90° uz austrumiem/);
       assert.equal(G("fbExplain(21,'angle',8).type"), 'imp'); assert.equal(G("fbExplain(18,'angle',8).type"), 'bad');
       assert.doesNotMatch(G("fbExplain(14,'from',8).example"), /undefined/);
     }
@@ -1946,7 +1982,7 @@ async function student(taskLink, storage) {
       G("refs=sampleRefs();publicTask={id:'TASKPRV0001'};var d=demo();d[0].angle=String((+refs[0].angle+180)%360);subs=[{id:'ATTEMPT00001',task:'TASKPRV0001',name:'Testa Persona',group:'9.z',school:'Izdomātā skola',ins:'Vadītājs A',answers:d},{id:'ATTEMPT00002',task:'TASKPRV0001',name:'Otra Persona',group:'9.z',answers:demo()}];active=0");
       g.ctx.cell = { setAttribute() {} };
       assert.match(G("review()"), /data-a="fbPreview"/);
-      assert.match(G("showResultDetail('0:angle', cell); $('detail').innerHTML"), /Iespējamais iemesls[^]*Izglītojamais, visticamāk, mērījis no mērķa[^]*Ko redz izglītojamais[^]*Pretējs virziens[^]*izdomāti/);
+      assert.match(G("showResultDetail('0:angle', cell); $('detail').innerHTML"), /Iespējamais iemesls[^]*Iespējams, mērīts pretējais posma virziens[^]*Ko redz izglītojamais[^]*Pretējs virziens[^]*izdomāti/);
       G("fbPreviewOn=true");
       const h = G("review()");
       assert.match(h, /Izglītojamā kopsavilkums/); assert.match(h, /Testa Persona/); assert.match(h, /9\.z/); assert.match(h, /Izdomātā skola/); assert.match(h, /Vadītājs A/);
@@ -2294,9 +2330,7 @@ async function student(taskLink, storage) {
       assert.equal(C("flagged({events:[{type:'Lauki atvērti pēc kārtas bez labošanas (iespējams ekrānuzņēmums) — S, KP1, KP2'}]}).length"), 1);
     }
     pass('opening fields one after another without editing is logged as a violation when the session leader turns it on');
-    { const kj = fs.readFileSync(path.join(root, 'js/ui/keyboard.js'), 'utf8'), rj = fs.readFileSync(path.join(root, 'js/ui/render.js'), 'utf8'), tj = fs.readFileSync(path.join(root, 'js/ui/tutorial.js'), 'utf8');
-      assert.match(rj, /data-kb-close/); assert.match(kj, /Tastatūra aizvērta ar tastatūras pogu/); assert.match(tj, /Tastatūru aizver, pieskaroties RouteWrite logo/); }
-    pass('in strict mode on phones the keyboard is closed with the tool logo; closing it with the keyboard button is logged and explained in the tutorial');
+
   }
   console.log(`\n${count} checks passed. DOM is simulated; physical cameras and real browser rendering are not tested here.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

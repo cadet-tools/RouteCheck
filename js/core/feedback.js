@@ -18,8 +18,8 @@ function band(x, lims) { let i = 0; while (i < lims.length && x > lims[i]) i++; 
 // 6.19: kļūdas iemesls. row — posma šūnas (lai atpazītu sajauktus „no”/„uz”), t — posma pielaides.
 // Jaunie kodi: 18 leņķis ~180°, 19 ~90°, 20 mērīts pretēji pulksteņa rādītājam, 21 leņķis neprecīzs,
 // 22 attālums ×10, 23 ×1000 (km), 24 ×2 (cits mērogs), 25 attālums neprecīzs, 26 koordinātes neprecīzas, 27 ievadīts otrs punkts,
-// 28 nolasīta otra transportiera skala (v + p ≈ 180°), 29 kvadrāta numura cipari otrādi (25 → 52), 30 divi blakus cipari otrādi,
-// 31 punkta cipari kvadrātā otrādi (37 → 73). Otrai daļai jābūt pareizai vai gandrīz pareizai. 6.19.1: skaidrojumi arī novirzes intervāliem (5–8) un X/Y kļūdām (10–12).
+// 28 atbilžu summa ap 180° (v + p ≈ 180°), 29 kvadrāta numura cipari otrādi (25 → 52), 30 divi blakus cipari otrādi,
+// 31 punkta cipari kvadrātā otrādi (37 → 73). Otrai daļai jābūt pareizai vai gandrīz pareizai. Kodi 32–35 ir ciparu grupējumi. 6.19.1: skaidrojumi arī novirzes intervāliem (5–8) un X/Y kļūdām (10–12).
 function fbCode(c, k, digits = 8, row = null, t = null) {
     if (c.s === 'off') return 0;
     if (c.s === 'ok') return 1;
@@ -37,9 +37,13 @@ function fbCode(c, k, digits = 8, row = null, t = null) {
         if (vx === py && vy === px) return 13;
         const unit = 10 ** (5 - half), floor = Math.floor(100 / unit), dx0 = Math.abs(+vx - +px), dy0 = Math.abs(+vy - +py);
         const nearCoord = t && Number.isFinite(+t.x) && Number.isFinite(+t.y) && dx0 <= Math.max(3 * +t.x, floor) && dy0 <= Math.max(3 * +t.y, floor);
-        if (half === 2) return nearCoord ? 26 : vx !== px && vy !== py ? 12 : vx !== px ? 10 : 11;
+        if (half === 2) return vx !== px && vy !== py ? 12 : vx !== px ? 10 : 11;
         const gx = vx.slice(0, 2), gy = vy.slice(0, 2), pgx = px.slice(0, 2), pgy = py.slice(0, 2);
         const dx = vx.slice(2), dy = vy.slice(2), pdx = px.slice(2), pdy = py.slice(2);
+        const arrangements = [pgx + pgy + pdx + pdy, pdx + pdy + pgx + pgy, pdx + pgx + pdy + pgy, pgx + pgy + pdy + pdx];
+        // Atpazīst iesniegto ciparu izkārtojumu; rakstīšanas laiki un starpvērtības te nav zināmas.
+        const arrangement = arrangements.indexOf(v);
+        if (arrangement >= 0 && arrangement === arrangements.lastIndexOf(v)) return 32 + arrangement;
         if (pgx !== pgy && gx === pgy && gy === pgx && dx === pdx && dy === pdy) return 14;
         if (pdx !== pdy && gx === pgx && gy === pgy && dx === pdy && dy === pdx) return 15;
         // 6.19.1: katru daļu (X, Y) vērtē atsevišķi — atrod ciparu apmaiņas vienā daļā, ja otra daļa ir pareiza vai gandrīz pareiza.
@@ -60,7 +64,7 @@ function fbCode(c, k, digits = 8, row = null, t = null) {
             if (one('ptFlip')) return 31;
             if (one('swap')) return 30;
         }
-        if (nearCoord) return 26;
+        if (nearCoord && gx === pgx && gy === pgy) return 26;
         if ((gx !== pgx || gy !== pgy) && dx === pdx && dy === pdy) return 16;
         if (gx === pgx && gy === pgy) return 17;
         return vx !== px && vy !== py ? 12 : vx !== px ? 10 : 11;
@@ -97,23 +101,27 @@ const FB_COORD = {
     29: uiText('Kvadrāta numura cipari ierakstīti otrādi'),
     30: uiText('Divi blakus cipari ierakstīti otrādi'),
     31: uiText('Kvadrāts pareizs, punkta cipari kvadrātā ierakstīti otrādi'),
-    27: uiText('Ievadītas otra punkta koordinātes („no” un „uz” sajaukti)')
+    27: uiText('Ievadītas otra punkta koordinātes („no” un „uz” sajaukti)'),
+    32: uiText('Kvadrāta abi numuri ierakstīti sākumā'),
+    33: uiText('Abi attālumi kvadrātā ierakstīti sākumā'),
+    34: uiText('Abās asīs attālums ierakstīts pirms kvadrāta numura'),
+    35: uiText('Kvadrāta numuri grupēti, attālumi samainīti'),
 };
 const FB_SHORT = {
     18: () => uiText('Pretējs virziens (atšķirība ap 180°)'),
     19: () => uiText('Virziens pagriezts par ap 90°'),
     20: () => uiText('Mērīts pretēji pulksteņa rādītāja virzienam'),
-    21: () => uiText('Virziens pareizs, nolasīts neprecīzi'),
+    21: () => uiText('Neliela novirze no pareizā leņķa'),
     22: () => uiText('Attālums 10 reizes par lielu vai mazu'),
-    23: () => uiText('Attālums kilometros, nevis metros'),
-    24: () => uiText('Attālums pārrēķināts ar citu mērogu'),
+    23: () => uiText('Iespējama kilometru un metru sajaukšana'),
+    24: () => uiText('Attālums apmēram divreiz lielāks vai mazāks'),
     25: () => uiText('Attālums nomērīts neprecīzi'),
-    28: () => uiText('Nolasīta otra transportiera skala')
+    28: () => uiText('Leņķu summa ap 180°')
 };
 // Kas notika un kā labot: veids (neprecizitāte vai kļūda), skaidrojums un piemērs ar izdomātiem skaitļiem.
 // Pareizās atbildes netiek rādītas — piemēri vienmēr ir izdomāti.
 function fbSample(digits) {
-    const half = digits / 2, x = '1234'.slice(0, half), y = '5678'.slice(0, half), sq = half >= 3 ? 2 : half;
+    const half = digits / 2, x = '123490'.slice(0, half), y = '567821'.slice(0, half), sq = half >= 3 ? 2 : half;
     const c = (a, b) => a + '\u00a0' + b;
     return { half, x, y, sq, c, ok: c(x, y) };
 }
@@ -122,32 +130,36 @@ function fbExplain(code, k, digits = 8) {
     const mod = (a, i, d) => a.slice(0, i) + String((+a[i] + d + 10) % 10) + a.slice(i + 1);
     const ex = (good, bad) => uiText`Piemērs (izdomāti skaitļi): pareizi ${good}, ievadīts ${bad}.`;
     const e = {
+        32: [uiText('Pirmie četri cipari atbilst X un Y kilometru kvadrāta numuriem. Pēc tiem seko abi attālumi kvadrātā. Raksti visu X daļu un tad visu Y daļu.'), ex(ok, x.slice(0, sq) + y.slice(0, sq) + x.slice(sq) + y.slice(sq))],
+        33: [uiText('Ievadītie cipari sākas ar abiem attālumiem kvadrātā. Katras ass daļā vispirms raksti kilometru kvadrāta numuru un tad attālumu kvadrātā.'), ex(ok, x.slice(sq) + y.slice(sq) + x.slice(0, sq) + y.slice(0, sq))],
+        34: [uiText('Katrā pusē attāluma cipari ir pirms kilometru kvadrāta numura. Abās asīs sāc ar kvadrāta numuru.'), ex(ok, x.slice(sq) + x.slice(0, sq) + y.slice(sq) + y.slice(0, sq))],
+        35: [uiText('Abi kvadrāta numuri ir sākumā, un aiz tiem attālums Y ir pirms attāluma X. Raksti kvadrāta numuru un attālumu X daļā, tad to pašu Y daļā.'), ex(ok, x.slice(0, sq) + y.slice(0, sq) + y.slice(sq) + x.slice(sq))],
         13: [uiText('Koordinātes raksta noteiktā secībā: vispirms X — vertikālās līnijas numurs (ej pa labi), tad Y — horizontālās līnijas numurs (ej uz augšu). Šeit abas daļas ierakstītas otrādi.'), ex(ok, c(y, x))],
         14: [uiText('Punkta vieta kvadrātā ir pareiza, bet kilometru kvadrāta numuri (pirmie divi cipari katrā daļā) ierakstīti otrādi. Kvadrātu nolasa pēc tā apakšējā kreisā stūra: vispirms vertikālās līnijas numurs, tad horizontālās.'), ex(ok, c(pt(y, x), pt(x, y)))],
         15: [uiText('Kilometru kvadrāts ir pareizs, bet punkta attālumi kvadrātā (pēdējie cipari katrā daļā) ierakstīti otrādi. Kvadrātā vispirms mēri, cik tālu punkts ir pa labi no kreisās līnijas (X), tad cik augstu virs apakšējās līnijas (Y).'), ex(ok, c(pt(x, y), pt(y, x)))],
         16: [uiText('Punkta vieta kvadrātā ir pareiza, bet nolasīts cits kilometru kvadrāts. Bieži nolasa augšējo vai labo līniju. Kvadrāta numurs ir tā apakšējā kreisā stūra līniju numuri.'), ex(ok, c(mod(x, 1, 1), y))],
         17: [uiText('Kilometru kvadrāts ir pareizs, bet punkts tajā nomērīts nepareizi. Mēri no kvadrāta apakšējā kreisā stūra: pa labi (X) un uz augšu (Y). Lieto koordinātu mērītāju ar kartes mērogu.'), ex(ok, c(x.slice(0, sq) + '8'.repeat(half - sq), y.slice(0, sq) + '1'.repeat(half - sq)))],
-        26: [uiText('Kvadrāts un virziens ir pareizi, bet punkts nomērīts mazliet nobīdīts — tā ir neprecizitāte, nevis kļūda izpratnē. Koordinātu mērītāju novieto tieši uz punkta centra un nolasi rūpīgāk.'), ex(ok, c(mod(x, half - 1, 1), mod(y, half - 1, -1)))],
-        27: [uiText('Šajā laukā ierakstītas otra punkta koordinātes: „no” un „uz” sajaukti vai ierakstīti ne tajā laukā. „No” ir punkts, kur atrodies, „uz” — punkts, uz kuru ej.'), uiText`Piemērs (izdomāti skaitļi): „no” ${ok}, „uz” ${c('2345'.slice(0, half), '6789'.slice(0, half))} — „no” laukā ierakstīts ${c('2345'.slice(0, half), '6789'.slice(0, half))}.`],
-        18: [uiText('Izmērīts pretējais virziens. Iespējamie iemesli: mērīts no mērķa uz sākuma punktu, nevis no sākuma punkta uz mērķi; vai kompasa vai transportiera ziemeļu bulta (0°) bija pagriezta uz kartes apakšu, nevis uz kartes augšu (ziemeļiem). Direkcijas leņķi mēra no ziemeļiem pulksteņa rādītāja virzienā, no punkta, kur atrodies, uz punktu, uz kuru ej.'), ex('60°', '240°')],
-        19: [uiText('Virziens pagriezts par ceturtdaļu apļa. Visticamāk, kompasa vai transportiera ziemeļu bulta (0°) bija pagriezta uz kartes sāniem (austrumiem vai rietumiem), nevis uz kartes augšu. Pirms mērīšanas novieto 0° paralēli vertikālajām koordinātu līnijām, uz kartes augšu.'), ex('60°', uiText('150° vai 330°'))],
-        20: [uiText('Leņķis mērīts pretēji pulksteņa rādītāja virzienam vai nolasīts no otras skalas. Direkcijas leņķi vienmēr skaita no ziemeļiem pulksteņa rādītāja virzienā.'), ex('60°', '300°')],
-        21: [uiText('Virziens ir pareizs, bet nolasīts neprecīzi — tā ir neprecizitāte, nevis kļūda izpratnē. Novieto transportiera centru tieši uz sākuma punkta, novelc taisnu līniju līdz mērķim un turi 0° paralēli vertikālajām līnijām.'), ex('60°', '68°')],
-        22: [uiText('Pārrēķinot no kartes uz dabu, sajaukti centimetri un milimetri. Mērogā 1:25 000 1 cm kartē ir 250 m dabā, 1 mm — 25 m.'), ex(uiText('4,2 cm → 1050 m'), uiText('105 m vai 10 500 m'))],
-        23: [uiText('Attālums ierakstīts kilometros. Šeit to raksta metros.'), ex('1050', '1,05')],
-        24: [uiText('Pārrēķināts ar citu kartes mērogu, piemēram, 1:50 000 vietā 1:25 000. Pārbaudi mērogu kartes malā.'), ex(uiText('4 cm mērogā 1:25 000 = 1000 m'), uiText('2000 m (mērogs 1:50 000)'))],
-        25: [uiText('Attālums nomērīts aptuveni pareizi, bet neprecīzi — tā ir neprecizitāte, nevis kļūda izpratnē. Liec lineālu tieši no viena punkta centra līdz otra centram un nolasi milimetros.'), ex('1050 m', '1200 m')],
+        26: [uiText('Kvadrāta numuri sakrīt, bet punkta novietojums tajā ir nedaudz nobīdīts. Mēri līdz punkta centram.'), ex(ok, c(mod(x, half - 1, 1), mod(y, half - 1, -1)))],
+        27: [uiText('Šajā laukā ierakstītas otra punkta koordinātes: „no” un „uz” sajaukti vai ierakstīti ne tajā laukā. „No” ir punkts, kur atrodies, „uz” — punkts, uz kuru ej.'), uiText`Piemērs (izdomāti skaitļi): „no” ${ok}, „uz” ${c('234509'.slice(0, half), '678912'.slice(0, half))} — „no” laukā ierakstīts ${c('234509'.slice(0, half), '678912'.slice(0, half))}.`],
+        18: [uiText('Leņķis atšķiras par aptuveni 180°. Pārbaudi posma virzienu no sākuma punkta uz mērķi un atlasi kartes tīkla ziemeļus par 0°. Skaiti grādus pulksteņa rādītāja virzienā.'), ex('60°', '240°')],
+        19: [uiText('Leņķis atšķiras par aptuveni 90°. Pārbaudi, vai kompasa kapsulas orientēšanas līnijas ir paralēlas kartes ziemeļu–dienvidu tīkla līnijām un 0° ir vērsts uz tīkla ziemeļiem.'), ex('60°', uiText('150° vai 330°'))],
+        20: [uiText('Atbilde atbilst leņķim, kas skaitīts pretējā virzienā. No kartes tīkla ziemeļiem grādus skaiti pulksteņa rādītāja virzienā.'), ex('60°', '300°')],
+        21: [uiText('Leņķis ir tuvu pareizajam. Izlīdzini kompasa pamatnes malu no sākuma punkta uz mērķi un kapsulas orientēšanas līnijas ar kartes tīklu. Nolasi grādus pie atskaites atzīmes.'), ex('60°', '68°')],
+        22: [uiText('Atšķirība ir aptuveni desmitkārtīga. Pārbaudi kartē nolasīto mērvienību un pārrēķinu metros.'), ex(uiText('4,2 cm → 1050 m'), uiText('105 m vai 10 500 m'))],
+        23: [uiText('Atšķirība ir aptuveni tūkstoškārtīga. Pārbaudi pārrēķinu starp kilometriem un metriem. Atbildi ieraksti metros.'), ex('1050', '1,05')],
+        24: [uiText('Vērtības atšķiras aptuveni divas reizes. Pārbaudi kartes mērogu un pārrēķinu metros.'), ex(uiText('4 cm mērogā 1:25 000 = 1000 m'), uiText('2000 m (mērogs 1:50 000)'))],
+        25: [uiText('Attālums ir tuvu pareizajam. Pārbaudi, vai lineāls savieno abu punktu centrus, un nolasījumu pārrēķini metros.'), ex('1050 m', '1200 m')],
         29: [uiText('Kilometru kvadrāta numura divi cipari ierakstīti otrādi (piem., 25 vietā 52), tāpēc punkts ir pavisam citā kvadrātā. Punkts kvadrātā nomērīts pareizi vai gandrīz pareizi. Nolasot līnijas numuru, raksti ciparus tādā secībā, kādā tie ir uzrakstīti kartes malā.'), ex(ok, c(x[1] + x[0] + x.slice(2), y))],
         30: [uiText('Divi blakus cipari ierakstīti otrādi — visticamāk, pārrakstīšanās kļūda, nevis mērīšanas kļūda. Pirms iesniegšanas pārlasi koordinātes cipars pa ciparam.'), ex(ok, c(half >= 3 ? x[0] + x[2] + x[1] + x.slice(3) : x[1] + x[0], y))],
         31: [uiText('Kilometru kvadrāts ir pareizs, bet punkta divi cipari kvadrātā vienā asī ierakstīti otrādi (piem., 37 vietā 73). Ar koordinātu mērītāju vispirms nolasi lielo iedaļu, tad mazo, un raksti tos šajā secībā.'), ex(ok, c(x.slice(0, half - 2) + x[half - 1] + x[half - 2], y))],
-        28: [uiText('Transportierim ir divas skalas — ārējā un iekšējā, kas skaita pretējos virzienos. Nolasīts no otras skalas, tāpēc ievadītais un pareizais leņķis kopā dod ap 180°. Pirms nolasīšanas pārbaudi, kura skala sākas ar 0° ziemeļos un aug pulksteņa rādītāja virzienā.'), ex('60°', '120°')],
+        28: [uiText('Ievadītais un pareizais leņķis kopā ir aptuveni 180°. Pārbaudi, kuru kartes tīkla virzienu izmantoji par 0° un kurā virzienā skaitīji.'), ex('60°', '120°')],
         10: [uiText('Nepareiza X daļa (pirmā puse) — punkts nobīdīts pa labi vai pa kreisi. Iespējamie iemesli: nolasīta vertikālā līnija pa labi no punkta, nevis pa kreisi; attālums mērīts no labās līnijas; cipars kļūdaini pārrakstīts. X vienmēr nolasa no tuvākās vertikālās līnijas pa kreisi no punkta.'), ex(ok, c(mod(x, sq - 1, 1), y))],
         11: [uiText('Nepareiza Y daļa (otrā puse) — punkts nobīdīts uz augšu vai uz leju. Iespējamie iemesli: nolasīta horizontālā līnija virs punkta, nevis zem tā; attālums mērīts no augšējās līnijas uz leju; cipars kļūdaini pārrakstīts. Y vienmēr nolasa no tuvākās horizontālās līnijas zem punkta.'), ex(ok, c(x, mod(y, sq - 1, 1)))],
         12: [uiText('Nepareizas abas daļas. Iespējamie iemesli: noteikts cits punkts (blakus kontrolpunkts vai līdzīgs objekts kartē); ierakstītas cita posma koordinātes; sajaukts, kurš punkts ir „no” un kurš „uz”. Vispirms kartē atrodi pareizo punktu pēc apraksta, tad nolasi tā koordinātes.'), ex(ok, c(mod(x, sq - 1, 2), mod(y, sq - 1, -1)))],
-        angle5: [uiText('Virziens gandrīz pareizs, bet nolasīts neprecīzi. Novieto transportiera centru tieši uz sākuma punkta un 0° paralēli vertikālajām līnijām.'), ex('60°', '66°')],
-        angle6: [uiText('Virziens aptuveni pareizs, bet novirze ir liela. Iespējamie iemesli: transportiera centrs nebija uz sākuma punkta; līnija vilkta garām mērķa centram; 0° nebija paralēli vertikālajām līnijām (transportieris sašķiebts); nolasīta blakus iedaļa (piem., iedaļas pa 2°, bet skaitītas pa 1°).'), ex('60°', '80°')],
-        angle7: [uiText('Virziens būtiski atšķiras. Iespējamie iemesli: mērīts uz citu punktu (blakus kontrolpunktu vai citu objektu); mērīts no cita sākuma punkta (piem., no iepriekšējā kontrolpunkta); transportieris pagriezts, un 0° nebija uz ziemeļiem. Pārbaudi, vai uz kartes novilktā līnija tiešām savieno abus posma punktus.'), ex('60°', '110°')],
-        angle8: [uiText('Virziens vērsts uz pavisam citu pusi. Iespējamie iemesli: ziemeļu bulta (0°) pagriezta uz kartes apakšu vai sāniem; mērīts no mērķa uz sākumu; nolasīta otra transportiera skala; mērīts pretēji pulksteņa rādītājam; ierakstīts cita posma leņķis. Pārbaudi ar aci: 0° ir uz kartes augšu, 90° pa labi, 180° uz leju, 270° pa kreisi — vai tava atbilde rāda uz to pusi, kur ir mērķis?'), ex('60°', '200°')],
+        angle5: [uiText('Leņķa novirze ir neliela. Pārbaudi kompasa pamatnes novietojumu un nolasījumu pie atskaites atzīmes.'), ex('60°', '66°')],
+        angle6: [uiText('Pārbaudi, vai kompasa mala savieno abu punktu centrus un kapsulas orientēšanas līnijas ir paralēlas kartes ziemeļu–dienvidu tīkla līnijām.'), ex('60°', '80°')],
+        angle7: [uiText('Pārbaudi, vai kompasa pamatnes mala savieno pareizos posma punktus un virziena bulta ir no sākuma uz mērķi.'), ex('60°', '110°')],
+        angle8: [uiText('Pārbaudi posma virzienu pēc kartes tīkla: 0° uz ziemeļiem, 90° uz austrumiem, 180° uz dienvidiem un 270° uz rietumiem. Tad atkārto mērījumu no sākuma uz mērķi.'), ex('60°', '200°')],
         distance5: [uiText('Attālums gandrīz pareizs, bet nomērīts neprecīzi. Liec lineālu no punkta centra līdz punkta centram un nolasi milimetros.'), ex('1050 m', '1120 m')],
         distance6: [uiText('Attālums aptuveni pareizs, bet novirze ir liela. Iespējamie iemesli: mērīts no punkta malas, nevis centra; lineāls nebija taisni starp punktiem; nolasīti tikai pilni centimetri bez milimetriem; noapaļots pārāk rupji pārrēķinā.'), ex('1050 m', '1250 m')],
         distance7: [uiText('Attālums būtiski atšķiras. Iespējamie iemesli: mērīts līdz citam punktam; mērīts no lineāla malas, nevis no 0 atzīmes; kļūda, reizinot ar mērogu. Pārbaudi: mērogā 1:25 000 1 mm kartē ir 25 m dabā.'), ex('1050 m', '1500 m')],
@@ -167,29 +179,33 @@ function fbInstructor(code, k) {
         10: [uiText('Nepareiza X daļa'), uiText('Izglītojamais nepareizi noteicis X (pirmo pusi) — punkts nobīdīts pa labi vai pa kreisi. Iespējams, nolasīta vertikālā līnija pa labi no punkta, mērīts no labās līnijas vai cipars kļūdaini pārrakstīts.')],
         11: [uiText('Nepareiza Y daļa'), uiText('Izglītojamais nepareizi noteicis Y (otro pusi) — punkts nobīdīts uz augšu vai uz leju. Iespējams, nolasīta horizontālā līnija virs punkta, mērīts no augšējās līnijas vai cipars kļūdaini pārrakstīts.')],
         12: [uiText('Nepareizas abas daļas'), uiText('Izglītojamais, visticamāk, noteicis citu punktu (blakus kontrolpunktu vai līdzīgu objektu), ierakstījis cita posma koordinātes vai sajaucis „no” un „uz”.')],
+        32: [uiText('Kvadrāta abi numuri ierakstīti sākumā'), uiText('Pirmie četri cipari atbilst X un Y kilometru kvadrāta numuriem; pēc tiem seko attālumi kvadrātā. Šāds izkārtojums sajauc abu asu daļas.')],
+        33: [uiText('Abi attālumi kvadrātā ierakstīti sākumā'), uiText('Ievadē abi attālumi kvadrātā ir pirms abiem kvadrāta numuriem.')],
+        34: [uiText('Abās asīs attālums ierakstīts pirms kvadrāta numura'), uiText('Atbildes katrā pusē attāluma cipari ir pirms attiecīgā kvadrāta numura.')],
+        35: [uiText('Kvadrāta numuri grupēti, attālumi samainīti'), uiText('Abi kvadrāta numuri ir sākumā, un aiz tiem attālums Y ir pirms attāluma X.')],
         13: [uiText('X un Y sajaukti vietām'), uiText('Izglītojamais ierakstījis vispirms Y, tad X. Pareizā secība: vispirms vertikālās līnijas numurs (pa labi), tad horizontālās (uz augšu).')],
         14: [uiText('Kvadrāta X un Y sajaukti vietām'), uiText('Punkta vieta kvadrātā ir pareiza, bet izglītojamais sajaucis kilometru kvadrāta numurus starp X un Y.')],
         15: [uiText('Punkta X un Y kvadrātā sajaukti vietām'), uiText('Kvadrāts ir pareizs, bet izglītojamais sajaucis punkta attālumus kvadrātā starp X un Y.')],
         16: [uiText('Nolasīts cits kilometru kvadrāts'), uiText('Punkts kvadrātā ir pareizs, bet izglītojamais nolasījis cita kvadrāta numuru — bieži augšējo vai labo līniju, nevis kvadrāta apakšējo kreiso stūri.')],
         17: [uiText('Kvadrāts pareizs, punkts tajā nepareizs'), uiText('Izglītojamais atradis pareizo kvadrātu, bet punktu tajā nomērījis nepareizi — iespējams, mērījis no cita stūra vai ar cita mēroga mērītāju.')],
-        26: [uiText('Punkts nomērīts neprecīzi'), uiText('Kvadrāts ir pareizs, punkts nomērīts mazliet nobīdīts — izglītojamais metodi saprot, bet mēra neprecīzi.')],
+        26: [uiText('Punkts nomērīts neprecīzi'), uiText('Kvadrāta numuri sakrīt, bet punkta novietojums tajā ir nedaudz nobīdīts.')],
         27: [uiText('Ierakstītas otra punkta koordinātes'), uiText('Izglītojamais šajā laukā ierakstījis otra posma punkta koordinātes — sajaukti „no” un „uz” vai ierakstīts ne tajā laukā.')],
         29: [uiText('Kvadrāta numura cipari otrādi'), uiText('Izglītojamais kilometru kvadrāta numuru ierakstījis otrādi (piem., 25 kā 52), tāpēc punkts ir citā kvadrātā. Punkts kvadrātā nomērīts pareizi vai gandrīz pareizi.')],
         30: [uiText('Divi blakus cipari otrādi'), uiText('Visticamāk, pārrakstīšanās, nevis mērīšanas kļūda — izglītojamais divus blakus ciparus ierakstījis otrādi.')],
         31: [uiText('Punkta cipari kvadrātā otrādi'), uiText('Kvadrāts ir pareizs, bet izglītojamais vienā asī punkta ciparus kvadrātā ierakstījis otrādi (piem., 37 kā 73) — iespējams, nolasījis mazo iedaļu pirms lielās.')],
-        18: [uiText('Pretējs virziens (ap 180°)'), uiText('Izglītojamais, visticamāk, mērījis no mērķa uz sākuma punktu vai pagriezis transportiera 0° uz kartes apakšu, nevis uz ziemeļiem.')],
-        19: [uiText('Virziens pagriezts par ap 90°'), uiText('Izglītojamā transportiera vai kompasa 0°, visticamāk, bija pagriezts uz kartes sāniem, nevis uz augšu.')],
-        20: [uiText('Mērīts pretēji pulksteņa rādītājam'), uiText('Izglītojamais leņķi skaitījis pretēji pulksteņa rādītāja virzienam vai nolasījis no otras puses.')],
-        21: [uiText('Virziens pareizs, nolasīts neprecīzi'), uiText('Izglītojamais metodi saprot, bet nolasa neprecīzi — iespējams, transportiera centrs nav tieši uz punkta vai 0° nav paralēli vertikālajām līnijām.')],
-        28: [uiText('Nolasīta otra transportiera skala'), uiText('Ievadītais un pareizais leņķis kopā dod ap 180° — izglītojamais nolasījis transportiera otru skalu, kas skaita pretējā virzienā.')],
-        22: [uiText('Attālums 10 reizes par lielu vai mazu'), uiText('Izglītojamais pārrēķinā no kartes uz dabu sajaucis centimetrus un milimetrus.')],
-        23: [uiText('Attālums kilometros'), uiText('Izglītojamais ierakstījis attālumu kilometros, nevis metros.')],
-        24: [uiText('Pārrēķināts ar citu mērogu'), uiText('Izglītojamais pārrēķinājis ar citu kartes mērogu (piem., 1:50 000 vietā 1:25 000).')],
-        25: [uiText('Attālums nomērīts neprecīzi'), uiText('Attālums aptuveni pareizs — izglītojamais metodi saprot, bet mēra neprecīzi (piem., no punkta malas vai bez milimetriem).')],
-        angle5: [uiText('Neliela leņķa novirze'), uiText('Virziens gandrīz pareizs, izglītojamais nolasījis neprecīzi.')],
-        angle6: [uiText('Leņķa novirze 10–30°'), uiText('Virziens aptuveni pareizs. Iespējams, izglītojamais nenovietoja transportiera centru uz punkta, vilka līniju garām mērķim vai transportieris bija sašķiebts.')],
-        angle7: [uiText('Leņķa novirze 30–90°'), uiText('Iespējams, izglītojamais mērījis uz citu punktu vai no cita sākuma punkta, vai transportiera 0° nebija uz ziemeļiem.')],
-        angle8: [uiText('Leņķa novirze vairāk par 90°'), uiText('Virziens pavisam cits. Iespējams, izglītojamais pagriezis 0° uz kartes apakšu vai sāniem, mērījis no mērķa uz sākumu, nolasījis otru skalu, skaitījis pretēji pulksteņa rādītājam vai ierakstījis cita posma leņķi.')],
+        18: [uiText('Pretējs virziens (ap 180°)'), uiText('Iespējams, mērīts pretējais posma virziens vai par atskaiti izmantots pretējais kartes tīkla virziens.')],
+        19: [uiText('Virziens pagriezts par ap 90°'), uiText('Apmēram 90° starpība var rasties, par atskaiti izmantojot kartes tīkla austrumu vai rietumu virzienu.')],
+        20: [uiText('Atbilst pretējam skaitīšanas virzienam'), uiText('Atbildes vērtība atbilst ievirzei, ko iegūst, grādus skaitot pretēji pulksteņa rādītāja virzienam.')],
+        21: [uiText('Neliela novirze no pareizā leņķa'), uiText('Nelielu novirzi var radīt kompasa novietojums, nolasījums pie atskaites atzīmes vai pārrakstīšanās.')],
+        28: [uiText('Leņķu summa ap 180°'), uiText('Ievadītais un pareizais leņķis kopā ir aptuveni 180°. Iespējama atskaites virziena maiņa.')],
+        22: [uiText('Attālums 10 reizes par lielu vai mazu'), uiText('Atšķirība ir aptuveni desmitkārtīga. Iespējama centimetru un milimetru sajaukšana pārrēķinā.')],
+        23: [uiText('Iespējama kilometru un metru sajaukšana'), uiText('Atšķirība ir aptuveni tūkstoškārtīga. Iespējama kilometru un metru sajaukšana.')],
+        24: [uiText('Attālums apmēram divreiz lielāks vai mazāks'), uiText('Vērtības atšķiras aptuveni divas reizes. Iespējams, pārrēķinā izmantots cits kartes mērogs.')],
+        25: [uiText('Attālums nomērīts neprecīzi'), uiText('Attālums ir tuvu pareizajam. Iespējama neliela atšķirība starp mērījuma atskaites punktiem, nolasījumu vai pārrēķinu.')],
+        angle5: [uiText('Neliela leņķa novirze'), uiText('Pārbaudāms kompasa novietojums un leņķa nolasījums.')],
+        angle6: [uiText('Leņķa novirze 10–30°'), uiText('Iespējama novirze, ja kompasa mala nesavieno punktu centrus vai kapsula nav izlīdzināta ar kartes tīklu.')],
+        angle7: [uiText('Leņķa novirze 30–90°'), uiText('Iespējams, izvēlēti citi posma punkti vai kompasa kapsula nav orientēta pēc kartes tīkla.')],
+        angle8: [uiText('Leņķa novirze vairāk par 90°'), uiText('Iespējams, sajaukts posma virziens vai par atskaiti izmantots cits kartes tīkla virziens.')],
         distance5: [uiText('Neliela attāluma novirze'), uiText('Attālums gandrīz pareizs, izglītojamais nomērījis neprecīzi.')],
         distance6: [uiText('Attāluma novirze 10–25 %'), uiText('Iespējams, izglītojamais mērījis no punkta malas, lineāls nebija taisni starp punktiem vai nolasīti tikai pilni centimetri.')],
         distance7: [uiText('Attāluma novirze 25–50 %'), uiText('Iespējams, izglītojamais mērījis līdz citam punktam, no lineāla malas vai kļūdījies, reizinot ar mērogu.')],

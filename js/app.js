@@ -631,6 +631,19 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 page = 'qr'; notice = uiText('Pārkārtošanas uzdevums izveidots.');
                 break;
             }
+            case 'retakeLinked': {
+                e.preventDefault();
+                if (standalone || previewMode || presentWin || page !== 'review') return;
+                const [recordId, workId] = JSON.parse(v);
+                if (!workspace.tasks[recordId]?.subs?.some(s => s.id === workId)) return;
+                if (workspace.activeId !== recordId) await activate(recordId);
+                rf = { g: '', s: '', i: '', l: '', q: '' };
+                active = subs.findIndex(s => s.id === workId);
+                render();
+                $('subDetail')?.focus?.({ preventScroll: true });
+                $('subDetail')?.scrollIntoView?.({ block: 'start' });
+                return;
+            }
             case 'retakeOpen': await activate(v); rf = { g: '', s: '', i: '', l: '', q: '' }; page = 'review'; break;
             case 'retakePrevious': {
                 const source = workspace.tasks[activeRecord()?.retake?.source];

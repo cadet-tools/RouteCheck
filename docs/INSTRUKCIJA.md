@@ -147,7 +147,7 @@ Datorā vari ievilkt failu attiecīgajā ielādes laukā. Tas pieejams rezerves 
 
 1. Sākotnējā uzdevuma **Rezultātos** izvēlies **Pārkārtot darbu**. Atzīmē vienu vai vairākus izglītojamos. Izglītojamo bez iepriekšēja darba vari pievienot pēc vārda un grupas.
 2. Izveido uzdevumu un parādi jauno QR izglītojamajiem, kuri pārkārto darbu. Darbu saņem no izglītojamā ar tādu pašu vārdu un grupu kā pārkārtošanas sarakstā.
-3. Pārkārtošanas uzdevuma rezultātos redzams iepriekšējais vērtējums, kas fiksēts uzdevuma izveides brīdī, un jaunais vērtējums pēc iesniegšanas. Abus darbus vari atvērt atsevišķi.
+3. Pārkārtošanas uzdevuma rezultātos redzams iepriekšējais vērtējums, kas fiksēts uzdevuma izveides brīdī, un jaunais vērtējums pēc iesniegšanas. Pirmreizējā darba rezultātos pie izglītojamā vārda redzams, ja pārkārtojums ir iesniegts. Virs tabulas pārslēdz mēģinājumu vai izvēlies **Salīdzināt darbus**, lai apskatītu mainītās atbildes.
 
 ### Aktīvas nodarbības nodošana
 
@@ -201,7 +201,7 @@ Tajā pašā ierīcē, kurā kļūda notika, atver **Par rīku** un piecas reize
 - **Grupas statuss**: *Gatava sākšanai* (QR vēl nav) → *QR rāda · gaida sākumu* (sagatavošanās, taimeris līdz sākumam) → *Notiek* (taimeris līdz beigām; bez limita — līdz „Beigt nodarbību”) → *Beigusies*. Aktīvu grupu nevar dzēst.
 - **Kas notiek, kad laiks beidzas**: izglītojamo atbildes tiek bloķētas, tās var tikai iesniegt; kas QR noskenē pēc beigām, darbu sākt nevar. **Beigt nodarbību** atzīmē grupu kā beigtu tavā ierīcē — izglītojamo telefonos laiks netiek apturēts, un tie, kam QR jau ir, vēl var iesniegt.
 - **Lauku atvēršana pēc kārtas**: **Vērtēšana un laiks → Atbilžu lauku limiti → Fiksēt lauku atvēršanu pēc kārtas bez labošanas**. Ja izglītojamais minūtes laikā atver 3 vai vairāk laukus, neko nelabojot, žurnālā tiek pierakstīts pārkāpums ar punktiem. Gala kartītes pārskatā neuzskaita; darbs netiek apturēts.
-- **Tastatūra telefonā** (godīgas izpildes režīmā): izglītojamais to aizver, pieskaroties RouteWrite logo augšā — tas paskaidrots pamācībā. Aizvēršana ar tastatūras pogu tiek pierakstīta darba žurnālā (atslēgt telefona pogu lapa nevar).
+- **Tastatūra telefonā** (godīgas izpildes režīmā): tastatūru var aizvērt ar RouteWrite logo. Lauka fokusa zudums nepierāda tastatūras pogas nospiešanu. Ja logs zaudē fokusu, rīks aizsedz darbu. Uzdevuma iziešanas noteikumi telefonā stājas spēkā, ja pārlūks ziņo, ka lapa ir paslēpta vai atstāta.
 - **Dzēšana** (grupa, kartīte, visi dati): logā ekrāna vidū redzams, kas tiks dzēsts; jāpavelk slīdnis un jāieraksta nejauši ģenerēts 5 simbolu kods.
 - **Koordinātu ievade**: **Vērtēšana un laiks → Rīki izglītojamajam → Koordinātu ievades secība**. Izglītojamais var izvēlēties pats (**Secīgi** 12345678 vai **Vispirms kvadrāts** 12__56__, tad __34__78; 6 cipariem 12_45_), vai tu nosaki vienu veidu visiem.
 - **Noņemt šo QR**: atceļ publicēšanu un laiku; kartīti var labot un publicēt no jauna. Saņemtie darbi paliek.
