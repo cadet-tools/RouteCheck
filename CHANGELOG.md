@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.26.2 — Atsevišķa pieteikšanās lapa
+- RouteCheck pieteikšanās un darba vides izvēle atveras atsevišķā lapā pirms vadītāja paneļa.
+
 ## 6.26.1 — Darba vides izvēle un Drive statuss
 - Atsevišķā sadaļā „Darba vide” redzams konts, Drive sinhronizācija un paroles ievade. Pie profila redzama aktīvā vide.
 - Izejot no darba vides, atveras izvēle. Jaunā pārlūka sesijā to piemēro automātiski tikai ar atzīmi „Atcerēties manu izvēli”. Pēdējo Google darba vidi var atvērt no šajā pārlūkā saglabātās kopijas.

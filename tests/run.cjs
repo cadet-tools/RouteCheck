@@ -2071,15 +2071,21 @@ async function student(taskLink, storage) {
       const storage = new Map(), browserSession = testSession();
       const entry = await makeContext(url, storage, { entry: true, globals: { sessionStorage: browserSession } });
       assert.equal(entry.run('page'), 'account');
-      assert.match(entry.run("$('main').innerHTML"), /Pieslēgties ar Google[^]*Turpināt lokāli/);
+      assert.match(entry.run("$('workspaceLogin').innerHTML"), /Pieslēgties ar Google[^]*Turpināt lokāli/);
+      assert.equal(entry.run("$('layout').hidden"), true);
       assert.equal(entry.run("$('nav').innerHTML"), '');
-      entry.run("title='Sākotnējā vietējā kartīte'; saveWorkspace()");
-      const localKey = entry.run('WS_KEY'), legacy = storage.get(localKey);
+      assert.equal(entry.run("workspace.activeId"), '');
+      assert.equal(entry.run("workspaceEntryUrl(true)"), url + '?login=1');
+      const original = await makeContext(url, storage);
+      original.run("title='Sākotnējā vietējā kartīte'; saveWorkspace()");
+      const localKey = original.run('WS_KEY'), legacy = storage.get(localKey);
       storage.set('routecheck:cloud', JSON.stringify({ email: testAccount.email, key: 'legacy' }));
-      entry.ctx.location.reload = () => {};
+      entry.ctx.location.replace = href => { entry.ctx.location.href = href; };
+      entry.ctx.location.search = "?login=1";
       entry.run(`authorizeGoogleWorkspace = async () => ({account: {sub:'account-a',email:'vaditajs@example.com'},
         identity:{name:'Izdomāts Vadītājs'},token:'temporary',expires:Date.now()+3600000})`);
       await entry.run('openGoogleWorkspace()');
+      assert.equal(entry.ctx.location.href, url);
       const A = await makeContext(url, storage, { globals: { sessionStorage: browserSession, navigator:{onLine:false} } });
       assert.match(A.run('WS_KEY'), /:google:account-a$/);
       assert.notEqual(A.run('title'), 'Sākotnējā vietējā kartīte');
@@ -2104,6 +2110,8 @@ async function student(taskLink, storage) {
       assert.equal(local.run('cloudLinked()'), false);
       const learner = await makeContext(url+'#scan-task', new Map(), { entry: true });
       assert.equal(learner.run('page'), 'studentStart');
+      const learnerWithQuery = await makeContext(url+'?login=1#scan-task', new Map(), { entry: true });
+      assert.equal(learnerWithQuery.run('page'), 'studentStart');
     }
     pass('Google subjects isolate offline workspaces and copy legacy data only on explicit import; learner links bypass the workspace entry');
     {
@@ -2118,7 +2126,8 @@ async function student(taskLink, storage) {
       const current = await entry({sessionStorage});
       current.run('chooseWorkspace(null, true)');
       assert.equal((await entry()).run('page'), 'home');
-      current.run('location.reload = () => {}; exitWorkspace()');
+      current.run('location.replace = href => { location.href = href; }; exitWorkspace()');
+      assert.equal(current.ctx.location.href, url + '?login=1');
       assert.equal((await entry({sessionStorage})).run('page'), 'account', 'explicit exit opens the chooser even when remembered');
       const google = await makeContext(url, storage, { account: testAccount });
       google.run("title='Atsevišķa Google kartīte'; saveWorkspace(); chooseWorkspace(workspaceAccount, false)");

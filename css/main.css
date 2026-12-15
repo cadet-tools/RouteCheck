@@ -1950,10 +1950,17 @@ button.grp-end.ghost:hover,button.grp-del:hover{border-color:var(--bad)}
 @keyframes cloudPulse{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.cloud-ind.busy svg{animation:none}}
 
-body.choosing-workspace #layout{grid-template-columns:minmax(0,1fr)}
-body.choosing-workspace #nav-panel,body.choosing-workspace #mobileInstructorNav{display:none}
-.workspace-entry{width:min(100%,520px);margin:clamp(16px,5vh,48px) auto}
-.workspace-entry button{min-height:44px}
+body.choosing-workspace #layout,
+body.choosing-workspace #mobileInstructorNav{display:none}
+body.choosing-workspace .top{position:static}
+#workspaceLogin:not([hidden]){flex:1;display:grid;place-items:center;padding:clamp(20px,5vw,56px) 16px}
+.workspace-entry{width:min(100%,440px);padding:clamp(20px,5vw,36px);margin:0}
+.workspace-entry h1{margin:0}
+.workspace-entry-actions{display:grid;gap:10px;margin-top:24px}
+.workspace-entry button,.workspace-entry-remember{min-height:44px}
+.workspace-entry-remember{margin-top:12px}
+.workspace-entry-actions button[data-a="accountCached"]{display:grid;gap:2px;white-space:normal;overflow-wrap:anywhere}
+.workspace-entry-actions small{color:var(--muted)}
 
 .profbtn:has(.profile-workspace){position:relative}
 .profile-workspace{position:absolute;inset:auto 0 0;padding:0 2px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:10px;font-weight:700;line-height:1.2}

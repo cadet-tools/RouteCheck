@@ -15,7 +15,7 @@ function toggleDesktopNav(button) {
     button.setAttribute('data-tooltip', navToggleLabel());
 }
 function navButton([p, ic, l, count, alert]) { return `<button class="nav-item ${page === p ? 'active' : ''}" data-tooltip="${E(l)}" data-a="page" data-v="${p}" ${page === p ? 'aria-current="page"' : ''}>${icon(ic)}<span>${l}</span>${count !== undefined ? `<span class="count ${alert ? 'alert' : ''}">${count}</span>` : ''}</button>`; }
-const showingWorkspaceEntry = () => !standalone && !previewMode && (page === 'account' || (page === 'privacy' && !workspaceSelection.chosen));
+const showingWorkspaceEntry = () => !standalone && !previewMode && page === 'account';
 function renderNav() {
     const entry = showingWorkspaceEntry();
     $('navControls').innerHTML = standalone || previewMode || entry || presentWin ? '' :
@@ -149,7 +149,7 @@ function renderTop() {
         : `<b>Route<span>Check</span>${standalone || previewMode ? '' : uiText('<small>nodarbību vadītāja darba vide</small>')}</b>`}`;
     const brandControl = studentBrand && page === 'student'
         ? uiText`<button type="button" class="brand brand-kb" data-kb-close aria-label="Aizvērt tastatūru (RouteWrite logo)">${brand}</button>`
-        : standalone || previewMode || presentWin
+        : standalone || previewMode || presentWin || entry
         ? `<div class="brand">${brand}</div>`
         : uiText`<button type="button" class="brand brand-reload" data-a="reloadInstructor" aria-label="Pārlādēt RouteCheck">${brand}</button>`;
     const controls = $('instructorControls');
@@ -191,7 +191,7 @@ document.addEventListener('keydown', e => {
     menu.open = false;
     menu.querySelector('summary').focus();
 });
-const privacyControl = () => uiText`<button type="button" class="privacy-trigger" data-a="privacy"${standalone || previewMode ? ' aria-haspopup="dialog" aria-controls="studentPrivacy"' : ''}>Privātuma politika</button>`;
+const privacyControl = () => uiText`<button type="button" class="privacy-trigger" data-a="privacy"${standalone || previewMode || showingWorkspaceEntry() ? ' aria-haspopup="dialog" aria-controls="studentPrivacy"' : ''}>Privātuma politika</button>`;
 function languageOptions() {
     return uiText`<div class="row language-options" role="group" aria-label="Saskarnes valoda">
         <button type="button" class="${uiLanguage === 'lv' ? 'primary' : ''}" data-a="language" data-v="lv" lang="lv" aria-pressed="${uiLanguage === 'lv'}">Latviešu</button>
@@ -206,7 +206,7 @@ function showLanguageDialog() {
     dialog.showModal();
 }
 function privacyPage() {
-    return header(uiText('Privātuma politika'), uiLanguage === 'en' ? 'RouteCheck and RouteWrite' : 'RouteCheck un RouteWrite', showingWorkspaceEntry() ? btn(uiText('Atpakaļ'), 'page', 'account') : '') + uiText('<article class="card privacy-policy" id="privacyPageBody" tabindex="-1" aria-label="Privātuma politikas teksts"></article>');
+    return header(uiText('Privātuma politika'), uiLanguage === 'en' ? 'RouteCheck and RouteWrite' : 'RouteCheck un RouteWrite') + uiText('<article class="card privacy-policy" id="privacyPageBody" tabindex="-1" aria-label="Privātuma politikas teksts"></article>');
 }
 let privacySource;
 function readPrivacyPolicy() {
@@ -232,11 +232,11 @@ async function loadPrivacyBody(container, studentView = false) {
         container.innerHTML = uiText('<p role="status">Privātuma politiku neizdevās ielādēt.</p>') + btn(uiText('Mēģināt vēlreiz'), 'privacyRetry', '', 'sm mt');
     }
 }
-function showStudentPrivacy() {
+function showStudentPrivacy(studentView = true) {
     const dialog = $('studentPrivacy');
     if (dialog.open) return;
     dialog.showModal();
-    loadPrivacyBody($('studentPrivacyBody'), true);
+    loadPrivacyBody($('studentPrivacyBody'), studentView);
 }
 function showStudentAbout() {
     if (!(standalone || previewMode) || !['student', 'studentStart', 'result'].includes(page)) return;
@@ -307,6 +307,17 @@ function currentQrText() {
     return relay.on && (page === 'transfer' || page === 'move') ? relayLink() : page === 'incidents' ? link('unlock', unlockToken) : page === 'permissions' ? link('unlock', permissionToken) : isStudent ? (lockedUntil > Date.now() ? incidentLink : receiptReturnOpen ? completionView?.returnInfo?.request : packetLink) : page === 'feedbackPresent' ? fbShow?.code : assignmentLink;
 }
 function render() {
+    const login = showingWorkspaceEntry(), entry = $('workspaceLogin');
+    document.body.classList.toggle('choosing-workspace', login);
+    $('layout').hidden = login;
+    entry.hidden = !login;
+    if (login) {
+        document.title = uiText('Pieteikšanās RouteCheck');
+        renderTop();
+        renderFoot();
+        entry.innerHTML = workspaceEntryPage();
+        return;
+    }
     refreshStudentCompletion();
     const menuFocus = document.activeElement?.classList.contains('app-menu-trigger') ? document.activeElement.id : '';
     closeSelectMenu();
@@ -325,7 +336,6 @@ function render() {
     document.body.classList.toggle('standalone', asStudent);
     document.body.classList.toggle('student-home', page === 'studentStart');
     document.body.classList.toggle('instructor', !asStudent);
-    document.body.classList.toggle('choosing-workspace', showingWorkspaceEntry());
     document.body.classList.toggle('preview', previewMode);
     document.body.classList.toggle('present', (presentMode && page === 'qr') || page === 'feedbackPresent');
     document.body.classList.toggle('hide-ans', !showAnswers && !asStudent);
@@ -337,7 +347,7 @@ function render() {
     const warn = !standalone && storageError ? `<div class="notice bad">${E(storageError)}</div>` : '';
     const editorScroll = page === 'editor' && editorTable ? document.querySelector('.editor-scroll')?.scrollLeft : 0;
     pageGroupPicker = standalone || previewMode ? '' : GROUP_PICKER_PAGES.includes(page) ? groupPicker() : GROUP_CONTEXT_PAGES.includes(page) ? groupContext() : '';
-    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(uiMessage(notice))}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, retake: retakeSetupPage, transfer: transferPage, incidents: incidentsPage, permissions: permissionsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, privacy: privacyPage, menu: menuPage, unlockError: unlockErrorPage, invalidLink: () => header(uiText('Šo QR nevar atvērt'), uiText('Palūdz nodarbību vadītājam uzdevuma vai sava rezultāta QR.')), studentStart: studentStartPage, result: feedbackPage, feedbackPresent: feedbackPresentationPage, prefs: prefsPage, account: workspaceEntryPage, workspace: workspacePage, shareOpen: shareOpenPage, move: movePage }[page] || home)();
+    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(uiMessage(notice))}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, retake: retakeSetupPage, transfer: transferPage, incidents: incidentsPage, permissions: permissionsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, privacy: privacyPage, menu: menuPage, unlockError: unlockErrorPage, invalidLink: () => header(uiText('Šo QR nevar atvērt'), uiText('Palūdz nodarbību vadītājam uzdevuma vai sava rezultāta QR.')), studentStart: studentStartPage, result: feedbackPage, feedbackPresent: feedbackPresentationPage, prefs: prefsPage, workspace: workspacePage, shareOpen: shareOpenPage, move: movePage }[page] || home)();
     if (page === 'privacy') loadPrivacyBody($('privacyPageBody'));
     if (editorScroll) document.querySelector('.editor-scroll').scrollLeft = editorScroll;
     enhanceSelectMenus();
