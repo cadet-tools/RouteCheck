@@ -745,7 +745,7 @@ async function student(taskLink, storage) {
     assert.match(C('retakeComparison()'), /Atvērt iepriekšējo darbu/);
     assert.match(C('retakeComparison()'), /Atvērt jauno darbu/);
     C("subs[0].answers[0].angle='71'; saveWorkspace(); var retakeId=workspace.activeId");
-    assert.match(C('review()'), /Pirmreizējais darbs[^]*aria-current="true">Pārkārtotais darbs[^]*Salīdzināt darbus[^]*>71</);
+    assert.match(C('review()'), /Pirmreizējais darbs[^]*aria-current="true"[^>]*>Pārkārtotais darbs[^]*Salīdzināt darbus[^]*>71</);
     await C('activate(original)');
     assert.match(C('review()'), /Pārkārtots[^]*Atvērt pārkārtoto darbu/);
     await C('activate(retakeId)');
@@ -2030,8 +2030,17 @@ async function student(taskLink, storage) {
       const o = JSON.parse(rep);
       assert.deepEqual(o.pairs, [[0, 1, 3]]); assert.deepEqual(o.copy, [[3, 11]]); assert.deepEqual(o.flagged.sort(), [0, 1, 3]);
       const h = G("standalone=false;page='review';review()");
-      assert.match(h, /<h2>Kam pievērst uzmanību<\/h2>/); assert.match(h, /att-tag">Līdzība ar Otrā Persona/); assert.match(h, /att-tag">Pārrakstīšanas paraugs/); assert.match(h, /chip warn"[^>]*>uzmanību 1</);
+      assert.match(h, /<h2>Kam pievērst uzmanību<\/h2>/); assert.match(h, /class="att-tag" data-a="reviewEvidence"[^>]*>Līdzība ar Otrā Persona/); assert.match(h, /class="att-tag" data-a="reviewEvidence"[^>]*>Pārrakstīšanas paraugs/); assert.match(h, /chip warn"[^>]*>uzmanību 1</);
       assert.match(G("active=0;review()"), /Žurnāla analīze[^]*Uzmanību[^]*Līdzība ar Otrā Persona[^]*3 vienādas nepareizās atbildes/);
+      assert.match(G("similarityEvidence(r.pairs[0], 0)"), /Kopīgās nepareizās atbildes[^]*Pirmā Persona[^]*Otrā Persona[^]*<td>17<\/td><td>17<\/td>/);
+      assert.match(G("reviewEvidence(3, actInsights(subs[3], 3, r, insightsGroup())[0])"), /Lauku ievades žurnāls[^]*6:40/);
+      assert.deepEqual(JSON.parse(G("JSON.stringify(simLcs(['A','X','B'], ['A','B','Y'], true))")), [[0, 0], [2, 1]]);
+      G(`var oddAct = delay => { activity = {f:{}, b:['calc:open','reveal','theme','preview','calc:=','dismiss','paperView','fillMode'].map((name,i)=>[i*5+delay,name])};
+        for(let i=0;i<8;i++) activity.f[(7-i)+'.2']=[i*15+delay,0,1,0,0,0]; return actPack(refs.length); };
+        subs[0].act=oddAct(5); subs[1].act=oddAct(20); var pairWithLogs=similarityReport().pairs[0];`);
+      assert.match(G("similarityEvidence(pairWithLogs, 1)"), /Kopīgās neparastās pārejas[^]*Kopīgā pogu secība[^]*Kalkulators[^]*<td>0:20<\/td><td>0:05<\/td>/);
+      G("subs[0].answers[0].angle=String((+refs[0].angle+5)%360)");
+      assert.match(G("active=0;review()"), /class="chip imp"[^>]*>1 neprecīzi/);
       const d3 = G("active=3;review()"); assert.match(d3, /Pārrakstīšanas paraugs[^]*11 lauki aizpildīti/); assert.match(d3, /Darbību žurnāls[^]*11 lauki/);
       assert.match(G("active=2;review()"), /Šim darbam nav darbību žurnāla/);
     }

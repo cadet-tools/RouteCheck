@@ -126,15 +126,15 @@ function levelDistribution(list) {
     return `<div class="rs-dist" aria-hidden="true">${segments.map(([level, tone]) => counts[level] ? `<i class="${tone}" style="flex:${counts[level]}"></i>` : '').join('')}</div>
         <div class="rs-leg">${segments.map(([level, tone]) => `<span><i class="${tone}"></i>${level} ${counts[level]}</span>`).join('')}</div>`;
 }
-const retakeWorkLink = (item, label, cls = '') => `<a class="${cls}" href="#subDetail" data-a="retakeLinked" data-v="${E(JSON.stringify([item.record.id, item.work.id]))}">${E(label)}</a>`;
+const retakeWorkButton = (item, label, cls = '') => btn(E(label), 'retakeLinked', JSON.stringify([item.record.id, item.work.id]), cls);
 function retakeDetails(attempts, selected) {
     if (attempts.length < 2) return '';
     const original = attempts[0], newest = attempts.at(-1), target = attempts.find(x => x.work === selected && x !== original) || newest;
     const label = item => item === original && !item.record.retake ? uiText('Pirmreizējais darbs')
         : attempts.length === 2 && !original.record.retake ? uiText('Pārkārtotais darbs') : uiText`Pārkārtotais darbs ${attempts.indexOf(item) + (original.record.retake ? 1 : 0)}`;
     const nav = attempts.map(item => item.work === selected
-        ? `<span class="chip ok" aria-current="true">${E(label(item))}</span>`
-        : retakeWorkLink(item, label(item))).join('');
+        ? `<button type="button" class="primary" aria-current="true" aria-disabled="true">${E(label(item))}</button>`
+        : retakeWorkButton(item, label(item))).join('');
     const values = (item, i, k) => String(item.work.answers?.[i]?.[k] ?? '');
     const length = Math.max(original.record.refs.length, target.record.refs.length);
     const rows = Array.from({ length }, (_, i) => fields.map(([k, field]) => {
@@ -145,7 +145,7 @@ function retakeDetails(attempts, selected) {
         return `<tr><th scope="row">${E(leg)} · ${E(field)}</th><td>${E(before || '–')}</td><td>${E(after || '–')}</td></tr>`;
     }).join('')).join('');
     return uiText`<div class="retake-switch mt no-print"><nav class="row" aria-label="Izglītojamā mēģinājumi">${nav}</nav>
-        <details><summary>Salīdzināt darbus</summary>
+        <details><summary class="btn">${icon('chevDown')}Salīdzināt darbus</summary>
             ${rows ? uiText`<div class="scroll mt-s" tabindex="0" role="region" aria-label="Mainītās atbildes"><table class="rs-table"><thead><tr><th>Posms un lauks</th><th>${E(label(original))}</th><th>${E(label(target))}</th></tr></thead><tbody>${rows}</tbody></table></div>`
             : uiText('<p class="muted mt-s">Atbildes abos darbos sakrīt.</p>')}
         </details></div>`;
@@ -161,6 +161,8 @@ function review() {
     if (fbPreviewOn && instructor) return feedbackPreviewPage(idx);
     const links = instructor ? new Map(idx.map(i => [i, relatedRetakeWorks(activeRecord(), subs[i])])) : new Map();
     const s = subs[active], r = assess(s), all = subs.map(assess), sh = idx.map(i => all[i]), pos = idx.indexOf(active), hasIns = subs.some(x => (x.ins || '').trim());
+    const tones = r.rows.map((row, i) => fields.map(([k]) => cellTone(i, k, row[k])));
+    const imp = tones.flat().filter(x => x === 'imp').length;
     const avg = Math.round(sh.reduce((n, x) => n + x.pct, 0) / sh.length), showMark = cfg.gradeMode !== 'procenti', hasTime = subs.some(x => x.dur != null), hasLeaves = subs.some(x => x.leaves);
     const useLevels = gradingUsesLevels(), useGrades = gradingUsesGrades();
     const tone = pct => {
@@ -183,41 +185,98 @@ function review() {
         `<div class="row mt no-print">${btn(uiText('Lejupielādēt CSV'), 'csv', 'summary', 'primary sm')}${btn(uiText('CSV pa laukiem'), 'csv', 'detail', 'sm')}${btn(uiText('Drukāt'), 'print', '', 'sm')}${showAll}</div>${missingTask}` +
         uiText`<div class="print-only"><table class="results"><thead><tr><th>Nr.</th><th>Vārds, uzvārds</th><th>Grupa</th><th>Skola</th>${hasIns ? uiText('<th>Nodarbību vadītājs</th>') : ''}<th>Punkti</th><th>%</th>${showMark ? uiText('<th>Vērtējums</th>') : ''}<th>Kļūdas</th>${hasTime ? uiText('<th>Laiks</th>') : ''}<th>Pārk.</th></tr></thead><tbody>${idx.map((i, n) => { const x = subs[i], a = all[i]; return `<tr><td>${n + 1}</td><td>${E(x.name)}</td><td>${E(x.group)}</td><td>${E(x.school)}</td>${hasIns ? `<td>${E(x.ins || '–')}</td>` : ''}<td>${pts(a.points)} / ${pts(a.total)}</td><td>${a.pct}%</td>${showMark ? `<td>${E(markText(a.pct))}</td>` : ''}<td>${a.bad}</td>${hasTime ? `<td>${durText(x)}</td>` : ''}<td>${flagged(x).length || '–'}</td></tr>`; }).join('')}</tbody></table></div></section>`;
     const sim = similarityReport(subs), insGroup = insightsGroup(subs), ins = subs.map((x, i) => actInsights(x, i, sim, insGroup));
-    const list = uiText`<section class="card rs-list no-print" aria-label="Darbu saraksts">${idx.map(i => { const x = subs[i], a = all[i], newest = links.get(i)?.at(-1), ev = flagged(x).length, t = tone(a.pct), mk = showMark ? markText(a.pct) : ''; return `<div class="pp-entry"><div class="pp ${i === active ? 'sel' : ''}" data-a="pick" data-v="${i}" tabindex="0" role="button" aria-current="${i === active}"><span class="pp-av ${t}">${E(initials(x.name))}</span><div class="pp-main"><b>${hiName(x.name || '–')}</b>${x.updated ? uiText(' <span class="chip">labots</span>') : ''}${newest?.record.retake ? uiText(' <span class="chip ok">Pārkārtots</span>') : ''}${insWarnCount(ins[i]) ? uiText` <span class="chip warn" data-tooltip="Žurnāla analīze — sk. „Kam pievērst uzmanību”">uzmanību ${insWarnCount(ins[i])}</span>` : ''}${isOtherIns(x) ? uiText(' <span class="chip warn" data-tooltip="Izglītojamais izvēlējās citu nodarbību vadītāju">cits vadītājs</span>') : ''}<small>${[x.group, x.school].filter(Boolean).map(E).join(' · ') || '–'}${x.ins ? ', ' + E(x.ins) : ''}${x.dur != null ? ', ' + durText(x) : ''}</small><span class="pp-bar ${t}"><i style="width:${a.pct}%"></i></span></div><div class="pp-score"><b>${a.pct}%</b>${mk ? `<small class="${t}">${E(mk)}</small>` : ''}${ev ? uiText`<span class="chip bad" data-tooltip="Pārkāpumi">${ev} pārk.</span>` : ''}${x.leaves ? uiText`<span class="chip warn" data-tooltip="Iziešanas no lapas">${x.leaves} iz.</span>` : ''}</div></div>${newest?.record.retake && newest.work !== x ? retakeWorkLink(newest, uiText('Atvērt pārkārtoto darbu'), 'retake-list-link') : ''}</div>`; }).join('')}</section>`;
+    const list = uiText`<section class="card rs-list no-print" aria-label="Darbu saraksts">${idx.map(i => { const x = subs[i], a = all[i], newest = links.get(i)?.at(-1), ev = flagged(x).length, t = tone(a.pct), mk = showMark ? markText(a.pct) : ''; return `<div class="pp-entry"><div class="pp ${i === active ? 'sel' : ''}" data-a="pick" data-v="${i}" tabindex="0" role="button" aria-current="${i === active}"><span class="pp-av ${t}">${E(initials(x.name))}</span><div class="pp-main"><b>${hiName(x.name || '–')}</b>${x.updated ? uiText(' <span class="chip">labots</span>') : ''}${newest?.record.retake ? uiText(' <span class="chip ok">Pārkārtots</span>') : ''}${insWarnCount(ins[i]) ? uiText` <span class="chip warn" data-tooltip="Žurnāla analīze — sk. „Kam pievērst uzmanību”">uzmanību ${insWarnCount(ins[i])}</span>` : ''}${isOtherIns(x) ? uiText(' <span class="chip warn" data-tooltip="Izglītojamais izvēlējās citu nodarbību vadītāju">cits vadītājs</span>') : ''}<small>${[x.group, x.school].filter(Boolean).map(E).join(' · ') || '–'}${x.ins ? ', ' + E(x.ins) : ''}${x.dur != null ? ', ' + durText(x) : ''}</small><span class="pp-bar ${t}"><i style="width:${a.pct}%"></i></span></div><div class="pp-score"><b>${a.pct}%</b>${mk ? `<small class="${t}">${E(mk)}</small>` : ''}${ev ? uiText`<span class="chip bad" data-tooltip="Pārkāpumi">${ev} pārk.</span>` : ''}${x.leaves ? uiText`<span class="chip warn" data-tooltip="Iziešanas no lapas">${x.leaves} iz.</span>` : ''}</div></div>${newest?.record.retake && newest.work !== x ? retakeWorkButton(newest, uiText('Atvērt pārkārtoto darbu'), 'retake-list-link') : ''}</div>`; }).join('')}</section>`;
     const handoff = isOtherIns(s) ? uiText`<div class="rs-handoff">
         <p class="chip warn">Izglītojamais izvēlējās citu nodarbību vadītāju: „${E(s.ins)}”${s.otherIns ? uiText('; darbu pieņēma ') + E(s.otherIns) : ''}</p>
         ${btn(uiText('Nodot kolēģim'), 'mvOne', s.id, 'sm')}
     </div>` : '';
     return head + comparison + filterBar() + summary + attentionPanel(sim, ins) + `<div class="rs-grid">` + list + `<div class="rs-det" id="subDetail" tabindex="-1">` +
         uiText`<section class="card"><div class="section-title rs-head"><div class="rs-who"><span class="pp-av lg ${tone(r.pct)}">${E(initials(s.name))}</span><div><h2>${E(s.name)}</h2><p class="muted">${[s.group, s.school].filter(Boolean).map(E).join(' · ')}${s.ins ? uiText(', nodarbību vadītājs ') + E(s.ins) : ''}, ${pts(r.points)} no ${pts(r.total)} punktiem${s.sent ? uiText(', iesniegts ') + E(s.sent) : ''}${s.dur != null ? uiText(', darba laiks ') + durText(s) : ''}</p>${s.via ? uiText`<p class="muted small mt-s">Saņemts no ${E(s.via)}</p>` : ''}</div></div><div class="mark"><span class="stat" style="border:none;padding:0 8px"><span class="v">${r.pct}%</span></span>${showMark ? markHtml(r.pct) : ''}</div></div>` +
-        handoff + uiText`<div class="tally"><span class="chip ok">${r.ok} precīzi</span><span class="chip warn">${r.near} pielaidē</span><span class="chip bad">${r.bad} kļūdas</span></div>` +
+        handoff + uiText`<div class="tally"><span class="chip ok">${r.ok} precīzi</span><span class="chip warn">${r.near} pielaidē</span><span class="chip imp" data-tooltip="Ārpus pielaides">${imp} neprecīzi</span><span class="chip bad">${r.bad - imp} kļūdas</span></div>` +
         (instructor ? retakeDetails(links.get(active), s) : '') +
-        uiText`<div class="scroll rs-scroll mt" tabindex="0" role="region" aria-label="Rezultātu tabula"><table class="rs-table"><thead><tr><th>Posms</th>${fields.map(([k, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${r.rows.map((row, i) => `<tr><td><b>${seg(i)}</b></td>${fields.map(([k]) => { const c = row[k]; return `<td><button type="button" class="cell ${cellTone(i, k, c)}" data-a="detail" data-v="${i}:${k}"><span class="${isCoordinateField(k) ? 'rs-coordinate mono' : ''}">${resultValue(k, c.v)}</span><small>${E(c.why)}${c.pts != null && c.max !== 1 ? ', ' + pts(c.pts) + '/' + pts(c.max) + ' p.' : ''}</small></button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div><div class="rs-compare mt" id="detail" aria-live="polite"><p class="muted">Izvēlies šūnu, lai salīdzinātu ievadīto ar pareizo atbildi.</p></div>` +
+        uiText`<div class="scroll rs-scroll mt" tabindex="0" role="region" aria-label="Rezultātu tabula"><table class="rs-table"><thead><tr><th>Posms</th>${fields.map(([k, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${r.rows.map((row, i) => `<tr><td><b>${seg(i)}</b></td>${fields.map(([k], j) => { const c = row[k], status = tones[i][j]; return `<td><button type="button" class="cell ${status}" data-a="detail" data-v="${i}:${k}"><span class="${isCoordinateField(k) ? 'rs-coordinate mono' : ''}">${resultValue(k, c.v)}</span><small>${status === 'imp' ? uiText('Neprecīzi') + ' · ' : ''}${E(c.why)}${c.pts != null && c.max !== 1 ? ', ' + pts(c.pts) + '/' + pts(c.max) + ' p.' : ''}</small></button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div><div class="rs-compare mt" id="detail" aria-live="polite"><p class="muted">Izvēlies šūnu, lai salīdzinātu ievadīto ar pareizo atbildi.</p></div>` +
         uiText`<div class="rs-detail-actions mt no-print"><div class="rs-detail-nav"><button type="button" data-a="pick" data-v="${idx[pos - 1] ?? active}" ${pos === 0 ? 'disabled' : ''}>← Iepriekšējais</button><span class="muted">${pos + 1} no ${idx.length}</span><button type="button" data-a="pick" data-v="${idx[pos + 1] ?? active}" ${pos === idx.length - 1 ? 'disabled' : ''}>Nākamais →</button></div><button type="button" class="primary rs-result-show" data-a="fbShow" data-v="" ${feedbackTaskId(s) ? '' : 'disabled'}>${icon('qr')}Rādīt rezultātu izglītojamajam</button><button type="button" class="rs-result-preview" data-a="fbPreview" data-v="">${icon('eye')}Skatīt izglītojamā kopsavilkumu</button><div class="row rs-detail-delete">${confirmBtn(uiText('Dzēst šo darbu'), 'delSub', s.id, uiText('Dzēst neatgriezeniski'))}</div></div></section>` +
         uiText`<section class="card"><h2>Godīgas izpildes žurnāls</h2>${(s.events || []).map(e => `<p class="mt-s ${isInfo(e) ? 'muted' : ''}">${isInfo(e) ? '' : uiText('<span class="chip bad">pārkāpums</span> ')}${E(e.time)}: ${E(reviewEventText(e))}</p>`).join('') || uiText('<p class="muted mt-s">Nav reģistrētu notikumu.</p>')}<p class="hint">Notikumus reģistrē izglītojamā pārlūks; tie nav pierādījums krāpšanai. Informatīvos ierakstus pārkāpumu skaitā neiekļauj.</p></section>` +
         activityPanel(s, ins[active]) + `</div></div>`;
 }
 // 6.20: līdzību pārbaude un darbību žurnāls.
 const simName = i => E(subs[i]?.name || '–');
-const simPick = i => `<button type="button" class="link-btn" data-a="pick" data-v="${i}">${simName(i)}</button>`;
+const simPick = i => btn(simName(i), 'pick', i);
+const findingButton = (finding, index, i) => btn(E(finding.title), 'reviewEvidence', `${index}:${i}`, 'att-tag');
 const simLeg = (leg, k) => E(seg(leg)) + ' · ' + E(fields.find(f => f[0] === k)?.[1] || k);
+function evidenceTable(title, columns, rows) {
+    return `<section class="review-evidence-section"><h3>${E(title)}</h3><div class="scroll" tabindex="0" role="region" aria-label="${E(title)}">
+        <table class="rs-table"><thead><tr>${columns.map(c => `<th scope="col">${E(c)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(([label, ...cells]) => `<tr><th scope="row">${E(label)}</th>${cells.map(c => `<td>${E(c || '–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+}
+const evidenceTransition = ({ from, to }) => insLeg(from.leg, from.k) + ' → ' + insLeg(to.leg, to.k);
+const evidenceTimes = ({ from, to }) => fmtTime(from.first) + ' → ' + fmtTime(to.first);
+function similarityEvidence(pair, index) {
+    const other = pair.a === index ? pair.b : pair.a, a = subs[index], b = subs[other];
+    const headings = [a.name || '–', b.name || '–'], out = [];
+    if (pair.wrong.length) {
+        const first = index === pair.a ? 'a' : 'b', second = first === 'a' ? 'b' : 'a';
+        out.push(evidenceTable(uiText('Kopīgās nepareizās atbildes'), [uiText('Posms un lauks'), ...headings, uiText('Pareizi')],
+            pair.wrong.map(x => [insLeg(x.leg, x.k), x[first], x[second], x.correct])));
+    }
+    if (pair.orderHit) {
+        const x = simOrder(a).odd, y = simOrder(b).odd;
+        out.push(evidenceTable(uiText('Kopīgās neparastās pārejas'), [uiText('Pāreja starp laukiem'), ...headings],
+            pair.transitions.map(k => [evidenceTransition(x.get(k)), evidenceTimes(x.get(k)), evidenceTimes(y.get(k))])));
+    }
+    if (pair.btn >= SIM_BUTTONS) {
+        const x = simButtons(a), y = simButtons(b);
+        const matches = simLcs(x.map(o => o.name), y.map(o => o.name), true);
+        out.push(evidenceTable(uiText('Kopīgā pogu secība'), [uiText('Darbība'), ...headings],
+            matches.map(([i, j]) => [actLabel(x[i].name), fmtTime(x[i].t), fmtTime(y[j].t)])));
+    }
+    return out.join('');
+}
+function reviewEvidence(index, finding) {
+    const evidence = finding.evidence || {};
+    if (evidence.pair) return similarityEvidence(evidence.pair, index);
+    if (evidence.pauses) return evidenceTable(uiText('Intervāli starp žurnāla ierakstiem'),
+        [uiText('Pauzes ilgums'), uiText('Intervāls'), uiText('Iepriekšējais ieraksts'), uiText('Nākamais ieraksts')],
+        evidence.pauses.map(p => [fmtTime(p.len), fmtTime(p.at) + ' → ' + fmtTime(p.at + p.len), p.before, p.next]));
+    if (evidence.transitions) return evidenceTable(uiText('Neparastās pārejas'), [uiText('Pāreja starp laukiem'), uiText('Laiks no darba sākuma')],
+        evidence.transitions.map(t => [evidenceTransition(t), evidenceTimes(t)]));
+    if (evidence.fields) return evidenceTable(uiText('Lauku ievades žurnāls'), [uiText('Posms un lauks'), uiText('Pirmā ievade'), uiText('Izmaiņas'), uiText('Dzēšanas')],
+        evidence.fields.map(f => [insLeg(f.leg, f.k), fmtTime(f.first), String(f.edits), String(f.dels)]));
+    return '';
+}
+function openReviewEvidence(index, findingIndex) {
+    const s = subs[index];
+    if (!s || !Number.isInteger(findingIndex) || findingIndex < 0) return;
+    const finding = actInsights(s, index, similarityReport(), insightsGroup())[findingIndex];
+    if (!finding?.evidence) return;
+    const dialog = $('reviewEvidence');
+    const pair = finding.evidence.pair;
+    const participants = pair ? [index, index === pair.a ? pair.b : pair.a] : [index];
+    dialog.innerHTML = uiText`<div class="section-title"><h2 id="reviewEvidenceTitle">${E(finding.title)}</h2>
+        <form method="dialog"><button class="iconbtn ghost" aria-label="Aizvērt" autofocus>${icon('x')}</button></form></div>
+        <p class="muted mt-s">${E(finding.text)}</p>
+        <div class="row mt-s">${participants.map(i => btn(simName(i), 'pick', i)).join('')}</div>
+        ${reviewEvidence(index, finding)}
+        <p class="hint">Žurnāla laiki skaitīti no katra darba sākuma ar 5 sekunžu precizitāti.</p>`;
+    dialog.showModal();
+}
 // Grupas pārskats: kuriem darbiem žurnāla analīze atrada ko pārbaudīt.
 function attentionPanel(sim, ins) {
     if (!subs.length) return '';
-    const rows = subs.map((x, i) => ({ i, w: ins[i].filter(y => y.level === 'warn') })).filter(r => r.w.length).sort((a, b) => b.w.length - a.w.length);
+    const rows = subs.map((x, i) => ({ i, w: ins[i].map((finding, j) => ({ finding, j })).filter(x => x.finding.level === 'warn') })).filter(r => r.w.length).sort((a, b) => b.w.length - a.w.length);
     const none = !rows.length, noLog = subs.length - sim.withLog;
-    const list = rows.map(r => `<div class="simil-item"><div class="simil-who">${simPick(r.i)}<span class="chip warn">${r.w.length}</span></div><div class="att-tags">${r.w.map(y => `<span class="att-tag">${E(y.title)}</span>`).join('')}</div></div>`).join('');
+    const list = rows.map(r => `<div class="simil-item"><div class="simil-who">${simPick(r.i)}<span class="chip warn">${r.w.length}</span></div><div class="att-tags">${r.w.map(({ finding, j }) => findingButton(finding, r.i, j)).join('')}</div></div>`).join('');
     return uiText`<section class="card simil no-print"><details${none ? '' : ' open'}><summary><h2>Kam pievērst uzmanību</h2><span class="chip ${none ? 'ok' : 'warn'}">${none ? uiText('nekas nav atrasts') : rows.length}</span></summary>` +
-        uiText`<p class="hint">Rīks analizē katra darba darbību žurnālu (secība, laiki, labojumi, pauzes, pogas) un salīdzina darbus savā starpā. Pieskaries vārdam, lai redzētu skaidrojumu. Tās ir norādes, nevis pierādījumi.</p>` +
+        uiText`<p class="hint">Rīks analizē katra darba darbību žurnālu (secība, laiki, labojumi, pauzes, pogas) un salīdzina darbus savā starpā. Izvēlies norādi, lai apskatītu konkrētās atbildes vai žurnāla ierakstus. Tās ir norādes, nevis pierādījumi.</p>` +
         (noLog ? uiText`<p class="hint">${noLog} no ${subs.length} darbiem nav žurnāla (iesniegti ar versiju pirms 6.20) — tiem salīdzina tikai atbildes.</p>` : '') +
         (none ? uiText('<p class="muted mt-s">Nekas aizdomīgs nav atrasts.</p>') : `<div class="simil-list">${list}</div>`) + `</details></section>`;
 }
 // Darba skatā: analīze (secinājumi) un zem tās izvēršams pilnais žurnāls.
-function activityPanel(s, list) {
+function activityPanel(s, list, index = active) {
     const f = actFields(s), b = actButtons(s);
     if (!list.length && !f.length && !b.length) return s.act ? '' : uiText`<section class="card"><h2>Žurnāla analīze</h2><p class="muted">Šim darbam nav darbību žurnāla (iesniegts ar versiju pirms 6.20).</p></section>`;
     const warns = list.filter(x => x.level === 'warn'), infos = list.filter(x => x.level === 'info');
-    const item = x => `<li class="ins-item ${x.level}"><span class="fbx-tag ${x.level === 'warn' ? 'imp' : 'near'}">${x.level === 'warn' ? uiText('Uzmanību') : uiText('Info')}</span><div><b>${E(x.title)}</b><p>${E(x.text)}</p></div></li>`;
+    const item = x => `<li class="ins-item ${x.level}"><span class="fbx-tag ${x.level === 'warn' ? 'imp' : 'near'}">${x.level === 'warn' ? uiText('Uzmanību') : uiText('Info')}</span><div>${x.evidence ? findingButton(x, index, list.indexOf(x)) : `<b>${E(x.title)}</b>`}<p>${E(x.text)}</p></div></li>`;
     const rows = [...f.map(x => ({ t: x.first, html: uiText`${simLeg(x.leg, x.k)} — ${x.edits} izmaiņas${x.dels ? uiText`, ${x.dels} dzēšanas` : ''}` })),
         ...b.map(x => ({ t: x.t, html: uiText`<span class="muted">poga</span> ${E(actLabel(x.name))}` }))].sort((x, y) => x.t - y.t);
     return uiText`<section class="card"><h2>Žurnāla analīze</h2>${warns.length ? '' : uiText('<p class="ins-ok">Nekas aizdomīgs nav atrasts.</p>')}<ul class="ins-list">${[...warns, ...infos].map(item).join('')}</ul>` +

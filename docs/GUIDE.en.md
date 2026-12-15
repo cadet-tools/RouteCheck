@@ -23,6 +23,8 @@ The privacy policy opens within the RouteCheck workspace from **About** or the f
 
 In **Results**, select **Retake a task** to create a retake assignment. Once a learner submits it, the original task’s results show a link beside their name. Above the results table, switch attempts or choose **Compare attempts** to review changed answers.
 
+Select a finding in **What to review** to see matching incorrect answers or relevant log entries side by side. Orange **Imprecise** cells are outside tolerance.
+
 On phones, tap the RouteWrite logo to close the keyboard without reloading. On phones and computers, losing window focus or hiding the page covers the task and triggers the session leader’s leave rules. Moving focus between fields within the page is part of normal editing.
 
 ## For learners

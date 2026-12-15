@@ -229,6 +229,7 @@ body.present .mobile-instructor-nav,body.preview .mobile-instructor-nav{display:
 .section-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:600;background:var(--surface-2);color:var(--muted);white-space:nowrap}
 .chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.imp{background:var(--imp-soft);color:var(--imp)}
 .chip.warn{background:var(--near-soft);color:var(--near)}
 .chip.bad{background:var(--bad-soft);color:var(--bad)}
 .notice{border-radius:12px;padding:12px 16px;margin-bottom:16px;background:var(--ok-soft);color:var(--ink);border-left:4px solid var(--ok);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -1912,7 +1913,6 @@ button.grp-end.ghost:hover,button.grp-del:hover{border-color:var(--bad)}
 .simil-item+.simil-item{margin-top:0}
 .simil-who{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700}
 .simil-item ul{margin:6px 0 0;padding-left:20px;font-size:15px;line-height:1.5}
-.link-btn{background:none;border:none;padding:0 2px;min-height:44px;font:inherit;font-weight:700;color:var(--link);text-decoration:underline;cursor:pointer}
 .act-list{margin:10px 0 0;padding-left:0;list-style:none;font-size:14px;max-height:420px;overflow:auto}
 .act-list li{padding:6px 0;border-top:1px solid var(--line)}
 .act-list .mono{display:inline-block;min-width:56px;color:var(--muted)}
@@ -1927,7 +1927,9 @@ button.grp-end.ghost:hover,button.grp-del:hover{border-color:var(--bad)}
 .short-code .muted{font-size:14px}
 /* 6.23: žurnāla analīze */
 .att-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.att-tag{padding:3px 10px;border-radius:999px;background:var(--imp-soft);color:var(--imp);font-size:13px;font-weight:600}
+button.att-tag{background:var(--imp-soft);color:var(--imp);border-color:color-mix(in srgb,var(--imp) 40%,var(--line));text-align:start}
+button.att-tag:hover{border-color:var(--imp)}
+.ins-item .att-tag{margin-bottom:6px}
 .ins-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
 .ins-item{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:12px;background:var(--surface-2)}
 .ins-item.warn{border-left-color:var(--imp)}
@@ -1971,7 +1973,13 @@ body.choosing-workspace .top{position:static}
 .card-sync-ind[data-card-sync="synced"] span{background:var(--ok)}
 .cloud:has(#cloudPassForm){border-color:var(--accent)}
 
-.retake-list-link{display:inline-flex;align-items:center;min-height:44px;margin-inline:12px}
-.retake-switch nav a,.retake-switch summary{display:inline-flex;align-items:center;min-height:44px}
-.retake-switch summary{display:list-item;padding-block:10px;cursor:pointer}
+.retake-list-link{margin:4px 12px 8px;max-width:calc(100% - 24px)}
+.retake-switch summary{margin-top:8px;list-style:none}
+.retake-switch summary::-webkit-details-marker{display:none}
+.retake-switch details[open] summary svg{transform:rotate(180deg)}
+.retake-switch [aria-current]{cursor:default}
+.student-about.review-evidence{width:min(920px,calc(100% - 24px))}
+.review-evidence-section{margin-top:20px}
+.review-evidence-section h3{margin-bottom:8px}
+.review-evidence .rs-table th,.review-evidence .rs-table td{text-align:start;overflow-wrap:anywhere}
 #subDetail{scroll-margin-top:calc(var(--top-h,64px) + 12px)}

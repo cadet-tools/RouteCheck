@@ -611,7 +611,13 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'shortGive': { const text = currentQrText(); if (!text) return; shortShown = { kind: v, text, code: shortCodeReady() ? await shortCodePut(text, v) : '' }; break; }
             case 'copyRelay': await copyText(transfer); return;
             case 'whatsapp': window.open('https://wa.me/?text=' + encodeURIComponent(transfer), '_blank', 'noopener,noreferrer'); return;
-            case 'pick': active = Math.max(0, Math.min(subs.length - 1, +v)); break;
+            case 'pick':
+                if ($('reviewEvidence')?.open) $('reviewEvidence').close();
+                active = Math.max(0, Math.min(subs.length - 1, +v));
+                break;
+            case 'reviewEvidence':
+                if (!standalone && !previewMode && !presentWin && page === 'review') openReviewEvidence(...v.split(':').map(Number));
+                return;
             case 'retakeSetup':
                 if (standalone || previewMode || page !== 'review') break;
                 retakeSelected = new Set(); retakeExtra = []; page = 'retake';
