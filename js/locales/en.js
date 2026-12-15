@@ -1199,7 +1199,7 @@ const EN_TEXT = Object.freeze({
     "Sinhronizēt tagad": "Sync now",
     "Atvienot šo ierīci": "Disconnect this device",
     "Sākt no jauna ar jaunu paroli": "Start again with a new password",
-    "Ja Google Drive ir pieslēgts, dzeltena interneta josla rāda sinhronizāciju vai gaidīšanu. Sarkana josla rāda savienojuma vai sinhronizācijas kļūdu. Plašāku informāciju atver ar mākoņa pogu.": "When Google Drive is connected, a yellow connection line means sync is running or waiting. A red line means there is an internet or sync error. Use the cloud button to open sync details.",
+    "Ja Google Drive ir pieslēgts, dzeltena interneta josla rāda sinhronizāciju vai gaidīšanu. Sarkana josla rāda savienojuma vai sinhronizācijas kļūdu. Lai sinhronizētu uzreiz, spied mākoņa pogu galvenē.": "When Google Drive is connected, a yellow connection line means sync is running or waiting. A red line means there is an internet or sync error. Use the cloud button in the header to sync now.",
     "Sinhronizēts": "Synced",
     "Sinhronizē…": "Syncing…",
     "Jāpieslēdzas no jauna": "Sign in again needed",
