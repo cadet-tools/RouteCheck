@@ -2046,6 +2046,12 @@ async function student(taskLink, storage) {
     }
     pass('the phone bottom bar hides while typing and is re-placed after the iOS keyboard or picker closes');
     {
+      const lv = fs.readFileSync(path.join(root, 'privatums.html'), 'utf8'), en = fs.readFileSync(path.join(root, 'privacy-en.html'), 'utf8');
+      assert.match(lv, /mailto:cadet\.latvia@gmail\.com/); assert.match(en, /mailto:cadet\.latvia@gmail\.com/);
+      const g = await makeContext(); assert.match(g.run("aboutPage()"), /<h2>Saziņa<\/h2>[^]*mailto:cadet\.latvia@gmail\.com/);
+    }
+    pass('the CADET.LV contact email is shown in the privacy policy (LV/EN) and on the About page');
+    {
       // Izdomāts Google Drive: divas ierīces sinhronizējas caur vienu šifrētu failu.
       const drive = { files: {}, n: 0, seen: [] };
       const fakeFetch = async (url, opt = {}) => {

@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.24.1 — Saziņas e-pasts
+- Privātuma politikā (LV/EN) un sadaļā „Par rīku” norādīts CADET.LV saziņas e-pasts cadet.latvia@gmail.com; privātuma politikā precizēts, ka CADET.LV izglītojamo datus neglabā un neredz.
+- docs/GOOGLE_SYNC.md: Google Cloud projektu veido un pārvalda ar CADET kontu, ar rezerves īpašnieku un divpakāpju verifikāciju.
+
 ## 6.24.0 — Sinhronizācija starp ierīcēm (Google konts)
 - **Dati un kopija → Sinhronizācija starp ierīcēm**: nodarbību vadītājs pieslēdzas ar savu Google kontu un izveido sinhronizācijas paroli. RouteCheck automātiski uztur vienādus datus visās viņa ierīcēs (dators, telefons) — bez QR pārsūtīšanas.
 - Kopija glabājas paša lietotāja Google Drive slēptajā lietotnes mapē (`drive.appdata` — piekļuve tikai šai mapei), šifrēta pārlūkā (PBKDF2-SHA256 310 000 → AES-GCM 256). Ne Google, ne rīka autors saturu izlasīt nevar; serveris nav vajadzīgs.
