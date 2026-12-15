@@ -37,6 +37,8 @@ Vecos ierakstus var atvērt ar sākotnējiem identifikatoriem. Ja darbību žurn
 
 ## Datu plūsma
 
+Līdzšinējā lokālā vide paliek atslēgā `routecheck:v4:workspace`. Google konta darba vide, šifrēšanas iestatījumi un vadītāja žurnāls izmanto atslēgas ar Google identifikatoru `sub`. Katra cilne saglabā savu aktīvo vidi. Jaunām cilnēm noklusējums ir pēdējā pārlūkā izvēlētā vide. Konta izvēles maiņa pārlādē cilni, lai iztīrītu aktīvās darba vides stāvokli atmiņā. Līdzšinējā Drive kopija saglabā savu formātu. Līdzšinējos vietējos datus kontā var pārkopēt ar apstiprinātu importu.
+
 1. Nodarbību vadītājs publicē uzdevumu: rīks ģenerē ECDH un ECDSA atslēgu pārus, kas tiek saglabāti uzdevuma ierakstā.
 2. `#task=` = `z` + base64url(deflate-raw(JSON)): `{v,id,title,group,n,values,graded,given,strict,rev,alarm,leaves,limit,ins,sc,start,end,ek,vk}` (`sc` — kartes mērogs tūkstošos, piem. 25 = 1:25 000; `ins` — nodarbību vadītāju saraksts izglītojamā izvēlnei, var nebūt; iesniegumā lauks `ins` — izglītojamā norādītais nodarbību vadītājs, vecos iesniegumos nav) (`start`/`end` — grupas kopīgā laika logs ms, pēc servera pulksteņa; nav, ja laiks nav ierobežots). `ek`/`vk` ir 65 baitu publiskās atslēgas. Slepenās atbildes tajā netiek ievietotas.
 3. `#submit=` = base64url(`[2][flags][izglītojamā vienreizējā ECDH atslēga 65 B][iv 12 B][AES-GCM šifrteksts]`). Atslēga = HKDF-SHA-256(ECDH, salt=vienreizējā atslēga, info=`routecheck-v4-submit`). `flags&1` = saspiests saturs. Saturs ir darbs vai incidents.

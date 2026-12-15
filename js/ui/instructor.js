@@ -209,13 +209,20 @@ function tasksPage() {
 }
 function dataPage() {
     const n = Object.values(workspace.tasks).reduce((a, r) => a + (r.subs?.length || 0), 0);
-    return header(uiText('Dati un rezerves kopija'), cloudLinked() ? uiText('Šajā pārlūkā un šifrēti tavā Google Drive') : uiText('Viss glabājas tikai šajā pārlūkā')) + cloudCard() + uiText`<section class="card"><h2>Pārsūtīšana</h2><p class="muted">Uz citu savu ierīci, rezultātus kolēģim, kartīti kolēģim un saņemšana — vienuviet.</p><div class="row mt">${btn(icon('share') + uiText('Atvērt pārsūtīšanu'), 'page', 'move', 'primary')}</div></section>` +
+    return header(uiText('Dati un rezerves kopija'), cloudLinked() ? uiText('Šajā pārlūkā un šifrēti tavā Google Drive') : uiText('Viss glabājas tikai šajā pārlūkā')) + workspaceAccountCard() + cloudCard() + localWorkspaceImportCard() + uiText`<section class="card"><h2>Pārsūtīšana</h2><p class="muted">Uz citu savu ierīci, rezultātus kolēģim, kartīti kolēģim un saņemšana — vienuviet.</p><div class="row mt">${btn(icon('share') + uiText('Atvērt pārsūtīšanu'), 'page', 'move', 'primary')}</div></section>` +
         uiText`<section class="card"><h2>Rezerves kopija</h2><p class="muted">Fails satur visus uzdevumus, atslēgas un rezultātus: ${Object.keys(workspace.tasks).length} uzdevumi, ${n} darbi, ~${storageSize()} KB. Ar to var atjaunot datus vai pārnest darba vidi uz citu datoru vai telefonu.</p>${usesAppleMobileBackup() ? uiText('<p class="hint">iPhone un iPad sistēmas izvēlnē izvēlies „Saglabāt mapē Faili”.</p>') : ''}<div class="row mt">${btn(uiText('Lejupielādēt kopiju'), 'backup', '', 'primary')}${fileDrop('backupFile', '.json,application/json', uiText('Ielādēt kopiju'), 'restore')}</div><p class="hint">${workspace.lastBackup ? uiText('Pēdējā kopija: ') + E(new Date(workspace.lastBackup).toLocaleString('lv-LV')) : uiText('Kopija vēl nav lejupielādēta.')} Glabā failu drošā vietā — ar to var atšifrēt izglītojamo iesniegumus.</p></section>` +
         uiText`<section class="card"><h2>Publiskā adrese</h2><p class="muted">Adrese, kas tiek ievietota uzdevuma QR. Parasti tā tiek noteikta automātiski.</p><div class="mt"><input id="base" value="${E(base)}" placeholder="https://cadet-tools.github.io/RouteCheck/"></div></section>` +
-        uiText`<section class="card"><h2>Notīrīt šo ierīci</h2><p class="muted">Dzēš visus uzdevumus, atslēgas un rezultātus no šī pārlūka, piemēram, pirms atstāj kopīgu datoru.</p><div class="row mt">${btn(uiText('Dzēst visus datus'), 'askDelete', '__all__', 'danger')}</div></section>`;
+        uiText`<section class="card"><h2>Notīrīt pašreizējo darba vidi</h2><p class="muted">Dzēš pašreizējās darba vides vietējo kopiju šajā pārlūkā. Google Drive kopiju pārvaldi atsevišķi.</p><div class="row mt">${btn(uiText('Notīrīt darba vidi'), 'askDelete', '__all__', 'danger')}</div></section>`;
 }
 // Sinhronizācija starp ierīcēm (6.24): Google konts + šifrēta kopija lietotāja paša Drive.
 const CLOUD_STATE = { ok: 'Sinhronizēts', busy: 'Sinhronizē…', auth: 'Jāpieslēdzas no jauna', offline: 'Bezsaistē — sinhronizēs, kad būs internets', error: 'Neizdevās sinhronizēt', pass: 'Jāievada sinhronizācijas parole', off: 'Izslēgta' };
+function localWorkspaceImportCard() {
+    if (!workspaceAccount || !localWorkspaceCopy()) return '';
+    return uiText`<section class="card"><h2>Vietējie dati</h2>
+        <p class="muted mt-s">Pievieno šajā pārlūkā lokāli saglabātās kartītes, rezultātus un atslēgas pašreizējam Google kontam. Vietējā kopija paliks pieejama.</p>
+        <div class="row mt">${confirmBtn(uiText('Pievienot vietējos datus'), 'importLocalWorkspace', '', uiText('Jā, pievienot šim kontam'), 'primary')}</div>
+    </section>`;
+}
 function cloudCard() {
     const intro = uiText('<p class="muted">Pieslēdzies ar savu Google kontu, un RouteCheck automātiski uzturēs vienādus datus visās tavās ierīcēs — datorā un telefonā. Kopija glabājas tavā Google Drive slēptajā lietotnes mapē un ir šifrēta ar tavu sinhronizācijas paroli: ne Google, ne rīka autors to izlasīt nevar.</p>');
     const msg = cloudMsg ? `<p class="cloud-msg ${cloudState === 'error' || cloudState === 'auth' || cloudState === 'pass' ? 'bad' : ''}" role="status">${E(cloudMsg)}</p>` : '';
@@ -226,6 +233,7 @@ function cloudCard() {
             : uiText`<p class="mt-s">Mākonī jau ir tava RouteCheck kopija. Ievadi <b>sinhronizācijas paroli</b>, ko izveidoji pirmajā ierīcē.</p><form id="cloudPassForm" class="cloud-form"><label for="cloudPass1">Sinhronizācijas parole</label><input id="cloudPass1" type="password" autocomplete="current-password" required><div class="row mt">${'<button type="submit" class="primary">' + uiText('Atvērt un sinhronizēt') + '</button>'}${btn(uiText('Atcelt'), 'cloudCancel')}</div></form><details class="mt"><summary>Aizmirsi paroli?</summary><p class="hint">Var sākt no jauna: mākoņa kopija tiks aizstāta ar šīs ierīces datiem un jaunu paroli. Citu ierīču dati, kas vēl nav šeit, mākonī pazudīs (tie paliks pašās ierīcēs).</p>${btn(uiText('Sākt no jauna ar jaunu paroli'), 'cloudForgot', '', 'danger sm')}</details>`;
         return uiText`<section class="card cloud"><h2>Sinhronizācija starp ierīcēm</h2><p class="muted">Google konts: <b>${E(cloud.email || '')}</b></p>${form}${msg}</section>`;
     }
+    if (!workspaceAccount) return '';
     if (!cloudLinked()) return uiText`<section class="card cloud"><h2>Sinhronizācija starp ierīcēm</h2>${intro}<div class="row mt">${btn(icon('cloud') + uiText('Pieslēgties ar Google'), 'cloudConnect', '', 'primary')}</div>${CLOUD_ON ? '' : uiText('<p class="hint">Šajā RouteCheck versijā Google pieslēgšanās vēl nav iestatīta.</p>')}${msg}</section>`;
     const last = cloud.lastSync ? new Date(cloud.lastSync).toLocaleString(uiLanguage === 'en' ? 'en-GB' : 'lv-LV', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
     return uiText`<section class="card cloud"><h2>Sinhronizācija starp ierīcēm</h2><div class="cloud-status ${cloudState}"><span class="cloud-dot" aria-hidden="true"></span><b>${uiText(CLOUD_STATE[cloudState] || '')}</b></div><p class="muted mt-s">Google konts: <b>${E(cloud.email)}</b> · pēdējā sinhronizācija: ${E(last)}</p><p class="hint">Izmaiņas tiek nosūtītas dažas sekundes pēc tam, kad tās veiktas, un jaunākais tiek ielādēts, atverot rīku. Darbi, incidenti un atļaujas no visām ierīcēm tiek apvienoti.</p>${msg}<div class="row mt">${cloudState === 'auth' ? btn(uiText('Pieslēgties no jauna'), 'cloudSyncNow', '', 'primary') : btn(icon('refresh') + uiText('Sinhronizēt tagad'), 'cloudSyncNow', '', 'primary')}${btn(uiText('Atvienot šo ierīci'), 'cloudDisconnect', '', 'ghost')}</div></section>`;
@@ -265,6 +273,7 @@ function aboutPage() {
         uiText`<section class="card"><h2>Saziņa</h2><p class="mt-s">Jautājumi, kļūdas vai ieteikumi par rīku: <a href="mailto:${APP.email}">${APP.email}</a></p></section>` +
         uiText`<section class="card"><h2>Interneta savienojums</h2><p class="mt-s">${connectionHelp}</p></section>` +
         uiText`<section class="card"><h2>Sinhronizācija ar Google Drive</h2>
+            <p class="mt-s">Katra Google konta un vietējā darba vide tiek glabāta atsevišķi. Darba vidi vari izvēlēties iestatījumos.</p>
             <p class="mt-s">Ja sinhronizācija ir ieslēgta un Google atļauja vēl ir derīga, RouteCheck pārbauda šifrēto kopiju, atverot darba vidi, un ik pēc 15 sekundēm, kamēr skats ir redzams.</p>
             <p class="mt-s">Bezsaistē darbs saglabājas šajā pārlūkā. Kad internets atgriežas, sinhronizācija atsākas. Ja Google atļauja ir beigusies, pieslēdzies vēlreiz ar mākoņa pogu.</p>
             <div class="row mt">${btn(uiText('Dati un kopija'), 'page', 'data', 'sm')}</div></section>` +
@@ -316,7 +325,7 @@ function helpPage() {
             uiText`Dati glabājas tikai šajā pārlūkā. Pārlūka datu dzēšana, privātais režīms vai cits dators — un datu tur nebūs. Tāpēc rezerves kopija.`,
             uiText`Rezerves kopijas fails satur atslēgas un izglītojamo rezultātus — glabā to drošā vietā.`,
             uiText`Telefona ekrānuzņēmumu neviena tīmekļa lapa nobloķēt nevar. Ūdenszīme ar izglītojamā vārdu un darba kodu ļauj noskaidrot, kura darbs redzams attēlā.`,
-            uiText`Kopīgā datorā beigās: Dati un kopija → Dzēst visus datus.`], false);
+            uiText`Kopīgā datorā vietējo kopiju vari noņemt sadaļā „Dati un kopija” ar pogu „Notīrīt darba vidi”.`], false);
 }
 function menuPage() { return header(uiText('Izvēlne')) + NAV().map(([g, items]) => `<section class="card"><h2>${g}</h2><div class="stack mt-s">${items.map(navButton).join('')}</div></section>`).join('') + uiText`<section class="card"><h2>Tēma</h2><div class="row mt-s">${btn(icon(themePref() === 'auto' ? 'auto' : document.documentElement.dataset.theme === 'light' ? 'sun' : 'moon') + (STYLES.find(x => x[0] === themePref())?.[1] || ''), 'theme')}${btn('Visi stili', 'page', 'prefs', 'ghost')}</div></section>`; }
 

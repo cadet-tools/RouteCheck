@@ -1,5 +1,5 @@
 // Saglabā tikai atļautos notikumu kodus un tehniskās atsauces, atsevišķi no rezerves kopijām.
-const DIAGNOSTIC_LOG_KEY = 'routecheck:diagnostics:v1';
+const DIAGNOSTIC_LOG_KEY = workspaceStorageKey('routecheck:diagnostics:v1');
 const DEVELOPER_MODE_KEY = 'routecheck:developer-mode';
 const DIAGNOSTIC_LIMIT = 1000;
 const DIAGNOSTIC_OUTCOMES = {

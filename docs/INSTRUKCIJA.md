@@ -22,6 +22,8 @@ Poga **Simulācijas QR telefonam** izmanto aktīvo kartīti un atlasīto režīm
 
 ## Pirms nodarbības
 
+Sākumā izvēlies **Pieslēgties ar Google** vai **Turpināt lokāli**. **Iestatījumi → Izvēlēties darba vidi** ļauj pārslēgties. Katram Google kontam šajā pārlūkā ir sava darba kopija, kas pieejama arī bezsaistē. Līdzšinējos ierīces datus atradīsi vietējā darba vidē. Lai tos pārkopētu uz izvēlēto kontu, tajā atver **Dati un kopija → Pievienot vietējos datus**. Ja Drive jau ir šifrēta kopija, ievadi līdzšinējo sinhronizācijas paroli.
+
 1. Atver adresi datorā, kuram ir kamera (ieteicams Chrome vai Edge). Strādāt var arī telefonā vai planšetē.
 2. **Visi uzdevumi → Jauns uzdevums.** Ievadi nosaukumu un grupu.
 3. **Maršruta kartīte:** pievieno posmus un ievadi pareizās atbildes.

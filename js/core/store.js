@@ -1,6 +1,6 @@
 // Nodarbību vadītāja darba vide: vairāki uzdevumi, katram savas atslēgas, iesniegumi un incidenti.
 // Glabājas tikai šajā pārlūkā (localStorage). Rezerves kopija — JSON fails, ko nodarbību vadītājs lejupielādē.
-const WS_KEY = 'routecheck:v4:workspace';
+const WS_KEY = workspaceStorageKey(LOCAL_WS_KEY);
 let workspace = { v: 4, activeId: '', tasks: {}, base: '' }, activeKeys = null, lastSaved = '', storageError = '';
 const keyCache = new Map();
 
@@ -428,6 +428,18 @@ async function mergeTasks(tasks) {
     ensureUniqueCardTitles(existingCards);
     keyCache.clear(); const cur = workspace.activeId; workspace.activeId = ''; await activate(workspace.tasks[cur] ? cur : sortedTasks()[0].id);
     return { added, merged };
+}
+function localWorkspaceCopy() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(LOCAL_WS_KEY) || 'null');
+        return raw?.v === 4 && raw.tasks && typeof raw.tasks === 'object' && !Array.isArray(raw.tasks) ? raw : null;
+    } catch { return null; }
+}
+async function importLocalWorkspace() {
+    const source = localWorkspaceCopy();
+    if (!workspaceAccount || !source) throw Error(uiText('Šajā pārlūkā nav pieejama vietējā darba vide.'));
+    // Izmanto to pašu pārbaudi un apvienošanu, ko pilnas rezerves kopijas ielādē.
+    return importBackup(JSON.stringify({ format: 'routecheck-backup', v: 4, workspace: source }));
 }
 function storageSize() { try { return Math.round((localStorage.getItem(WS_KEY) || '').length / 1024); } catch { return 0; } }
 

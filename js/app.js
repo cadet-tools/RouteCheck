@@ -251,7 +251,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
     let a = el.dataset.a, v = el.dataset.v; notice = ''; noticeTone = '';
     if (page === 'student') actButton(a);
     if (page === 'student' && lockedUntil > Date.now() && !['page', 'scanUnlock', 'demoUnlock', 'receiveIncident', 'testUnlock', 'retryIncident', 'theme'].includes(a)) return;
-    if (!['ask', 'delTask', 'delSub', 'delScanned', 'delIncident', 'delPermission', 'wipe', 'clearCard', 'sample', 'wipeCard'].includes(a)) confirmAction = '';
+    if (!['ask', 'delTask', 'delSub', 'delScanned', 'delIncident', 'delPermission', 'wipe', 'clearCard', 'sample', 'wipeCard', 'importLocalWorkspace'].includes(a)) confirmAction = '';
     if (a !== 'cloudDisconnect' && a !== 'cloudForgot') cloudConfirm = '';
     try {
         switch (a) {
@@ -288,7 +288,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             }
             case 'presentWin': {
                 const rid = activeRecord()?.cardId ? workspace.activeId : '';
-                const w = window.open(location.pathname + '?present=1' + (rid ? '&rec=' + encodeURIComponent(rid) : ''), rid ? 'routecheck-present-' + rid : 'routecheck-present', 'popup=yes,width=1280,height=760'); if (!w) { notice = uiText('Pārlūks bloķēja jaunu logu. Atļauj uznirstošos logus šai lapai vai izmanto „Pilnekrāns šeit”.'); noticeTone = 'warn'; break; } try { w.focus(); } catch { } return; }
+                const w = window.open(location.pathname + '?present=1' + (rid ? '&rec=' + encodeURIComponent(rid) : ''), rid ? workspaceStorageKey('routecheck-present-' + rid) : workspaceStorageKey('routecheck-present'), 'popup=yes,width=1280,height=760'); if (!w) { notice = uiText('Pārlūks bloķēja jaunu logu. Atļauj uznirstošos logus šai lapai vai izmanto „Pilnekrāns šeit”.'); noticeTone = 'warn'; break; } try { w.focus(); } catch { } return; }
             case 'presentFull': try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen?.(); } catch { } return;
             case 'present':
                 if (presentWin) { try { window.close(); } catch { } return; }
@@ -340,7 +340,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'grpResults': if (v !== workspace.activeId) await activate(v); page = 'review'; render(); window.scrollTo(0, 0); return;
             case 'grpPresent': {
                 // Logu atver uzreiz (pārlūks atļauj tikai tieši pēc klikšķa), adresi iestata pēc grupas ielādes.
-                const w = window.open('', 'routecheck-present-' + v, 'popup=yes,width=1280,height=760');
+                const w = window.open('', workspaceStorageKey('routecheck-present-' + v), 'popup=yes,width=1280,height=760');
                 if (!w) { notice = uiText('Pārlūks bloķēja jaunu logu. Atļauj uznirstošos logus šai lapai vai izmanto „Pilnekrāns šeit”.'); noticeTone = 'warn'; break; }
                 if (v !== workspace.activeId) await activate(v);
                 if (!publicTask) { try { w.close(); } catch { } throw Error(uiText('Vispirms spied „Sākt”.')); }
@@ -362,7 +362,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 if (!dangerReady()) return;
                 const d = dangerReq; closeDanger();
                 if (d.action === 'delTask') { await deleteTask(d.v); notice = uiText('Dzēsts.'); }
-                else if (d.action === 'wipe') { await wipeAll(); page = 'home'; notice = uiText('Visi dati no šīs ierīces dzēsti.'); }
+                else if (d.action === 'wipe') { await wipeAll(); page = 'home'; notice = uiText('Pašreizējās darba vides dati šajā pārlūkā dzēsti.'); }
                 break;
             }
             case 'newGroup':
@@ -530,8 +530,35 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 return;
             case 'demoUnlock': if (!standalone && unlockToken) await verifyUnlock(unlockToken); break;
             case 'copySubmission': await copyText(packetLink); return;
+            case 'accountLocal':
+                if (standalone || previewMode || presentWin || page !== 'account' || cloudAuthorizing) return;
+                saveWorkspace();
+                if (workspaceAccount && storageError) throw Error(storageError);
+                chooseWorkspace(null);
+                if (workspaceAccount) { location.reload(); return; }
+                page = 'home';
+                break;
+            case 'accountGoogle':
+                if (standalone || previewMode || presentWin || page !== 'account' || cloudAuthorizing) return;
+                el.disabled = true;
+                try { await openGoogleWorkspace(); } finally { el.disabled = false; }
+                return;
+            case 'importLocalWorkspace':
+                if (standalone || previewMode || page !== 'data' || confirmAction !== 'importLocalWorkspace:') return;
+                if (cloudBusy) throw Error(uiText('Sagaidi sinhronizācijas beigas un mēģini vēlreiz.'));
+                confirmAction = '';
+                cloudBusy = true;
+                try {
+                    notice = await importLocalWorkspace();
+                    if (storageError) throw Error(storageError);
+                } finally {
+                    cloudBusy = false;
+                    cloudAgain = false;
+                    cloudSoon();
+                }
+                break;
             case 'cloudConnect': cloudMsg = ''; await cloudConnect(); break;
-            case 'cloudCancel': cloudPass = null; if (!cloud.key) cloud = {}, cloudSave(); cloudSet(cloud.key ? cloudState : 'off'); break;
+            case 'cloudCancel': cloudPass = null; cloudSet(cloud.key ? cloudState : 'off'); break;
             case 'cloudSyncNow':
                 if (!cloudLinked() || standalone || previewMode || presentWin || el.disabled || cloudBusy) return;
                 el.disabled = true;
@@ -959,6 +986,15 @@ const appReady = (async () => {
         else if (previewMode || !await restoreStudentRoute({ includeSavedWork: true })) {
             showStartup(previewMode);
             await loadWorkspace();
+            if (!previewMode && !presentWin && !workspaceSelection.chosen && CLOUD_ON) page = 'account';
+            if (!previewMode && !presentWin && cloudSetupOnLoad && workspaceAccount) {
+                cloudSetupOnLoad = false; cloudRememberSession();
+                if (!profileName() && cloud.name) { setProfileName(cloud.name); saveWorkspace(); }
+                if (!cloudLinked()) {
+                    page = 'data';
+                    cloudConnect().catch(err => cloudSet('error', err.message)).finally(() => { if (page === 'data') render(); });
+                }
+            }
             if (previewMode) {
                 page = 'student';
                 if (realPreview) {
