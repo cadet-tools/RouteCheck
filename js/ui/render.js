@@ -162,6 +162,7 @@ function renderTop() {
             </div>
         </details>`;
     placeInstructorControls(controls);
+    updateConnectionStatus();
 }
 const mobileInstructorLayout = window.matchMedia?.('(max-width:900px)');
 function placeInstructorControls(controls) {

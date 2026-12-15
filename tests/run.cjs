@@ -2058,6 +2058,26 @@ async function student(taskLink, storage) {
     }
     pass('the Google client ID is configured and no client secret is in the code');
     {
+      const device = await makeContext(), D = device.run;
+      D(`const statusAttributes = {};
+         $('top').setAttribute = (key, value) => { statusAttributes[key] = value; };
+         $('top').removeAttribute = key => { delete statusAttributes[key]; };`);
+      assert.equal(D("statusAttributes['data-drive-status']"), undefined);
+      assert.match(D("$('main').innerHTML"), /Nodarbības gaita/);
+      D("cloud={key:'test',email:'test@example.com'}; cloudSet('busy')");
+      assert.equal(D("statusAttributes['data-drive-status']"), 'busy');
+      assert.match(D("$('connectionNote').textContent"), /Tiešsaistē · Google Drive · Sinhronizē…/);
+      D("cloudSet('error')");
+      assert.equal(D("statusAttributes['data-drive-status']"), 'error');
+      D("cloudSet('ok'); navigator.onLine=false; updateConnectionStatus()");
+      assert.equal(D("statusAttributes['data-drive-status']"), 'offline');
+      assert.match(D("$('connectionNote').textContent"), /Bezsaistē[^]*Google Drive/);
+      D("standalone=true; updateConnectionStatus()");
+      assert.equal(D("statusAttributes['data-drive-status']"), undefined);
+      assert.doesNotMatch(D("$('connectionNote').textContent"), /Google Drive/);
+    }
+    pass('the existing connection line reports Drive state for connected instructors and keeps the learner status separate');
+    {
       // Izdomāts Google Drive: divas ierīces sinhronizējas caur vienu šifrētu failu.
       const drive = { files: {}, n: 0, seen: [] };
       const fakeFetch = async (url, opt = {}) => {

@@ -135,6 +135,8 @@ label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bot
 
 /* Apvalks */
 :is(.top,.calc){--connection-color:var(--ok);--connection-line:color-mix(in srgb,var(--connection-color) 65%,var(--line))}
+.top:is([data-drive-status="busy"],[data-drive-status="auth"],[data-drive-status="pass"],[data-drive-status="offline"]){--connection-color:var(--near)}
+.top[data-drive-status="error"]{--connection-color:var(--connection-error)}
 :is(.top,.calc).connection-offline{--connection-color:var(--connection-error);--connection-line:color-mix(in srgb,var(--connection-color) 85%,var(--line))}
 .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:10px 22px;min-height:64px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--connection-line)}
 .top::after,.calc-connection::after{content:'';position:absolute;inset:auto 0 -1px;height:2px;background:var(--connection-color);opacity:.65;pointer-events:none}

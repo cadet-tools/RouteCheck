@@ -230,7 +230,15 @@ function cloudCard() {
     const last = cloud.lastSync ? new Date(cloud.lastSync).toLocaleString(uiLanguage === 'en' ? 'en-GB' : 'lv-LV', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
     return uiText`<section class="card cloud"><h2>Sinhronizācija starp ierīcēm</h2><div class="cloud-status ${cloudState}"><span class="cloud-dot" aria-hidden="true"></span><b>${uiText(CLOUD_STATE[cloudState] || '')}</b></div><p class="muted mt-s">Google konts: <b>${E(cloud.email)}</b> · pēdējā sinhronizācija: ${E(last)}</p><p class="hint">Izmaiņas tiek nosūtītas dažas sekundes pēc tam, kad tās veiktas, un jaunākais tiek ielādēts, atverot rīku. Darbi, incidenti un atļaujas no visām ierīcēm tiek apvienoti.</p>${msg}<div class="row mt">${cloudState === 'auth' ? btn(uiText('Pieslēgties no jauna'), 'cloudSyncNow', '', 'primary') : btn(icon('refresh') + uiText('Sinhronizēt tagad'), 'cloudSyncNow', '', 'primary')}${btn(uiText('Atvienot šo ierīci'), 'cloudDisconnect', '', 'ghost')}</div></section>`;
 }
+// Interneta josla lasa esošo Drive stāvokli un pati nesāk sinhronizāciju.
+function connectionDriveState(offline) {
+    if (standalone || previewMode || presentWin || (!cloudLinked() && !cloudPass)) return '';
+    if (offline) return 'offline';
+    if (cloudPass) return 'pass';
+    return cloudState;
+}
 function renderCloudIndicator() {
+    updateConnectionStatus();
     const el = typeof document !== 'undefined' && document.getElementById?.('cloudInd'); if (!el?.setAttribute) return;
     el.className = 'iconbtn ghost cloud-ind ' + cloudState;
     el.setAttribute('aria-label', uiText('Sinhronizācija') + ': ' + uiText(CLOUD_STATE[cloudState] || ''));
@@ -257,6 +265,7 @@ function helpPage() {
     return header('Instrukcija', uiText('Kā novadīt nodarbību ar RouteCheck')) +
         sec(uiText('Pirms nodarbības'), [
             uiText`<b>Izveido kartīti.</b> Izvēlies „Izveidot” → „Jauna kartīte” un ievadi unikālu nosaukumu. Telefonā kartītes izvēle un poga „Izveidot” ir virs apakšējās izvēlnes. ${go('tasks', uiText('Visi uzdevumi'))}`,
+            uiText('Ja Google Drive ir pieslēgts, dzeltena interneta josla rāda sinhronizāciju vai gaidīšanu. Sarkana josla rāda savienojuma vai sinhronizācijas kļūdu. Plašāku informāciju atver ar mākoņa pogu.'),
             uiText('Telefonā pārslēdz izvēlnes sadaļas ar bultiņām vai velc sarakstu uz sāniem. Ar pogu „Atpakaļ” vai pavelkot no satura kreisās malas pa labi vari atgriezties iepriekšējā skatā.'),
             uiText('Kartītes un grupu nodarbības izvēlnēs ir sadalītas pēc statusa. Pieskaries ārpus izvēlnes vai vēlreiz tās laukam, lai to aizvērtu.'),
             uiText`<b>Ievadi pareizās atbildes.</b> Izvēlies, cik ciparu jāievada katrā koordinātu laukā. Direkcijas leņķus ievadi grādos un attālumu metros. Posmus pievieno ar „+ Pievienot posmu”, katrā rindā ir zaļais „+” (ievietot aiz) un sarkanais „×” (dzēst). Atbildes aizmiglotas projektora dēļ — „Rādīt atbildes” tās parāda. ${go('editor', uiText('Maršruta kartīte'))}`,

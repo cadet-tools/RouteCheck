@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.25.2 — Google Drive statuss interneta joslā
+- Esošā josla zem nodarbību vadītāja galvenes ar krāsu rāda arī Google Drive sinhronizācijas stāvokli.
+
 ## 6.25.0 — Profils no Google konta
 - Pēc pieslēgšanās sinhronizācijai Google konta vārds aizpilda tukšu profilu; ja vārds atšķiras, iestatījumos ir poga „Izmantot vārdu no Google”. Iestatījumos redzams pieslēgtais Google konts.
 - Google profila bilde tiek rādīta avatarā (galvenē un iestatījumos) tikai šajā ierīcē — darba vidē un mākoņa kopijā tā netiek saglabāta; ja bildi neizdodas ielādēt, paliek iniciāļi. Pieņem tikai `*.googleusercontent.com` adreses.
