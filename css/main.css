@@ -1121,9 +1121,10 @@ body.scan-open{overflow:hidden}
 .fb-clean span{padding:6px 10px;border-radius:8px;background:var(--ok-soft);color:var(--ok);font-weight:700;font-size:15px}
 
 /* ===== Profils, iestatījumi, koplietošana (6.5) ===== */
-.av{width:36px;height:36px;border-radius:50%;display:inline-grid;place-items:center;flex:none;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:14px;letter-spacing:.02em}
+.av{position:relative;overflow:hidden;width:36px;height:36px;border-radius:50%;display:inline-grid;place-items:center;flex:none;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:14px;letter-spacing:.02em}
 .av.empty{background:var(--surface-2);color:var(--muted);border:1px dashed var(--line-strong)}
 .av svg{width:20px;height:20px}
+.av-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--surface-2)}
 .av.lg{width:64px;height:64px;font-size:24px}.av.lg svg{width:32px;height:32px}
 .profbtn{min-width:44px;min-height:44px;padding:0;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;cursor:pointer}
 .profbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}

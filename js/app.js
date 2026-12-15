@@ -39,7 +39,7 @@ document.addEventListener('input', e => {
     if (t.id === 'importText') importText = t.value;
     if (t.id === 'shareText') shareIn = t.value;
     if (t.id === 'bgPick') { setStyle('custom', t.value); return; }
-    if (t.id === 'profName') { profile().name = t.value.slice(0, 60); profileSuggest = ''; saveWorkspace(); const b = document.querySelector('.profbtn'); if (b) b.innerHTML = avatar(); const a = document.querySelector('.prof .av'); if (a) a.outerHTML = avatar('lg'); return; }
+    if (t.id === 'profName') { setProfileName(t.value); profileSuggest = ''; saveWorkspace(); const b = document.querySelector('.profbtn'); if (b) b.innerHTML = avatar(); const a = document.querySelector('.prof .av'); if (a) a.outerHTML = avatar('lg'); return; }
     if (d.ref !== undefined) {
         if (isCoordinateField(d.k)) t.value = sanitizeField(d.k, t.value, coordinateDigits(cfg.coordDigits));
         refs[+d.ref][d.k] = t.value;
@@ -575,7 +575,8 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'feedbackPrev': if (page === 'feedbackPresent' && fbShow) fbGo(fbShow.i - 1); return;
             case 'feedbackNext': if (page === 'feedbackPresent' && fbShow) fbGo(fbShow.i + 1); return;
             case 'feedbackClose': if (page === 'feedbackPresent') window.close(); return;
-            case 'profMe': profile().name = profileSuggest; profileSuggest = ''; saveWorkspace(); notice = uiText('Profils saglabāts.'); break;
+            case 'profGoogle': if (cloud.name) { setProfileName(cloud.name); profileSuggest = ''; saveWorkspace(); notice = uiText('Profils saglabāts.'); } break;
+            case 'profMe': setProfileName(profileSuggest); profileSuggest = ''; saveWorkspace(); notice = uiText('Profils saglabāts.'); break;
             case 'setTheme': if (v === 'custom' && !customBg()) setStyle('custom', '#0F1A2B'); else setStyle(v); break;
             case 'pickBg': setStyle('custom', v); break;
             case 'shareCard':

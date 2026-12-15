@@ -200,7 +200,7 @@ async function activate(taskId) {
 async function loadWorkspace() {
     let x = null;
     try { x = JSON.parse(localStorage.getItem(WS_KEY) || 'null'); } catch { }
-    if (x && x.v === 4 && x.tasks && typeof x.tasks === 'object') workspace = { v: 4, activeId: x.activeId, tasks: x.tasks, base: x.base || '', lastBackup: Number.isSafeInteger(x.lastBackup) && x.lastBackup > 0 && x.lastBackup <= Date.now() ? x.lastBackup : 0, pending: Array.isArray(x.pending) ? x.pending : [], insDefault: Array.isArray(x.insDefault) ? x.insDefault : [], profile: x.profile && typeof x.profile === 'object' ? { name: String(x.profile.name || '').slice(0, 60), check: x.profile.check !== false, sound: x.profile.sound !== false } : { name: '', check: true, sound: true }, tomb: x.tomb && typeof x.tomb === 'object' ? x.tomb : {} };
+    if (x && x.v === 4 && x.tasks && typeof x.tasks === 'object') workspace = { v: 4, activeId: x.activeId, tasks: x.tasks, base: x.base || '', lastBackup: Number.isSafeInteger(x.lastBackup) && x.lastBackup > 0 && x.lastBackup <= Date.now() ? x.lastBackup : 0, pending: Array.isArray(x.pending) ? x.pending : [], insDefault: Array.isArray(x.insDefault) ? x.insDefault : [], profile: x.profile && typeof x.profile === 'object' ? { name: String(x.profile.name || '').slice(0, 60), check: x.profile.check !== false, sound: x.profile.sound !== false, mt: Number.isSafeInteger(x.profile.mt) ? x.profile.mt : 0 } : { name: '', check: true, sound: true }, tomb: x.tomb && typeof x.tomb === 'object' ? x.tomb : {} };
     Object.values(workspace.tasks).forEach(migratePermissions);
     groupOldCopies();
     migratePlans();

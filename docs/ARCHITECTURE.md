@@ -176,3 +176,7 @@ Pēc iesnieguma QR izveides RouteWrite dzēš aizpildīto `routecheck:draft:<id>
 - Fails `routecheck-workspace.rcsync` lietotnes mapē: `{ format: 'routecheck-cloud', v: 1, kdf: 'PBKDF2-SHA256', iter, salt, iv, z, data, at }`; `data` = AES-GCM(deflate-raw(JSON `{ workspace: { tasks, tomb, pending, insDefault, profile }, from, device }`)). Atslēga = PBKDF2(parole, salt, 310 000) — glabājas ierīcē `routecheck:cloud` (`{ email, key, salt, fileId, remoteMod, lastSync }`), parole netiek glabāta.
 - Darba vidē (`routecheck:v4:workspace`) jauni lauki: ieraksta `mt` (pēdējās izmaiņas laiks, neskaitot `subs`/`incidents`/`permissions`) un `workspace.tomb` (`{ ierakstaId: dzēšanas laiks }`). Trūkstoši — 0/tukši; vecās kopijas darbojas.
 - Apvienošana (`cloudMerge`): ieraksts ar lielāku `mt` uzvar; darbi apvienoti pēc `id` (augstāka `returnRevision` uzvar), incidenti pēc `incidentId`, atļaujas ar `mergePermission`; `tomb` ≥ `mt` → ieraksts dzēsts. Pēc apvienošanas aktīvā ieraksta dati tiek ielādēti bez lapas un izvēles maiņas.
+
+
+### Profila sinhronizācija (6.25.0)
+`workspace.profile.mt` — profila vārda pēdējās maiņas laiks (ms). Sinhronizācijā uzvar profils ar lielāko `mt`; vecie dati bez `mt` tiek ielādēti ar `mt: 0`. Google vārds un bilde glabājas tikai `routecheck:cloud` (`name`, `pic`, `who`), nevis darba vidē.

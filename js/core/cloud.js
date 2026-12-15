@@ -5,7 +5,7 @@
 const CLOUD_CFG = (typeof window !== 'undefined' && window.ROUTECHECK_CONFIG) || {};
 const CLOUD_ON = /\.apps\.googleusercontent\.com$/.test(String(CLOUD_CFG.googleClientId || ''));
 const CLOUD_KEY = 'routecheck:cloud', CLOUD_FILE = 'routecheck-workspace.rcsync', CLOUD_ITER = 310000;
-const CLOUD_SCOPES = 'openid email https://www.googleapis.com/auth/drive.appdata';
+const CLOUD_SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.appdata';
 const CLOUD_DRIVE = 'https://www.googleapis.com/drive/v3', CLOUD_UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
 let cloud = cloudLoad(), cloudTok = '', cloudExp = 0, cloudClient = null, cloudState = cloud.key ? 'auth' : 'off', cloudMsg = '';
 let cloudBusy = false, cloudAgain = false, cloudTimer = 0, cloudPass = null, cloudUploaded = '', cloudConfirm = '';
@@ -108,7 +108,8 @@ function cloudMerge(remote) {
     const seen = new Set((L.pending || []).map(x => x.t));
     for (const p of R.pending || []) if (p?.t && !seen.has(p.t)) { (L.pending ||= []).push(p); seen.add(p.t); changed = true; }
     if (!(L.insDefault || []).length && (R.insDefault || []).length) { L.insDefault = R.insDefault; changed = true; }
-    if (!L.profile?.name && R.profile?.name) { L.profile = { ...(L.profile || {}), ...R.profile }; changed = true; }
+    const lp = L.profile || {}, rp = R.profile || {};
+    if (rp.name && (!lp.name || (+rp.mt || 0) > (+lp.mt || 0)) && (rp.name !== lp.name || rp.check !== lp.check || rp.sound !== lp.sound)) { L.profile = { ...lp, name: String(rp.name).slice(0, 60), check: rp.check !== false, sound: rp.sound !== false, mt: +rp.mt || 0 }; changed = true; }
     return changed;
 }
 // Pēc apvienošanas ielādē aktīvā ieraksta datus, nemainot atvērto lapu un izvēli.
@@ -142,6 +143,7 @@ async function cloudSync(manual = false) {
     if (cloudBusy) { cloudAgain = true; return; }
     cloudBusy = true; cloudSet('busy');
     try {
+        if (!cloud.who || Date.now() - cloud.who > 7 * 864e5) { try { await cloudWho(); } catch (e) { if (e.auth) throw e; } }
         const file = await cloudFind();
         if (file && file.modifiedTime !== cloud.remoteMod) {
             const remote = await cloudOpen(await cloudRead(file.id), cloud.key);
@@ -160,11 +162,18 @@ async function cloudSync(manual = false) {
         else cloudSet(navigator.onLine === false ? 'offline' : 'error', e.message);
     } finally { cloudBusy = false; if (cloudAgain) { cloudAgain = false; cloudSoon(1000); } }
 }
+// Google konta vārds un bilde: aizpilda tukšu profilu; bildi rāda tikai šajā ierīcē (netiek likta darba vidē).
+const cloudPic = u => /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\/[^\s"'<>()]+$/i.test(String(u || '')) ? String(u).slice(0, 500) : '';
+async function cloudWho() {
+    const who = await (await cloudFetch('https://www.googleapis.com/oauth2/v3/userinfo')).json();
+    Object.assign(cloud, { email: String(who.email || cloud.email || '').slice(0, 120), name: String(who.name || '').trim().slice(0, 60), pic: cloudPic(who.picture), who: Date.now() });
+    if (!profileName() && cloud.name) { setProfileName(cloud.name); profileSuggest = ''; }
+    cloudSave();
+}
 // Pieslēgšanās: Google konts → vai mākonī jau ir kopija? → parole (jauna vai esošā).
 async function cloudConnect() {
     await cloudSignIn();
-    const who = await (await cloudFetch('https://www.googleapis.com/oauth2/v3/userinfo')).json();
-    cloud = { email: String(who.email || '').slice(0, 120) }; cloudSave();
+    cloud = {}; await cloudWho();
     const file = await cloudFind();
     cloudPass = file ? { mode: 'enter', fileId: file.id } : { mode: 'new' };
     cloudSet('pass');

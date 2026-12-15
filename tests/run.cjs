@@ -2063,7 +2063,7 @@ async function student(taskLink, storage) {
       const fakeFetch = async (url, opt = {}) => {
         drive.seen.push(String(opt.body || ''));
         const res = (o, text) => ({ ok: true, status: 200, json: async () => o, text: async () => text ?? JSON.stringify(o) });
-        if (/userinfo/.test(url)) return res({ email: 'vaditajs@example.com' });
+        if (/userinfo/.test(url)) return res({ email: 'vaditajs@example.com', name: 'Izdomāts Vadītājs', picture: 'https://lh3.googleusercontent.com/a/izdomats=s96-c' });
         const m = /\/files\/([^/?]+)\?alt=media/.exec(url); if (m) return res(null, drive.files[m[1]].text);
         if (/\/drive\/v3\/files\?spaces=appDataFolder/.test(url)) return res({ files: Object.entries(drive.files).map(([id, f]) => ({ id, modifiedTime: f.mod })) });
         if (/upload\/drive\/v3\/files/.test(url)) {
@@ -2099,11 +2099,20 @@ async function student(taskLink, storage) {
       A.run("createTask && 0"); await A.run("createTask()"); const extra = A.run("workspace.activeId"); A.run("saveWorkspace()"); await A.run("cloudSync(true)"); await B.run("cloudSync(true)");
       assert.ok(B.run(`!!workspace.tasks['${extra}']`)); await B.run(`deleteTask('${extra}')`); await B.run("cloudSync(true)"); await A.run("cloudSync(true)");
       assert.equal(A.run(`!!workspace.tasks['${extra}']`), false, 'deleted card stays deleted');
+      // Google vārds aizpilda tukšu profilu; bilde tikai šajā ierīcē; profila vārda maiņa sinhronizējas (uzvar jaunākā).
+      assert.equal(A.run("profileName()"), 'Izdomāts Vadītājs'); assert.equal(B.run("profileName()"), 'Izdomāts Vadītājs');
+      assert.match(A.run("avatar('lg')"), /class="av-img" src="https:\/\/lh3\.googleusercontent\.com\/a\/izdomats=s96-c"[^>]*referrerpolicy="no-referrer"/);
+      assert.equal(A.run("cloudPic('https://evil.example/x.png')"), ''); assert.equal(A.run("cloudPic('https://lh3.googleusercontent.com/a\"onerror=x')"), '');
+      assert.doesNotMatch(A.run("JSON.stringify(workspace)"), /googleusercontent/, 'picture is not stored in the workspace');
+      B.run("setProfileName('Pārdēvēts Vadītājs'); saveWorkspace()"); await B.run("cloudSync(true)"); await A.run("cloudSync(true)");
+      assert.equal(A.run("profileName()"), 'Pārdēvēts Vadītājs');
+      A.run("page='prefs'"); const pr = A.run("prefsPage()");
+      assert.match(pr, /Profils sinhronizējas ar tavu Google kontu/); assert.match(pr, /data-a="profGoogle"[^]*Izdomāts Vadītājs/);
       // Atvienošana nedzēš datus.
       A.run("cloudDisconnect()"); assert.equal(A.run("cloudLinked()"), false); assert.ok(A.run(`!!workspace.tasks['${cardId}']`));
       A.run("page='data'"); assert.match(A.run("dataPage()"), /Pieslēgties ar Google/); assert.match(B.run("dataPage()"), /Sinhronizēts[^]*vaditajs@example\.com/);
     }
-    pass('Google sync: encrypted file in the user’s own Drive app folder; second device needs the sync password; edits, new submissions and deletions merge between devices');
+    pass('Google sync: encrypted file in the user’s own Drive app folder; second device needs the sync password; edits, new submissions and deletions merge between devices; Google name fills the profile, the photo stays on the device, profile renames sync');
     {
       const c = await makeContext(), C = c.run;
       C("refs=sampleRefs();cfg.revealWatch=true"); assert.equal(C('draftTask().rw'), 1); C('cfg.revealWatch=false'); assert.equal(C('draftTask().rw'), undefined);
