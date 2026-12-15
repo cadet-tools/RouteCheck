@@ -22,8 +22,11 @@ function migratePermissions(record) {
     });
 }
 function activeRecord() { return workspace.tasks[workspace.activeId]; }
-const cardRootId = record => typeof record?.cardId === 'string' && diagnosticId.test(record.cardId) ? record.cardId : record?.id;
-const groupSessions = cardId => sortedTasks().filter(record => record.cardId === cardId);
+function cardRootId(record) {
+    const group = retakeGroup(record);
+    return typeof group?.cardId === 'string' && diagnosticId.test(group.cardId) ? group.cardId : group?.id;
+}
+const groupSessions = cardId => sortedTasks().filter(record => record.cardId === cardId && retakeGroup(record) === record);
 // Grupas nodarbības stāvoklis (6.17): draft — QR vēl nav; before — QR rāda, darbs vēl nav sācies; running — laiks iet;
 // open — QR rāda, laika limita nav; ended — laiks beidzies vai nodarbība beigta ar pogu „Beigt nodarbību”.
 function groupPhase(r) {
@@ -38,6 +41,7 @@ const groupActive = r => ['before', 'running', 'open'].includes(groupPhase(r));
 function cardFamilies() {
     const families = new Map();
     for (const record of sortedTasks()) {
+        if (retakeGroup(record) !== record) continue;
         const cardId = cardRootId(record);
         if (!families.has(cardId)) families.set(cardId, { id: cardId, card: Object.hasOwn(workspace.tasks, cardId) ? workspace.tasks[cardId] : record, sessions: [] });
         if (record.cardId) families.get(cardId).sessions.push(record);
@@ -232,6 +236,7 @@ async function deleteTask(taskId) {
     captureActive();
     const r = workspace.tasks[taskId];
     if (!r) return;
+    if (hasRetakes(r)) throw Error(uiText('Vispirms dzēs grupas pārkārtojumus.'));
     if (r.cardTemplate && groupSessions(r.id).length) throw Error(uiText('Vispirms dzēs kartītes nodarbības.'));
     delete workspace.tasks[taskId]; keyCache.delete(taskId); (workspace.tomb ||= {})[taskId] = Date.now(); recordStamps.delete(taskId);
     logCardDiagnostic('task', 'deleted', r);

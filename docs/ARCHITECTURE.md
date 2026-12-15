@@ -110,7 +110,9 @@ Papildinājumi saglabā atpakaļsaderību. Izglītojamā melnrakstā neobligāta
 
 ## Pārkārtošanas uzdevumi
 
-Atsevišķai kartītei ir neobligāts `retake` lauks ar sākotnējās kartītes ID, dalībniekiem un iepriekšējo vērtējumu izveides brīdī. Kartītei ir savs publicētais ID un atslēgas. Dalībnieku saraksts ir nodarbību vadītāja darba vidē. Saņemot iesniegumu, vārdu un grupu salīdzina ar sarakstu. Tā ir iesnieguma pārbaude bez izglītojamā autentifikācijas. Vecās kartītes darbojas bez šā lauka.
+Pārkārtojuma ierakstam ir neobligāts `retake` lauks ar iepriekšējā uzdevuma ID, dalībniekiem un iepriekšējiem vērtējumiem izveides brīdī. Pārkārtojumam ir savs publicētais ID un atslēgas. Dalībnieku saraksts ir nodarbību vadītāja darba vidē. Saņemot iesniegumu, vārdu un grupu salīdzina ar sarakstu. Tā ir iesnieguma pārbaude bez izglītojamā autentifikācijas.
+
+No 6.26.5 pārkārtojumu hierarhiju veido no esošās `retake.source` saites līdz sākotnējai grupai. QR, atslēgas un iesniegumi saglabājas tajā pašā ierakstā. Ja grupas ieraksts vēl nav importēts, pārkārtojums ir pieejams atsevišķi līdz grupas saņemšanai.
 
 ## Skolas nosaukums un arhivētie rezultāti
 

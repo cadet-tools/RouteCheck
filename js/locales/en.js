@@ -2117,5 +2117,11 @@ const EN_TEXT = Object.freeze({
     "Rīks analizē katra darba darbību žurnālu (secība, laiki, labojumi, pauzes, pogas) un salīdzina darbus savā starpā. Izvēlies norādi, lai apskatītu konkrētās atbildes vai žurnāla ierakstus. Tās ir norādes, nevis pierādījumi.": "The app compares attempts and their activity logs, including order, times, edits, gaps and button presses. Select a finding to see the specific answers or log entries. These findings indicate patterns for review.",
     "reizes iziets no lapas — iziešanu skaits attiecas uz visu darbu.": "departures were recorded across the whole attempt.",
     "Izvēlies norādi sadaļā „Kam pievērst uzmanību”, lai līdzās apskatītu sakritušās atbildes vai žurnāla ierakstus.": "Select a finding under “What to review” to see matching answers or log entries side by side.",
-    "Ārpus pielaides": "Outside tolerance"
+    "Ārpus pielaides": "Outside tolerance",
+    "Pārkārtojums": "Retake",
+    "Grupas pārkārtojumi": "Group retakes",
+    "Vispirms dzēs grupas pārkārtojumus.": "Delete the group’s retakes first.",
+    "Izveidot pārkārtojumu": "Create retake",
+    "Pārkārtojums būs pieejams zem šīs grupas ar savu QR. Atzīmētie izglītojamie varēs izmantot vienu QR.": "The retake will appear under this group with its own QR code. The selected learners can use the same code.",
+    "Atpakaļ uz grupas rezultātiem": "Back to group results"
 });

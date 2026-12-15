@@ -318,22 +318,22 @@ function retakeSetupPage() {
     const choices = subs.map(s => `<label class="check"><input type="checkbox" data-retake-id="${E(s.id)}" ${retakeSelected.has(s.id) ? 'checked' : ''}><span><b>${E(s.name)}</b> <span class="muted">${[s.group, s.school].filter(Boolean).map(E).join(' · ')}</span> · ${assess(s).pct}%</span></label>`).join('');
     const added = retakeExtra.map((p, i) => `<div class="row between"><span>${[p.name, p.group, p.school].filter(Boolean).map(E).join(' · ')}</span>${btn(uiText('Noņemt'), 'retakeRemove', i, 'sm ghost')}</div>`).join('');
     return header(uiText('Pārkārtot darbu'), E(title), btn(uiText('Atpakaļ uz rezultātiem'), 'page', 'review')) +
-        uiText`<section class="card"><h2>Izvēlies izglītojamos</h2><p class="muted mt-s">Vienam izglītojamajam izveido individuālu uzdevumu. Vairākiem izglītojamajiem būs kopīgs pārkārtošanas QR.</p><div class="stack mt">${choices || uiText('<p class="muted">Iepriekšējo darbu šajā kartītē vēl nav.</p>')}</div></section>` +
+        uiText`<section class="card"><h2>Izvēlies izglītojamos</h2><p class="muted mt-s">Pārkārtojums būs pieejams zem šīs grupas ar savu QR. Atzīmētie izglītojamie varēs izmantot vienu QR.</p><div class="stack mt">${choices || uiText('<p class="muted">Iepriekšējo darbu šajā kartītē vēl nav.</p>')}</div></section>` +
         uiText`<section class="card"><h2>Pievienot izglītojamo bez iepriekšēja darba</h2><div class="grid2 mt-s"><div><label for="retakeName">Vārds un uzvārds</label><input id="retakeName" maxlength="120"></div><div><label for="retakeGroup">Kurss vai grupa</label><input id="retakeGroup" maxlength="60" value="${E(group)}"></div><div><label for="retakeSchool">Skolas nosaukums (pēc izvēles)</label><input id="retakeSchool" maxlength="100" value="${E(school)}"></div></div><div class="row mt-s">${btn(uiText('Pievienot izglītojamo'), 'retakeAdd')}</div>${added ? `<div class="stack mt">${added}</div>` : ''}</section>` +
-        `<div class="row mt">${btn(uiText('Izveidot pārkārtošanas uzdevumu'), 'retakeCreate', '', 'primary')}</div>`;
+        `<div class="row mt">${btn(uiText('Izveidot pārkārtojumu'), 'retakeCreate', '', 'primary')}</div>`;
 }
 function retakeMark(pct, { level, grade }) {
     return `${pct}%${level ? ' · ' + level : ''}${grade !== '' ? ' · ' + grade : ''}`;
 }
 function retakeComparison() {
-    const activeId = workspace.activeId, retake = activeRecord()?.retake;
+    const retake = activeRecord()?.retake;
     if (!retake) {
-        const linked = sortedTasks().filter(r => r.retake?.source === activeId);
+        const linked = groupRetakes(activeRecord());
         return linked.length ? uiText`<section class="card"><h2>Pārkārtošanas rezultāti</h2><div class="row mt-s">${linked.map((r, i) => btn(uiText('Atvērt pārkārtošanu') + (linked.length > 1 ? ' (' + (i + 1) + ')' : ''), 'retakeOpen', r.id, 'sm')).join('')}</div></section>` : '';
     }
-    const source = workspace.tasks[retake.source];
+    const source = workspace.tasks[retake.source], group = retakeGroup(activeRecord());
     const submitted = new Map(subs.map(s => [retakeParticipant(retake, s), s]));
-    return uiText`<section class="card"><h2>Pārkārtošanas rezultāti</h2>${retake.participants.map(p => {
+    return uiText`<section class="card"><div class="section-title"><h2>Pārkārtošanas rezultāti</h2>${group !== activeRecord() ? btn(uiText('Atpakaļ uz grupas rezultātiem'), 'retakeOpen', group.id, 'sm') : ''}</div>${retake.participants.map(p => {
         const work = submitted.get(p);
         const previous = p.previous;
         const pct = work ? assess(work).pct : null;

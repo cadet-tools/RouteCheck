@@ -17,6 +17,7 @@ function dangerFor(v) {
     }
     const r = workspace.tasks[v]; if (!r) throw Error(uiText('Uzdevums nav atrasts.'));
     const on = r.id === workspace.activeId, nSubs = on ? subs.length : r.subs?.length || 0, nInc = on ? incidents.length : r.incidents?.length || 0;
+    if (hasRetakes(r)) throw Error(uiText('Vispirms dzēs grupas pārkārtojumus.'));
     if (groupActive(r)) throw Error(uiText`Grupa „${r.group || r.title}” ir aktīva — to nevar dzēst. Vispirms spied „Beigt nodarbību”.`);
     if (r.cardTemplate) {
         const list = groupSessions(r.id);

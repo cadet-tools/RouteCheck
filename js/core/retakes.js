@@ -15,6 +15,24 @@ function retakePerson(name, group, school) {
     if (!group) throw Error('Ieraksti izglītojamā kursu vai grupu.');
     return { name, group, school: String(school || '').trim().slice(0, 100) };
 }
+// Izmanto esošo pārkārtojuma saiti arī vecām kopijām un importētiem uzdevumiem.
+function retakeGroup(record) {
+    const seen = new Set();
+    let group = record;
+    while (group?.retake) {
+        if (seen.has(group.id)) return record;
+        seen.add(group.id);
+        const source = Object.hasOwn(workspace.tasks, group.retake.source) && workspace.tasks[group.retake.source];
+        if (!source) break;
+        group = source;
+    }
+    return group;
+}
+function groupRetakes(record) {
+    if (!record) return [];
+    return sortedTasks().filter(r => r.retake && r.id !== record.id && retakeGroup(r) === record).reverse();
+}
+const hasRetakes = record => Object.values(workspace.tasks).some(r => r.id !== record.id && r.retake?.source === record.id);
 async function createRetake(ids, extra) {
     const source = workspace.activeId;
     const participants = subs.filter(s => ids.has(s.id)).map(s => {
@@ -32,9 +50,18 @@ async function createRetake(ids, extra) {
     validateRefs();
     const groups = new Set(participants.map(p => p.group));
     const schools = new Set(participants.map(p => p.school));
-    await duplicateTask(source, { title: title.slice(0, 104) + uiText(' (pārkārtošana)'), group: groups.size === 1 ? participants[0].group : '', school: schools.size === 1 ? participants[0].school : '' });
-    activeRecord().retake = { source, participants };
-    saveWorkspace();
+    captureActive();
+    const previous = workspace.tasks[source], record = copyCardSettings(previous, newRecord());
+    Object.assign(record, {
+        title: retakeGroup(previous).title.slice(0, 104) + uiText(' (pārkārtošana)'),
+        group: groups.size === 1 ? participants[0].group : '',
+        school: schools.size === 1 ? participants[0].school : '',
+        retake: { source, participants }
+    });
+    delete record.cfg.plan;
+    workspace.tasks[record.id] = record;
+    await activate(record.id);
+    logCardDiagnostic('task', 'retake_created', record, { sourceCardId: source });
     await publish(true);
 }
 
