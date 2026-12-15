@@ -1949,3 +1949,8 @@ button.grp-end.ghost:hover,button.grp-del:hover{border-color:var(--bad)}
 .cloud-ind.busy svg{animation:cloudPulse 1.2s ease-in-out infinite}
 @keyframes cloudPulse{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.cloud-ind.busy svg{animation:none}}
+
+body.choosing-workspace #layout{grid-template-columns:minmax(0,1fr)}
+body.choosing-workspace #nav-panel,body.choosing-workspace #mobileInstructorNav{display:none}
+.workspace-entry{width:min(100%,520px);margin:clamp(16px,5vh,48px) auto}
+.workspace-entry button{min-height:44px}

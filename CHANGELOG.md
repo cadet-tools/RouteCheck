@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.26.0 — Atsevišķas Google kontu darba vides
+- Atverot vadītāja paneli, var pieslēgties ar Google vai turpināt vietējā darba vidē. Katram kontam ir sava pārlūkā saglabāta kopija darbam bezsaistē.
+- Līdzšinējie ierīces dati paliek vietējā darba vidē. Tos var pārkopēt uz izvēlēto kontu ar apstiprinātu importu. Esošā Drive kopija atveras ar līdzšinējo sinhronizācijas paroli.
+
 ## 6.25.5 — Automātiska Drive pārbaude pēc pārlādes
 - Redzamā nodarbību vadītāja darba vidē Drive pārbaude sākas uzreiz pēc ielādes. Pārlādējot lapu tajā pašā cilnē, var izmantot vēl derīgo Google atļauju.
 - Atkārtoti autorizējot jau pieslēgtu ierīci, pirms sinhronizācijas pārbauda, ka Google konts sakrīt.

@@ -11,8 +11,8 @@ function dangerCode() {
 function dangerFor(v) {
     if (v === '__all__') {
         const tasks = Object.values(workspace.tasks), n = tasks.reduce((a, r) => a + (r.id === workspace.activeId ? subs.length : r.subs?.length || 0), 0);
-        if (tasks.some(groupActive)) throw Error(uiText('Šajā ierīcē ir aktīvas grupas. Vispirms tās beidz ar „Beigt nodarbību”.'));
-        return { action: 'wipe', v: 'all', title: uiText('Dzēst visus datus šajā ierīcē?'),
+        if (tasks.some(groupActive)) throw Error(uiText('Šajā darba vidē ir aktīvas grupas. Vispirms tās beidz ar „Beigt nodarbību”.'));
+        return { action: 'wipe', v: 'all', title: uiText('Notīrīt pašreizējo darba vidi šajā pārlūkā?'),
             items: [uiText`Visas kartītes un grupas: ${tasks.length}`, uiText`Visi saņemtie darbi: ${n}`, uiText('Visas atslēgas — saņemtos iesniegumus vairs nevarēs atšifrēt')] };
     }
     const r = workspace.tasks[v]; if (!r) throw Error(uiText('Uzdevums nav atrasts.'));

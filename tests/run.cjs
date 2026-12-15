@@ -10,6 +10,11 @@ const scripts = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
 const url = 'https://example.test/RouteCheck/';
 let count = 0;
 function pass(name) { console.log('PASS ' + name); count++; }
+const testAccount = { sub: 'account-a', email: 'vaditajs@example.com' };
+const selectionKey = 'routecheck:workspace-selection';
+function testSession(data = new Map()) {
+  return { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)), removeItem: k => data.delete(k) };
+}
 async function makeContext(href = url, storage = new Map(), runtime = {}) {
   const nodes = new Map(), documentListeners = new Map(), windowListeners = new Map();
   const fake = () => ({ style: {}, classList: { toggle() {} }, hidden: false, textContent: '', innerHTML: '', replaceChildren() {}, getContext: () => ({ fillRect() {} }), replaceWith() {} });
@@ -19,6 +24,10 @@ async function makeContext(href = url, storage = new Map(), runtime = {}) {
     localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k), get length() { return storage.size; }, key: i => [...storage.keys()][i] ?? null },
     document: { body: fake(), getElementById(id) { if (id === 'qrcanvas') return null; if (!nodes.has(id)) nodes.set(id, fake()); return nodes.get(id); }, addEventListener(type, handler) { documentListeners.set(type, [...(documentListeners.get(type) || []), handler]); }, createTextNode: x => x, querySelector: () => null, querySelectorAll: () => [], documentElement: { dataset: {} } },
     window: { addEventListener(type, handler) { windowListeners.set(type, [...(windowListeners.get(type) || []), handler]); } }, requestAnimationFrame() {}, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {} };
+  if (!runtime.entry && !runtime.globals?.sessionStorage) {
+    sandbox.sessionStorage = testSession();
+    sandbox.sessionStorage.setItem(selectionKey, JSON.stringify({ chosen: true, account: runtime.account || null }));
+  }
   if (runtime.visible) sandbox.document.visibilityState = 'visible';
   const ctx = vm.createContext(Object.assign(sandbox, runtime.globals));
   for (const f of scripts) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
@@ -2059,13 +2068,52 @@ async function student(taskLink, storage) {
     }
     pass('the Google client ID is configured and no client secret is in the code');
     {
-      const device = await makeContext(), D = device.run;
+      const storage = new Map(), browserSession = testSession();
+      const entry = await makeContext(url, storage, { entry: true, globals: { sessionStorage: browserSession } });
+      assert.equal(entry.run('page'), 'account');
+      assert.match(entry.run("$('main').innerHTML"), /Pieslēgties ar Google[^]*Turpināt lokāli/);
+      assert.equal(entry.run("$('nav').innerHTML"), '');
+      entry.run("title='Sākotnējā vietējā kartīte'; saveWorkspace()");
+      const localKey = entry.run('WS_KEY'), legacy = storage.get(localKey);
+      storage.set('routecheck:cloud', JSON.stringify({ email: testAccount.email, key: 'legacy' }));
+      entry.ctx.location.reload = () => {};
+      entry.run(`authorizeGoogleWorkspace = async () => ({account: {sub:'account-a',email:'vaditajs@example.com'},
+        identity:{name:'Izdomāts Vadītājs'},token:'temporary',expires:Date.now()+3600000})`);
+      await entry.run('openGoogleWorkspace()');
+      const A = await makeContext(url, storage, { globals: { sessionStorage: browserSession, navigator:{onLine:false} } });
+      assert.match(A.run('WS_KEY'), /:google:account-a$/);
+      assert.notEqual(A.run('title'), 'Sākotnējā vietējā kartīte');
+      assert.equal(A.run('cloudLinked()'), false, 'legacy device Drive credentials are never inherited');
+      A.run("navigator.onLine=false; title='A kartīte'; saveWorkspace()");
+      const bStorage = testSession();
+      bStorage.setItem(selectionKey, JSON.stringify({chosen:true,account:{...testAccount,sub:'account-b'}}));
+      const B = await makeContext(url, storage, { globals: { sessionStorage: bStorage } });
+      B.run("navigator.onLine=false; title='B kartīte'; saveWorkspace()");
+      assert.notEqual(A.run('WS_KEY'), B.run('WS_KEY'));
+      const resumed = await makeContext(url, storage, { globals: { sessionStorage: browserSession, navigator:{onLine:false} } });
+      assert.equal(resumed.run('title'), 'A kartīte');
+      assert.equal(resumed.run('connectionUnavailable()'), true);
+      assert.equal(resumed.run("Object.values(workspace.tasks).some(r=>r.title==='B kartīte')"), false);
+      assert.equal(storage.get(localKey), legacy);
+      await resumed.run('importLocalWorkspace()');
+      assert.equal(resumed.run("Object.values(workspace.tasks).some(r=>r.title==='Sākotnējā vietējā kartīte')"), true);
+      assert.equal(storage.get(localKey), legacy);
+      assert.equal(B.run("Object.values(workspace.tasks).some(r=>r.title==='Sākotnējā vietējā kartīte')"), false);
+      const local = await makeContext(url, storage, { account: null });
+      assert.equal(local.run('title'), 'Sākotnējā vietējā kartīte');
+      assert.equal(local.run('cloudLinked()'), false);
+      const learner = await makeContext(url+'#scan-task', new Map(), { entry: true });
+      assert.equal(learner.run('page'), 'studentStart');
+    }
+    pass('Google subjects isolate offline workspaces and copy legacy data only on explicit import; learner links bypass the workspace entry');
+    {
+      const device = await makeContext(url, new Map(), { account: testAccount }), D = device.run;
       D(`const statusAttributes = {};
          $('top').setAttribute = (key, value) => { statusAttributes[key] = value; };
          $('top').removeAttribute = key => { delete statusAttributes[key]; };`);
       assert.equal(D("statusAttributes['data-drive-status']"), undefined);
       assert.match(D("$('main').innerHTML"), /Nodarbības gaita/);
-      D("cloud={key:'test',email:'test@example.com'}; cloudSet('busy')");
+      D("cloud={key:'test',sub:workspaceAccount.sub,email:workspaceAccount.email}; cloudSet('busy')");
       assert.equal(D("statusAttributes['data-drive-status']"), 'busy');
       assert.match(D("$('connectionNote').textContent"), /Tiešsaistē · Google Drive · Sinhronizē…/);
       D("cloudSet('error')");
@@ -2079,8 +2127,8 @@ async function student(taskLink, storage) {
     }
     pass('the existing connection line reports Drive state for connected instructors and keeps the learner status separate');
     {
-      const device = await makeContext(), D = device.run;
-      D(`cloud={key:'test',email:'test@example.com'};
+      const device = await makeContext(url, new Map(), { account: testAccount }), D = device.run;
+      D(`cloud={key:'test',sub:workspaceAccount.sub,email:workspaceAccount.email};
          var manualRuns=0;
          cloudSync=async manual=>{ if (manual) manualRuns++; cloudSet('ok'); };
          page='editor'; renderTop()`);
@@ -2105,7 +2153,7 @@ async function student(taskLink, storage) {
       const fakeFetch = async (url, opt = {}) => {
         drive.seen.push(String(opt.body || ''));
         const res = (o, text) => ({ ok: true, status: 200, json: async () => o, text: async () => text ?? JSON.stringify(o) });
-        if (/userinfo/.test(url)) return res({ email: 'vaditajs@example.com', name: 'Izdomāts Vadītājs', picture: 'https://lh3.googleusercontent.com/a/izdomats=s96-c' });
+        if (/userinfo/.test(url)) return res({ ...testAccount, name: 'Izdomāts Vadītājs', picture: 'https://lh3.googleusercontent.com/a/izdomats=s96-c' });
         const m = /\/files\/([^/?]+)\?alt=media/.exec(url); if (m) return res(null, drive.files[m[1]].text);
         if (/\/drive\/v3\/files\?spaces=appDataFolder/.test(url)) return res({ files: Object.entries(drive.files).map(([id, f]) => ({ id, modifiedTime: f.mod })) });
         if (/upload\/drive\/v3\/files/.test(url)) {
@@ -2115,7 +2163,7 @@ async function student(taskLink, storage) {
         }
         return { ok: false, status: 404, json: async () => ({}), text: async () => '' };
       };
-      const dev = async () => { const g = await makeContext(); g.ctx.fetch = fakeFetch; g.run("cloudTok='t'; cloudExp=Date.now()+3600000; cloud={email:'vaditajs@example.com'}"); return g; };
+      const dev = async () => { const g = await makeContext(url, new Map(), { account: testAccount }); g.ctx.fetch = fakeFetch; g.run("cloudTok='t'; cloudExp=Date.now()+3600000; cloud={...workspaceAccount}"); return g; };
       const A = await dev(), B = await dev();
       A.run("refs=sampleRefs(); title='Sinhronizācijas kartīte'; saveWorkspace(); subs.push({id:'SUB1',name:'Izdomāta Persona',answers:demo()}); saveWorkspace()");
       await assert.rejects(A.run("cloudPassword('īsa','īsa')"), /vismaz 8/);
@@ -2139,9 +2187,10 @@ async function student(taskLink, storage) {
       await B.run("cloudSync(true)"); assert.equal(B.run(`workspace.tasks['${cardId}'].subs.length`), 3);
       const localSession = new Map();
       const sessionStorage = { getItem: k => localSession.get(k) ?? null, setItem: (k, v) => localSession.set(k, v), removeItem: k => localSession.delete(k) };
+      sessionStorage.setItem(selectionKey, JSON.stringify({ chosen: true, account: testAccount }));
       B.ctx.sessionStorage = sessionStorage;
       B.run('cloudRememberSession()');
-      assert.doesNotMatch(B.storage.get('routecheck:cloud'), /"token"/);
+      assert.doesNotMatch(B.storage.get(B.run('CLOUD_KEY')), /"token"/);
       await A.run("title='Atjaunota pēc pārlādes'; saveWorkspace(); cloudSync(true)");
       const automatic = new Map();
       const reopened = await makeContext(url, B.storage, { visible: true, globals: {
@@ -2154,11 +2203,11 @@ async function student(taskLink, storage) {
       for (const callback of [...automatic.values()]) await callback();
       assert.equal(reopened.run(`workspace.tasks['${cardId}'].title`), 'Atjaunota pēc pārlādes');
       assert.equal(reopened.run('cloudState'), 'ok');
-      const savedSession = JSON.parse(localSession.get('routecheck:cloud-session'));
-      sessionStorage.setItem('routecheck:cloud-session', JSON.stringify({ ...savedSession, email: 'cits@example.com' }));
+      const savedSession = JSON.parse(localSession.get(B.run('CLOUD_SESSION_KEY')));
+      sessionStorage.setItem(B.run('CLOUD_SESSION_KEY'), JSON.stringify({ ...savedSession, sub: 'account-b' }));
       const different = await makeContext(url, B.storage, { globals: { sessionStorage } });
       assert.equal(different.run('cloudTokenOk()'), false, 'a session from a different account is rejected');
-      sessionStorage.setItem('routecheck:cloud-session', JSON.stringify({ ...savedSession, expires: Date.now() - 1 }));
+      sessionStorage.setItem(B.run('CLOUD_SESSION_KEY'), JSON.stringify({ ...savedSession, expires: Date.now() - 1 }));
       const expired = await makeContext(url, B.storage, { globals: { sessionStorage } });
       assert.equal(expired.run('cloudTokenOk()'), false);
       expired.run(`var oauth = {
@@ -2166,7 +2215,7 @@ async function student(taskLink, storage) {
         hasGrantedAllScopes() { return true; }
       }; window.google={accounts:{oauth2:oauth}}; var google=window.google;
       var requests=[];
-      var fetch=async path=>{requests.push(path); return {ok:true,json:async()=>({email:'cits@example.com'})}; }; `);
+      var fetch=async path=>{requests.push(path); return {ok:true,json:async()=>({sub:'account-b',email:'vaditajs@example.com'})}; }; `);
       await expired.run('cloudSync(true)');
       assert.equal(expired.run('cloudState'), 'auth');
       assert.equal(expired.run('cloudTokenOk()'), false);

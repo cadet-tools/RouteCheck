@@ -6,11 +6,28 @@ function avatar(cls = '') {
 // Ja Google bildi neizdodas ielādēt, paliek iniciāļi.
 if (typeof document !== 'undefined') document.addEventListener('error', e => { if (e.target?.classList?.contains('av-img')) e.target.remove(); }, true);
 let shareOut = null, shareIn = '';
+function workspaceEntryPage() {
+    return uiText`<section class="card workspace-entry">
+        <h1>RouteCheck darba vide</h1>
+        <p class="muted mt-s">Pieslēdzies ar Google, lai atvērtu sava konta darba vidi un sinhronizētu šifrētu kopiju. Saglabātie darbi ir pieejami šajā pārlūkā arī bez interneta.</p>
+        <div class="row mt">
+            ${CLOUD_ON ? btn(icon('cloud') + uiText('Pieslēgties ar Google'), 'accountGoogle', '', 'primary') : ''}
+            ${btn(uiText('Turpināt lokāli'), 'accountLocal', '', 'ghost')}
+            ${workspaceSelection.chosen ? btn(uiText('Atpakaļ'), 'page', 'home', 'ghost') : ''}
+        </div>
+    </section>`;
+}
+function workspaceAccountCard() {
+    return uiText`<section class="card"><h2>Darba vide</h2>
+        <p class="muted mt-s">${workspaceAccount ? E(cloud.email || workspaceAccount.email) : uiText('Vietējā darba vide')}</p>
+        <div class="row mt-s">${btn(uiText('Izvēlēties darba vidi'), 'page', 'account', 'sm')}</div>
+    </section>`;
+}
 function prefsPage() {
     const p = profile(), tp = themePref(), sug = profileSuggest && !profileName();
     const linked = typeof cloudLinked === 'function' && cloudLinked(), gName = linked ? String(cloud.name || '') : '';
     return header(uiText('Iestatījumi'), linked ? uiText('Profils sinhronizējas ar tavu Google kontu; stils ir tikai šai ierīcei') : uiText('Profils pāriet uz citu ierīci ar „Pārsūtīšana” → „Uz savu citu ierīci”; stils ir tikai šai ierīcei')) +
-        uiText`<section class="card"><h2>Profils</h2>${sug ? uiText`<div class="notice warn mt-s">Uzdevums saņemts no ${E(profileSuggest)}. Ja šis ir tavs telefons — spied „Tas esmu es”. Ja šo ierīci lietos cits nodarbību vadītājs, ieraksti viņa vārdu.</div>` : ''}` +
+        workspaceAccountCard() + uiText`<section class="card"><h2>Profils</h2>${sug ? uiText`<div class="notice warn mt-s">Uzdevums saņemts no ${E(profileSuggest)}. Ja šis ir tavs telefons — spied „Tas esmu es”. Ja šo ierīci lietos cits nodarbību vadītājs, ieraksti viņa vārdu.</div>` : ''}` +
         uiText`<div class="prof mt">${avatar('lg')}<div class="prof-f"><label for="profName">Vārds, uzvārds</label><input id="profName" value="${E(p.name || '')}" maxlength="60" autocomplete="name" autocapitalize="words" placeholder="piem., Andris Kalns"></div></div>` +
         (linked ? uiText`<p class="hint mt-s">Google konts: <b>${E(cloud.email || '')}</b></p>` + (gName && gName !== (p.name || '').trim() ? `<div class="row mt-s">${btn(uiText`Izmantot vārdu no Google: ${E(gName)}`, 'profGoogle', '', 'ghost')}</div>` : '') : '') +
         `${sug ? `<div class="row mt-s">${btn('Tas esmu es: ' + E(profileSuggest), 'profMe', '', 'primary')}</div>` : ''}` +

@@ -4,33 +4,39 @@
 // Bez Google klienta ID (js/core/cloud-config.js) sinhronizācija nav pieejama, un nekas netiek sūtīts.
 const CLOUD_CFG = (typeof window !== 'undefined' && window.ROUTECHECK_CONFIG) || {};
 const CLOUD_ON = /\.apps\.googleusercontent\.com$/.test(String(CLOUD_CFG.googleClientId || ''));
-const CLOUD_KEY = 'routecheck:cloud', CLOUD_FILE = 'routecheck-workspace.rcsync', CLOUD_ITER = 310000;
-const CLOUD_SESSION_KEY = 'routecheck:cloud-session';
+const CLOUD_META_KEY = 'routecheck:cloud', CLOUD_TOKEN_KEY = 'routecheck:cloud-session';
+const CLOUD_KEY = workspaceStorageKey(CLOUD_META_KEY), CLOUD_FILE = 'routecheck-workspace.rcsync', CLOUD_ITER = 310000;
+const CLOUD_SESSION_KEY = workspaceStorageKey(CLOUD_TOKEN_KEY);
 const CLOUD_SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.appdata';
 const CLOUD_DRIVE = 'https://www.googleapis.com/drive/v3', CLOUD_UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
 let cloud = cloudLoad(), cloudTok = '', cloudExp = 0, cloudClient = null, cloudState = cloud.key ? 'auth' : 'off', cloudMsg = '';
-let cloudBusy = false, cloudAgain = false, cloudTimer = 0, cloudPass = null, cloudUploaded = '', cloudConfirm = '';
-function cloudLoad() { try { const x = JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null'); return x && typeof x === 'object' ? x : {}; } catch { return {}; } }
-function cloudSave() { try { localStorage.setItem(CLOUD_KEY, JSON.stringify(cloud)); } catch { } }
-const cloudLinked = () => !!(cloud.key && cloud.email);
-const cloudTokenOk = () => !!cloudTok && Date.now() < cloudExp;
-
-// Saglabā īslaicīgo atļauju tikai šīs cilnes sesijā, lai pārlāde neaptur sinhronizāciju.
+let cloudSetupOnLoad = false, cloudBusy = false, cloudAgain = false, cloudTimer = 0, cloudPass = null, cloudUploaded = '', cloudConfirm = '';
+function cloudLoad(account = workspaceAccount) {
+    if (!account) return {};
+    try {
+        const x = JSON.parse(localStorage.getItem(workspaceStorageKey(CLOUD_META_KEY, account)) || 'null');
+        return x?.sub === account.sub ? x : {};
+    } catch { return {}; }
+}
+function cloudSave() { if (workspaceAccount) try { localStorage.setItem(CLOUD_KEY, JSON.stringify(cloud)); } catch { } }
+const cloudLinked = () => !!(workspaceAccount && cloud.key && cloud.sub === workspaceAccount.sub);
+const cloudTokenOk = () => !!workspaceAccount && !!cloudTok && Date.now() < cloudExp;
 function cloudClearSession() {
     cloudTok = ''; cloudExp = 0;
     try { sessionStorage.removeItem(CLOUD_SESSION_KEY); } catch { }
 }
 function cloudRestoreSession() {
-    if (!CLOUD_ON || !cloudLinked()) return;
+    if (!CLOUD_ON || !workspaceAccount || cloud.sub !== workspaceAccount.sub) return;
     let saved;
     try { saved = JSON.parse(sessionStorage.getItem(CLOUD_SESSION_KEY) || 'null'); } catch { return; }
-    if (saved?.email !== cloud.email || typeof saved.token !== 'string' || !saved.token ||
+    if (!saved || saved.sub !== workspaceAccount.sub || typeof saved.token !== 'string' || !saved.token ||
         !Number.isFinite(saved.expires) || saved.expires <= Date.now()) return cloudClearSession();
     cloudTok = saved.token; cloudExp = saved.expires;
+    cloudSetupOnLoad = saved.setup === true;
 }
 function cloudRememberSession() {
-    if (!cloudLinked() || !cloudTokenOk()) return;
-    try { sessionStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify({ email: cloud.email, token: cloudTok, expires: cloudExp })); } catch { }
+    if (!cloudTokenOk()) return;
+    try { sessionStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify({ sub: workspaceAccount.sub, token: cloudTok, expires: cloudExp })); } catch { }
 }
 cloudRestoreSession();
 
@@ -64,34 +70,63 @@ function cloudScript() {
         document.head.append(s);
     });
 }
-async function cloudSignIn(expectedEmail = cloud.email) {
+let cloudAuthorizing = false;
+async function authorizeGoogleWorkspace(expected) {
     if (!CLOUD_ON) throw Error(uiText('Sinhronizācija šajā RouteCheck versijā vēl nav iestatīta (nav Google klienta ID).'));
-    await cloudScript();
-    const account = cloud;
-    const session = await new Promise((resolve, reject) => {
-        cloudClient ||= google.accounts.oauth2.initTokenClient({ client_id: CLOUD_CFG.googleClientId, scope: CLOUD_SCOPES, callback: () => { } });
-        cloudClient.callback = r => {
-            if (r.error) return reject(Error(r.error === 'access_denied' ? uiText('Pieslēgšanās atcelta.') : String(r.error_description || r.error)));
-            if (!google.accounts.oauth2.hasGrantedAllScopes(r, 'https://www.googleapis.com/auth/drive.appdata'))
-                return reject(Error(uiText('Netika atļauta piekļuve Google Drive lietotnes datiem. Pieslēdzies vēlreiz un atstāj šo atļauju atzīmētu — tur glabāsies tikai RouteCheck šifrētā kopija.')));
-            resolve(r);
-        };
-        cloudClient.error_callback = e => reject(Error(e?.type === 'popup_failed_to_open' ? uiText('Pārlūks bloķēja Google logu — atļauj uznirstošos logus šai lapai.') : uiText('Google logs tika aizvērts. Mēģini vēlreiz.')));
-        cloudClient.requestAccessToken({ prompt: expectedEmail ? '' : 'select_account', login_hint: expectedEmail || undefined });
-    });
-    if (expectedEmail) {
+    if (connectionUnavailable()) throw Error(uiText('Neizdevās sazināties ar Google. Pārbaudi interneta savienojumu.'));
+    if (cloudAuthorizing) throw Error(uiText('Google pierakstīšanās jau notiek.'));
+    cloudAuthorizing = true;
+    try {
+        await cloudScript();
+        const session = await new Promise((resolve, reject) => {
+            const oauth = window.google.accounts.oauth2;
+            cloudClient ||= oauth.initTokenClient({ client_id: CLOUD_CFG.googleClientId, scope: CLOUD_SCOPES, callback: () => { } });
+            cloudClient.callback = r => {
+                if (r.error) return reject(Error(r.error === 'access_denied' ? uiText('Pieslēgšanās atcelta.') : String(r.error_description || r.error)));
+                if (!r.access_token || !oauth.hasGrantedAllScopes(r, 'https://www.googleapis.com/auth/drive.appdata'))
+                    return reject(Error(uiText('Netika atļauta piekļuve Google Drive lietotnes datiem. Pieslēdzies vēlreiz un atstāj šo atļauju atzīmētu — tur glabāsies tikai RouteCheck šifrētā kopija.')));
+                resolve(r);
+            };
+            cloudClient.error_callback = e => reject(Error(e?.type === 'popup_failed_to_open' ? uiText('Pārlūks bloķēja Google logu — atļauj uznirstošos logus šai lapai.') : uiText('Google logs tika aizvērts. Mēģini vēlreiz.')));
+            cloudClient.requestAccessToken({ prompt: expected ? '' : 'select_account', login_hint: expected?.email || undefined });
+        });
         const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
             headers: { Authorization: 'Bearer ' + session.access_token },
         });
         if (!response.ok) throw Error(uiText('Neizdevās pārbaudīt Google kontu. Pieslēdzies vēlreiz.'));
         const identity = await response.json();
-        if (String(identity.email || '').trim().toLowerCase() !== expectedEmail.toLowerCase())
+        const account = googleWorkspaceAccount(identity);
+        if (!account) throw Error(uiText('Neizdevās pārbaudīt Google kontu. Pieslēdzies vēlreiz.'));
+        if (expected && account.sub !== expected.sub)
             throw Error(uiText('Pieslēdzies ar to Google kontu, kas jau savienots ar šo ierīci.'));
-    }
-    if (cloud !== account) throw Error(uiText('Pieslēgšanās atcelta.'));
-    cloudTok = session.access_token;
-    cloudExp = Date.now() + ((+session.expires_in || 3600) - 120) * 1000;
-    if (expectedEmail) cloudRememberSession();
+        return { account, identity, token: session.access_token, expires: Date.now() + ((+session.expires_in || 3600) - 120) * 1000 };
+    } finally { cloudAuthorizing = false; }
+}
+function googleCloudProfile(identity, account) {
+    return { sub: account.sub, email: account.email, name: String(identity.name || '').trim().slice(0, 60), pic: cloudPic(identity.picture), who: Date.now() };
+}
+async function cloudSignIn() {
+    if (!workspaceAccount) throw Error(uiText('Vispirms atver Google konta darba vidi.'));
+    const currentCloud = cloud;
+    const session = await authorizeGoogleWorkspace({ ...workspaceAccount, email: cloud.email || workspaceAccount.email });
+    if (cloud !== currentCloud) throw Error(uiText('Pieslēgšanās atcelta.'));
+    Object.assign(cloud, googleCloudProfile(session.identity, session.account));
+    cloudSave();
+    cloudTok = session.token; cloudExp = session.expires;
+    cloudRememberSession();
+}
+async function openGoogleWorkspace() {
+    const session = await authorizeGoogleWorkspace();
+    if (standalone || previewMode || presentWin || page !== 'account') return;
+    saveWorkspace();
+    if (storageError) throw Error(storageError);
+    const { account, identity, token, expires } = session;
+    const saved = cloudLoad(account);
+    // Visas rakstīšanas ir jaunā konta atslēgās; esošās darba vides nemaina.
+    localStorage.setItem(workspaceStorageKey(CLOUD_META_KEY, account), JSON.stringify({ ...saved, ...googleCloudProfile(identity, account) }));
+    sessionStorage.setItem(workspaceStorageKey(CLOUD_TOKEN_KEY, account), JSON.stringify({ sub: account.sub, token, expires, setup: true }));
+    chooseWorkspace(account);
+    location.reload();
 }
 async function cloudFetch(url, opt = {}) {
     if (!cloudTokenOk()) throw Object.assign(Error('auth'), { auth: true });
@@ -200,14 +235,18 @@ async function cloudSync(manual = false) {
 const cloudPic = u => /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\/[^\s"'<>()]+$/i.test(String(u || '')) ? String(u).slice(0, 500) : '';
 async function cloudWho() {
     const who = await (await cloudFetch('https://www.googleapis.com/oauth2/v3/userinfo')).json();
-    Object.assign(cloud, { email: String(who.email || cloud.email || '').slice(0, 120), name: String(who.name || '').trim().slice(0, 60), pic: cloudPic(who.picture), who: Date.now() });
+    const account = googleWorkspaceAccount(who);
+    if (!account || account.sub !== workspaceAccount?.sub) {
+        cloudClearSession();
+        throw Object.assign(Error(uiText('Pieslēdzies ar to Google kontu, kas jau savienots ar šo ierīci.')), { auth: true });
+    }
+    Object.assign(cloud, googleCloudProfile(who, account));
     if (!profileName() && cloud.name) { setProfileName(cloud.name); profileSuggest = ''; }
     cloudSave();
 }
-// Pieslēgšanās: Google konts → vai mākonī jau ir kopija? → parole (jauna vai esošā).
 async function cloudConnect() {
-    await cloudSignIn('');
-    cloud = {}; await cloudWho();
+    if (!workspaceAccount) throw Error(uiText('Vispirms atver Google konta darba vidi.'));
+    if (!cloudTokenOk()) await cloudSignIn();
     const file = await cloudFind();
     cloudPass = file ? { mode: 'enter', fileId: file.id } : { mode: 'new' };
     cloudSet('pass');
@@ -233,7 +272,7 @@ async function cloudPassword(p1, p2, reset = false) {
     }
     await cloudSync(true);
 }
-function cloudDisconnect() { clearTimeout(cloudTimer); cloud = {}; cloudSave(); cloudClearSession(); cloudPass = null; cloudUploaded = ''; cloudSet('off'); }
+function cloudDisconnect() { clearTimeout(cloudTimer); cloud = workspaceAccount ? { sub: workspaceAccount.sub, email: cloud.email || workspaceAccount.email } : {}; cloudSave(); cloudClearSession(); cloudSetupOnLoad = false; cloudPass = null; cloudUploaded = ''; cloudSet('off'); }
 
 if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cloudSoon(500); });
