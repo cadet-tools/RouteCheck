@@ -204,5 +204,5 @@ function cloudDisconnect() { clearTimeout(cloudTimer); cloud = {}; cloudSave(); 
 if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cloudSoon(500); });
     window.addEventListener('online', () => cloudSoon(500));
-    setInterval(() => { if (document.visibilityState === 'visible') cloudSoon(0); }, 120000);
+    setInterval(() => { if (document.visibilityState === 'visible') cloudSoon(0); }, 15000);
 }

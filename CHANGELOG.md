@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.25.4 — Biežāka Google Drive pārbaude
+- Kamēr rīka skats ir redzams, Google Drive pārbauda ik pēc 15 sekundēm.
+
 ## 6.25.3 — Sinhronizācija no galvenes
 - Pieskaroties mākoņa pogai, Google Drive sinhronizāciju var sākt pašreizējā skatā. Ja jāievada sinhronizācijas parole, poga atver tās iestatījumus.
 
