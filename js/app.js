@@ -226,7 +226,6 @@ document.addEventListener('change', trackUpdateAction(async (e) => {
 }));
 document.addEventListener('click', trackUpdateAction(async (e) => {
     let el = e.target.closest('[data-a]'); if (!el) return;
-    if (instructorSignInRequired() && !['cloudConnect', 'privacy', 'privacyRetry', 'languageDialog', 'language', 'theme', 'reloadInstructor', 'instructorSignIn'].includes(el.dataset.a)) return;
     if (pendingFieldCommit) await pendingFieldCommit;
     if (refreshStudentCompletion()) { render(); return; }
     if (el.dataset.a === 'toggleDesktopNav') { toggleDesktopNav(el); return; }
@@ -531,14 +530,8 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 return;
             case 'demoUnlock': if (!standalone && unlockToken) await verifyUnlock(unlockToken); break;
             case 'copySubmission': await copyText(packetLink); return;
-            case 'instructorSignIn': page = 'home'; break;
-            case 'cloudConnect': {
-                const wasLocked = instructorSignInRequired();
-                cloudMsg = ''; await cloudConnect();
-                if (wasLocked && !standalone && cloudPass) page = 'data';
-                break;
-            }
-            case 'cloudCancel': cloudPass = null; cloudSet(cloudLinked() ? (cloudTokenOk() ? 'ok' : 'auth') : 'off'); break;
+            case 'cloudConnect': cloudMsg = ''; await cloudConnect(); break;
+            case 'cloudCancel': cloudPass = null; if (!cloud.key) cloud = {}, cloudSave(); cloudSet(cloud.key ? cloudState : 'off'); break;
             case 'cloudSyncNow': await cloudSync(true); notice = cloudState === 'ok' ? uiText('Sinhronizēts.') : ''; break;
             case 'cloudDisconnect': if (cloudConfirm !== 'disconnect') { cloudConfirm = 'disconnect'; notice = uiText('Spied „Atvienot šo ierīci” vēlreiz, lai apstiprinātu. Dati šajā ierīcē un mākonī paliek.'); noticeTone = 'warn'; break; } cloudConfirm = ''; cloudDisconnect(); notice = uiText('Šī ierīce atvienota no sinhronizācijas. Dati šajā pārlūkā un tavā Google Drive paliek.'); break;
             case 'cloudForgot': if (cloudConfirm !== 'forgot') { cloudConfirm = 'forgot'; notice = uiText('Spied „Sākt no jauna ar jaunu paroli” vēlreiz, lai apstiprinātu. Pēc tam ievadi jauno paroli divreiz.'); noticeTone = 'warn'; break; } cloudConfirm = ''; cloudPass = { mode: 'new', reset: true }; break;
