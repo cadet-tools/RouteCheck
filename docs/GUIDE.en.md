@@ -21,7 +21,7 @@ While the submission QR is valid, a learner can select **Request to edit submiss
 
 The privacy policy opens within the RouteCheck workspace from **About** or the footer. The header, navigation and footer stay available.
 
-In **Results**, select **Retake a task** to create a retake assignment. Once a learner submits it, the original task’s results show a link beside their name. Above the results table, switch attempts or choose **Compare attempts** to review changed answers.
+In **Results**, select **Set a retake**. Its QR and results appear under the original group in **All tasks** and **Assignment QR**. Once a learner submits it, the original task’s results show a link beside their name. Above the results table, switch attempts or choose **Compare attempts** to review changed answers.
 
 Select a finding in **What to review** to see matching incorrect answers or relevant log entries side by side. Orange **Imprecise** cells are outside tolerance.
 

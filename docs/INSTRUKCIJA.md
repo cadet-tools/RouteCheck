@@ -148,7 +148,7 @@ Sadaļā **Kam pievērst uzmanību** izvēlies norādes pogu. Līdzību skatā a
 ### Pārkārtošana
 
 1. Sākotnējā uzdevuma **Rezultātos** izvēlies **Pārkārtot darbu**. Atzīmē vienu vai vairākus izglītojamos. Izglītojamo bez iepriekšēja darba vari pievienot pēc vārda un grupas.
-2. Izveido uzdevumu un parādi jauno QR izglītojamajiem, kuri pārkārto darbu. Darbu saņem no izglītojamā ar tādu pašu vārdu un grupu kā pārkārtošanas sarakstā.
+2. Izveido pārkārtojumu un parādi tā QR izglītojamajiem. Pārkārtojums ir zem sākotnējās grupas sadaļās **Visi uzdevumi** un **Uzdevuma QR**. Darbu saņem no izglītojamā ar tādu pašu vārdu un grupu kā pārkārtošanas sarakstā.
 3. Pārkārtošanas uzdevuma rezultātos redzams iepriekšējais vērtējums, kas fiksēts uzdevuma izveides brīdī, un jaunais vērtējums pēc iesniegšanas. Pirmreizējā darba rezultātos pie izglītojamā vārda redzams, ja pārkārtojums ir iesniegts. Virs tabulas pārslēdz mēģinājumu vai izvēlies **Salīdzināt darbus**, lai apskatītu mainītās atbildes.
 
 ### Aktīvas nodarbības nodošana

@@ -160,19 +160,23 @@ function taskMatch(r) {
     if (tf.g && (r.group || '').trim() !== tf.g) return false;
     if (tf.s && !taskSchools(r).has(tf.s)) return false;
     if (tf.i && !taskIns(r).has(tf.i)) return false;
-    if (tf.q && !((r.cardId && workspace.tasks[r.cardId]?.title) || r.title || '').toLocaleLowerCase('lv').includes(tf.q.toLocaleLowerCase('lv'))) return false;
+    if (tf.q && !(workspace.tasks[cardRootId(r)]?.title || r.title || '').toLocaleLowerCase('lv').includes(tf.q.toLocaleLowerCase('lv'))) return false;
     return true;
+}
+function groupTaskMatch(record) {
+    return taskMatch(record) || groupRetakes(record).some(taskMatch);
 }
 function taskFilterBar() {
     const all = sortedTasks(); if (all.length < 2) return '';
     const uniq = a => [...new Set(a)].sort((x, y) => x.localeCompare(y, 'lv'));
     const groups = uniq(all.map(r => (r.group || '').trim()).filter(Boolean)), ins = uniq(all.flatMap(r => [...taskIns(r)]));
     const sel = (id, k, label, first, opts) => `<div><label for="${id}">${label}</label><select id="${id}" data-tf="${k}"><option value="">${first}</option>${opts.map(o => `<option ${o === tf[k] ? 'selected' : ''}>${E(o)}</option>`).join('')}</select></div>`;
-    const families = cardFamilies(), n = families.filter(({ card, sessions }) => (sessions.length ? sessions : [card]).some(taskMatch)).length, on = tf.g || tf.s || tf.i || tf.q;
+    const families = cardFamilies(), n = families.filter(({ card, sessions }) => (sessions.length ? sessions : [card]).some(groupTaskMatch)).length, on = tf.g || tf.s || tf.i || tf.q;
     return uiText`<div class="filter-row mb">${sel('tfG', 'g', uiText('Grupa'), uiText('Visas grupas'), groups)}${sel('tfS', 's', uiText('Skola'), uiText('Visas skolas'), uniq(all.flatMap(r => [...taskSchools(r)])))}${ins.length ? sel('tfI', 'i', uiText('Nodarbību vadītājs'), uiText('Visi nodarbību vadītāji'), ins) : ''}<div><label for="tfQ">Meklēt uzdevumu</label><input id="tfQ" type="search" value="${E(tf.q)}" placeholder="Nosaukums" autocomplete="off"></div></div>${on ? uiText`<div class="row mb"><span class="muted">Rāda ${n} no ${families.length}</span><span class="spacer"></span>${btn(uiText('Notīrīt filtrus'), 'tfClear', '', 'sm ghost')}</div>` : ''}`;
 }
 function cardSyncStatus(record, family) {
-    return cardSyncedToDrive(record) && (!family || groupSessions(record.id).every(cardSyncedToDrive)) ? 'synced' : 'local';
+    return cardSyncedToDrive(record) && groupRetakes(record).every(cardSyncedToDrive) &&
+        (!family || groupSessions(record.id).every(r => cardSyncStatus(r, false) === 'synced')) ? 'synced' : 'local';
 }
 const cardSyncLabel = status => uiText(status === 'synced' ? 'Sinhronizēts ar Google' : 'Lokāli');
 function cardSyncButton(record, family = false) {
@@ -217,14 +221,29 @@ function taskRecordActions(record, allowCopy = false, allowDelete = true) {
     const selected = record.id === workspace.activeId;
     return `<div class="row">${selected ? uiText('<span class="chip ok">Atvērts</span>') : btn(uiText('Atvērt'), 'openTask', record.id, 'sm primary')}
         ${allowCopy ? btn(uiText('Kopēt'), 'dupTask', record.id, 'sm') : ''}
-        ${allowDelete ? (groupActive(record) ? `<span class="chip ok" data-tooltip="${E(uiText('Aktīvu nodarbību nevar dzēst. Vispirms spied „Beigt nodarbību”.'))}">${uiText('Aktīva')}</span>` : btn(uiText('Dzēst'), 'askDelete', record.id, 'sm ghost')) : ''}</div>`;
+        ${allowDelete && !hasRetakes(record) ? (groupActive(record) ? `<span class="chip ok" data-tooltip="${E(uiText('Aktīvu nodarbību nevar dzēst. Vispirms spied „Beigt nodarbību”.'))}">${uiText('Aktīva')}</span>` : btn(uiText('Dzēst'), 'askDelete', record.id, 'sm ghost')) : ''}</div>`;
 }
-function sessionRows(records) {
+function retakeRows(record, match = () => true) {
+    const rows = groupRetakes(record).map((r, i) => {
+        if (!match(r)) return '';
+        const on = r.id === workspace.activeId, label = uiText`Pārkārtojums ${i + 1}`;
+        return uiText`<div class="taskrow retake-row ${on ? 'on' : ''}" data-retake-row="${E(r.id)}">
+            <div><div class="card-sync-title"><h4>${label}</h4>${cardSyncButton(r)}</div>
+                <div class="meta">${E(sessionStatus(r))} · ${r.subs?.length || 0} darbi · ${r.incidents?.length || 0} pārkāpumi</div></div>
+            <div class="row">${btn(uiText('Uzdevuma QR'), 'grpQr', r.id, 'sm')}${btn(uiText('Rezultāti'), 'grpResults', r.id, 'sm primary')}
+                ${groupActive(r) ? confirmBtn(uiText('Beigt nodarbību'), 'grpEnd', r.id, uiText('Jā, beigt'), 'sm') :
+                    !hasRetakes(r) ? btn(uiText('Dzēst'), 'askDelete', r.id, 'sm ghost') : ''}</div>
+        </div>`;
+    }).join('');
+    return rows ? uiText`<div class="tasklist session-list retake-list" role="group" aria-label="Grupas pārkārtojumi">${rows}</div>` : '';
+}
+function sessionRows(records, filtering = false) {
     return records.map(record => {
         const on = record.id === workspace.activeId;
-        return uiText`<div class="taskrow session-row ${on ? 'on' : ''}"><div><div class="card-sync-title"><h3>${E(sessionLabel(record))}</h3>${cardSyncButton(record)}</div>
+        return uiText`<section class="task-session"><div class="taskrow session-row ${on ? 'on' : ''}"><div><div class="card-sync-title"><h3>${E(sessionLabel(record))}</h3>${cardSyncButton(record)}</div>
             <div class="meta">${E(sessionStatus(record))} · ${record.subs?.length || 0} darbi · ${record.incidents?.length || 0} pārkāpumi</div></div>
-            ${taskRecordActions(record)}</div>`;
+            ${taskRecordActions(record)}</div>
+            ${retakeRows(record, filtering && !taskMatch(record) ? taskMatch : undefined)}</section>`;
     }).join('');
 }
 function cardSessionsPanel(cardId) {
@@ -236,15 +255,15 @@ function tasksPage() {
     const filtering = tf.g || tf.s || tf.i || tf.q;
     const entries = cardFamilies().map(family => {
         const { card, sessions } = family;
-        const matching = sessions.filter(taskMatch);
-        if (!matching.length && (sessions.length && filtering || !taskMatch(card))) return '';
+        const matching = sessions.filter(groupTaskMatch);
+        if (!matching.length && (sessions.length && filtering || !groupTaskMatch(card))) return '';
         const on = card.id === workspace.activeId && !card.cardId;
         const schools = card.cardTemplate || card.cardId ? '' : E([card.group, card.school || card.published?.school].filter(Boolean).join(' · '));
         const count = sessions.length ? uiText` · Nodarbības: ${sessions.length}` : '';
         const actions = card.cardId ? '' : taskRecordActions(card, true, !sessions.length);
         return uiText`<section class="task-family"><div class="taskrow ${on ? 'on' : ''}"><div><div class="card-sync-title"><h3>${E(card.title)}</h3>${cardSyncButton(card, !card.cardId)}</div>
             <div class="meta">${schools ? schools + ' · ' : ''}${card.refs.length} posmi${count}</div></div>${actions}</div>
-            ${matching.length ? `<div class="tasklist session-list">${sessionRows(matching)}</div>` : ''}</section>`;
+            ${matching.length ? `<div class="tasklist session-list">${sessionRows(matching, filtering)}</div>` : ''}${retakeRows(card, filtering && !taskMatch(card) ? taskMatch : undefined)}</section>`;
     }).join('');
     return header(uiText('Visi uzdevumi'), uiText('Maršruta kartītes un to grupu nodarbības'), btn(icon('plus') + uiText('Jauna kartīte'), 'newTask', '', 'primary')) +
         taskFilterBar() + `<div class="tasklist">${entries || uiText('<p class="muted">Neviens uzdevums neatbilst filtram.</p>')}</div>` +

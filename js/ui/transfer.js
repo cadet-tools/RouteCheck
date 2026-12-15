@@ -48,12 +48,12 @@ function groupRow(r) {
     const actions = ph === 'draft'
         ? btn(icon('play') + uiText('Sākt'), 'grpStart', r.id, 'primary') + btn(uiText('Dzēst'), 'askDelete', r.id, 'grp-del')
         : ph === 'ended'
-            ? btn(uiText('Rezultāti') + ` (${n})`, 'grpResults', r.id) + btn(uiText('Dzēst'), 'askDelete', r.id, 'grp-del')
+            ? btn(uiText('Rezultāti') + ` (${n})`, 'grpResults', r.id) + (hasRetakes(r) ? '' : btn(uiText('Dzēst'), 'askDelete', r.id, 'grp-del'))
             : (open ? btn(icon('qr') + uiText('Paslēpt QR'), 'grpQrClose', r.id) : btn(icon('qr') + uiText('Rādīt QR'), 'grpQr', r.id, 'primary')) + btn(icon('present') + uiText('Prezentācija'), 'grpPresent', r.id) +
               btn(uiText('Rezultāti') + ` (${n})`, 'grpResults', r.id) + confirmBtn(uiText('Beigt nodarbību'), 'grpEnd', r.id, uiText('Jā, beigt'), 'grp-end');
-    return `<div class="grp-row ${ph} ${on ? 'on' : ''}" data-grp-row="${r.id}"><div class="grp-main"><div class="grp-name"><h3>${E(r.group || uiText('Grupa nav norādīta'))}</h3>${on ? uiText('<span class="chip">Atvērta</span>') : ''}</div>
+    return `<section class="task-session"><div class="grp-row ${ph} ${on ? 'on' : ''}" data-grp-row="${r.id}"><div class="grp-main"><div class="grp-name"><h3>${E(r.group || uiText('Grupa nav norādīta'))}</h3>${on ? uiText('<span class="chip">Atvērta</span>') : ''}</div>
         <div class="meta">${[r.school, timing, uiText`${n} darbi`].filter(Boolean).map(E).join(' · ')}</div></div>
-        <div class="grp-state"><span class="grp-badge ${ph}">${E(groupStatus(r))}</span>${clock}</div><div class="grp-actions">${actions}</div>${open ? groupQrPanel(r) : ''}</div>`;
+        <div class="grp-state"><span class="grp-badge ${ph}">${E(groupStatus(r))}</span>${clock}</div><div class="grp-actions">${actions}</div>${open ? groupQrPanel(r) : ''}</div>${retakeRows(r)}</section>`;
 }
 function groupsPanel(cardId) {
     const card = workspace.tasks[cardId], list = groupSessions(cardId);
@@ -63,6 +63,7 @@ function groupsPanel(cardId) {
     return uiText`<section class="card no-present grp-card" id="groupsCard"><div class="section-title"><h2>Grupas</h2><span class="chip ${active.length ? 'ok' : ''}">${active.length ? uiText`Aktīvas: ${active.length}` : uiText('Nav aktīvu')}</span></div>
         <p class="muted">Katrai grupai ir savs QR, laiks un rezultāti. Pievieno grupas iepriekš, nodarbībā spied „Sākt” — QR parādās uzreiz. Grupa ir aktīva no „Sākt” līdz darba laika beigām vai pogai „Beigt nodarbību”; aktīvu grupu nevar dzēst.</p><p class="hint">„Beigt nodarbību” paslēpj grupas QR un atzīmē grupu kā beigtu tavā ierīcē. Izglītojamo telefonos laiks netiek apturēts — tie, kam QR jau ir, vēl var iesniegt.</p>
         ${order.length ? `<div class="grp-list mt">${order.map(groupRow).join('')}</div>` : uiText('<p class="muted mt">Šai kartītei vēl nav grupu.</p>')}
+        ${card && !card.cardTemplate ? retakeRows(card) : ''}
         <div class="grp-add mt"><h3>Pievienot grupu</h3><div class="grp-add-grid"><div><label for="grpName">Kurss vai grupa</label><input id="grpName" maxlength="60" placeholder="piem., 9.c" autocomplete="off"></div><div><label for="grpSchool">Skolas nosaukums (pēc izvēles)</label><input id="grpSchool" maxlength="100" value="${E(card?.school || school || '')}"></div><div><label for="grpPrep">Sagatavošanās, min</label><input id="grpPrep" type="number" inputmode="numeric" min="0" max="60" value="${E(defPrep)}"></div><div><label for="grpLimit">Darba laiks, min</label><input id="grpLimit" type="number" inputmode="numeric" min="0" max="600" value="${E(defLim)}" placeholder="bez limita"></div><div class="grp-add-btn">${btn(icon('plus') + uiText('Pievienot grupu'), 'grpAdd', cardId, 'primary')}</div></div>
         <p class="hint">Tukšs darba laiks — bez laika limita (grupu beidz ar „Beigt nodarbību”). Laiku ņem no servera pulksteņa.</p></div></section>`;
 }

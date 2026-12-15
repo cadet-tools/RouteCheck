@@ -752,7 +752,26 @@ async function student(taskLink, storage) {
     assert.equal(C('workspace.tasks[original].subs.length'), 1);
     const restored = await makeContext(url, coach.storage);
     assert.match(restored.run('retakeComparison()'), /Atvērt jauno darbu/);
-    pass('copies start without a group; retakes keep separate attempts and persist both grades');
+    C("var template = ensureCardTemplate(workspace.tasks[original]); saveWorkspace()");
+    assert.equal(C('cardFamilies().length'), 2, 'retakes do not create an extra card family');
+    assert.equal(C('cardRootId(activeRecord())'), C('template.id'));
+    assert.equal(C('groupSessions(template.id).length'), 1, 'a retake remains below the original group');
+    assert.equal(C('groupRetakes(workspace.tasks[original])[0].id'), C('retakeId'));
+    assert.match(C('tasksPage()'), /session-row[^]*A grupa[^]*data-retake-row=/);
+    assert.doesNotMatch(C('taskSwitcher()'), /pārkārtošana/);
+    assert.match(C('groupPicker()'), /A grupa · Pārkārtojums/);
+    await assert.rejects(C('deleteTask(original)'), /Vispirms dzēs grupas pārkārtojumus/);
+    await C('activate(original)');
+    assert.match(C('qrPage()'), /data-grp-row="[^"]+"[^]*data-retake-row=/);
+    const imported = await makeContext();
+    imported.ctx.retakeOnly = JSON.parse(C('JSON.stringify({ [retakeId]: workspace.tasks[retakeId] })'));
+    imported.ctx.parentOnly = JSON.parse(C('JSON.stringify({ [original]: workspace.tasks[original], [template.id]: template })'));
+    await imported.run('mergeTasks(retakeOnly)');
+    assert.equal(imported.run('cardFamilies().some(f=> f.id === Object.keys(retakeOnly)[0])'), true, 'transferred retake stays accessible while its group is missing');
+    await imported.run('mergeTasks(parentOnly)');
+    assert.equal(imported.run('cardFamilies().some(f=> f.id === Object.keys(retakeOnly)[0])'), false, 'importing the original automatically nests the existing retake');
+    assert.equal(imported.run('workspace.tasks[Object.keys(retakeOnly)[0]].subs.length'), 1);
+    pass('copies start without a group; retakes preserve their QR and grades and stay nested under the original group');
   }
   {
     const cm = await student(taskLink); const C = cm.run;

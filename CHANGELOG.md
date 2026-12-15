@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.26.5 — Pārkārtojumi grupas ietvarā
+- Jaunie un agrāk izveidotie pārkārtojumi atverami zem sākotnējās grupas. Pārkārtojums saglabā savu QR un rezultātus.
+- Esošos pārkārtojumus piesaista pēc saglabātā sākotnējā uzdevuma identifikatora.
+
 ## 6.26.4 — Darbu līdzību pārbaude rezultātos
 - Pārkārtojumu un analīzes darbības attēlotas kā pogas. Tabulas augšā oranžā kategorija „Neprecīzi” atdalīta no pārējām kļūdām.
 - Atverot norādi, var apskatīt abos darbos ievadītās sakritušās nepareizās atbildes, kopīgās neparastās pārejas un pogu nospiešanas laikus. Pārējām norādēm redzami attiecīgie viena darba žurnāla ieraksti.

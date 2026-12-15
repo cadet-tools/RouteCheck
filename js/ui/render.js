@@ -52,7 +52,6 @@ function cardOptionLabel(record) {
 }
 function taskSwitcher() {
     const current = cardRootId(activeRecord()), families = cardFamilies();
-    const card = families.find(item => item.id === current);
     const select = uiText`<select class="taskswitch" id="cardSwitch" aria-label="Maršruta kartīte">${groupedTaskOptions(families, cardCategory, family =>
         `<option value="${E(family.card.id)}" ${family.id === current ? 'selected' : ''}>${E(cardOptionLabel(family.card))}</option>`)}</select>`;
     return select;
@@ -65,7 +64,7 @@ const GROUP_CONTEXT_PAGES = ['editor', 'student', 'retake', 'transfer'];
 function groupContext() {
     const rec = activeRecord(), current = cardRootId(rec), family = cardFamilies().find(item => item.id === current);
     if (!family?.sessions.length) return '';
-    const what = rec?.cardId ? uiText`Atvērta grupa: <b>${E(sessionLabel(rec))}</b> · ${E(groupStatus(rec))}` : uiText('Atvērti kartītes iestatījumi (bez grupas)');
+    const what = retakeGroup(rec)?.cardId ? uiText`Atvērta grupa: <b>${E(sessionLabel(retakeGroup(rec)))}</b> · ${E(groupStatus(rec))}` : uiText('Atvērti kartītes iestatījumi (bez grupas)');
     const extra = page === 'transfer' ? uiText(' · saņemtie darbi tiek piešķirti savai grupai automātiski') : page === 'editor' && rec?.cardId ? uiText(' · izmaiņas attiecas tikai uz šo grupu') : '';
     return `<p class="grp-context">${what}${extra} ${btn(uiText('Grupas'), 'page', 'qr', 'sm ghost')}</p>`;
 }
@@ -73,12 +72,15 @@ let pageGroupPicker = '';
 function groupPicker() {
     const current = cardRootId(activeRecord()), family = cardFamilies().find(item => item.id === current);
     if (!family?.sessions.length) return '';
+    const currentRecord = activeRecord();
+    const retake = currentRecord?.retake && retakeGroup(currentRecord) !== currentRecord
+        ? uiText`<option value="${E(currentRecord.id)}" selected>${E(sessionLabel(retakeGroup(currentRecord)))} · Pārkārtojums</option>` : '';
     const opt = r => `<option value="${E(r.id)}" ${r.id === workspace.activeId ? 'selected' : ''}>${E(sessionLabel(r))}</option>`;
     const parts = [['active', uiText('Aktīvās grupas'), r => groupActive(r)], ['draft', uiText('Vēl nav sāktas'), r => groupPhase(r) === 'draft'], ['ended', uiText('Beigušās'), r => groupPhase(r) === 'ended']]
         .map(([, label, test]) => [label, family.sessions.filter(test)]).filter(([, list]) => list.length)
         .map(([label, list]) => `<optgroup label="${E(label)}">${list.map(opt).join('')}</optgroup>`).join('');
     const tpl = family.card.cardTemplate ? uiText`<option value="${E(family.card.id)}" ${workspace.activeId === family.card.id ? 'selected' : ''}>Bez grupas — kartītes iestatījumi</option>` : '';
-    return uiText`<div class="grp-picker"><label for="taskSwitch">Grupa</label><select class="taskswitch" id="taskSwitch" aria-label="Grupa">${tpl}${parts}</select></div>`;
+    return uiText`<div class="grp-picker"><label for="taskSwitch">Grupa</label><select class="taskswitch" id="taskSwitch" aria-label="Grupa">${tpl}${retake}${parts}</select></div>`;
 }
 const instructorHistory = [];
 let instructorView = null;
