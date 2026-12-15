@@ -31,7 +31,7 @@ RouteCheck sinhronizācija izmanto katra nodarbību vadītāja **paša** Google 
 - Pēc pieslēgšanās Google konta vārds aizpilda tukšu profilu (iestatījumos var izvēlēties „Izmantot vārdu no Google”); Google profila bilde tiek rādīta tikai šajā ierīcē un darba vidē netiek saglabāta. Profila vārds sinhronizējas — uzvar jaunākā maiņa.
 - Nodarbību vadītājs sadaļā **Dati un kopija → Sinhronizācija starp ierīcēm** pieslēdzas ar Google un izveido **sinhronizācijas paroli** (≥ 8 simboli). Citās ierīcēs ievada to pašu paroli.
 - Darba vide tiek šifrēta pārlūkā (PBKDF2-SHA256, 310 000 iterācijas → AES-GCM 256) un saglabāta failā `routecheck-workspace.rcsync` lietotāja Drive lietotnes mapē. Parole netiek sūtīta nekur.
-- Izmaiņas tiek nosūtītas ~4 s pēc pēdējās izmaiņas, jaunākais tiek ielādēts, atverot rīku vai atgriežoties tajā, un ik pēc 2 min, ja rīks ir atvērts.
+- Izmaiņas tiek nosūtītas ~4 s pēc pēdējās izmaiņas, jaunākais tiek ielādēts, atverot rīku vai atgriežoties tajā, un ik pēc 15 sekundēm, kamēr rīka skats ir redzams.
 - Kad Google Drive ir pieslēgts, josla zem galvenes rāda sinhronizācijas stāvokli. Zaļa nozīmē, ka sinhronizācija pabeigta, dzeltena apzīmē sinhronizāciju vai gaidīšanu, un sarkana apzīmē bezsaisti vai sinhronizācijas kļūdu. Mākoņa poga galvenē sāk sinhronizāciju pašreizējā skatā. Ja jāievada sinhronizācijas parole, poga atver tās iestatījumus.
 - Apvienošana: kartītes un grupas — jaunākā izmaiņa uzvar; darbi, incidenti un atļaujas — apvienoti no visām ierīcēm; dzēstie netiek atjaunoti.
 - Aizmirsta parole: mākoņa kopiju atvērt nevar; var „Sākt no jauna” — mākoņa kopija tiek aizstāta ar šīs ierīces datiem un jaunu paroli.
