@@ -10,7 +10,13 @@ window.addEventListener('resize', syncLearnerLayout);
 const connectionUnavailable = () => openedFromCache || navigator.onLine === false || simulatedOffline;
 function updateConnectionStatus() {
     const offline = connectionUnavailable();
-    $('connectionNote').textContent = offline ? uiText('Bezsaistē. Pārbaudiet interneta savienojumu.') : uiText('Tiešsaistē');
+    const network = offline ? uiText('Bezsaistē. Pārbaudiet interneta savienojumu.') : uiText('Tiešsaistē');
+    const drive = typeof connectionDriveState === 'function' ? connectionDriveState(offline) : '';
+    const top = $('top');
+    if (drive) top.setAttribute?.('data-drive-status', drive);
+    else top.removeAttribute?.('data-drive-status');
+    const note = drive ? `${network} · Google Drive · ${uiText(CLOUD_STATE[drive])}` : network;
+    if ($('connectionNote').textContent !== note) $('connectionNote').textContent = note;
     for (const id of ['top', 'calc']) $(id).classList.toggle('connection-offline', offline);
     const startupNote = $('startupConnection');
     if (startupNote) startupNote.hidden = !offline;
