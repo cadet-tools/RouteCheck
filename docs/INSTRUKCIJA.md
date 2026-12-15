@@ -22,6 +22,8 @@ Poga **Simulācijas QR telefonam** izmanto aktīvo kartīti un atlasīto režīm
 
 ## Pirms nodarbības
 
+Pirmajā reizē šajā pārlūkā nodarbību vadītājs pierakstās ar Google. Pēc pierakstīšanās darbs ir pieejams arī bezsaistē. Joslā zem galvenes atsevišķi redzams interneta un Google Drive statuss. Izglītojamie atver uzdevumu ar QR bez konta.
+
 1. Atver adresi datorā, kuram ir kamera (ieteicams Chrome vai Edge). Strādāt var arī telefonā vai planšetē.
 2. **Visi uzdevumi → Jauns uzdevums.** Ievadi nosaukumu un grupu.
 3. **Maršruta kartīte:** pievieno posmus un ievadi pareizās atbildes.

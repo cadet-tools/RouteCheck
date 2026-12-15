@@ -16,10 +16,11 @@ function toggleDesktopNav(button) {
 }
 function navButton([p, ic, l, count, alert]) { return `<button class="nav-item ${page === p ? 'active' : ''}" data-tooltip="${E(l)}" data-a="page" data-v="${p}" ${page === p ? 'aria-current="page"' : ''}>${icon(ic)}<span>${l}</span>${count !== undefined ? `<span class="count ${alert ? 'alert' : ''}">${count}</span>` : ''}</button>`; }
 function renderNav() {
-    $('navControls').innerHTML = standalone || previewMode || presentWin ? '' :
+    const locked = instructorSignInRequired();
+    $('navControls').innerHTML = standalone || previewMode || presentWin || locked ? '' :
         uiText`<h2 class="nav-heading">Izvēlne</h2><button type="button" class="iconbtn ghost nav-toggle" data-a="toggleDesktopNav" aria-controls="nav" aria-expanded="${!navCollapsed}" aria-label="${navToggleLabel()}" data-tooltip="${navToggleLabel()}">${icon('sidebar')}</button>`;
-    $('nav').innerHTML = standalone || previewMode ? '' : NAV().map(([g, items]) => `<div class="nav-title">${g}</div>` + items.map(navButton).join('')).join('');
-    const tb = $('tabbar'); if (tb) tb.innerHTML = standalone || previewMode ? '' : TABS.map(([p, ic, l]) => `<button class="${page === p || (p === 'menu' && !TABS.some(t => t[0] === page)) ? 'active' : ''}" data-a="page" data-v="${p}">${icon(ic)}<span>${l}</span></button>`).join('');
+    $('nav').innerHTML = standalone || previewMode || locked ? '' : NAV().map(([g, items]) => `<div class="nav-title">${g}</div>` + items.map(navButton).join('')).join('');
+    const tb = $('tabbar'); if (tb) tb.innerHTML = standalone || previewMode || locked ? '' : TABS.map(([p, ic, l]) => `<button class="${page === p || (p === 'menu' && !TABS.some(t => t[0] === page)) ? 'active' : ''}" data-a="page" data-v="${p}">${icon(ic)}<span>${l}</span></button>`).join('');
 }
 function sessionLabel(record) {
     return [record.group, record.school || record.published?.school].filter(Boolean).join(' · ') || uiText('Grupa nav norādīta');
@@ -119,12 +120,12 @@ async function goBackInstructor() {
     window.scrollTo?.({ top: view.scroll, behavior: 'instant' });
 }
 bindHorizontalSwipe(document, direction => {
-    if (direction !== 1 || !canGoBackInstructor()) return false;
+    if (direction !== 1 || instructorSignInRequired() || !canGoBackInstructor()) return false;
     $('instructorBack')?.click();
     return true;
 }, event => {
     const x = event.touches[0].clientX;
-    if (x < 16 || x > 56 || !canGoBackInstructor() || openSelectMenu || calc.open || scanOv ||
+    if (x < 16 || x > 56 || instructorSignInRequired() || !canGoBackInstructor() || openSelectMenu || calc.open || scanOv ||
         document.querySelector('dialog[open], #createMenu[open]')) return false;
     const target = event.target;
     return !!target.closest?.('#main') && !target.closest('input, textarea, select, button, a, [contenteditable], [role="region"]') &&
@@ -132,9 +133,11 @@ bindHorizontalSwipe(document, direction => {
             /auto|scroll/.test(getComputedStyle(node).overflowX));
 });
 function renderTop() {
+    const locked = instructorSignInRequired();
+    const connection = $('connectionNote');
     const tp = themePref();
     const themeBtn = uiText`<button class="iconbtn ghost" data-a="theme" data-tooltip="Stils: ${E(STYLES.find(x => x[0] === tp)?.[1] || '')}" aria-label="Mainīt stilu">${icon(tp === 'auto' ? 'auto' : document.documentElement.dataset.theme === 'light' ? 'sun' : 'moon')}</button>`;
-    const calcBtn = !calculatorAvailable() ? '' : (standalone || previewMode) && page === 'student'
+    const calcBtn = locked || !calculatorAvailable() ? '' : (standalone || previewMode) && page === 'student'
         ? uiText`<button class="calc-top${tutorialNeedsCalc() ? ` calc-prompt${tutorialError ? ' missed' : ''}` : calcNudgeTimer && canNudgeCalc() ? ' calc-nudge' : ''}" data-calc-open="1" data-tooltip="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`
         : uiText`<button class="iconbtn ghost calc-open-btn" data-calc-open="1" data-tooltip="Kalkulators" aria-label="Atvērt kalkulatoru">${icon('calc')}</button>`;
     const studentBrand = (standalone || previewMode) && ['student', 'result', 'studentStart'].includes(page);
@@ -150,10 +153,11 @@ function renderTop() {
         ? `<div class="brand">${brand}</div>`
         : uiText`<button type="button" class="brand brand-reload" data-a="reloadInstructor" aria-label="Pārlādēt RouteCheck">${brand}</button>`;
     const controls = $('instructorControls');
-    const backBtn = canGoBackInstructor() ? uiText`<button id="instructorBack" type="button" class="iconbtn ghost instructor-back" data-a="instructorBack" aria-label="Atpakaļ" data-tooltip="Atpakaļ">${icon('arrow')}</button>` : '';
-    const cloudBtn = !standalone && !previewMode && !presentWin && (cloudLinked() || cloudPass) ? uiText`<button type="button" id="cloudInd" class="iconbtn ghost cloud-ind ${cloudState}" data-a="page" data-v="data" data-tooltip="${E(uiText(CLOUD_STATE[cloudState] || ''))}" aria-label="Sinhronizācija: ${E(uiText(CLOUD_STATE[cloudState] || ''))}">${icon('cloud')}<span class="cloud-dot" aria-hidden="true"></span></button>` : '';
-    $('top').innerHTML = `${backBtn}${brandControl}<div class="spacer"></div><div id="desktopInstructorControls"></div>${cloudBtn}${calcBtn}${infoBtn}${languageBtn}${themeBtn}${(standalone || previewMode) ? '' : uiText`<button class="profbtn" data-a="page" data-v="prefs" data-tooltip="${profileName() ? E(profileName()) + uiText(' — iestatījumi') : uiText('Iestatījumi: norādi savu vārdu')}" aria-label="Iestatījumi">${avatar()}</button>`}`;
-    controls.innerHTML = standalone || previewMode || presentWin ? '' : uiText`${taskSwitcher()}
+    const backBtn = !locked && canGoBackInstructor() ? uiText`<button id="instructorBack" type="button" class="iconbtn ghost instructor-back" data-a="instructorBack" aria-label="Atpakaļ" data-tooltip="Atpakaļ">${icon('arrow')}</button>` : '';
+    $('top').innerHTML = `${backBtn}${brandControl}<div class="spacer"></div><div id="desktopInstructorControls"></div>${calcBtn}${infoBtn}${languageBtn}${themeBtn}${(standalone || previewMode || locked) ? '' : uiText`<button class="profbtn" data-a="page" data-v="prefs" data-tooltip="${profileName() ? E(profileName()) + uiText(' — iestatījumi') : uiText('Iestatījumi: norādi savu vārdu')}" aria-label="Iestatījumi">${avatar()}</button>`}`;
+    $('top').append?.(connection);
+    updateConnectionStatus();
+    controls.innerHTML = standalone || previewMode || presentWin || locked ? '' : uiText`${taskSwitcher()}
         <details class="create-menu" id="createMenu">
             <summary class="iconbtn ghost" aria-label="Izveidot" data-tooltip="Izveidot">${icon('createCard')}</summary>
             <div class="create-actions">
@@ -202,7 +206,7 @@ function showLanguageDialog() {
     dialog.showModal();
 }
 function privacyPage() {
-    return header(uiText('Privātuma politika'), uiLanguage === 'en' ? 'RouteCheck and RouteWrite' : 'RouteCheck un RouteWrite') + uiText('<article class="card privacy-policy" id="privacyPageBody" tabindex="-1" aria-label="Privātuma politikas teksts"></article>');
+    return header(uiText('Privātuma politika'), uiLanguage === 'en' ? 'RouteCheck and RouteWrite' : 'RouteCheck un RouteWrite', instructorSignInRequired() ? btn(uiText('Atpakaļ'), 'instructorSignIn') : '') + uiText('<article class="card privacy-policy" id="privacyPageBody" tabindex="-1" aria-label="Privātuma politikas teksts"></article>');
 }
 let privacySource;
 function readPrivacyPolicy() {
@@ -321,18 +325,20 @@ function render() {
     document.body.classList.toggle('standalone', asStudent);
     document.body.classList.toggle('student-home', page === 'studentStart');
     document.body.classList.toggle('instructor', !asStudent);
+    document.body.classList.toggle('instructor-signin', instructorSignInRequired());
+    document.body.classList.toggle('instructor-google', instructorCloudView());
     document.body.classList.toggle('preview', previewMode);
     document.body.classList.toggle('present', (presentMode && page === 'qr') || page === 'feedbackPresent');
     document.body.classList.toggle('hide-ans', !showAnswers && !asStudent);
     if (page !== 'editor' && showAnswers) { showAnswers = false; clearTimeout(showAnsTimer); }
     $('main').classList.toggle('protected', isStudent && task().strict);
     if (calc.open && !calculatorAvailable()) closeCalc();
-    rememberInstructorView();
+    if (!instructorSignInRequired()) rememberInstructorView();
     renderTop(); renderNav(); renderFoot();
     const warn = !standalone && storageError ? `<div class="notice bad">${E(storageError)}</div>` : '';
     const editorScroll = page === 'editor' && editorTable ? document.querySelector('.editor-scroll')?.scrollLeft : 0;
     pageGroupPicker = standalone || previewMode ? '' : GROUP_PICKER_PAGES.includes(page) ? groupPicker() : GROUP_CONTEXT_PAGES.includes(page) ? groupContext() : '';
-    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(uiMessage(notice))}</div>` : '') + ({ home, tasks: tasksPage, editor, settings, review, retake: retakeSetupPage, transfer: transferPage, incidents: incidentsPage, permissions: permissionsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, privacy: privacyPage, menu: menuPage, unlockError: unlockErrorPage, invalidLink: () => header(uiText('Šo QR nevar atvērt'), uiText('Palūdz nodarbību vadītājam uzdevuma vai sava rezultāta QR.')), studentStart: studentStartPage, result: feedbackPage, feedbackPresent: feedbackPresentationPage, prefs: prefsPage, shareOpen: shareOpenPage, move: movePage }[page] || home)();
+    $('main').innerHTML = warn + (notice ? `<div class="notice ${noticeTone}" role="${noticeTone ? 'alert' : 'status'}">${E(uiMessage(notice))}</div>` : '') + (instructorSignInRequired() && page !== 'privacy' ? instructorSignInPage() : ({ home, tasks: tasksPage, editor, settings, review, retake: retakeSetupPage, transfer: transferPage, incidents: incidentsPage, permissions: permissionsPage, student: () => previewMode || standalone ? storageWarning() + student() : devicePage(), qr: qrPage, data: dataPage, about: aboutPage, help: helpPage, privacy: privacyPage, menu: menuPage, unlockError: unlockErrorPage, invalidLink: () => header(uiText('Šo QR nevar atvērt'), uiText('Palūdz nodarbību vadītājam uzdevuma vai sava rezultāta QR.')), studentStart: studentStartPage, result: feedbackPage, feedbackPresent: feedbackPresentationPage, prefs: prefsPage, shareOpen: shareOpenPage, move: movePage }[page] || home)());
     if (page === 'privacy') loadPrivacyBody($('privacyPageBody'));
     if (editorScroll) document.querySelector('.editor-scroll').scrollLeft = editorScroll;
     enhanceSelectMenus();
