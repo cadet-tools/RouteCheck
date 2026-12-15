@@ -974,6 +974,7 @@ const appReady = (async () => {
     render();
     finishStartup(page === 'student' && (standalone || previewMode) || ['studentStart', 'result', 'unlockError'].includes(page), page === 'feedbackPresent');
     startBackgroundUpdates();
+    if (document.visibilityState === 'visible' && workspace.activeId) cloudSoon(0);
 })();
 
 document.addEventListener('click', e => { if (e.target.closest?.('[data-calc-open]')) { actButton('calc:open'); openCalc(); } });
