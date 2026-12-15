@@ -10,7 +10,7 @@ const scripts = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
 const url = 'https://example.test/RouteCheck/';
 let count = 0;
 function pass(name) { console.log('PASS ' + name); count++; }
-async function makeContext(href = url, storage = new Map(), requireGoogle = false) {
+async function makeContext(href = url, storage = new Map()) {
   const nodes = new Map(), documentListeners = new Map(), windowListeners = new Map();
   const fake = () => ({ style: {}, classList: { toggle() {} }, hidden: false, textContent: '', innerHTML: '', replaceChildren() {}, getContext: () => ({ fillRect() {} }), replaceWith() {} });
   const loc = new URL(href);
@@ -20,10 +20,7 @@ async function makeContext(href = url, storage = new Map(), requireGoogle = fals
     document: { body: fake(), getElementById(id) { if (id === 'qrcanvas') return null; if (!nodes.has(id)) nodes.set(id, fake()); return nodes.get(id); }, addEventListener(type, handler) { documentListeners.set(type, [...(documentListeners.get(type) || []), handler]); }, createTextNode: x => x, querySelector: () => null, querySelectorAll: () => [], documentElement: { dataset: {} } },
     window: { addEventListener(type, handler) { windowListeners.set(type, [...(windowListeners.get(type) || []), handler]); } }, requestAnimationFrame() {}, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {} };
   const ctx = vm.createContext(sandbox);
-  for (const f of scripts) {
-    vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
-    if (f === 'js/core/cloud-config.js' && !requireGoogle) sandbox.window.ROUTECHECK_CONFIG.requireGoogleSignIn = false;
-  }
+  for (const f of scripts) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   await vm.runInContext('appReady', ctx);
   return { run: s => vm.runInContext(s, ctx), ctx, storage, documentListeners, windowListeners };
 }
@@ -2060,34 +2057,6 @@ async function student(taskLink, storage) {
       assert.doesNotMatch(cfg, /secret|GOCSPX/i);
     }
     pass('the Google client ID is configured and no client secret is in the code');
-    {
-      const first = await makeContext(url, new Map(), true), F = first.run;
-      assert.match(F("$('main').innerHTML"), /Pieraksties RouteCheck/);
-      assert.equal(F("$('nav').innerHTML"), '');
-      assert.equal(F('cloudStatusForConnection(false)'), 'signin');
-      const click = first.documentListeners.get('click').find(handler => handler.toString().includes('await handler(event)'));
-      await click({ target: { closest: () => ({ dataset: { a: 'newTask' } }) } });
-      assert.equal(F('Object.keys(workspace.tasks).length'), 1);
-      F("cloudSignIn = async () => { cloudTok='test'; cloudExp=Date.now()+3600000; }; cloudFind = async () => null; cloudFetch = async () => ({json:async()=>({email:'test@example.com'})})");
-      await F('cloudConnect()');
-      assert.equal(F('instructorSignInRequired()'), false);
-      assert.equal(F('cloudStatusForConnection(false)'), 'pass');
-      F("cloud.key='fake'; cloudPass=null; cloudSet('ok')");
-      assert.match(F("$('connectionNote').innerHTML"), /Tiešsaistē[^]*Sinhronizēts/);
-      F('navigator.onLine=false; updateConnectionStatus()');
-      assert.match(F("$('connectionNote').innerHTML"), /Bezsaistē[^]*Sinhronizācija gaida internetu/);
-      const reopened = await makeContext(url, first.storage, true);
-      assert.equal(reopened.run('instructorSignInRequired()'), false);
-      F("navigator.onLine=true; cloudTok='';");
-      assert.equal(F('cloudStatusForConnection(false)'), 'auth');
-      F("cloudFetch=async()=>({json:async()=>({email:'other@example.com'})});");
-      await assert.rejects(() => F('cloudReconnect()'), /to pašu Google kontu/);
-      assert.equal(F('cloudTokenOk()'), false);
-      const learner = await makeContext(url + '#scan-task', new Map(), true);
-      assert.equal(learner.run('instructorSignInRequired()'), false);
-      assert.equal(learner.run('page'), 'studentStart');
-    }
-    pass('Google sign-in gates the instructor workspace, preserves returning offline access and reports Drive separately');
     {
       // Izdomāts Google Drive: divas ierīces sinhronizējas caur vienu šifrētu failu.
       const drive = { files: {}, n: 0, seen: [] };

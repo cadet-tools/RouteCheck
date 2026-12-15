@@ -28,7 +28,6 @@ RouteCheck sinhronizācija izmanto katra nodarbību vadītāja **paša** Google 
 - Atbalsta e-pasts: cadet.latvia@gmail.com. Sākumlapa un privātuma politika pagaidām norāda uz RouteCheck; pēc pārstrukturēšanas tos nomaina uz kopējo RouteMaster lapu (klienta ID nemainās).
 
 ## Kā tas darbojas
-- Nodarbību vadītāja darba videi pirmajā reizē katrā pārlūkā nepieciešams Google konts. Šis ir darba vides saskarnes nosacījums. Pēc pierakstīšanās lietotājs var turpināt darbu bezsaistē. Google Drive kopija darbojas pēc sinhronizācijas paroles iestatīšanas. Joslā zem galvenes ir atsevišķi interneta un Google Drive statusi.
 - Pēc pieslēgšanās Google konta vārds aizpilda tukšu profilu (iestatījumos var izvēlēties „Izmantot vārdu no Google”); Google profila bilde tiek rādīta tikai šajā ierīcē un darba vidē netiek saglabāta. Profila vārds sinhronizējas — uzvar jaunākā maiņa.
 - Nodarbību vadītājs sadaļā **Dati un kopija → Sinhronizācija starp ierīcēm** pieslēdzas ar Google un izveido **sinhronizācijas paroli** (≥ 8 simboli). Citās ierīcēs ievada to pašu paroli.
 - Darba vide tiek šifrēta pārlūkā (PBKDF2-SHA256, 310 000 iterācijas → AES-GCM 256) un saglabāta failā `routecheck-workspace.rcsync` lietotāja Drive lietotnes mapē. Parole netiek sūtīta nekur.
