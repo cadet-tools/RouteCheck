@@ -1,5 +1,8 @@
 # Izmaiņu vēsture
 
+## 6.25.3 — Sinhronizācija no galvenes
+- Pieskaroties mākoņa pogai, Google Drive sinhronizāciju var sākt pašreizējā skatā. Ja jāievada sinhronizācijas parole, poga atver tās iestatījumus.
+
 ## 6.25.2 — Google Drive statuss interneta joslā
 - Esošā josla zem nodarbību vadītāja galvenes ar krāsu rāda arī Google Drive sinhronizācijas stāvokli.
 

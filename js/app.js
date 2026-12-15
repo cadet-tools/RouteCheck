@@ -532,7 +532,19 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'copySubmission': await copyText(packetLink); return;
             case 'cloudConnect': cloudMsg = ''; await cloudConnect(); break;
             case 'cloudCancel': cloudPass = null; if (!cloud.key) cloud = {}, cloudSave(); cloudSet(cloud.key ? cloudState : 'off'); break;
-            case 'cloudSyncNow': await cloudSync(true); notice = cloudState === 'ok' ? uiText('Sinhronizēts.') : ''; break;
+            case 'cloudSyncNow':
+                if (!cloudLinked() || standalone || previewMode || presentWin || el.disabled || cloudBusy) return;
+                el.disabled = true;
+                try {
+                    if (connectionUnavailable()) cloudSet('offline');
+                    else await cloudSync(true);
+                    if (cloudState === 'ok') notice = uiText('Sinhronizēts.');
+                    else {
+                        notice = cloudMsg || uiText(CLOUD_STATE[cloudState] || '');
+                        noticeTone = cloudState === 'error' ? 'bad' : 'warn';
+                    }
+                } finally { el.disabled = false; }
+                break;
             case 'cloudDisconnect': if (cloudConfirm !== 'disconnect') { cloudConfirm = 'disconnect'; notice = uiText('Spied „Atvienot šo ierīci” vēlreiz, lai apstiprinātu. Dati šajā ierīcē un mākonī paliek.'); noticeTone = 'warn'; break; } cloudConfirm = ''; cloudDisconnect(); notice = uiText('Šī ierīce atvienota no sinhronizācijas. Dati šajā pārlūkā un tavā Google Drive paliek.'); break;
             case 'cloudForgot': if (cloudConfirm !== 'forgot') { cloudConfirm = 'forgot'; notice = uiText('Spied „Sākt no jauna ar jaunu paroli” vēlreiz, lai apstiprinātu. Pēc tam ievadi jauno paroli divreiz.'); noticeTone = 'warn'; break; } cloudConfirm = ''; cloudPass = { mode: 'new', reset: true }; break;
             case 'shortGive': { const text = currentQrText(); if (!text) return; shortShown = { kind: v, text, code: shortCodeReady() ? await shortCodePut(text, v) : '' }; break; }
@@ -670,7 +682,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
         input?.scrollIntoView?.({ block: 'center' });
         input?.focus?.({ preventScroll: true });
     }
-    else if (['next', 'prev', 'step', 'preview', 'backForm', 'page', 'pickGo'].includes(a) || /^tutorial(Next|Back|Prev|Skip|Start|Help)/.test(a) || notice) try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { }
+    else if (['next', 'prev', 'step', 'preview', 'backForm', 'page', 'pickGo'].includes(a) || /^tutorial(Next|Back|Prev|Skip|Start|Help)/.test(a) || (notice && a !== 'cloudSyncNow')) try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { }
 }));
 document.addEventListener('keydown', e => {
     if (!e.defaultPrevented && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {

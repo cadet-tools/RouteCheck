@@ -2078,6 +2078,27 @@ async function student(taskLink, storage) {
     }
     pass('the existing connection line reports Drive state for connected instructors and keeps the learner status separate');
     {
+      const device = await makeContext(), D = device.run;
+      D(`cloud={key:'test',email:'test@example.com'};
+         var manualRuns=0;
+         cloudSync=async manual=>{ if (manual) manualRuns++; cloudSet('ok'); };
+         page='editor'; renderTop()`);
+      assert.match(D("$('top').innerHTML"), /id="cloudInd"[^>]*data-a="cloudSyncNow"/);
+      const click = device.documentListeners.get('click').find(handler => handler.toString().includes('await handler(event)'));
+      const cloudButton = { dataset: { a: 'cloudSyncNow' } };
+      await click({ target: { closest: () => cloudButton } });
+      assert.equal(D('manualRuns'), 1);
+      assert.equal(D('page'), 'editor');
+      assert.match(D('notice'), /Sinhronizēts/);
+      D("navigator.onLine=false");
+      await click({ target: { closest: () => cloudButton } });
+      assert.equal(D('manualRuns'), 1);
+      assert.equal(D('cloudState'), 'offline');
+      D("cloudPass={mode:'enter'}; renderTop()");
+      assert.match(D("$('top').innerHTML"), /id="cloudInd"[^>]*data-a="page" data-v="data"/);
+    }
+    pass('the header cloud button syncs in the current view and still opens the password setup when needed');
+    {
       // Izdomāts Google Drive: divas ierīces sinhronizējas caur vienu šifrētu failu.
       const drive = { files: {}, n: 0, seen: [] };
       const fakeFetch = async (url, opt = {}) => {

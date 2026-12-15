@@ -237,12 +237,20 @@ function connectionDriveState(offline) {
     if (cloudPass) return 'pass';
     return cloudState;
 }
+function cloudIndicatorLabel() {
+    const action = cloudPass ? 'Dati un kopija' : cloudState === 'auth' ? 'Pieslēgties no jauna' : 'Sinhronizēt tagad';
+    return uiText(action) + ' · ' + uiText(CLOUD_STATE[cloudState] || '');
+}
 function renderCloudIndicator() {
     updateConnectionStatus();
     const el = typeof document !== 'undefined' && document.getElementById?.('cloudInd'); if (!el?.setAttribute) return;
     el.className = 'iconbtn ghost cloud-ind ' + cloudState;
-    el.setAttribute('aria-label', uiText('Sinhronizācija') + ': ' + uiText(CLOUD_STATE[cloudState] || ''));
-    el.dataset.tooltip = uiText(CLOUD_STATE[cloudState] || '');
+    el.dataset.a = cloudPass ? 'page' : 'cloudSyncNow';
+    if (cloudPass) el.dataset.v = 'data';
+    else delete el.dataset.v;
+    const label = cloudIndicatorLabel();
+    el.setAttribute('aria-label', label);
+    el.dataset.tooltip = label;
 }
 function aboutPage() {
     const tools = developerMode ? uiText`<section class="card">
@@ -265,7 +273,7 @@ function helpPage() {
     return header('Instrukcija', uiText('Kā novadīt nodarbību ar RouteCheck')) +
         sec(uiText('Pirms nodarbības'), [
             uiText`<b>Izveido kartīti.</b> Izvēlies „Izveidot” → „Jauna kartīte” un ievadi unikālu nosaukumu. Telefonā kartītes izvēle un poga „Izveidot” ir virs apakšējās izvēlnes. ${go('tasks', uiText('Visi uzdevumi'))}`,
-            uiText('Ja Google Drive ir pieslēgts, dzeltena interneta josla rāda sinhronizāciju vai gaidīšanu. Sarkana josla rāda savienojuma vai sinhronizācijas kļūdu. Plašāku informāciju atver ar mākoņa pogu.'),
+            uiText('Ja Google Drive ir pieslēgts, dzeltena interneta josla rāda sinhronizāciju vai gaidīšanu. Sarkana josla rāda savienojuma vai sinhronizācijas kļūdu. Lai sinhronizētu uzreiz, spied mākoņa pogu galvenē.'),
             uiText('Telefonā pārslēdz izvēlnes sadaļas ar bultiņām vai velc sarakstu uz sāniem. Ar pogu „Atpakaļ” vai pavelkot no satura kreisās malas pa labi vari atgriezties iepriekšējā skatā.'),
             uiText('Kartītes un grupu nodarbības izvēlnēs ir sadalītas pēc statusa. Pieskaries ārpus izvēlnes vai vēlreiz tās laukam, lai to aizvērtu.'),
             uiText`<b>Ievadi pareizās atbildes.</b> Izvēlies, cik ciparu jāievada katrā koordinātu laukā. Direkcijas leņķus ievadi grādos un attālumu metros. Posmus pievieno ar „+ Pievienot posmu”, katrā rindā ir zaļais „+” (ievietot aiz) un sarkanais „×” (dzēst). Atbildes aizmiglotas projektora dēļ — „Rādīt atbildes” tās parāda. ${go('editor', uiText('Maršruta kartīte'))}`,
