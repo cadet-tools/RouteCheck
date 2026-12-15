@@ -1954,3 +1954,12 @@ body.choosing-workspace #layout{grid-template-columns:minmax(0,1fr)}
 body.choosing-workspace #nav-panel,body.choosing-workspace #mobileInstructorNav{display:none}
 .workspace-entry{width:min(100%,520px);margin:clamp(16px,5vh,48px) auto}
 .workspace-entry button{min-height:44px}
+
+.profbtn:has(.profile-workspace){position:relative}
+.profile-workspace{position:absolute;inset:auto 0 0;padding:0 2px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:10px;font-weight:700;line-height:1.2}
+.card-sync-title{display:flex;align-items:center;gap:4px;min-width:0}
+.card-sync-title :is(h1,h3){min-width:0;overflow-wrap:anywhere}
+.card-sync-ind{flex:none;width:44px;min-height:44px}
+.card-sync-ind span{width:11px;height:11px;border-radius:50%;background:var(--near)}
+.card-sync-ind[data-card-sync="synced"] span{background:var(--ok)}
+.cloud:has(#cloudPassForm){border-color:var(--accent)}

@@ -115,7 +115,7 @@ async function cloudSignIn() {
     cloudTok = session.token; cloudExp = session.expires;
     cloudRememberSession();
 }
-async function openGoogleWorkspace() {
+async function openGoogleWorkspace(remember) {
     const session = await authorizeGoogleWorkspace();
     if (standalone || previewMode || presentWin || page !== 'account') return;
     saveWorkspace();
@@ -125,7 +125,7 @@ async function openGoogleWorkspace() {
     // Visas rakstīšanas ir jaunā konta atslēgās; esošās darba vides nemaina.
     localStorage.setItem(workspaceStorageKey(CLOUD_META_KEY, account), JSON.stringify({ ...saved, ...googleCloudProfile(identity, account) }));
     sessionStorage.setItem(workspaceStorageKey(CLOUD_TOKEN_KEY, account), JSON.stringify({ sub: account.sub, token, expires, setup: true }));
-    chooseWorkspace(account);
+    chooseWorkspace(account, remember);
     location.reload();
 }
 async function cloudFetch(url, opt = {}) {
@@ -200,6 +200,29 @@ async function cloudReloadActive() {
 }
 
 // ---------- Sinhronizācija ----------
+const cardFingerprints = new Map();
+function cloudCardFingerprint(record) {
+    const serialized = JSON.stringify(record);
+    let known = cardFingerprints.get(record.id);
+    if (known?.serialized === serialized) return known;
+    known = { serialized, value: '' };
+    known.ready = crypto.subtle.digest('SHA-256', enc.encode(serialized)).then(bytes => {
+        known.value = b64(new Uint8Array(bytes));
+        if (typeof scheduleCardSyncStatus === 'function') scheduleCardSyncStatus();
+        return known.value;
+    }).catch(() => '');
+    cardFingerprints.set(record.id, known);
+    return known;
+}
+function cardSyncedToDrive(record) {
+    const confirmed = globalThis.crypto?.subtle && cloudLinked() && cloud.cardVersions?.[record.id];
+    return !!confirmed && cloudCardFingerprint(record).value === confirmed;
+}
+async function cloudCardVersions(tasks) {
+    const pairs = await Promise.all(Object.values(tasks).map(async record => [record.id, await cloudCardFingerprint(record).ready]));
+    for (const id of cardFingerprints.keys()) if (!workspace.tasks[id]) cardFingerprints.delete(id);
+    return Object.fromEntries(pairs.filter(([, digest]) => digest));
+}
 function cloudSet(state, msg = '') { cloudState = state; cloudMsg = msg; if (typeof renderCloudIndicator === 'function') renderCloudIndicator(); }
 function cloudSoon(ms = 4000) {
     if (!cloudLinked() || standalone || previewMode || presentWin) return;
@@ -214,6 +237,10 @@ async function cloudSync(manual = false) {
     try {
         if (!cloud.who || Date.now() - cloud.who > 7 * 864e5) { try { await cloudWho(); } catch (e) { if (e.auth) throw e; } }
         const file = await cloudFind();
+        if (cloud.cardVersions && (!file || file.id !== cloud.fileId || file.modifiedTime !== cloud.remoteMod)) {
+            delete cloud.cardVersions; cloudSave();
+            if (typeof scheduleCardSyncStatus === 'function') scheduleCardSyncStatus();
+        }
         if (file && file.modifiedTime !== cloud.remoteMod) {
             const remote = await cloudOpen(await cloudRead(file.id), cloud.key);
             if (cloudMerge(remote?.workspace)) { await cloudReloadActive(); if (typeof render === 'function') render(); }
@@ -221,7 +248,13 @@ async function cloudSync(manual = false) {
         captureActive();
         const snapshot = JSON.stringify({ tasks: workspace.tasks, tomb: workspace.tomb || {}, pending: workspace.pending || [], insDefault: workspace.insDefault || [], profile: workspace.profile || null });
         if (!file || snapshot !== cloudUploaded || file.modifiedTime !== cloud.remoteMod) {
-            const out = await cloudWrite(await cloudSeal({ workspace: JSON.parse(snapshot), from: profileName() || '', device: String(navigator.userAgent || '').slice(0, 80) }, cloud.key, cloud.salt), file?.id);
+            const copy = JSON.parse(snapshot), target = cloud, key = cloud.key;
+            const sealed = await cloudSeal({ workspace: copy, from: profileName() || '', device: String(navigator.userAgent || '').slice(0, 80) }, key, cloud.salt);
+            if (cloud !== target || cloud.key !== key) return;
+            const out = await cloudWrite(sealed, file?.id);
+            const versions = await cloudCardVersions(copy.tasks);
+            if (cloud !== target || cloud.key !== key) return;
+            cloud.cardVersions = versions;
             cloud.fileId = out.id; cloud.remoteMod = out.modifiedTime; cloudUploaded = snapshot;
         }
         cloud.lastSync = Date.now(); cloudSave(); cloudRememberSession(); cloudSet('ok');
@@ -266,8 +299,8 @@ async function cloudPassword(p1, p2, reset = false) {
     } else {
         if (p1 !== String(p2 || '')) throw Error(uiText('Paroles nesakrīt.'));
         const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
-        Object.assign(cloud, { key: await cloudDerive(p1, salt), salt, fileId: file?.id || '', remoteMod: file ? '!' : '' }); cloudSave(); cloudPass = null;
-        cloudUploaded = '';
+        Object.assign(cloud, { key: await cloudDerive(p1, salt), salt, fileId: file?.id || '', remoteMod: file ? '!' : '' });
+        delete cloud.cardVersions; cloudSave(); cloudPass = null; cloudUploaded = '';
         if (file && reset) { const out = await cloudWrite(await cloudSeal({ workspace: { tasks: {}, tomb: {} } }, cloud.key, salt), file.id); cloud.remoteMod = out.modifiedTime; cloudSave(); }
     }
     await cloudSync(true);

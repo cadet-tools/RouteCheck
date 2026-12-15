@@ -12,16 +12,17 @@ function home() {
         [refsValid(), uiText('Sagatavo kartīti'), uiText('Pareizās atbildes un pielaides'), btn(uiText('Kartīte'), 'page', 'editor', 'sm')],
         [!!publicTask, uiText('Publicē uzdevumu'), uiText('Parādi QR uz ekrāna vai izdrukā'), publicTask ? btn(uiText('Rādīt QR'), 'page', 'qr', 'sm') : btn(uiText('Publicēt'), 'publish', '', 'sm primary')],
         [subs.length > 0, uiText('Saņem darbus'), uiText('Skenē izglītojamo iesnieguma QR pēc kārtas'), btn(uiText('Saņemt'), 'page', 'transfer', 'sm')],
-        [!!backedUp && subs.length > 0, uiText('Saglabā rezultātus'), uiText('CSV failā vai rezerves kopijā'), btn(uiText('Rezultāti'), 'page', 'review', 'sm')],
+        ...(workspaceAccount ? [] : [[!!backedUp && subs.length > 0, uiText('Saglabā rezultātus'), uiText('CSV failā vai rezerves kopijā'), btn(uiText('Rezultāti'), 'page', 'review', 'sm')]]),
     ];
     const now = steps.findIndex(s => !s[0]);
     return backupNote +
-        uiText`<section class="hero"><div class="row">${st}${cfg.limit ? `<span class="chip">${cfg.limit} min</span>` : ''}${[group, school].filter(Boolean).map(value => `<span class="chip">${E(value)}</span>`).join('')}</div><h1 class="mt-s">${E(title)}</h1><p class="meta">${refs.length} posmi, ${cfg.gradeMode === 'procenti' ? uiText('vērtējums procentos') : gradeModeLabel().replace(/^./, c => c.toLowerCase())}</p><div class="actions">${cta}</div></section>` +
+        uiText`<section class="hero"><div class="row">${st}${cfg.limit ? `<span class="chip">${cfg.limit} min</span>` : ''}${[group, school].filter(Boolean).map(value => `<span class="chip">${E(value)}</span>`).join('')}</div><div class="card-sync-title"><h1 class="mt-s">${E(title)}</h1>${cardSyncButton(activeRecord())}</div><p class="meta">${refs.length} posmi, ${cfg.gradeMode === 'procenti' ? uiText('vērtējums procentos') : gradeModeLabel().replace(/^./, c => c.toLowerCase())}</p><div class="actions">${cta}</div></section>` +
         uiText`<div class="stats"><div class="stat"><div class="v">${subs.length}</div><div class="l">saņemti darbi</div></div><div class="stat"><div class="v">${avg === null ? '–' : avg + '%'}</div><div class="l">vidējais rezultāts</div></div><div class="stat"><div class="v">${incidents.length}</div><div class="l">pārkāpumi</div></div>${levels ? uiText`<div class="stat stat-wide"><div class="mark mt-s">${levels}</div><div class="l mt-s">apguves līmeņi</div></div>` : ''}${grades ? uiText`<div class="stat stat-wide">${grades}<div class="l mt-s">10 ballu sadalījums</div></div>` : ''}</div>` +
         uiText`<div class="grid2"><section class="card"><h2>Nodarbības gaita</h2><ol class="checklist mt">${steps.map(([d, t, s, b], i) => `<li class="${d ? 'done' : i === now ? 'now' : ''}"><div><b>${t}</b><span>${s}</span></div>${b}</li>`).join('')}</ol></section>` +
         uiText`<section class="card"><div class="section-title"><h2>Pēdējie darbi</h2>${subs.length ? btn(uiText('Visi rezultāti'), 'page', 'review', 'sm ghost') : ''}</div>${subs.length ? `<table class="results"><tbody>${subs.slice(-6).reverse().map(s => { const i = subs.indexOf(s), r = list[i]; return `<tr data-a="pickGo" data-v="${i}" tabindex="0"><td>${E(s.name)}<div class="muted small">${E(s.group)}</div></td><td class="pct">${r.pct}%</td><td>${markHtml(r.pct)}</td></tr>`; }).join('')}</tbody></table>` : uiText('<p class="muted">Kad noskenēsi pirmo iesniegumu, tas parādīsies šeit.</p>')}</section></div>`;
 }
 function homeBackupNote() {
+    if (workspaceAccount) return '';
     const backupAge = workspace.lastBackup ? Math.floor((Date.now() - workspace.lastBackup) / 864e5) : null;
     const anySubs = Object.values(workspace.tasks).some(r => r.subs?.length);
     return !anySubs ? '' : backupAge === null ? uiText`<div class="notice warn"><span>Rezerves kopija vēl nav lejupielādēta. Ja pārlūka dati tiks izdzēsti, rezultāti pazudīs.</span>${btn(uiText('Lejupielādēt kopiju'), 'backup', '', 'primary sm')}</div>` : backupAge >= 7 ? uiText`<div class="notice warn"><span>Pēdējā rezerves kopija ir ${backupAge} dienas veca.</span>${btn(uiText('Lejupielādēt jaunu'), 'backup', '', 'primary sm')}</div>` : '';
@@ -56,13 +57,13 @@ function templateHome(card) {
         [groups.length > 0, uiText('Pievieno grupu'), uiText('Lapā „Uzdevuma QR”: kurss un darba laiks'), btn(uiText('Grupas'), 'page', 'qr', 'sm')],
         [started, uiText('Sāc nodarbību'), uiText('Grupas rindā spied „Sākt” un parādi QR'), btn(uiText('Rādīt QR'), 'page', 'qr', 'sm')],
         [list.length > 0, uiText('Saņem darbus'), uiText('Skenē izglītojamo iesnieguma QR pēc kārtas'), btn(uiText('Saņemt'), 'page', 'transfer', 'sm')],
-        [!!backedUp && list.length > 0, uiText('Saglabā rezultātus'), uiText('CSV failā vai rezerves kopijā'), btn(uiText('Kopija'), 'backup', '', 'sm')],
+        ...(workspaceAccount ? [] : [[!!backedUp && list.length > 0, uiText('Saglabā rezultātus'), uiText('CSV failā vai rezerves kopijā'), btn(uiText('Kopija'), 'backup', '', 'sm')]]),
     ];
     const now = steps.findIndex(s => !s[0]);
     const recent = list.slice(-6).reverse();
     const pick = typeof pageGroupPicker === 'string' ? pageGroupPicker : ''; if (pick) pageGroupPicker = '';
     return homeBackupNote() +
-        uiText`<section class="hero"><div class="row">${chips}</div><h1 class="mt-s">${E(title)}</h1><p class="meta">${refs.length} posmi, ${cfg.gradeMode === 'procenti' ? uiText('vērtējums procentos') : gradeModeLabel().replace(/^./, c => c.toLowerCase())}</p>${pick}<div class="actions">${cta}${btn(uiText('Rediģēt kartīti'), 'page', 'editor', 'lg')}</div></section>` +
+        uiText`<section class="hero"><div class="row">${chips}</div><div class="card-sync-title"><h1 class="mt-s">${E(title)}</h1>${cardSyncButton(card, true)}</div><p class="meta">${refs.length} posmi, ${cfg.gradeMode === 'procenti' ? uiText('vērtējums procentos') : gradeModeLabel().replace(/^./, c => c.toLowerCase())}</p>${pick}<div class="actions">${cta}${btn(uiText('Rediģēt kartīti'), 'page', 'editor', 'lg')}</div></section>` +
         uiText`<div class="stats"><div class="stat"><div class="v">${list.length}</div><div class="l">saņemti darbi</div></div><div class="stat"><div class="v">${avg === null ? '–' : avg + '%'}</div><div class="l">vidējais rezultāts</div></div><div class="stat"><div class="v">${incCount}</div><div class="l">pārkāpumi</div></div>${levels ? uiText`<div class="stat stat-wide"><div class="mark mt-s">${levels}</div><div class="l mt-s">apguves līmeņi</div></div>` : ''}${grades ? uiText`<div class="stat stat-wide">${grades}<div class="l mt-s">10 ballu sadalījums</div></div>` : ''}</div>` +
         uiText`<div class="grid2"><section class="card"><h2>Nodarbības gaita</h2><ol class="checklist mt">${steps.map(([d, t, s, b], i) => `<li class="${d ? 'done' : i === now ? 'now' : ''}"><div><b>${t}</b><span>${s}</span></div>${b}</li>`).join('')}</ol></section>` +
         uiText`<section class="card"><div class="section-title"><h2>Pēdējie darbi</h2></div>${recent.length ? `<table class="results"><tbody>${recent.map(x => `<tr data-a="grpResults" data-v="${E(x.rec.id)}" tabindex="0"><td>${E(x.s.name)}<div class="muted small">${E(x.rec.group || x.s.group || '')}</div></td><td class="pct">${x.pct}%</td><td>${x.mark}</td></tr>`).join('')}</tbody></table>` : uiText('<p class="muted">Kad noskenēsi pirmo iesniegumu, tas parādīsies šeit.</p>')}</section></div>`;
@@ -170,6 +171,48 @@ function taskFilterBar() {
     const families = cardFamilies(), n = families.filter(({ card, sessions }) => (sessions.length ? sessions : [card]).some(taskMatch)).length, on = tf.g || tf.s || tf.i || tf.q;
     return uiText`<div class="filter-row mb">${sel('tfG', 'g', uiText('Grupa'), uiText('Visas grupas'), groups)}${sel('tfS', 's', uiText('Skola'), uiText('Visas skolas'), uniq(all.flatMap(r => [...taskSchools(r)])))}${ins.length ? sel('tfI', 'i', uiText('Nodarbību vadītājs'), uiText('Visi nodarbību vadītāji'), ins) : ''}<div><label for="tfQ">Meklēt uzdevumu</label><input id="tfQ" type="search" value="${E(tf.q)}" placeholder="Nosaukums" autocomplete="off"></div></div>${on ? uiText`<div class="row mb"><span class="muted">Rāda ${n} no ${families.length}</span><span class="spacer"></span>${btn(uiText('Notīrīt filtrus'), 'tfClear', '', 'sm ghost')}</div>` : ''}`;
 }
+function cardSyncStatus(record, family) {
+    return cardSyncedToDrive(record) && (!family || groupSessions(record.id).every(cardSyncedToDrive)) ? 'synced' : 'local';
+}
+const cardSyncLabel = status => uiText(status === 'synced' ? 'Sinhronizēts ar Google' : 'Lokāli');
+function cardSyncButton(record, family = false) {
+    if (!record) return '';
+    const status = cardSyncStatus(record, family), label = E(cardSyncLabel(status));
+    return `<button type="button" class="iconbtn ghost card-sync-ind" data-a="cardSyncInfo" data-v="${E(record.id)}"${family ? ' data-sync-family' : ''}
+        data-card-sync="${status}" aria-haspopup="dialog" aria-label="${label}" data-tooltip="${label}"><span aria-hidden="true"></span></button>`;
+}
+let cardSyncPaintPending = false;
+function scheduleCardSyncStatus() {
+    if (cardSyncPaintPending) return;
+    cardSyncPaintPending = true;
+    requestAnimationFrame(() => { cardSyncPaintPending = false; paintCardSyncStatus(); });
+}
+function paintCardSyncStatus() {
+    for (const button of document.querySelectorAll('[data-card-sync]')) {
+        const record = workspace.tasks[button.dataset.v];
+        if (!record) continue;
+        const status = cardSyncStatus(record, button.hasAttribute('data-sync-family'));
+        if (button.dataset.cardSync === status) continue;
+        const label = cardSyncLabel(status);
+        button.dataset.cardSync = status;
+        button.dataset.tooltip = label;
+        button.setAttribute('aria-label', label);
+    }
+}
+function showCardSyncInfo(record, family) {
+    if (!record) return;
+    const dialog = $('cardSyncDialog'), status = cardSyncStatus(record, family);
+    const message = status === 'synced' ? uiText('Šī kartītes versija un tās dati ir saglabāti Google Drive šifrētajā kopijā.')
+        : workspaceAccount ? uiText('Kartītes jaunākā versija ir saglabāta šajā pārlūkā. Google Drive vēl nav apstiprinājis šo versiju.')
+        : uiText('Kartīte glabājas vietējā darba vidē. Lai to sinhronizētu, izvēlies Google darba vidi un pēc tam apstiprini vietējo datu pievienošanu.');
+    const sync = cloudLinked() && !cloudPass;
+    dialog.innerHTML = uiText`<div class="section-title"><h2 id="cardSyncTitle">${cardSyncLabel(status)}</h2>
+        <form method="dialog"><button class="iconbtn ghost" aria-label="Aizvērt">${icon('x')}</button></form></div>
+        <p><strong>${E(record.cardId ? sessionLabel(record) : record.title)}</strong></p><p class="muted mt-s">${message}</p>
+        <div class="row mt">${sync ? btn(uiText('Sinhronizēt tagad'), 'cloudSyncNow', '', 'primary')
+            : btn(uiText('Darba vide'), 'page', 'workspace', 'primary')}</div>`;
+    dialog.showModal();
+}
 function taskRecordActions(record, allowCopy = false, allowDelete = true) {
     const selected = record.id === workspace.activeId;
     return `<div class="row">${selected ? uiText('<span class="chip ok">Atvērts</span>') : btn(uiText('Atvērt'), 'openTask', record.id, 'sm primary')}
@@ -179,7 +222,7 @@ function taskRecordActions(record, allowCopy = false, allowDelete = true) {
 function sessionRows(records) {
     return records.map(record => {
         const on = record.id === workspace.activeId;
-        return uiText`<div class="taskrow session-row ${on ? 'on' : ''}"><div><h3>${E(sessionLabel(record))}</h3>
+        return uiText`<div class="taskrow session-row ${on ? 'on' : ''}"><div><div class="card-sync-title"><h3>${E(sessionLabel(record))}</h3>${cardSyncButton(record)}</div>
             <div class="meta">${E(sessionStatus(record))} · ${record.subs?.length || 0} darbi · ${record.incidents?.length || 0} pārkāpumi</div></div>
             ${taskRecordActions(record)}</div>`;
     }).join('');
@@ -199,7 +242,7 @@ function tasksPage() {
         const schools = card.cardTemplate || card.cardId ? '' : E([card.group, card.school || card.published?.school].filter(Boolean).join(' · '));
         const count = sessions.length ? uiText` · Nodarbības: ${sessions.length}` : '';
         const actions = card.cardId ? '' : taskRecordActions(card, true, !sessions.length);
-        return uiText`<section class="task-family"><div class="taskrow ${on ? 'on' : ''}"><div><h3>${E(card.title)}</h3>
+        return uiText`<section class="task-family"><div class="taskrow ${on ? 'on' : ''}"><div><div class="card-sync-title"><h3>${E(card.title)}</h3>${cardSyncButton(card, !card.cardId)}</div>
             <div class="meta">${schools ? schools + ' · ' : ''}${card.refs.length} posmi${count}</div></div>${actions}</div>
             ${matching.length ? `<div class="tasklist session-list">${sessionRows(matching)}</div>` : ''}</section>`;
     }).join('');
@@ -207,10 +250,14 @@ function tasksPage() {
         taskFilterBar() + `<div class="tasklist">${entries || uiText('<p class="muted">Neviens uzdevums neatbilst filtram.</p>')}</div>` +
         uiText`<p class="note">Dzēšot nodarbību, tiek dzēsti tās rezultāti, incidenti un atslēga. Pirms dzēšanas lejupielādē rezultātus vai rezerves kopiju.</p>`;
 }
+function workspacePage() {
+    const passwordPending = !!cloudPass;
+    return header(uiText('Darba vide')) + (passwordPending ? cloudCard() + workspaceAccountCard() : workspaceAccountCard() + cloudCard()) + localWorkspaceImportCard();
+}
 function dataPage() {
     const n = Object.values(workspace.tasks).reduce((a, r) => a + (r.subs?.length || 0), 0);
-    return header(uiText('Dati un rezerves kopija'), cloudLinked() ? uiText('Šajā pārlūkā un šifrēti tavā Google Drive') : uiText('Viss glabājas tikai šajā pārlūkā')) + workspaceAccountCard() + cloudCard() + localWorkspaceImportCard() + uiText`<section class="card"><h2>Pārsūtīšana</h2><p class="muted">Uz citu savu ierīci, rezultātus kolēģim, kartīti kolēģim un saņemšana — vienuviet.</p><div class="row mt">${btn(icon('share') + uiText('Atvērt pārsūtīšanu'), 'page', 'move', 'primary')}</div></section>` +
-        uiText`<section class="card"><h2>Rezerves kopija</h2><p class="muted">Fails satur visus uzdevumus, atslēgas un rezultātus: ${Object.keys(workspace.tasks).length} uzdevumi, ${n} darbi, ~${storageSize()} KB. Ar to var atjaunot datus vai pārnest darba vidi uz citu datoru vai telefonu.</p>${usesAppleMobileBackup() ? uiText('<p class="hint">iPhone un iPad sistēmas izvēlnē izvēlies „Saglabāt mapē Faili”.</p>') : ''}<div class="row mt">${btn(uiText('Lejupielādēt kopiju'), 'backup', '', 'primary')}${fileDrop('backupFile', '.json,application/json', uiText('Ielādēt kopiju'), 'restore')}</div><p class="hint">${workspace.lastBackup ? uiText('Pēdējā kopija: ') + E(new Date(workspace.lastBackup).toLocaleString('lv-LV')) : uiText('Kopija vēl nav lejupielādēta.')} Glabā failu drošā vietā — ar to var atšifrēt izglītojamo iesniegumus.</p></section>` +
+    return header(uiText('Dati un rezerves kopija'), cloudLinked() ? uiText('Šajā pārlūkā un šifrēti tavā Google Drive') : uiText('Viss glabājas tikai šajā pārlūkā'), btn(uiText('Darba vide'), 'page', 'workspace', 'ghost')) + uiText`<section class="card"><h2>Pārsūtīšana</h2><p class="muted">Uz citu savu ierīci, rezultātus kolēģim, kartīti kolēģim un saņemšana — vienuviet.</p><div class="row mt">${btn(icon('share') + uiText('Atvērt pārsūtīšanu'), 'page', 'move', 'primary')}</div></section>` +
+        uiText`${workspaceAccount ? uiText('<details class="card"><summary>Vietējā rezerves kopija</summary>') : uiText('<section class="card"><h2>Rezerves kopija</h2>')}<p class="muted">Fails satur visus uzdevumus, atslēgas un rezultātus: ${Object.keys(workspace.tasks).length} uzdevumi, ${n} darbi, ~${storageSize()} KB. Ar to var atjaunot datus vai pārnest darba vidi uz citu datoru vai telefonu.</p>${usesAppleMobileBackup() ? uiText('<p class="hint">iPhone un iPad sistēmas izvēlnē izvēlies „Saglabāt mapē Faili”.</p>') : ''}<div class="row mt">${btn(uiText('Lejupielādēt kopiju'), 'backup', '', 'primary')}${fileDrop('backupFile', '.json,application/json', uiText('Ielādēt kopiju'), 'restore')}</div><p class="hint">${workspace.lastBackup ? uiText('Pēdējā kopija: ') + E(new Date(workspace.lastBackup).toLocaleString('lv-LV')) : uiText('Kopija vēl nav lejupielādēta.')} Glabā failu drošā vietā — ar to var atšifrēt izglītojamo iesniegumus.</p>${workspaceAccount ? '</details>' : '</section>'}` +
         uiText`<section class="card"><h2>Publiskā adrese</h2><p class="muted">Adrese, kas tiek ievietota uzdevuma QR. Parasti tā tiek noteikta automātiski.</p><div class="mt"><input id="base" value="${E(base)}" placeholder="https://cadet-tools.github.io/RouteCheck/"></div></section>` +
         uiText`<section class="card"><h2>Notīrīt pašreizējo darba vidi</h2><p class="muted">Dzēš pašreizējās darba vides vietējo kopiju šajā pārlūkā. Google Drive kopiju pārvaldi atsevišķi.</p><div class="row mt">${btn(uiText('Notīrīt darba vidi'), 'askDelete', '__all__', 'danger')}</div></section>`;
 }
@@ -231,10 +278,10 @@ function cloudCard() {
         const form = isNew
             ? (cloudPass.reset ? uiText('<p class="mt-s">Izveido <b>jaunu sinhronizācijas paroli</b>. Mākoņa kopija tiks aizstāta ar šīs ierīces datiem; pārējās ierīcēs pēc tam būs jāievada jaunā parole.</p>') : '') + uiText`<p class="mt-s"${cloudPass.reset ? ' hidden' : ''}>Mākonī vēl nav RouteCheck kopijas. Izveido <b>sinhronizācijas paroli</b> — to ievadīsi vienreiz katrā jaunā ierīcē. <b>Ja paroli aizmirsīsi, mākoņa kopiju atvērt nevarēs</b> (dati paliks ierīcēs un rezerves kopijās).</p><form id="cloudPassForm" class="cloud-form"><label for="cloudPass1">Sinhronizācijas parole (vismaz 8 simboli)</label><input id="cloudPass1" type="password" autocomplete="new-password" minlength="8" required><label for="cloudPass2">Atkārto paroli</label><input id="cloudPass2" type="password" autocomplete="new-password" minlength="8" required><div class="row mt">${'<button type="submit" class="primary">' + uiText('Izveidot un sinhronizēt') + '</button>'}${btn(uiText('Atcelt'), 'cloudCancel')}</div></form>`
             : uiText`<p class="mt-s">Mākonī jau ir tava RouteCheck kopija. Ievadi <b>sinhronizācijas paroli</b>, ko izveidoji pirmajā ierīcē.</p><form id="cloudPassForm" class="cloud-form"><label for="cloudPass1">Sinhronizācijas parole</label><input id="cloudPass1" type="password" autocomplete="current-password" required><div class="row mt">${'<button type="submit" class="primary">' + uiText('Atvērt un sinhronizēt') + '</button>'}${btn(uiText('Atcelt'), 'cloudCancel')}</div></form><details class="mt"><summary>Aizmirsi paroli?</summary><p class="hint">Var sākt no jauna: mākoņa kopija tiks aizstāta ar šīs ierīces datiem un jaunu paroli. Citu ierīču dati, kas vēl nav šeit, mākonī pazudīs (tie paliks pašās ierīcēs).</p>${btn(uiText('Sākt no jauna ar jaunu paroli'), 'cloudForgot', '', 'danger sm')}</details>`;
-        return uiText`<section class="card cloud"><h2>Sinhronizācija starp ierīcēm</h2><p class="muted">Google konts: <b>${E(cloud.email || '')}</b></p>${form}${msg}</section>`;
+        return uiText`<section class="card cloud"><h2>Sinhronizācijas parole</h2><p class="muted">Google konts: <b>${E(cloud.email || '')}</b></p>${form}${msg}</section>`;
     }
     if (!workspaceAccount) return '';
-    if (!cloudLinked()) return uiText`<section class="card cloud"><h2>Sinhronizācija starp ierīcēm</h2>${intro}<div class="row mt">${btn(icon('cloud') + uiText('Pieslēgties ar Google'), 'cloudConnect', '', 'primary')}</div>${CLOUD_ON ? '' : uiText('<p class="hint">Šajā RouteCheck versijā Google pieslēgšanās vēl nav iestatīta.</p>')}${msg}</section>`;
+    if (!cloudLinked()) return uiText`<section class="card cloud"><h2>Sinhronizācija starp ierīcēm</h2>${intro}<div class="row mt">${btn(icon('cloud') + uiText('Iestatīt Google Drive'), 'cloudConnect', '', 'primary')}</div>${CLOUD_ON ? '' : uiText('<p class="hint">Šajā RouteCheck versijā Google pieslēgšanās vēl nav iestatīta.</p>')}${msg}</section>`;
     const last = cloud.lastSync ? new Date(cloud.lastSync).toLocaleString(uiLanguage === 'en' ? 'en-GB' : 'lv-LV', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
     return uiText`<section class="card cloud"><h2>Sinhronizācija starp ierīcēm</h2><div class="cloud-status ${cloudState}"><span class="cloud-dot" aria-hidden="true"></span><b>${uiText(CLOUD_STATE[cloudState] || '')}</b></div><p class="muted mt-s">Google konts: <b>${E(cloud.email)}</b> · pēdējā sinhronizācija: ${E(last)}</p><p class="hint">Izmaiņas tiek nosūtītas dažas sekundes pēc tam, kad tās veiktas, un jaunākais tiek ielādēts, atverot rīku. Darbi, incidenti un atļaujas no visām ierīcēm tiek apvienoti.</p>${msg}<div class="row mt">${cloudState === 'auth' ? btn(uiText('Pieslēgties no jauna'), 'cloudSyncNow', '', 'primary') : btn(icon('refresh') + uiText('Sinhronizēt tagad'), 'cloudSyncNow', '', 'primary')}${btn(uiText('Atvienot šo ierīci'), 'cloudDisconnect', '', 'ghost')}</div></section>`;
 }
@@ -246,15 +293,16 @@ function connectionDriveState(offline) {
     return cloudState;
 }
 function cloudIndicatorLabel() {
-    const action = cloudPass ? 'Dati un kopija' : cloudState === 'auth' ? 'Pieslēgties no jauna' : 'Sinhronizēt tagad';
+    const action = cloudPass ? 'Darba vide' : cloudState === 'auth' ? 'Pieslēgties no jauna' : 'Sinhronizēt tagad';
     return uiText(action) + ' · ' + uiText(CLOUD_STATE[cloudState] || '');
 }
 function renderCloudIndicator() {
     updateConnectionStatus();
+    scheduleCardSyncStatus();
     const el = typeof document !== 'undefined' && document.getElementById?.('cloudInd'); if (!el?.setAttribute) return;
     el.className = 'iconbtn ghost cloud-ind ' + cloudState;
     el.dataset.a = cloudPass ? 'page' : 'cloudSyncNow';
-    if (cloudPass) el.dataset.v = 'data';
+    if (cloudPass) el.dataset.v = 'workspace';
     else delete el.dataset.v;
     const label = cloudIndicatorLabel();
     el.setAttribute('aria-label', label);
@@ -273,10 +321,10 @@ function aboutPage() {
         uiText`<section class="card"><h2>Saziņa</h2><p class="mt-s">Jautājumi, kļūdas vai ieteikumi par rīku: <a href="mailto:${APP.email}">${APP.email}</a></p></section>` +
         uiText`<section class="card"><h2>Interneta savienojums</h2><p class="mt-s">${connectionHelp}</p></section>` +
         uiText`<section class="card"><h2>Sinhronizācija ar Google Drive</h2>
-            <p class="mt-s">Katra Google konta un vietējā darba vide tiek glabāta atsevišķi. Darba vidi vari izvēlēties iestatījumos.</p>
+            <p class="mt-s">Sinhronizācijas parole ir sadaļā „Darba vide”. Tur var arī pārslēgt darba vidi. Punktiņš pie kartītes rāda, vai jaunākā versija ir saglabāta šifrētajā Google Drive kopijā.</p>
             <p class="mt-s">Ja sinhronizācija ir ieslēgta un Google atļauja vēl ir derīga, RouteCheck pārbauda šifrēto kopiju, atverot darba vidi, un ik pēc 15 sekundēm, kamēr skats ir redzams.</p>
             <p class="mt-s">Bezsaistē darbs saglabājas šajā pārlūkā. Kad internets atgriežas, sinhronizācija atsākas. Ja Google atļauja ir beigusies, pieslēdzies vēlreiz ar mākoņa pogu.</p>
-            <div class="row mt">${btn(uiText('Dati un kopija'), 'page', 'data', 'sm')}</div></section>` +
+            <div class="row mt">${btn(uiText('Darba vide'), 'page', 'workspace', 'sm')}</div></section>` +
         uiText`<section class="card"><h2>Dati un drošība</h2><ul class="mt-s"><li>Uzdevumi, atslēgas un rezultāti glabājas šajā pārlūkā. Ja ieslēdz sinhronizāciju, šifrēta kopija glabājas tavā Google Drive; citos serveros nekas netiek sūtīts.</li><li>Izglītojamā iesniegums ir šifrēts. To atver ierīcē, kurā ir šā uzdevuma atslēga.</li><li>Uzdevuma QR no pareizajām atbildēm iekļauj tikai tos laukus, kurus nodarbību vadītājs atzīmējis kā dotus.</li><li>Laiks grupai tiek ņemts no servera pulksteņa, nevis no telefoniem.</li><li>Godīgas izpildes aizsardzība attur no krāpšanās, bet tīmekļa lapa nevar pilnībā bloķēt telefona ekrānuzņēmumus vai otru ierīci. Reģistrētos notikumus izvērtē nodarbību vadītājs.</li></ul><p class="mt-s">${privacyControl()}</p></section>`;
 }
 // Instrukcija nodarbību vadītājam pašā rīkā. Soļi ir patiesa secība, tāpēc numurēti.
@@ -286,6 +334,7 @@ function helpPage() {
     return header('Instrukcija', uiText('Kā novadīt nodarbību ar RouteCheck')) +
         sec(uiText('Pirms nodarbības'), [
             uiText`<b>Izveido kartīti.</b> Izvēlies „Izveidot” → „Jauna kartīte” un ievadi unikālu nosaukumu. Telefonā kartītes izvēle un poga „Izveidot” ir virs apakšējās izvēlnes. ${go('tasks', uiText('Visi uzdevumi'))}`,
+            uiText('Sinhronizācijas parole ir sadaļā „Darba vide”. Tur var arī pārslēgt darba vidi. Punktiņš pie kartītes rāda, vai jaunākā versija ir saglabāta šifrētajā Google Drive kopijā.'),
             uiText('Ja Google Drive ir pieslēgts, dzeltena interneta josla rāda sinhronizāciju vai gaidīšanu. Sarkana josla rāda savienojuma vai sinhronizācijas kļūdu. Lai sinhronizētu uzreiz, spied mākoņa pogu galvenē.'),
             uiText('Telefonā pārslēdz izvēlnes sadaļas ar bultiņām vai velc sarakstu uz sāniem. Ar pogu „Atpakaļ” vai pavelkot no satura kreisās malas pa labi vari atgriezties iepriekšējā skatā.'),
             uiText('Kartītes un grupu nodarbības izvēlnēs ir sadalītas pēc statusa. Pieskaries ārpus izvēlnes vai vēlreiz tās laukam, lai to aizvērtu.'),
@@ -319,10 +368,10 @@ function helpPage() {
             uiText`<b>Parādi izglītojamajam vērtējumu.</b> Spied „Rādīt rezultātu izglītojamajam” konkrētajā darbā vai „Rādīt rezultātus prezentācijā” kopskatā. Izglītojamais noskenē savu rezultāta QR tajā pašā pārlūkā, kurā pildīja kartīti.`,
             uiText('Ja izglītojamais lūdz labot iesniegumu, noskenē atļaujas pieprasījuma QR sadaļā „Saņemt darbus”. Sadaļā „Atļaujas” izvēlies „Atļaut labot iesniegumu” un parādi atļaujas QR. Labošanai ir 3 minūtes no atļaujas nolasīšanas.'),
             uiText('Iesnieguma QR ir pieejams desmit minūtes. Kopsavilkums ir pieejams desmit minūtes no pirmās saņemšanas tajā pašā pārlūkā.'),
-            uiText`<b>Rezerves kopija:</b> saglabā pēc katras nodarbības. iPhone un iPad izvēlies „Saglabāt mapē Faili”. Ar kopiju var atjaunot datus vai pārnest tos uz citu datoru. ${go('data', uiText('Dati un kopija'))}`]) +
+            uiText`<b>Rezerves kopija:</b> ja vajadzīgs fails, lejupielādē to sadaļā „Dati un kopija”. iPhone un iPad izvēlies „Saglabāt mapē Faili”. Ar kopiju var atjaunot datus vai pārnest tos uz citu datoru. ${go('data', uiText('Dati un kopija'))}`]) +
         sec(uiText('Svarīgi zināt'), [
             uiText('Maini saskarnes valodu sadaļā „Iestatījumi”. Izglītojamais valodu var izvēlēties sadaļā „Par rīku” pirms darba sākšanas.'),
-            uiText`Dati glabājas tikai šajā pārlūkā. Pārlūka datu dzēšana, privātais režīms vai cits dators — un datu tur nebūs. Tāpēc rezerves kopija.`,
+            uiText`Bez Google Drive sinhronizācijas dari darbu šajā pārlūkā un saglabā rezerves kopijas failu. Ar Drive sinhronizāciju šifrētā kopija ir pieejama citās ierīcēs ar to pašu Google kontu un sinhronizācijas paroli.`,
             uiText`Rezerves kopijas fails satur atslēgas un izglītojamo rezultātus — glabā to drošā vietā.`,
             uiText`Telefona ekrānuzņēmumu neviena tīmekļa lapa nobloķēt nevar. Ūdenszīme ar izglītojamā vārdu un darba kodu ļauj noskaidrot, kura darbs redzams attēlā.`,
             uiText`Kopīgā datorā vietējo kopiju vari noņemt sadaļā „Dati un kopija” ar pogu „Notīrīt darba vidi”.`], false);

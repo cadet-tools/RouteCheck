@@ -22,7 +22,7 @@ Poga **Simulācijas QR telefonam** izmanto aktīvo kartīti un atlasīto režīm
 
 ## Pirms nodarbības
 
-Sākumā izvēlies **Pieslēgties ar Google** vai **Turpināt lokāli**. **Iestatījumi → Izvēlēties darba vidi** ļauj pārslēgties. Katram Google kontam šajā pārlūkā ir sava darba kopija, kas pieejama arī bezsaistē. Līdzšinējos ierīces datus atradīsi vietējā darba vidē. Lai tos pārkopētu uz izvēlēto kontu, tajā atver **Dati un kopija → Pievienot vietējos datus**. Ja Drive jau ir šifrēta kopija, ievadi līdzšinējo sinhronizācijas paroli.
+Sākumā izvēlies **Pieslēgties ar Google** vai **Turpināt lokāli**. **Darba vide → Izvēlēties darba vidi** ļauj pārslēgties. Katram Google kontam šajā pārlūkā ir sava darba kopija, kas pieejama arī bezsaistē. Līdzšinējos ierīces datus atradīsi vietējā darba vidē. Lai tos pārkopētu uz izvēlēto kontu, tajā atver **Darba vide → Pievienot vietējos datus**. Ja Drive jau ir šifrēta kopija, ievadi līdzšinējo sinhronizācijas paroli. Pie profila redzams „Google” vai „Lokāli”. Izvēlies **Iziet no darba vides**, lai atgrieztos pie izvēles. Atzīmē **Atcerēties manu izvēli**, lai nākamajā pārlūka sesijā atvērtos izvēlētā vide. Kartītes statusa punkts rāda, vai jaunākā versija ir saglabāta Drive.
 
 1. Atver adresi datorā, kuram ir kamera (ieteicams Chrome vai Edge). Strādāt var arī telefonā vai planšetē.
 2. **Visi uzdevumi → Jauns uzdevums.** Ievadi nosaukumu un grupu.
@@ -78,14 +78,14 @@ Pēc publicēšanas atbildes, pielaides, punktus un vērtējumu var labot, un re
 - **Rezultātu tabulā** pieskaroties laukam, zem salīdzinājuma redzams tas pats iemesls, ko izglītojamais redz par šo lauku.
 - **Skatīt izglītojamā kopsavilkumu:** darba skatā zem „Rādīt rezultātu izglītojamajam”. Rāda tieši to pašu kopsavilkumu, ko saņems izglītojamais, ar vārdu, grupu, skolu un nodarbību vadītāju; ar „Iepriekšējais”/„Nākamais” pārslēdz darbus, lapas beigās **Nodot izglītojamajam** atver rezultāta QR.
 - **Dalītais QR (6.21):** garu iesniegumu izglītojamā telefons rāda pa daļām, kas mainās pašas („Daļa 2 no 3”). Turi kameru pret ekrānu, līdz skeneris savāc visas daļas — tas parāda „Iesniegums: 2 no 3 daļām” un pēc tam pieņem darbu kā parasti.
-- **Sinhronizācija starp ierīcēm (6.24):** sadaļā „Dati un kopija” pieslēdzies ar Google kontu un izveido sinhronizācijas paroli (citās ierīcēs ievadi to pašu). Dati automātiski sinhronizējas starp datoru un telefonu; šifrēta kopija glabājas tavā Google Drive slēptajā mapē. Galvenē mākoņa ikona rāda stāvokli. Ja paroli aizmirsti, mākoņa kopiju atvērt nevar — var „Sākt no jauna”. Iestatīšana rīka īpašniekam: docs/GOOGLE_SYNC.md.
+- **Sinhronizācija starp ierīcēm (6.24):** sadaļā „Darba vide” iestati Google Drive un izveido sinhronizācijas paroli (citās ierīcēs ievadi to pašu). Dati automātiski sinhronizējas starp datoru un telefonu; šifrēta kopija glabājas tavā Google Drive slēptajā mapē. Galvenē mākoņa ikona rāda stāvokli. Ja paroli aizmirsti, mākoņa kopiju atvērt nevar — var „Sākt no jauna”. Iestatīšana rīka īpašniekam: docs/GOOGLE_SYNC.md.
 - **Kam pievērst uzmanību un Žurnāla analīze (6.23):** rezultātos sadaļa „Kam pievērst uzmanību” uzskaita darbus, kuros žurnāla analīze atrada ko pārbaudīt; darba skatā „Žurnāla analīze” paskaidro katru secinājumu (līdzība, pārrakstīšana, neviena labojuma, ļoti ātri, garas pauzes ar iziešanām, neparasta secība) un informatīvi parāda grūtākos laukus un kalkulatora lietošanu.
 - **Līdzības (6.20):** rezultātos rīks salīdzina grupas darbus pa pāriem — vienādas nepareizās atbildes, līdzīga neparasta lauku aizpildīšanas secība, līdzīga rīka pogu secība — un katrā darbā meklē pārrakstīšanas paraugu (pēc pauzes daudz lauku ātri un bez labojumiem). Sarakstā atzīme „līdzība”, darba skatā izvēršams **Darbību žurnāls** (kad un kādā secībā aizpildīti lauki, kuras pogas spiestas; bez ievadītajām vērtībām). Līdzība nav pierādījums: pareizās atbildes visiem ir vienādas, un tipiskas kļūdas var sakrist nejauši — pārrunā ar izglītojamajiem. Žurnāls ir tikai darbiem no versijas 6.20.
   - Pareizās atbildes un paša ievadītās vērtības netiek rādītas, tāpēc ekrānuzņēmums nekļūst par atbilžu lapu.
   - Kodu var atvērt tikai attiecīgā izglītojamā telefons — to droši var rādīt uz projektora visiem pēc kārtas (**Automātiski** pārslēdz ik pēc 6 s).
   - Kopsavilkums atveras tajā pašā telefonā un pārlūkā. Tā skats aizveras pēc 10 minūtēm no pirmās saņemšanas. Ekrānuzņēmumu tīmekļa lapa aizliegt nevar, tāpēc konsultācijā labāk dot citu kartīti vai citus posmus.
 - **Lejupielādēt CSV** atveras Excel. **CSV pa laukiem** satur katru atbildi. Ir arī poga **Drukāt**.
-- **Dati un kopija → Lejupielādēt kopiju** dari pēc katras nodarbības.
+- **Dati un kopija → Lejupielādēt kopiju** izmanto, ja vajadzīga rezerves kopija failā.
 
 ## Īsa pamācība izglītojamajam
 
