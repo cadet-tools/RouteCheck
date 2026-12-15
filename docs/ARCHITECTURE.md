@@ -130,7 +130,7 @@ Saglabātais iesnieguma `task` lauks satur sākotnējo publicētā uzdevuma ID. 
 
 ## Izglītojamā darba iziešana un QR maršruti
 
-Godīgas izpildes režīmā `visibilitychange` un `pagehide` reģistrē iziešanu uzreiz, kad pārlūks tos piegādā. Telefonos par iziešanu uzskata arī loga fokusa zudumu. Vienu pārslēgšanos atzīmē vienreiz, līdz pārlūks paziņo, ka lapa atkal ir priekšplānā. `hiddenAt` vēl tiek nolasīts, lai atjaunotu agrāk saglabātu, neieskaitītu iziešanu.
+Godīgas izpildes režīmā `visibilitychange` un `pagehide` reģistrē iziešanu uzreiz, kad pārlūks tos piegādā. Datorā un telefonā loga fokusa zudumu reģistrē arī tad, ja lapa ir redzama. Vienu pārslēgšanos atzīmē vienreiz, līdz lapa ir redzama un darba logs atgūst fokusu. `hiddenAt` vēl tiek nolasīts, lai atjaunotu agrāk saglabātu, neieskaitītu iziešanu.
 
 Uzdevuma QR, atbloķēšanas QR un rezultāta QR apstrādā arī jau atvērtā cilnē. Koplietošanas saite atver paroles skatu bez nodarbību vadītāja navigācijas. Nodarbību vadītāja darba vidi ielādē pēc koplietošanas datu atšifrēšanas un pārbaudes. Ja ierīcē ir iesākts izglītojamā darbs un nav nodarbību vadītāja atslēgu, arī lietotnes pamatsaite atjauno šo darbu. Šie skatu noteikumi neveido lietotāju autentifikāciju.
 

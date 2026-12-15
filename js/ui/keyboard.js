@@ -10,6 +10,9 @@ function kbCloseByLogo() {
 document.addEventListener('pointerdown', e => {
     if (e.target.closest?.('[data-kb-close]')) { e.preventDefault(); kbCloseByLogo(); }
 }, true);
+document.addEventListener('click', e => {
+    if (e.target.closest?.('[data-kb-close]')) kbCloseByLogo();
+}, true);
 document.addEventListener('focusin', e => { if (kbField(e.target)) kbSetOpen(true); });
 document.addEventListener('focusout', e => {
     if (kbField(e.target) && !kbField(e.relatedTarget)) kbSetOpen(false);

@@ -229,7 +229,7 @@ let workAway = false;
 function countLeave() {
     if (!guarding()) return;
     const lim = leaveLimit();
-    if (!lim) { infoEvent('Lapa paslēpta (informatīvi)'); return; }
+    if (!lim) { infoEvent('Darba lapa vairs nav aktīva (informatīvi)'); return; }
     leaveCount++;
     if (leaveCount >= lim) { violation(`Izgāja no darba lapas ${leaveCount} reizes`); return; }
     events.push({ time: dt(), type: `Izgāja no darba lapas (${leaveCount}. reize no ${lim})` });
@@ -244,7 +244,7 @@ function markWorkAway() {
     countLeave();
 }
 function markWorkReturned() {
-    if (document.hidden || (kbCoarse() && document.hasFocus?.() === false)) return;
+    if (document.hidden || document.hasFocus?.() === false) return;
     workAway = false;
     $('blackout').hidden = true;
     keepAwake();
@@ -275,13 +275,11 @@ function confirmWorkExit(e) {
 window.addEventListener('beforeunload', confirmWorkExit);
 window.addEventListener('blur', () => {
     hideFieldValues();
-    if (!guarding()) return;
-    $('blackout').hidden = false;
-    if (!kbCoarse() || document.hidden) markWorkAway();
+    if (guarding()) markWorkAway();
 });
-// Mobilajā pārlūkā sistēmas pārklājums var atņemt logam fokusu, kamēr lapa joprojām ir redzama.
+// Darbu nevar turpināt, līdz lapa atkal ir redzama un logam ir fokuss.
 document.addEventListener('beforeinput', event => {
-    if (guarding() && (document.hidden || document.hasFocus?.() === false)) event.preventDefault();
+    if (guarding() && (workAway || document.hidden || document.hasFocus?.() === false)) event.preventDefault();
 }, true);
 window.addEventListener('focus', markWorkReturned);
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && guarding()) infoEvent('Iziets no pilnekrāna (informatīvi)'); });

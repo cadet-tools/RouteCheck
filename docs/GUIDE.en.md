@@ -23,7 +23,7 @@ The privacy policy opens within the RouteCheck workspace from **About** or the f
 
 In **Results**, select **Retake a task** to create a retake assignment. Once a learner submits it, the original task’s results show a link beside their name. Above the results table, switch attempts or choose **Compare attempts** to review changed answers.
 
-On phones, tap the RouteWrite logo to close the keyboard. If the window loses focus, RouteWrite covers the task. The leave rules apply when the browser reports that the page was hidden or left. The browser does not report which keyboard control was used.
+On phones, tap the RouteWrite logo to close the keyboard without reloading. On phones and computers, losing window focus or hiding the page covers the task and triggers the session leader’s leave rules. Moving focus between fields within the page is part of normal editing.
 
 ## For learners
 

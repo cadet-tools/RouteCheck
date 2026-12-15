@@ -3,7 +3,7 @@
 ## 6.26.3 — Pārkārtojumu salīdzinājums un precīzāka atgriezeniskā saite
 - Rezultātos pie izglītojamā redzams iesniegtais pārkārtojums. Virs tabulas var pārslēgt mēģinājumus un salīdzināt mainītās atbildes.
 - Abos kopsavilkumos precizēti kompasa lietošanas skaidrojumi un pievienoti koordinātu ciparu grupēšanas gadījumi.
-- Telefonā lauka fokusa zudumu vairs neuzskata par tastatūras pogas nospiešanu. Loga fokusa zudums aizsedz darbu. Izglītojamā iziešanu telefonā ieskaita pēc pārlūka ziņojuma par lapas paslēpšanu vai atstāšanu.
+- Lauka fokusa zudumu vairs neuzskata par tastatūras pogas nospiešanu. Datorā un telefonā loga fokusa zudums vai lapas paslēpšana iedarbina vadītāja noteikto iziešanas limitu. RouteWrite logo aizver tastatūru bez pārlādes.
 
 ## 6.26.2 — Atsevišķa pieteikšanās lapa
 - RouteCheck pieteikšanās un darba vides izvēle atveras atsevišķā lapā pirms vadītāja paneļa.
