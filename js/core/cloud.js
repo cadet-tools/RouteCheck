@@ -14,6 +14,23 @@ function cloudSave() { try { localStorage.setItem(CLOUD_KEY, JSON.stringify(clou
 const cloudLinked = () => !!(cloud.key && cloud.email);
 const cloudTokenOk = () => !!cloudTok && Date.now() < cloudExp;
 
+function instructorCloudView() { return !previewMode && ((!standalone && !presentWin) || ['shareOpen', 'transfer'].includes(page)); }
+const instructorSignInRequired = () => CLOUD_CFG.requireGoogleSignIn === true && instructorCloudView() && !cloud.email;
+function cloudStatusForConnection(offline) {
+    if (!CLOUD_ON) return 'unavailable';
+    if (instructorSignInRequired() && cloudState !== 'signing') return 'signin';
+    if (!cloudLinked() && !cloudPass) return ['signing', 'error'].includes(cloudState) ? cloudState : 'off';
+    if (offline) return 'offline';
+    if (cloudPass) return 'pass';
+    if (!cloudTokenOk()) return 'auth';
+    return cloudState;
+}
+// Kad OAuth atjauno piekļuvi, pārbauda kontu pirms darbošanās ar šifrēto kopiju.
+async function cloudReconnect() {
+    await cloudSignIn();
+    try { await cloudWho(cloud.email); } catch (error) { cloudTok = ''; throw error; }
+}
+
 // ---------- Šifrēšana ----------
 async function cloudDerive(pass, salt) {
     const base = await crypto.subtle.importKey('raw', enc.encode(String(pass).normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
@@ -139,11 +156,11 @@ function cloudSoon(ms = 4000) {
 async function cloudSync(manual = false) {
     if (!cloudLinked() || standalone || previewMode || presentWin) return;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return cloudSet('offline');
-    if (!cloudTokenOk()) { if (!manual) return cloudSet('auth'); try { await cloudSignIn(); } catch (e) { return cloudSet('auth', e.message); } }
+    if (!cloudTokenOk()) { if (!manual) return cloudSet('auth'); try { await cloudReconnect(); } catch (e) { return cloudSet('auth', e.message); } }
     if (cloudBusy) { cloudAgain = true; return; }
     cloudBusy = true; cloudSet('busy');
     try {
-        if (!cloud.who || Date.now() - cloud.who > 7 * 864e5) { try { await cloudWho(); } catch (e) { if (e.auth) throw e; } }
+        if (!cloud.who || Date.now() - cloud.who > 7 * 864e5) { try { await cloudWho(cloud.email); } catch (e) { if (e.auth) throw e; } }
         const file = await cloudFind();
         if (file && file.modifiedTime !== cloud.remoteMod) {
             const remote = await cloudOpen(await cloudRead(file.id), cloud.key);
@@ -164,25 +181,36 @@ async function cloudSync(manual = false) {
 }
 // Google konta vārds un bilde: aizpilda tukšu profilu; bildi rāda tikai šajā ierīcē (netiek likta darba vidē).
 const cloudPic = u => /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\/[^\s"'<>()]+$/i.test(String(u || '')) ? String(u).slice(0, 500) : '';
-async function cloudWho() {
+async function cloudWho(expectedEmail) {
     const who = await (await cloudFetch('https://www.googleapis.com/oauth2/v3/userinfo')).json();
-    Object.assign(cloud, { email: String(who.email || cloud.email || '').slice(0, 120), name: String(who.name || '').trim().slice(0, 60), pic: cloudPic(who.picture), who: Date.now() });
+    const email = String(who.email || '').trim().slice(0, 120);
+    if (!email || (expectedEmail && email.toLowerCase() !== expectedEmail.toLowerCase()))
+        throw Error(uiText('Pieslēdzies ar to pašu Google kontu, kas savienots ar šo ierīci.'));
+    Object.assign(cloud, { email, name: String(who.name || '').trim().slice(0, 60), pic: cloudPic(who.picture), who: Date.now() });
     if (!profileName() && cloud.name) { setProfileName(cloud.name); profileSuggest = ''; }
     cloudSave();
 }
 // Pieslēgšanās: Google konts → vai mākonī jau ir kopija? → parole (jauna vai esošā).
 async function cloudConnect() {
-    await cloudSignIn();
-    cloud = {}; await cloudWho();
-    const file = await cloudFind();
-    cloudPass = file ? { mode: 'enter', fileId: file.id } : { mode: 'new' };
-    cloudSet('pass');
+    if (cloudState === 'signing') return;
+    if (connectionUnavailable()) throw Error(uiText('Pirmajai pierakstīšanās reizei nepieciešams internets.'));
+    const previous = cloudState;
+    cloudSet('signing');
+    try {
+        await cloudReconnect();
+        const file = await cloudFind();
+        cloudPass = file ? { mode: 'enter', fileId: file.id } : { mode: 'new' };
+        cloudSet('pass');
+    } catch (error) {
+        cloudSet(cloud.email ? 'error' : previous, error.message);
+        throw error;
+    }
 }
 async function cloudPassword(p1, p2, reset = false) {
     p1 = String(p1 || '');
     if (reset && p1 !== String(p2 || '')) throw Error(uiText('Paroles nesakrīt.'));
     if (p1.length < 8) throw Error(uiText('Sinhronizācijas parolei jābūt vismaz 8 simbolus garai.'));
-    if (!cloudTokenOk()) await cloudSignIn();
+    if (!cloudTokenOk()) await cloudReconnect();
     const file = await cloudFind();
     if (file && !reset) {
         const f = JSON.parse(await cloudRead(file.id));

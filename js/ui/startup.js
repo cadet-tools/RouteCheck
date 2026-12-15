@@ -10,7 +10,20 @@ window.addEventListener('resize', syncLearnerLayout);
 const connectionUnavailable = () => openedFromCache || navigator.onLine === false || simulatedOffline;
 function updateConnectionStatus() {
     const offline = connectionUnavailable();
-    $('connectionNote').textContent = offline ? uiText('Bezsaistē. Pārbaudiet interneta savienojumu.') : uiText('Tiešsaistē');
+    const note = $('connectionNote');
+    const hasCloud = typeof instructorCloudView === 'function' && instructorCloudView();
+    note.classList.toggle('connection-cloud', hasCloud);
+    if (hasCloud) {
+        const state = cloudStatusForConnection(offline);
+        const drive = `Google Drive · ${E(uiText(CLOUD_STATE[state]))}`;
+        const details = !standalone && !instructorSignInRequired()
+            ? uiText`<button type="button" class="connection-drive ghost ${state}" data-a="page" data-v="data" title="Dati un kopija">${drive}</button>`
+            : `<span class="connection-drive ${state}">${drive}</span>`;
+        const html = `<span class="connection-internet ${offline ? 'offline' : 'online'}">${E(uiText(offline ? 'Bezsaistē' : 'Tiešsaistē'))}</span>${details}`;
+        if (note.innerHTML !== html) note.innerHTML = html;
+    } else {
+        note.textContent = offline ? uiText('Bezsaistē. Pārbaudiet interneta savienojumu.') : uiText('Tiešsaistē');
+    }
     for (const id of ['top', 'calc']) $(id).classList.toggle('connection-offline', offline);
     const startupNote = $('startupConnection');
     if (startupNote) startupNote.hidden = !offline;

@@ -215,7 +215,19 @@ function dataPage() {
         uiText`<section class="card"><h2>Notīrīt šo ierīci</h2><p class="muted">Dzēš visus uzdevumus, atslēgas un rezultātus no šī pārlūka, piemēram, pirms atstāj kopīgu datoru.</p><div class="row mt">${btn(uiText('Dzēst visus datus'), 'askDelete', '__all__', 'danger')}</div></section>`;
 }
 // Sinhronizācija starp ierīcēm (6.24): Google konts + šifrēta kopija lietotāja paša Drive.
-const CLOUD_STATE = { ok: 'Sinhronizēts', busy: 'Sinhronizē…', auth: 'Jāpieslēdzas no jauna', offline: 'Bezsaistē — sinhronizēs, kad būs internets', error: 'Neizdevās sinhronizēt', pass: 'Jāievada sinhronizācijas parole', off: 'Izslēgta' };
+const CLOUD_STATE = {
+    ok: 'Sinhronizēts', busy: 'Sinhronizē…', auth: 'Jāpieslēdzas no jauna', offline: 'Sinhronizācija gaida internetu',
+    error: 'Neizdevās sinhronizēt', pass: 'Jāievada sinhronizācijas parole', off: 'Sinhronizācija izslēgta',
+    signin: 'Jāpieslēdzas ar Google', signing: 'Notiek pierakstīšanās…', unavailable: 'Sinhronizācija nav pieejama',
+};
+function instructorSignInPage() {
+    return uiText`<section class="card instructor-signin-card">
+        <h1>Pieraksties RouteCheck</h1>
+        <p class="muted mt-s">Nodarbību vadītāja darba videi pieraksties ar Google. Izglītojamie atver uzdevumus ar QR arī bez konta.</p>
+        <p class="muted mt-s">Pēc pirmās pierakstīšanās šajā pārlūkā vari turpināt darbu bezsaistē.</p>
+        <div class="row mt">${btn(icon('cloud') + uiText('Pieslēgties ar Google'), 'cloudConnect', '', 'primary')}</div>
+    </section>`;
+}
 function cloudCard() {
     const intro = uiText('<p class="muted">Pieslēdzies ar savu Google kontu, un RouteCheck automātiski uzturēs vienādus datus visās tavās ierīcēs — datorā un telefonā. Kopija glabājas tavā Google Drive slēptajā lietotnes mapē un ir šifrēta ar tavu sinhronizācijas paroli: ne Google, ne rīka autors to izlasīt nevar.</p>');
     const msg = cloudMsg ? `<p class="cloud-msg ${cloudState === 'error' || cloudState === 'auth' || cloudState === 'pass' ? 'bad' : ''}" role="status">${E(cloudMsg)}</p>` : '';
@@ -231,10 +243,7 @@ function cloudCard() {
     return uiText`<section class="card cloud"><h2>Sinhronizācija starp ierīcēm</h2><div class="cloud-status ${cloudState}"><span class="cloud-dot" aria-hidden="true"></span><b>${uiText(CLOUD_STATE[cloudState] || '')}</b></div><p class="muted mt-s">Google konts: <b>${E(cloud.email)}</b> · pēdējā sinhronizācija: ${E(last)}</p><p class="hint">Izmaiņas tiek nosūtītas dažas sekundes pēc tam, kad tās veiktas, un jaunākais tiek ielādēts, atverot rīku. Darbi, incidenti un atļaujas no visām ierīcēm tiek apvienoti.</p>${msg}<div class="row mt">${cloudState === 'auth' ? btn(uiText('Pieslēgties no jauna'), 'cloudSyncNow', '', 'primary') : btn(icon('refresh') + uiText('Sinhronizēt tagad'), 'cloudSyncNow', '', 'primary')}${btn(uiText('Atvienot šo ierīci'), 'cloudDisconnect', '', 'ghost')}</div></section>`;
 }
 function renderCloudIndicator() {
-    const el = typeof document !== 'undefined' && document.getElementById?.('cloudInd'); if (!el?.setAttribute) return;
-    el.className = 'iconbtn ghost cloud-ind ' + cloudState;
-    el.setAttribute('aria-label', uiText('Sinhronizācija') + ': ' + uiText(CLOUD_STATE[cloudState] || ''));
-    el.dataset.tooltip = uiText(CLOUD_STATE[cloudState] || '');
+    updateConnectionStatus();
 }
 function aboutPage() {
     const tools = developerMode ? uiText`<section class="card">
@@ -244,7 +253,7 @@ function aboutPage() {
         <div class="row mt">${btn(uiText('Lejupielādēt darbību žurnālu'), 'diagnosticsExport', '', 'primary')}${btn(uiText('Izslēgt izstrādātāja režīmu'), 'developerOff')}</div>
     </section>` : '';
     return header(uiText('<button type="button" class="about-trigger" id="aboutTrigger" data-a="developerTap">Par rīku</button>'), uiText('RouteCheck — digitālā maršruta kartīte')) + tools +
-        uiText`<section class="card about"><a href="${APP.url}" target="_blank" rel="noopener" class="about-logo" aria-label="${APP.developer}"><i class="cadet-mark lg" role="img" aria-label="${APP.developer}"></i></a><p class="lead">Nodarbību vadītājs izveido maršruta kartīti ar pareizajām atbildēm, izglītojamie to aizpilda savā telefonā, un darbi tiek saņemti un novērtēti ar QR kodiem — bez konta, servera un instalēšanas.</p><dl class="mt"><dt>Versija</dt><dd>${VERSION}</dd><dt>Izstrādātājs</dt><dd><a href="${APP.url}" target="_blank" rel="noopener">${APP.developer}</a></dd></dl><div class="row mt">${btn(uiText('Atvērt instrukciju'), 'page', 'help', 'primary sm')}</div></section>` +
+        uiText`<section class="card about"><a href="${APP.url}" target="_blank" rel="noopener" class="about-logo" aria-label="${APP.developer}"><i class="cadet-mark lg" role="img" aria-label="${APP.developer}"></i></a><p class="lead">Nodarbību vadītājs pierakstās ar Google, izveido kartīti un saņem darbus ar QR kodiem. Izglītojamie kartīti atver un pilda bez konta.</p><dl class="mt"><dt>Versija</dt><dd>${VERSION}</dd><dt>Izstrādātājs</dt><dd><a href="${APP.url}" target="_blank" rel="noopener">${APP.developer}</a></dd></dl><div class="row mt">${btn(uiText('Atvērt instrukciju'), 'page', 'help', 'primary sm')}</div></section>` +
         uiText`<section class="card"><h2>Kartītes un vērtēšana</h2><p class="mt-s">Sadaļā „Atļaujas” glabājas iesniegtu darbu labošanas pieprasījumi un izsniegšanas laiks.</p><p class="mt-s">Katrai kartītei ir savi vērtēšanas iestatījumi. Pārskats un Rezultāti rāda izvēlēto skalu. Sadaļā „Vērtēšana un laiks” vari koplietot kartīti ar tās vērtējumu un izvēlēties, vai izglītojamajam būs pieejams kalkulators un papīra kartītes skats.</p><p class="mt-s">Katrai kartītei ir savs nosaukums. Viena kartīte var būt pamats vairākām grupu nodarbībām ar saviem iestatījumiem un rezultātiem.</p><p class="mt-s">Katrai kartītei vari iestatīt atbilžu atklāšanas un labošanas limitus, rakstzīmju un visas atbildes redzamības laiku, kā arī bloķēšanu par vienādas atbildes atkārtošanu.</p></section>` +
         uiText`<section class="card"><h2>Saziņa</h2><p class="mt-s">Jautājumi, kļūdas vai ieteikumi par rīku: <a href="mailto:${APP.email}">${APP.email}</a></p></section>` +
         uiText`<section class="card"><h2>Interneta savienojums</h2><p class="mt-s">${connectionHelp}</p></section>` +
@@ -257,6 +266,7 @@ function helpPage() {
     return header('Instrukcija', uiText('Kā novadīt nodarbību ar RouteCheck')) +
         sec(uiText('Pirms nodarbības'), [
             uiText`<b>Izveido kartīti.</b> Izvēlies „Izveidot” → „Jauna kartīte” un ievadi unikālu nosaukumu. Telefonā kartītes izvēle un poga „Izveidot” ir virs apakšējās izvēlnes. ${go('tasks', uiText('Visi uzdevumi'))}`,
+            uiText('Joslā zem galvenes redzams interneta un Google Drive statuss. Šifrēto kopiju pārvaldi sadaļā „Dati un kopija”.'),
             uiText('Telefonā pārslēdz izvēlnes sadaļas ar bultiņām vai velc sarakstu uz sāniem. Ar pogu „Atpakaļ” vai pavelkot no satura kreisās malas pa labi vari atgriezties iepriekšējā skatā.'),
             uiText('Kartītes un grupu nodarbības izvēlnēs ir sadalītas pēc statusa. Pieskaries ārpus izvēlnes vai vēlreiz tās laukam, lai to aizvērtu.'),
             uiText`<b>Ievadi pareizās atbildes.</b> Izvēlies, cik ciparu jāievada katrā koordinātu laukā. Direkcijas leņķus ievadi grādos un attālumu metros. Posmus pievieno ar „+ Pievienot posmu”, katrā rindā ir zaļais „+” (ievietot aiz) un sarkanais „×” (dzēst). Atbildes aizmiglotas projektora dēļ — „Rādīt atbildes” tās parāda. ${go('editor', uiText('Maršruta kartīte'))}`,
