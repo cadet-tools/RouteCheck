@@ -21,6 +21,10 @@ While the submission QR is valid, a learner can select **Request to edit submiss
 
 The privacy policy opens within the RouteCheck workspace from **About** or the footer. The header, navigation and footer stay available.
 
+In **Results**, select **Retake a task** to create a retake assignment. Once a learner submits it, the original task’s results show a link beside their name. Above the results table, switch attempts or choose **Compare attempts** to review changed answers.
+
+On phones, tap the RouteWrite logo to close the keyboard without reloading. On phones and computers, losing window focus or hiding the page covers the task and triggers the session leader’s leave rules. Moving focus between fields within the page is part of normal editing.
+
 ## For learners
 
 1. Scan the session leader’s task QR code. Complete the tutorial and enter your name, group or course, school, and session leader.

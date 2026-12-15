@@ -1030,7 +1030,7 @@ body.scan-open{overflow:hidden}
 .retake-result>.row{grid-column:1/-1}
 @media(max-width:620px){.retake-result{grid-template-columns:1fr}}
 .pp{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;cursor:pointer;border:2px solid transparent;min-height:64px}
-.pp+.pp{margin-top:2px}
+.pp-entry+.pp-entry{margin-top:2px}
 .pp:hover{background:var(--surface-2)}
 .pp:focus-visible{outline:3px solid var(--accent);outline-offset:-1px}
 .pp.sel{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
@@ -1970,3 +1970,8 @@ body.choosing-workspace .top{position:static}
 .card-sync-ind span{width:11px;height:11px;border-radius:50%;background:var(--near)}
 .card-sync-ind[data-card-sync="synced"] span{background:var(--ok)}
 .cloud:has(#cloudPassForm){border-color:var(--accent)}
+
+.retake-list-link{display:inline-flex;align-items:center;min-height:44px;margin-inline:12px}
+.retake-switch nav a,.retake-switch summary{display:inline-flex;align-items:center;min-height:44px}
+.retake-switch summary{display:list-item;padding-block:10px;cursor:pointer}
+#subDetail{scroll-margin-top:calc(var(--top-h,64px) + 12px)}

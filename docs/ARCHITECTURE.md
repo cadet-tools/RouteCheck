@@ -130,7 +130,7 @@ Saglabātais iesnieguma `task` lauks satur sākotnējo publicētā uzdevuma ID. 
 
 ## Izglītojamā darba iziešana un QR maršruti
 
-Godīgas izpildes režīmā `visibilitychange` un `pagehide` reģistrē iziešanu uzreiz, kad pārlūks tos piegādā. Telefonos par iziešanu uzskata arī loga fokusa zudumu. Vienu pārslēgšanos atzīmē vienreiz, līdz pārlūks paziņo, ka lapa atkal ir priekšplānā. `hiddenAt` vēl tiek nolasīts, lai atjaunotu agrāk saglabātu, neieskaitītu iziešanu.
+Godīgas izpildes režīmā `visibilitychange` un `pagehide` reģistrē iziešanu uzreiz, kad pārlūks tos piegādā. Datorā un telefonā loga fokusa zudumu reģistrē arī tad, ja lapa ir redzama. Vienu pārslēgšanos atzīmē vienreiz, līdz lapa ir redzama un darba logs atgūst fokusu. `hiddenAt` vēl tiek nolasīts, lai atjaunotu agrāk saglabātu, neieskaitītu iziešanu.
 
 Uzdevuma QR, atbloķēšanas QR un rezultāta QR apstrādā arī jau atvērtā cilnē. Koplietošanas saite atver paroles skatu bez nodarbību vadītāja navigācijas. Nodarbību vadītāja darba vidi ielādē pēc koplietošanas datu atšifrēšanas un pārbaudes. Ja ierīcē ir iesākts izglītojamā darbs un nav nodarbību vadītāja atslēgu, arī lietotnes pamatsaite atjauno šo darbu. Šie skatu noteikumi neveido lietotāju autentifikāciju.
 
@@ -153,7 +153,8 @@ Pēc iesnieguma QR izveides RouteWrite dzēš aizpildīto `routecheck:draft:<id>
 - Rezultāta koda (`v: 2`) lauku kodi papildināti: 18 leņķis ~180°, 19 ~90°, 20 pretēji pulksteņa rādītājam, 21 leņķis neprecīzs (≤ max(3× pielaide, 10°)), 22 attālums ×10, 23 ×1000, 24 ×2, 25 attālums neprecīzs (≤ max(3× pielaide, 10 %)), 26 koordinātes neprecīzas (katrā daļā ≤ max(3× pielaide, 10 vienības 8 ciparu koordinātēm / 1 — 6 ciparu)), 27 ievadīts otra punkta („no”/„uz”) koordināte. Formāts nemainās; vecākas versijas nezināmu kodu rāda kā kļūdu bez teksta.
 - `fbExplain()` dod veidu (neprecizitāte/kļūda), skaidrojumu un piemēru ar izdomātiem skaitļiem — pareizās atbildes kodā joprojām netiek iekļautas. Iemesls dažos gadījumos (180°, X/Y sajaukti) ļauj izglītojamajam atvasināt pareizo atbildi.
 - `feedbackBody()` ir kopīgs izglītojamā kopsavilkumam un nodarbību vadītāja priekšskatījumam (`fbPreviewOn` rezultātu lapā).
-- 6.19.1: kods 28 — nolasīta otra transportiera skala (v + p ≈ 180°). `fbExplain()` skaidro arī novirzes intervālus 5–8 (pēc lauka veida) un X/Y kļūdas 10–12.
+- 6.26.3: kodi 32–35 apzīmē koordinātu kvadrāta numuru un attālumu grupēšanas secību iesniegtajā atbildē. Tie ir esošā base36 formāta kodi, bez jauniem datiem par darbībām vai pareizajām atbildēm.
+- 6.19.1: kods 28 — abu leņķu summa ap 180° (v + p ≈ 180°). `fbExplain()` skaidro arī novirzes intervālus 5–8 (pēc lauka veida) un X/Y kļūdas 10–12.
 - 6.19.1: kods 29 — vienas daļas kvadrāta numura cipari otrādi (punkts kvadrātā un otra daļa — kā kodam 26), 30 — divi blakus cipari otrādi. `resultFacts()` (tikai nodarbību vadītājam) salīdzina ievadīto un pareizo pa daļām ciparos (kvadrāts, punkts kvadrātā), bez metriem.
 - 6.19.1: kods 31 — punkta cipari kvadrātā otrādi. Kodi 29–31 tiek piešķirti, ja otra ass ir pareiza vai neprecīza (≤ max(3× pielaide, …)).
 
