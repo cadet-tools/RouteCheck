@@ -3,24 +3,29 @@
 RouteCheck sinhronizācija izmanto katra nodarbību vadītāja **paša** Google kontu un Google Drive slēpto lietotnes mapi (`appDataFolder`). Serveris nav vajadzīgs. Rīka īpašniekam vienreiz jāizveido Google OAuth klienta ID un jāieraksta tas failā `js/core/cloud-config.js`.
 
 ## 1. Google Cloud projekts
-1. Atver <https://console.cloud.google.com/> ar kontu, kas pārvaldīs rīku, un izveido jaunu projektu, piem., **RouteCheck**.
+1. Atver <https://console.cloud.google.com/> ar kontu, kas pārvaldīs rīku, un izveido jaunu projektu **RouteMaster** — tas ir kopīgs visai Route saimei (RouteCheck/RouteWrite, RouteGo, RouteTraining), tāpēc visiem rīkiem pietiek ar vienu klienta ID un vienu Google pieslēgšanos.
 2. **APIs & Services → Library** → atrodi **Google Drive API** → **Enable**.
 
 ## 2. Piekrišanas ekrāns (OAuth consent screen / Google Auth Platform)
 1. Projektu veido un pārvalda ar **CADET kontu cadet.latvia@gmail.com** (nevis personīgo e-pastu); pievieno vēl vienu īpašnieku piekļuves atjaunošanai un ieslēdz divpakāpju verifikāciju.
-2. **Branding**: lietotnes nosaukums „RouteCheck”, atbalsta e-pasts un izstrādātāja kontakts **cadet.latvia@gmail.com**, logotips (pēc izvēles), sākumlapa `https://cadet-tools.github.io/RouteCheck/`, privātuma politika `https://cadet-tools.github.io/RouteCheck/privatums.html`.
+2. **Branding**: lietotnes nosaukums „RouteMaster”, atbalsta e-pasts un izstrādātāja kontakts **cadet.latvia@gmail.com**, logotipu pagaidām nepievieno (tas izraisa zīmola pārbaudi), sākumlapa `https://cadet-tools.github.io/RouteCheck/`, privātuma politika `https://cadet-tools.github.io/RouteCheck/privatums.html`.
 3. **Audience**: lietotāju tips **External**.
 4. **Data access → Add scopes**: `openid`, `.../auth/userinfo.email`, `.../auth/drive.appdata`. Visas trīs ir nesensitīvas, tāpēc sarežģīta pārbaude nav vajadzīga.
 5. **Publish app** (statuss *In production*). Testa statusā var pieslēgties tikai līdz 100 sarakstā ievadītiem testa lietotājiem.
 
 ## 3. Klienta ID
 1. **Clients (Credentials) → Create client → Web application**.
-2. **Authorized JavaScript origins**: `https://cadet-tools.github.io` (izmēģināšanai datorā arī `http://localhost:8766`). Redirect URI nav vajadzīgi.
+2. **Authorized JavaScript origins**: `https://cadet-tools.github.io` (izmēģināšanai datorā arī `http://localhost:8766`). Redirect URI nav vajadzīgi. Jauns Route rīks tajā pašā izcelsmē (`cadet-tools.github.io`) papildu iestatījumus neprasa; jauns domēns (piem., `route.cadet.lv`) jāpievieno gan šeit, gan *Branding → Authorized domains*.
 3. Nokopē **Client ID** (`…apps.googleusercontent.com`) un ieraksti `js/core/cloud-config.js`:
    ```js
    window.ROUTECHECK_CONFIG = { googleClientId: '1234-abc.apps.googleusercontent.com' };
    ```
    Klienta ID ir publisks — tas nav noslēpums. **Client secret** nekur nav jāieraksta.
+
+## Pašreizējais iestatījums
+- Projekts: **RouteMaster**, īpašnieks — CADET konts; atļaujas `openid`, `userinfo.email`, `drive.appdata`; statuss *In production*.
+- Klienta ID: `675664221954-jcgt3djpgr5v559ubkd5i60sm7mm516h.apps.googleusercontent.com` (ierakstīts `js/core/cloud-config.js`).
+- Atbalsta e-pasts: cadet.latvia@gmail.com. Sākumlapa un privātuma politika pagaidām norāda uz RouteCheck; pēc pārstrukturēšanas tos nomaina uz kopējo RouteMaster lapu (klienta ID nemainās).
 
 ## Kā tas darbojas
 - Nodarbību vadītājs sadaļā **Dati un kopija → Sinhronizācija starp ierīcēm** pieslēdzas ar Google un izveido **sinhronizācijas paroli** (≥ 8 simboli). Citās ierīcēs ievada to pašu paroli.

@@ -2052,6 +2052,12 @@ async function student(taskLink, storage) {
     }
     pass('the CADET.LV contact email is shown in the privacy policy (LV/EN) and on the About page');
     {
+      const cfg = fs.readFileSync(path.join(root, 'js/core/cloud-config.js'), 'utf8');
+      assert.match(cfg, /googleClientId: '\d+-[a-z0-9]+\.apps\.googleusercontent\.com'/);
+      assert.doesNotMatch(cfg, /secret|GOCSPX/i);
+    }
+    pass('the Google client ID is configured and no client secret is in the code');
+    {
       // Izdomāts Google Drive: divas ierīces sinhronizējas caur vienu šifrētu failu.
       const drive = { files: {}, n: 0, seen: [] };
       const fakeFetch = async (url, opt = {}) => {

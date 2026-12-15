@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.24.2 — Google sinhronizācija ieslēgta
+- `js/core/cloud-config.js`: ierakstīts Google OAuth klienta ID no CADET konta projekta „RouteMaster” — sadaļā „Dati un kopija” kļūst pieejama sinhronizācija starp ierīcēm.
+- docs/GOOGLE_SYNC.md: projekts un piekrišanas ekrāns nosaukti „RouteMaster” (kopīgs visai Route saimei), pierakstīts pašreizējais iestatījums.
+
 ## 6.24.1 — Saziņas e-pasts
 - Privātuma politikā (LV/EN) un sadaļā „Par rīku” norādīts CADET.LV saziņas e-pasts cadet.latvia@gmail.com; privātuma politikā precizēts, ka CADET.LV izglītojamo datus neglabā un neredz.
 - docs/GOOGLE_SYNC.md: Google Cloud projektu veido un pārvalda ar CADET kontu, ar rezerves īpašnieku un divpakāpju verifikāciju.
