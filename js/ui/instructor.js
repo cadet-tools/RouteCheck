@@ -365,6 +365,7 @@ function helpPage() {
             uiText`Ja atļauj turpināt, spied „Atļaut turpināt” un parādi QR tieši šim izglītojamajam. Katram incidentam vajag savu atbloķēšanas QR. Atbildes saglabājas, bloķējuma laiks tiek pieskaitīts.`]) +
         sec(uiText('Pēc nodarbības'), [
             uiText`<b>Rezultāti.</b> Pārskatā un Rezultātos redzams izvēlētais vērtēšanas veids. Atlasot tabulas šūnu, vari salīdzināt ievadīto vērtību ar pareizo atbildi. Koordinātes ir sadalītas X un Y grupās. Lejupielādē CSV (atveras Excel) vai drukā. ${go('review', uiText('Rezultāti'))}`,
+            uiText('Izvēlies norādi sadaļā „Kam pievērst uzmanību”, lai līdzās apskatītu sakritušās atbildes vai žurnāla ierakstus.'),
             uiText('Rezultātos pie izglītojamā vārda redzama saite uz iesniegtu pārkārtojumu. Virs tabulas vari pārslēgt mēģinājumus vai salīdzināt mainītās atbildes.'),
             uiText`<b>Parādi izglītojamajam vērtējumu.</b> Spied „Rādīt rezultātu izglītojamajam” konkrētajā darbā vai „Rādīt rezultātus prezentācijā” kopskatā. Izglītojamais noskenē savu rezultāta QR tajā pašā pārlūkā, kurā pildīja kartīti.`,
             uiText('Ja izglītojamais lūdz labot iesniegumu, noskenē atļaujas pieprasījuma QR sadaļā „Saņemt darbus”. Sadaļā „Atļaujas” izvēlies „Atļaut labot iesniegumu” un parādi atļaujas QR. Labošanai ir 3 minūtes no atļaujas nolasīšanas.'),

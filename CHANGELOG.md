@@ -1,5 +1,9 @@
 # Izmaiņu vēsture
 
+## 6.26.4 — Darbu līdzību pārbaude rezultātos
+- Pārkārtojumu un analīzes darbības attēlotas kā pogas. Tabulas augšā oranžā kategorija „Neprecīzi” atdalīta no pārējām kļūdām.
+- Atverot norādi, var apskatīt abos darbos ievadītās sakritušās nepareizās atbildes, kopīgās neparastās pārejas un pogu nospiešanas laikus. Pārējām norādēm redzami attiecīgie viena darba žurnāla ieraksti.
+
 ## 6.26.3 — Pārkārtojumu salīdzinājums un precīzāka atgriezeniskā saite
 - Rezultātos pie izglītojamā redzams iesniegtais pārkārtojums. Virs tabulas var pārslēgt mēģinājumus un salīdzināt mainītās atbildes.
 - Abos kopsavilkumos precizēti kompasa lietošanas skaidrojumi un pievienoti koordinātu ciparu grupēšanas gadījumi.

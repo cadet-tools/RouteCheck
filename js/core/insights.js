@@ -10,38 +10,38 @@ function insightsGroup(list = subs) {
 }
 function actInsights(s, i, sim, group) {
     const out = [], f = actFields(s).sort((a, b) => a.first - b.first), b = actButtons(s);
-    const warn = (title, text) => out.push({ level: 'warn', title, text }), info = (title, text) => out.push({ level: 'info', title, text });
+    const warn = (title, text, evidence) => out.push({ level: 'warn', title, text, evidence }), info = (title, text) => out.push({ level: 'info', title, text });
     // Līdzības ar citiem darbiem
     for (const p of sim.pairs.filter(p => p.a === i || p.b === i)) {
         const other = subs[p.a === i ? p.b : p.a]?.name || '–', why = [];
         if (p.wrong.length) why.push(uiText`${p.wrong.length} vienādas nepareizās atbildes`);
         if (p.orderHit) why.push(uiText('līdzīga neparasta aizpildīšanas secība'));
         if (p.btn >= SIM_BUTTONS) why.push(uiText`pogu secība ${Math.round(p.btn * 100)} % vienāda`);
-        warn(uiText`Līdzība ar ${other}`, why.join('; ') + '. ' + uiText('Vienādas kļūdas nejauši sakrīt reti — salīdzini abus darbus.'));
+        warn(uiText`Līdzība ar ${other}`, why.join(' · '), { pair: p });
     }
     if (!f.length && !b.length) return out;
     // Pārrakstīšanas paraugs
     const run = sim.copy.find(x => x.i === i)?.run;
-    if (run) warn(uiText('Pārrakstīšanas paraugs'), uiText`Pēc ${fmtTime(run.pause)} pauzes ${run.len} lauki aizpildīti ${fmtTime(run.secs)} laikā pēc kārtas bez neviena dzēšanas labojuma (no ${fmtTime(run.at)}). Tā parasti izskatās rakstīšana no gatava avota; godīgi tā var būt, ja viss vispirms izmērīts uz papīra.`);
+    if (run) warn(uiText('Pārrakstīšanas paraugs'), uiText`Pēc ${fmtTime(run.pause)} pauzes ${run.len} lauki aizpildīti ${fmtTime(run.secs)} laikā pēc kārtas bez neviena dzēšanas labojuma (no ${fmtTime(run.at)}). Tā parasti izskatās rakstīšana no gatava avota; godīgi tā var būt, ja viss vispirms izmērīts uz papīra.`, { fields: run.fields });
     // Neviena labojuma visā darbā
     const dels = f.reduce((n, x) => n + x.dels, 0);
-    if (f.length >= 8 && dels === 0 && !run) warn(uiText('Neviena labojuma'), uiText`${f.length} lauki aizpildīti bez neviena dzēšanas labojuma. Mērot un rēķinot parasti kaut ko izlabo — pārbaudi, vai atbildes nav pārrakstītas.`);
+    if (f.length >= 8 && dels === 0 && !run) warn(uiText('Neviena labojuma'), uiText`${f.length} lauki aizpildīti bez neviena dzēšanas labojuma. Mērot un rēķinot parasti kaut ko izlabo — pārbaudi, vai atbildes nav pārrakstītas.`, { fields: f });
     // Ātrums salīdzinājumā ar grupu
     const end = Math.max(0, ...f.map(x => x.first)), mine = f.length >= 4 && end > 0 ? end / f.length : NaN;
     if (Number.isFinite(mine) && Number.isFinite(group.perField) && group.perField > 0 && mine < group.perField * INS_FAST)
-        warn(uiText('Ļoti ātri'), uiText`Vidēji ${Math.round(mine)} s uz lauku — vairāk nekā 2 reizes ātrāk nekā grupā (${Math.round(group.perField)} s).`);
+        warn(uiText('Ļoti ātri'), uiText`Vidēji ${Math.round(mine)} s uz lauku — vairāk nekā 2 reizes ātrāk nekā grupā (${Math.round(group.perField)} s).`, { fields: f });
     // Garas pauzes
-    const times = [...f.map(x => ({ t: x.first, what: insLeg(x.leg, x.k) })), ...b.map(x => ({ t: x.t, what: '' }))].sort((x, y) => x.t - y.t);
+    const times = [...f.map(x => ({ t: x.first, what: insLeg(x.leg, x.k) })), ...b.map(x => ({ t: x.t, what: actLabel(x.name) }))].sort((x, y) => x.t - y.t);
     const pauses = [];
-    for (let k = 1; k < times.length; k++) if (times[k].t - times[k - 1].t >= INS_PAUSE) pauses.push({ at: times[k - 1].t, len: times[k].t - times[k - 1].t, next: times.slice(k).find(x => x.what)?.what || '' });
+    for (let k = 1; k < times.length; k++) if (times[k].t - times[k - 1].t >= INS_PAUSE) pauses.push({ at: times[k - 1].t, len: times[k].t - times[k - 1].t, next: times[k].what, before: times[k - 1].what });
     if (pauses.length) {
         const list = pauses.slice(0, 3).map(p => uiText`${fmtTime(p.len)} no ${fmtTime(p.at)}${p.next ? uiText` (pēc tam ${p.next})` : ''}`).join('; ');
-        (s.leaves ? warn : info)(uiText`Garas pauzes: ${pauses.length}`, list + (s.leaves ? uiText`. Darba laikā ${s.leaves} reizes iziets no lapas — pauze kopā ar iziešanu var nozīmēt atbilžu meklēšanu citur.` : '.'));
+        (s.leaves ? warn : info)(uiText`Garas pauzes: ${pauses.length}`, list + (s.leaves ? uiText`. Darba laikā ${s.leaves} reizes iziets no lapas — iziešanu skaits attiecas uz visu darbu.` : '.'), { pauses });
     }
     // Neparasta secība
-    const odd = simOrder(s).odd.size;
+    const transitions = simOrder(s).odd, odd = transitions.size;
     // Dažas izlaistas un vēlāk aizpildītas vietas ir normāli; daudzas pārejas — nē.
-    if (f.length >= 6 && odd >= Math.max(5, Math.ceil((s.answers?.length || 0) / 2))) warn(uiText('Neparasta aizpildīšanas secība'), uiText`${odd} pārejas starp laukiem, kas nav pēc kārtas (ne pa posmiem, ne pa kolonnām). Tā var aizpildīt, ja atbildes jau ir zināmas no cita avota.`);
+    if (f.length >= 6 && odd >= Math.max(5, Math.ceil((s.answers?.length || 0) / 2))) warn(uiText('Neparasta aizpildīšanas secība'), uiText`${odd} pārejas starp laukiem, kas nav pēc kārtas (ne pa posmiem, ne pa kolonnām). Tā var aizpildīt, ja atbildes jau ir zināmas no cita avota.`, { transitions: [...transitions.values()] });
     // Gala kartīte pirms darba
     const prev = b.find(x => x.name === 'preview');
     if (prev && f.length && prev.t < f[Math.floor(f.length / 2)].first) info(uiText('Gala kartīte atvērta agri'), uiText`Gala kartīte atvērta ${fmtTime(prev.t)}, kad bija aizpildīta mazāk nekā puse lauku.`);

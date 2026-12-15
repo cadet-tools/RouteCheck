@@ -143,6 +143,8 @@ Nodarbību vadītāja norādītais skolas nosaukums ir sākotnējā vērtība iz
 
 Datorā vari ievilkt failu attiecīgajā ielādes laukā. Tas pieejams rezerves kopijām, kolēģa kartītēm, pārneses failiem, iesniegumu failiem un QR attēliem.
 
+Sadaļā **Kam pievērst uzmanību** izvēlies norādes pogu. Līdzību skatā abi iesniegumi ir blakus ar sakritušajām nepareizajām atbildēm un attiecīgajiem darbību žurnāla ierakstiem, ja tie pieejami. Tabulas oranžie lauki **Neprecīzi** ir ārpus pielaides.
+
 ### Pārkārtošana
 
 1. Sākotnējā uzdevuma **Rezultātos** izvēlies **Pārkārtot darbu**. Atzīmē vienu vai vairākus izglītojamos. Izglītojamo bez iepriekšēja darba vari pievienot pēc vārda un grupas.
