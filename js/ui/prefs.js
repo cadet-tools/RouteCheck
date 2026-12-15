@@ -1,11 +1,18 @@
 // Iestatījumi (nodarbību vadītāja profils, izskats, skaņa) un kartītes koplietošana (6.5).
-function avatar(cls = '') { const n = profileName(); return `<span class="av ${cls} ${n ? '' : 'empty'}" aria-hidden="true">${n ? E(initials(n)) : icon('user')}</span>`; }
+function avatar(cls = '') {
+    const n = profileName(), pic = typeof cloudLinked === 'function' && cloudLinked() ? cloudPic(cloud.pic) : '';
+    return `<span class="av ${cls} ${n || pic ? '' : 'empty'}" aria-hidden="true">${n ? E(initials(n)) : icon('user')}${pic ? `<img class="av-img" src="${E(pic)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : ''}</span>`;
+}
+// Ja Google bildi neizdodas ielādēt, paliek iniciāļi.
+if (typeof document !== 'undefined') document.addEventListener('error', e => { if (e.target?.classList?.contains('av-img')) e.target.remove(); }, true);
 let shareOut = null, shareIn = '';
 function prefsPage() {
     const p = profile(), tp = themePref(), sug = profileSuggest && !profileName();
-    return header(uiText('Iestatījumi'), uiText('Profils pāriet uz citu ierīci ar „Pārsūtīšana” → „Uz savu citu ierīci”; stils ir tikai šai ierīcei')) +
+    const linked = typeof cloudLinked === 'function' && cloudLinked(), gName = linked ? String(cloud.name || '') : '';
+    return header(uiText('Iestatījumi'), linked ? uiText('Profils sinhronizējas ar tavu Google kontu; stils ir tikai šai ierīcei') : uiText('Profils pāriet uz citu ierīci ar „Pārsūtīšana” → „Uz savu citu ierīci”; stils ir tikai šai ierīcei')) +
         uiText`<section class="card"><h2>Profils</h2>${sug ? uiText`<div class="notice warn mt-s">Uzdevums saņemts no ${E(profileSuggest)}. Ja šis ir tavs telefons — spied „Tas esmu es”. Ja šo ierīci lietos cits nodarbību vadītājs, ieraksti viņa vārdu.</div>` : ''}` +
         uiText`<div class="prof mt">${avatar('lg')}<div class="prof-f"><label for="profName">Vārds, uzvārds</label><input id="profName" value="${E(p.name || '')}" maxlength="60" autocomplete="name" autocapitalize="words" placeholder="piem., Andris Kalns"></div></div>` +
+        (linked ? uiText`<p class="hint mt-s">Google konts: <b>${E(cloud.email || '')}</b></p>` + (gName && gName !== (p.name || '').trim() ? `<div class="row mt-s">${btn(uiText`Izmantot vārdu no Google: ${E(gName)}`, 'profGoogle', '', 'ghost')}</div>` : '') : '') +
         `${sug ? `<div class="row mt-s">${btn('Tas esmu es: ' + E(profileSuggest), 'profMe', '', 'primary')}</div>` : ''}` +
         uiText`<label class="check mt"><input type="checkbox" id="profCheck" ${p.check !== false ? 'checked' : ''}><span><b>Pārbaudīt izglītojamā izvēlēto nodarbību vadītāju</b><br><span class="muted small">Ja izglītojamais izvēlējies citu nodarbību vadītāju, darbs netiek saglabāts, kamēr tu neizlem — pieņemt vai atcelt. Salīdzina bez garumzīmēm; „A. Kalns” atbilst „Andris Kalns”.</span></span></label></section>` +
         uiText`<section class="card"><h2>Saskarnes valoda</h2>${languageOptions()}</section>` +

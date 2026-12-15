@@ -1,5 +1,11 @@
 # Izmaiņu vēsture
 
+## 6.25.0 — Profils no Google konta
+- Pēc pieslēgšanās sinhronizācijai Google konta vārds aizpilda tukšu profilu; ja vārds atšķiras, iestatījumos ir poga „Izmantot vārdu no Google”. Iestatījumos redzams pieslēgtais Google konts.
+- Google profila bilde tiek rādīta avatarā (galvenē un iestatījumos) tikai šajā ierīcē — darba vidē un mākoņa kopijā tā netiek saglabāta; ja bildi neizdodas ielādēt, paliek iniciāļi. Pieņem tikai `*.googleusercontent.com` adreses.
+- Profila vārds un iestatījumi sinhronizējas starp ierīcēm — uzvar jaunākā maiņa (`profile.mt`).
+- Atļaujām pievienots `userinfo.profile` (nesensitīva). Privātuma politika (LV/EN) un docs/GOOGLE_SYNC.md papildinātas.
+
 ## 6.24.2 — Google sinhronizācija ieslēgta
 - `js/core/cloud-config.js`: ierakstīts Google OAuth klienta ID no CADET konta projekta „RouteMaster” — sadaļā „Dati un kopija” kļūst pieejama sinhronizācija starp ierīcēm.
 - docs/GOOGLE_SYNC.md: projekts un piekrišanas ekrāns nosaukti „RouteMaster” (kopīgs visai Route saimei), pierakstīts pašreizējais iestatījums.

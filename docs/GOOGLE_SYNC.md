@@ -10,7 +10,7 @@ RouteCheck sinhronizācija izmanto katra nodarbību vadītāja **paša** Google 
 1. Projektu veido un pārvalda ar **CADET kontu cadet.latvia@gmail.com** (nevis personīgo e-pastu); pievieno vēl vienu īpašnieku piekļuves atjaunošanai un ieslēdz divpakāpju verifikāciju.
 2. **Branding**: lietotnes nosaukums „RouteMaster”, atbalsta e-pasts un izstrādātāja kontakts **cadet.latvia@gmail.com**, logotipu pagaidām nepievieno (tas izraisa zīmola pārbaudi), sākumlapa `https://cadet-tools.github.io/RouteCheck/`, privātuma politika `https://cadet-tools.github.io/RouteCheck/privatums.html`.
 3. **Audience**: lietotāju tips **External**.
-4. **Data access → Add scopes**: `openid`, `.../auth/userinfo.email`, `.../auth/drive.appdata`. Visas trīs ir nesensitīvas, tāpēc sarežģīta pārbaude nav vajadzīga.
+4. **Data access → Add scopes**: `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`, `.../auth/drive.appdata`. Visas četras ir nesensitīvas, tāpēc sarežģīta pārbaude nav vajadzīga.
 5. **Publish app** (statuss *In production*). Testa statusā var pieslēgties tikai līdz 100 sarakstā ievadītiem testa lietotājiem.
 
 ## 3. Klienta ID
@@ -23,11 +23,12 @@ RouteCheck sinhronizācija izmanto katra nodarbību vadītāja **paša** Google 
    Klienta ID ir publisks — tas nav noslēpums. **Client secret** nekur nav jāieraksta.
 
 ## Pašreizējais iestatījums
-- Projekts: **RouteMaster**, īpašnieks — CADET konts; atļaujas `openid`, `userinfo.email`, `drive.appdata`; statuss *In production*.
+- Projekts: **RouteMaster**, īpašnieks — CADET konts; atļaujas `openid`, `userinfo.email`, `userinfo.profile`, `drive.appdata`; statuss *In production*.
 - Klienta ID: `675664221954-jcgt3djpgr5v559ubkd5i60sm7mm516h.apps.googleusercontent.com` (ierakstīts `js/core/cloud-config.js`).
 - Atbalsta e-pasts: cadet.latvia@gmail.com. Sākumlapa un privātuma politika pagaidām norāda uz RouteCheck; pēc pārstrukturēšanas tos nomaina uz kopējo RouteMaster lapu (klienta ID nemainās).
 
 ## Kā tas darbojas
+- Pēc pieslēgšanās Google konta vārds aizpilda tukšu profilu (iestatījumos var izvēlēties „Izmantot vārdu no Google”); Google profila bilde tiek rādīta tikai šajā ierīcē un darba vidē netiek saglabāta. Profila vārds sinhronizējas — uzvar jaunākā maiņa.
 - Nodarbību vadītājs sadaļā **Dati un kopija → Sinhronizācija starp ierīcēm** pieslēdzas ar Google un izveido **sinhronizācijas paroli** (≥ 8 simboli). Citās ierīcēs ievada to pašu paroli.
 - Darba vide tiek šifrēta pārlūkā (PBKDF2-SHA256, 310 000 iterācijas → AES-GCM 256) un saglabāta failā `routecheck-workspace.rcsync` lietotāja Drive lietotnes mapē. Parole netiek sūtīta nekur.
 - Izmaiņas tiek nosūtītas ~4 s pēc pēdējās izmaiņas, jaunākais tiek ielādēts, atverot rīku vai atgriežoties tajā, un ik pēc 2 min, ja rīks ir atvērts.
