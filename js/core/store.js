@@ -179,6 +179,7 @@ function saveWorkspace() {
         storageError = uiText('Neizdevās saglabāt datus šajā pārlūkā (pilna atmiņa vai privātais režīms). Lejupielādē rezerves kopiju!');
         logCardDiagnostic('storage', 'save_failed');
     }
+    if (typeof scheduleCardSyncStatus === 'function') scheduleCardSyncStatus();
 }
 async function encKeyFor(r) {
     if (!r?.keys) return null;

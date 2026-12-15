@@ -1,3 +1,8 @@
+function focusSyncPassword() {
+    const field = $('cloudPass1');
+    field?.scrollIntoView?.({ block: 'center' });
+    field?.focus?.({ preventScroll: true });
+}
 function cardTitleError(input) {
     const key = cardTitleKey(input.value);
     const message = !key ? uiText('Ievadi kartītes nosaukumu.')
@@ -39,7 +44,7 @@ document.addEventListener('input', e => {
     if (t.id === 'importText') importText = t.value;
     if (t.id === 'shareText') shareIn = t.value;
     if (t.id === 'bgPick') { setStyle('custom', t.value); return; }
-    if (t.id === 'profName') { setProfileName(t.value); profileSuggest = ''; saveWorkspace(); const b = document.querySelector('.profbtn'); if (b) b.innerHTML = avatar(); const a = document.querySelector('.prof .av'); if (a) a.outerHTML = avatar('lg'); return; }
+    if (t.id === 'profName') { setProfileName(t.value); profileSuggest = ''; saveWorkspace(); const b = document.querySelector('.profbtn'); if (b) { b.innerHTML = profileButtonContents(); b.setAttribute('aria-label', profileButtonLabel()); b.dataset.tooltip = profileButtonLabel(); } const a = document.querySelector('.prof .av'); if (a) a.outerHTML = avatar('lg'); return; }
     if (d.ref !== undefined) {
         if (isCoordinateField(d.k)) t.value = sanitizeField(d.k, t.value, coordinateDigits(cfg.coordDigits));
         refs[+d.ref][d.k] = t.value;
@@ -374,6 +379,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
             case 'instructorBack': await goBackInstructor(); return;
             case 'page':
                 if (standalone || previewMode) return;
+                $('cardSyncDialog')?.close?.();
                 aboutTaps = 0; stopUnlockCamera(); page = v; presentMode = false; fbPreviewOn = false;
                 if (v === 'qr' && publicTask) { await publish(true); qrCollapsed = false; }
                 if (v === 'transfer' && pendingList().length) await retryPendingOnReceive();
@@ -530,21 +536,37 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 return;
             case 'demoUnlock': if (!standalone && unlockToken) await verifyUnlock(unlockToken); break;
             case 'copySubmission': await copyText(packetLink); return;
+            case 'accountExit':
+                if (standalone || previewMode || presentWin || page !== 'workspace' || cloudAuthorizing) return;
+                saveWorkspace();
+                if (storageError) throw Error(storageError);
+                exitWorkspace();
+                return;
+            case 'accountCached': {
+                if (standalone || previewMode || presentWin || page !== 'account' || cloudAuthorizing) return;
+                const account = recentGoogleWorkspace();
+                if (!account) return;
+                saveWorkspace();
+                if (storageError) throw Error(storageError);
+                chooseWorkspace(account, !!$('rememberWorkspace')?.checked);
+                location.reload();
+                return;
+            }
             case 'accountLocal':
                 if (standalone || previewMode || presentWin || page !== 'account' || cloudAuthorizing) return;
                 saveWorkspace();
                 if (workspaceAccount && storageError) throw Error(storageError);
-                chooseWorkspace(null);
+                chooseWorkspace(null, !!$('rememberWorkspace')?.checked);
                 if (workspaceAccount) { location.reload(); return; }
                 page = 'home';
                 break;
             case 'accountGoogle':
                 if (standalone || previewMode || presentWin || page !== 'account' || cloudAuthorizing) return;
                 el.disabled = true;
-                try { await openGoogleWorkspace(); } finally { el.disabled = false; }
+                try { await openGoogleWorkspace(!!$('rememberWorkspace')?.checked); } finally { el.disabled = false; }
                 return;
             case 'importLocalWorkspace':
-                if (standalone || previewMode || page !== 'data' || confirmAction !== 'importLocalWorkspace:') return;
+                if (standalone || previewMode || page !== 'workspace' || confirmAction !== 'importLocalWorkspace:') return;
                 if (cloudBusy) throw Error(uiText('Sagaidi sinhronizācijas beigas un mēģini vēlreiz.'));
                 confirmAction = '';
                 cloudBusy = true;
@@ -559,7 +581,11 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
                 break;
             case 'cloudConnect': cloudMsg = ''; await cloudConnect(); break;
             case 'cloudCancel': cloudPass = null; cloudSet(cloud.key ? cloudState : 'off'); break;
+            case 'cardSyncInfo':
+                if (!standalone && !previewMode && !presentWin) showCardSyncInfo(workspace.tasks[v], el.hasAttribute('data-sync-family'));
+                return;
             case 'cloudSyncNow':
+                $('cardSyncDialog')?.close?.();
                 if (!cloudLinked() || standalone || previewMode || presentWin || el.disabled || cloudBusy) return;
                 el.disabled = true;
                 try {
@@ -709,6 +735,7 @@ document.addEventListener('click', trackUpdateAction(async (e) => {
         input?.scrollIntoView?.({ block: 'center' });
         input?.focus?.({ preventScroll: true });
     }
+    else if (page === 'workspace' && cloudPass && ['page', 'cloudConnect', 'cloudForgot'].includes(a)) focusSyncPassword();
     else if (['next', 'prev', 'step', 'preview', 'backForm', 'page', 'pickGo'].includes(a) || /^tutorial(Next|Back|Prev|Skip|Start|Help)/.test(a) || (notice && a !== 'cloudSyncNow')) try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { }
 }));
 document.addEventListener('keydown', e => {
@@ -991,8 +1018,10 @@ const appReady = (async () => {
                 cloudSetupOnLoad = false; cloudRememberSession();
                 if (!profileName() && cloud.name) { setProfileName(cloud.name); saveWorkspace(); }
                 if (!cloudLinked()) {
-                    page = 'data';
-                    cloudConnect().catch(err => cloudSet('error', err.message)).finally(() => { if (page === 'data') render(); });
+                    page = 'workspace';
+                    cloudConnect().catch(err => cloudSet('error', err.message)).finally(() => {
+                        if (page === 'workspace') { render(); focusSyncPassword(); }
+                    });
                 }
             }
             if (previewMode) {

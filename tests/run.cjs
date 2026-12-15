@@ -2107,6 +2107,30 @@ async function student(taskLink, storage) {
     }
     pass('Google subjects isolate offline workspaces and copy legacy data only on explicit import; learner links bypass the workspace entry');
     {
+      const storage = new Map(), sessionStorage = testSession();
+      const entry = options => makeContext(url, storage, {entry:true, globals:{sessionStorage:testSession(), ...options}});
+      const first = await entry({sessionStorage});
+      assert.equal(first.run('page'), 'account');
+      assert.match(first.run('workspaceEntryPage()'), /rememberWorkspace/);
+      first.run('chooseWorkspace(null, false)');
+      assert.equal((await entry({sessionStorage})).run('page'), 'home');
+      assert.equal((await entry()).run('page'), 'account');
+      const current = await entry({sessionStorage});
+      current.run('chooseWorkspace(null, true)');
+      assert.equal((await entry()).run('page'), 'home');
+      current.run('location.reload = () => {}; exitWorkspace()');
+      assert.equal((await entry({sessionStorage})).run('page'), 'account', 'explicit exit opens the chooser even when remembered');
+      const google = await makeContext(url, storage, { account: testAccount });
+      google.run("title='Atsevišķa Google kartīte'; saveWorkspace(); chooseWorkspace(workspaceAccount, false)");
+      const offline = await entry({navigator:{onLine:false}});
+      assert.equal(offline.run('page'), 'account');
+      assert.match(offline.run('workspaceEntryPage()'), /Atvērt pēdējo Google darba vidi[^]*vaditajs@example\.com/);
+      assert.equal(offline.run('recentGoogleWorkspace().sub'), testAccount.sub);
+      assert.match(google.run('profileButtonContents()'), />Google</);
+      assert.doesNotMatch(google.run('homeBackupNote()'), /Rezerves kopija/);
+    }
+    pass('workspace selection is saved only with opt-in, explicit exit always opens the chooser, and the last Google copy is offered offline');
+    {
       const device = await makeContext(url, new Map(), { account: testAccount }), D = device.run;
       D(`const statusAttributes = {};
          $('top').setAttribute = (key, value) => { statusAttributes[key] = value; };
@@ -2144,7 +2168,7 @@ async function student(taskLink, storage) {
       assert.equal(D('manualRuns'), 1);
       assert.equal(D('cloudState'), 'offline');
       D("cloudPass={mode:'enter'}; renderTop()");
-      assert.match(D("$('top').innerHTML"), /id="cloudInd"[^>]*data-a="page" data-v="data"/);
+      assert.match(D("$('top').innerHTML"), /id="cloudInd"[^>]*data-a="page" data-v="workspace"/);
     }
     pass('the header cloud button syncs in the current view and still opens the password setup when needed');
     {
@@ -2172,6 +2196,16 @@ async function student(taskLink, storage) {
       assert.equal(A.run("cloudState + ' ' + cloudMsg"), 'ok '); assert.equal(Object.keys(drive.files).length, 1);
       const stored = Object.values(drive.files)[0].text;
       assert.doesNotMatch(stored, /Izdomāta Persona|Sinhronizācijas kartīte/, 'cloud file is encrypted'); assert.match(stored, /"format":"routecheck-cloud"/);
+      assert.equal(A.run("cardSyncStatus(activeRecord())"), 'synced');
+      const failedUpload = A.ctx.fetch;
+      A.ctx.fetch = (url, opts) => /upload\/drive/.test(url) ? {ok:false,status:500,text:async()=>''} : failedUpload(url, opts);
+      A.run("refs[0].dist='321'; saveWorkspace()");
+      assert.equal(A.run("cardSyncStatus(activeRecord())"), 'local');
+      await A.run("cloudSync(true)");
+      assert.equal(A.run("cardSyncStatus(activeRecord())"), 'local', 'an unconfirmed upload keeps the latest version local');
+      A.ctx.fetch = failedUpload;
+      await A.run("cloudSync(true)");
+      assert.equal(A.run("cardSyncStatus(activeRecord())"), 'synced');
       // Otrā ierīce: nepareiza parole, tad pareizā — saņem kartīti un darbu.
       await assert.rejects(B.run("cloudPassword('nepareiza1')"), /Nepareiza sinhronizācijas parole/);
       await B.run("cloudPassword('labaparole1')");
@@ -2235,7 +2269,7 @@ async function student(taskLink, storage) {
       assert.match(pr, /Profils sinhronizējas ar tavu Google kontu/); assert.match(pr, /data-a="profGoogle"[^]*Izdomāts Vadītājs/);
       // Atvienošana nedzēš datus.
       A.run("cloudDisconnect()"); assert.equal(A.run("cloudLinked()"), false); assert.ok(A.run(`!!workspace.tasks['${cardId}']`));
-      A.run("page='data'"); assert.match(A.run("dataPage()"), /Pieslēgties ar Google/); assert.match(B.run("dataPage()"), /Sinhronizēts[^]*vaditajs@example\.com/);
+      assert.match(A.run("workspacePage()"), /Iestatīt Google Drive/); assert.match(B.run("workspacePage()"), /Sinhronizēts[^]*vaditajs@example\.com/);
     }
     pass('Google sync: encrypted file in the user’s own Drive app folder; second device needs the sync password; edits, new submissions and deletions merge between devices; Google name fills the profile, the photo stays on the device, profile renames sync');
     {
